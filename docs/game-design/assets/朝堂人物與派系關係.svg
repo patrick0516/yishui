@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" width="1400" height="900">
+<defs>
+<marker id="arrow-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#3b82f6"/></marker>
+<marker id="arrow-gray" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#9ca3af"/></marker>
+</defs>
+<rect width="1400" height="900" fill="#ffffff"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', 'PingFang TC', Arial, sans-serif">
+<text x="40" y="42" font-size="22" font-weight="500" fill="#111827">朝堂人物與派系關係</text>
+<text x="40" y="68" font-size="13" fill="#6b7280">實線為已確認關係；灰色虛線為尚待細化的關係</text>
+<rect x="34" y="92" width="1332" height="135" rx="4" fill="none" stroke="#e5e7eb" stroke-dasharray="5,4"/>
+<text x="52" y="116" font-size="11" font-weight="500" letter-spacing="1.2" fill="#9ca3af">皇權核心</text>
+<rect x="555" y="125" width="290" height="76" rx="4" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="700.0" y="152" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">皇帝</text>
+<text x="700.0" y="174" text-anchor="middle" font-size="12" fill="#6b7280">能君・強軍開發・百姓困苦</text>
+<rect x="34" y="254" width="1332" height="270" rx="4" fill="none" stroke="#e5e7eb" stroke-dasharray="5,4"/>
+<text x="52" y="278" font-size="11" font-weight="500" letter-spacing="1.2" fill="#9ca3af">皇子與宗室</text>
+<rect x="78" y="320" width="250" height="80" rx="4" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="203.0" y="347" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">太子陣營</text>
+<text x="203.0" y="369" text-anchor="middle" font-size="12" fill="#6b7280">守成・仁德・儒臣文官</text>
+<rect x="400" y="320" width="250" height="80" rx="4" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="525.0" y="347" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">二皇子陣營</text>
+<text x="525.0" y="369" text-anchor="middle" font-size="12" fill="#6b7280">強硬・權臣・部分江湖勢力</text>
+<rect x="722" y="320" width="250" height="80" rx="4" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="847.0" y="347" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">三皇子陣營</text>
+<text x="847.0" y="369" text-anchor="middle" font-size="12" fill="#6b7280">耿直・軍中武將・無朝堂根基</text>
+<rect x="1044" y="320" width="250" height="80" rx="4" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="1169.0" y="347" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">王爺與郡主</text>
+<text x="1169.0" y="369" text-anchor="middle" font-size="12" fill="#6b7280">皇帝親信・郡主細節待定</text>
+<rect x="34" y="550" width="1332" height="260" rx="4" fill="none" stroke="#e5e7eb" stroke-dasharray="5,4"/>
+<text x="52" y="574" font-size="11" font-weight="500" letter-spacing="1.2" fill="#9ca3af">皇權執行與主角</text>
+<rect x="180" y="630" width="260" height="80" rx="4" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="310.0" y="657" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">皇城司</text>
+<text x="310.0" y="679" text-anchor="middle" font-size="12" fill="#6b7280">太監體系・只效忠皇室</text>
+<rect x="570" y="630" width="260" height="80" rx="4" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="700.0" y="657" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">主角</text>
+<text x="700.0" y="679" text-anchor="middle" font-size="12" fill="#6b7280">非太監例外・前指揯:/text>
+<rect x="960" y="630" width="260" height="80" rx="4" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.2" stroke-dasharray="5,4"/>
+<text x="1090.0" y="657" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">長公主</text>
+<text x="1090.0" y="679" text-anchor="middle" font-size="12" fill="#6b7280">立場與刺殺動機待定</text>
+<path d="M 620 201 V 270 H 203 V 320" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<rect x="265.5" y="248" width="129" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="330" y="263" text-anchor="middle" font-size="12" fill="#374151">冊立／猜忌／父子情</text>
+<path d="M 675 201 V 282 H 525 V 320" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<rect x="513.5" y="262" width="103" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="565" y="277" text-anchor="middle" font-size="12" fill="#374151">偏愛・更偏自己</text>
+<path d="M 725 201 V 282 H 847 V 320" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<rect x="775.0" y="262" width="90" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="820" y="277" text-anchor="middle" font-size="12" fill="#374151">喜愛・無威脅</text>
+<path d="M 780 201 V 270 H 1169 V 320" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<rect x="982.0" y="248" width="116" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="1040" y="263" text-anchor="middle" font-size="12" fill="#374151">極信任・託付暗務</text>
+<path d="M 328 360 H 400" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
+<rect x="332.0" y="336" width="64" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="364" y="351" text-anchor="middle" font-size="12" fill="#374151">儲位競爭</text>
+<path d="M 650 385 H 686 V 430 H 847 V 400" fill="none" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5,4" marker-start="url(#arrow-gray)" marker-end="url(#arrow-gray)"/>
+<rect x="703.0" y="409" width="90" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="748" y="424" text-anchor="middle" font-size="12" fill="#374151">兄弟關係良好</text>
+<path d="M 203 400 V 474 H 847 V 400" fill="none" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5,4" marker-start="url(#arrow-gray)" marker-end="url(#arrow-gray)"/>
+<rect x="480.0" y="453" width="90" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="525" y="468" text-anchor="middle" font-size="12" fill="#374151">兄弟關係良好</text>
+<path d="M 700 201 V 550 H 310 V 630" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<rect x="385.0" y="530" width="90" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="430" y="545" text-anchor="middle" font-size="12" fill="#374151">皇室權力工具</text>
+<path d="M 1169 400 V 600 H 830 V 670" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<rect x="952.0" y="580" width="116" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="1010" y="595" text-anchor="middle" font-size="12" fill="#374151">救命・培養・命令</text>
+<path d="M 440 670 H 570" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<rect x="447.0" y="646" width="116" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="505" y="661" text-anchor="middle" font-size="12" fill="#374151">指揮使／體制例外</text>
+<path d="M 960 670 H 830" fill="none" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-gray)"/>
+<rect x="850.0" y="646" width="90" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="895" y="661" text-anchor="middle" font-size="12" fill="#374151">參與最後設局</text>
+<line x1="50" y1="850" x2="95" y2="850" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<text x="105" y="855" font-size="12" fill="#6b7280">已確認</text>
+<line x1="190" y1="850" x2="235" y2="850" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-gray)"/>
+<text x="245" y="855" font-size="12" fill="#6b7280">待細化</text>
+</g></svg>

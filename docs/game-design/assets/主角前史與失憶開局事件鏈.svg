@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 720" width="1400" height="720">
+<defs>
+<marker id="arrow-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#3b82f6"/></marker>
+<marker id="arrow-gray" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#9ca3af"/></marker>
+</defs>
+<rect width="1400" height="720" fill="#ffffff"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', 'PingFang TC', Arial, sans-serif">
+<text x="40" y="42" font-size="22" font-weight="500" fill="#111827">主角前史與失憶開局事件鏈</text>
+<text x="40" y="68" font-size="13" fill="#6b7280">目前只記錄已確認的大事件；假死、失憶機制與各方動機仍待決定</text>
+<rect x="50" y="180" width="170" height="78" rx="4" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="135.0" y="207" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">王爺救下主角</text>
+<text x="135.0" y="229" text-anchor="middle" font-size="12" fill="#6b7280">形成救命之恩</text>
+<rect x="250" y="180" width="170" height="78" rx="4" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="335.0" y="207" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">王府培養主角</text>
+<text x="335.0" y="229" text-anchor="middle" font-size="12" fill="#6b7280">明知被利用仍效忠</text>
+<rect x="450" y="180" width="170" height="78" rx="4" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="535.0" y="207" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">進入皇城司</text>
+<text x="535.0" y="229" text-anchor="middle" font-size="12" fill="#6b7280">成為非太監指揮使</text>
+<rect x="650" y="180" width="170" height="78" rx="4" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="735.0" y="207" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">執行秘密任務</text>
+<text x="735.0" y="229" text-anchor="middle" font-size="12" fill="#6b7280">為王府與皇室殺人</text>
+<rect x="850" y="180" width="170" height="78" rx="4" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="935.0" y="207" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">重傷與退意</text>
+<text x="935.0" y="229" text-anchor="middle" font-size="12" fill="#6b7280">最後任務後欲歸隱</text>
+<rect x="1050" y="180" width="170" height="78" rx="4" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="1135.0" y="207" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">多方設局刺殺</text>
+<text x="1135.0" y="229" text-anchor="middle" font-size="12" fill="#6b7280">王爺、長公主等參與</text>
+<path d="M 220 219 H 250" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<path d="M 420 219 H 450" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<path d="M 620 219 H 650" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<path d="M 820 219 H 850" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<path d="M 1020 219 H 1050" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<rect x="330" y="390" width="220" height="82" rx="4" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="440.0" y="417" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">順勢赴死</text>
+<text x="440.0" y="439" text-anchor="middle" font-size="12" fill="#6b7280">主角也想結束一切</text>
+<rect x="590" y="390" width="220" height="82" rx="4" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.2" stroke-dasharray="5,4"/>
+<text x="700.0" y="417" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">假死並失憶</text>
+<text x="700.0" y="439" text-anchor="middle" font-size="12" fill="#6b7280">具體原因與執行者待定</text>
+<rect x="850" y="390" width="220" height="82" rx="4" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="960.0" y="417" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">遊戲正式開始</text>
+<text x="960.0" y="439" text-anchor="middle" font-size="12" fill="#6b7280">以未知身分探索世界</text>
+<rect x="1110" y="390" width="220" height="82" rx="4" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="1220.0" y="417" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">面對故人與仇人</text>
+<text x="1220.0" y="439" text-anchor="middle" font-size="12" fill="#6b7280">相遇同時逐漸恢復記憶</text>
+<path d="M 1135 258 V 330 H 440 V 390" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<rect x="748.0" y="309" width="64" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="780" y="324" text-anchor="middle" font-size="12" fill="#374151">接受結局</text>
+<path d="M 550 431 H 590" fill="none" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-gray)"/>
+<rect x="538.0" y="407" width="64" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="570" y="422" text-anchor="middle" font-size="12" fill="#374151">仍然存活</text>
+<path d="M 810 431 H 850" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<rect x="798.0" y="407" width="64" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="830" y="422" text-anchor="middle" font-size="12" fill="#374151">失憶開局</text>
+<path d="M 1070 431 H 1110" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<rect x="1051.5" y="407" width="77" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="1090" y="422" text-anchor="middle" font-size="12" fill="#374151">探索與追索</text>
+<path d="M 1220 472 V 570 H 960" fill="none" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-gray)"/>
+<rect x="1032.0" y="549" width="116" height="20" rx="3" fill="#ffffff" opacity="0.96"/>
+<text x="1090" y="564" text-anchor="middle" font-size="12" fill="#374151">記憶碎片改變關係</text>
+<rect x="650" y="535" width="310" height="78" rx="4" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="805.0" y="562" text-anchor="middle" font-size="15" font-weight="500" fill="#111827">核心敘事循環</text>
+<text x="805.0" y="584" text-anchor="middle" font-size="12" fill="#6b7280">相遇 → 懷疑 → 回憶 → 重新選擇</text>
+<line x1="50" y1="670" x2="95" y2="670" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<text x="105" y="675" font-size="12" fill="#6b7280">已確認事件</text>
+<line x1="210" y1="670" x2="255" y2="670" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-gray)"/>
+<text x="265" y="675" font-size="12" fill="#6b7280">機制或動機待定</text>
+</g></svg>
