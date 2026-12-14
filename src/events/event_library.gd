@@ -1,0 +1,67 @@
+extends RefCounted
+## 讀取 data/events 裡的事件 JSON 檔，並依觸發方式找出該執行的事件（ADR 0004）。
+
+const Validator := preload("res://src/events/event_validator.gd")
+const State := preload("res://src/core/game_state.gd")
+
+
+## 讀取資料夾裡所有 .json 檔。每個檔案放一個事件。
+## 回傳 {"events": 通過檢查的事件陣列, "errors": 錯誤訊息陣列}。
+static func load_dir(dir_path: String) -> Dictionary:
+	var events: Array = []
+	var errors: Array[String] = []
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		errors.append("打不開事件資料夾：%s" % dir_path)
+		return {"events": events, "errors": errors}
+	var files := Array(dir.get_files())
+	files.sort()
+	var seen_ids: Dictionary = {}
+	for file_name: String in files:
+		if file_name.get_extension() != "json":
+			continue
+		var path := dir_path.path_join(file_name)
+		var json := JSON.new()
+		if json.parse(FileAccess.get_file_as_string(path)) != OK:
+			errors.append("%s 第 %d 行 JSON 格式錯誤：%s" % [path, json.get_error_line(), json.get_error_message()])
+			continue
+		var problems := Validator.validate(json.data)
+		if not problems.is_empty():
+			for problem in problems:
+				errors.append("%s：%s" % [path, problem])
+			continue
+		if seen_ids.has(json.data["id"]):
+			errors.append("%s：事件 id %s 重複" % [path, json.data["id"]])
+			continue
+		seen_ids[json.data["id"]] = true
+		events.append(json.data)
+	events.sort_custom(_goes_before)
+	return {"events": events, "errors": errors}
+
+
+## priority 大的先比對；同 priority 依 id 字母順序，讓結果固定。
+static func _goes_before(a: Dictionary, b: Dictionary) -> bool:
+	var pa: float = a.get("priority", 0)
+	var pb: float = b.get("priority", 0)
+	if pa != pb:
+		return pa > pb
+	return a["id"] < b["id"]
+
+
+## 條件全部成立才回傳 true。沒設過的旗標當作 false。
+static func conditions_met(event: Dictionary, state: State) -> bool:
+	for condition: Dictionary in event.get("conditions", []):
+		if state.get_flag(condition["flag"]) != condition["equals"]:
+			return false
+	return true
+
+
+## 依觸發方式找第一個條件成立的事件（priority 大的優先）。找不到回傳空的 Dictionary。
+## trigger_type 是 "enter_area" 或 "talk"，key 是區域 id 或 NPC id。
+static func find_event(events: Array, trigger_type: String, key: String, state: State) -> Dictionary:
+	var key_field: String = Validator.TRIGGER_KEYS.get(trigger_type, "")
+	for event: Dictionary in events:
+		var trigger: Dictionary = event["trigger"]
+		if trigger["type"] == trigger_type and trigger[key_field] == key and conditions_met(event, state):
+			return event
+	return {}

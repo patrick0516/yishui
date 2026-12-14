@@ -1,0 +1,8 @@
+{
+	"id": "cat_talk",
+	"trigger": { "type": "talk", "npc": "cat" },
+	"steps": [
+		{ "say": "cat", "text": "喵。" },
+		{ "say": "narrator", "text": "花貓盯著你，眼神不像貓。你一陣恍惚，彷彿從牠的眼睛裡看見了自己。" }
+	]
+}

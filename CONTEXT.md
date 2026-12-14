@@ -10,3 +10,9 @@
 | 移動力 | `move_range` | 一回合最多能走幾格 |
 | 行動順序 | `TurnOrder` | 依身法排出誰先行動 |
 | 佔位 | placeholder | 暫時用色塊或英文字代替正式美術與文字的內容 |
+| 事件 | event | 一段劇情：觸發方式、條件、依序執行的步驟，一個事件一個 JSON 檔（ADR 0004） |
+| 觸發 | `trigger` | 事件在什麼時候被檢查：進入區域（`enter_area`）或和 NPC 說話（`talk`） |
+| 旗標 | flag | 記錄劇情進度的值，例如 `woke_up`；存在 `GameState` |
+| 事件執行器 | `EventRunner` | 一步一步跑事件的邏輯，不管畫面 |
+| 對話框 | `DialogueBox` | 把台詞和選項畫在畫面上、接收按鍵 |
+| 城鎮地圖 | `TownMap` | 探索用的邏輯地圖：能不能走、哪裡有 NPC |

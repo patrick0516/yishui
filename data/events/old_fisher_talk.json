@@ -1,0 +1,10 @@
+{
+	"id": "old_fisher_talk",
+	"trigger": { "type": "talk", "npc": "old_fisher" },
+	"conditions": [ { "flag": "raid_started", "equals": false } ],
+	"steps": [
+		{ "say": "old_fisher", "text": "撈你上來的時候，你手裡死死攥著一截斷繩。繩頭的結法，不是漁家打的。" },
+		{ "say": "old_fisher", "text": "這陣子海上不太平，倭船常在外島轉。你要是想起什麼，別在官差面前亂講。" },
+		{ "set_flag": "heard_rope", "value": true }
+	]
+}

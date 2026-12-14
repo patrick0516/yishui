@@ -14,10 +14,15 @@
 yishui/
 ├── project.godot         # Godot 4.7 專案設定（640×360、Compatibility 渲染器）
 ├── CONTEXT.md            # 領域詞彙表
+├── src/core/             # 遊戲狀態（劇情旗標）與全域單例 Game
+├── src/events/           # 劇情事件：讀取、格式檢查、逐步執行（ADR 0004）
+├── src/town/             # 城鎮探索邏輯地圖
 ├── src/battle/           # 戰鬥純邏輯：邏輯格、戰鬥角色、行動順序
-├── scenes/town/          # 城鎮場景（目前為佔位）
+├── scenes/town/          # 漁港城鎮（色塊佔位）：走動、和 NPC 對話
+├── scenes/ui/            # 對話框
 ├── scenes/battle/        # 戰鬥場景（目前為佔位，可看移動範圍與行動順序）
-├── data/                 # 之後放劇情事件、角色等資料
+├── data/events/          # 劇情事件 JSON，一個事件一個檔
+├── data/speakers.json    # 說話者 id 對應顯示名稱
 ├── tests/                # 單元測試與最小測試執行器
 └── docs/
     ├── adr/              # 架構決策紀錄
@@ -28,7 +33,9 @@ yishui/
 
 ## 執行
 
-用 Godot 4.7 開啟專案後按 F5。城鎮畫面按 Enter 進入測試戰鬥；戰鬥中按 Enter 換下一個角色行動，按 Esc 回城鎮。
+用 Godot 4.7 開啟專案後按 F5。開場會先播主角在漁家醒來的對話（Enter 看下一句，上下鍵選選項）。之後用方向鍵走動，面對 NPC 按 Enter 說話；醒來後去碼頭找望海的小六，會觸發倭寇上岸、進入測試戰鬥。戰鬥中按 Enter 換下一個角色行動，按 Esc 回城鎮。
+
+劇情文字是佔位內容，之後依企劃改寫。中文字目前靠作業系統的字型顯示，正式字型還沒選。
 
 ## 測試
 

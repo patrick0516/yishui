@@ -1,47 +1,53 @@
 # 0004 劇情事件與對話的資料格式
 
-- 狀態：提案中，等製作人決定
+- 狀態：已採用（2026-12-14 製作人選 JSON）
 
 ## 背景
 
 企劃決定第一版自己設計最小的事件格式，不用現成對話外掛（企劃第 10 節 D6），先驗證「事件、對話、條件」能運作，格式穩定後再做編輯器工具。
 
-## 選項
+考慮過的選項：
 
-**A. JSON 檔（`data/events/*.json`）**
+- **A. JSON 檔**：純文字、git diff 清楚、AI 好寫好讀、和引擎無關；代價是沒有型別檢查，要自己寫格式驗證。
+- **B. Godot 自訂 Resource（`.tres`）**：有型別、能在編輯器檢視器裡改；代價是 diff 難讀、和 Godot 綁死。
 
-- 好處：純文字、git diff 清楚、AI 好寫好讀、和引擎無關。
-- 代價：沒有型別檢查，要自己寫載入時的格式驗證；在 Godot 編輯器裡不能直接用檢視器編輯。
+## 決定
 
-**B. Godot 自訂 Resource（`.tres`）**
+用 A。每個事件一個檔，放在 `data/events/*.json`。遊戲啟動時由 `EventLibrary` 全部讀進來，`EventValidator` 檢查格式，有錯就在主控台報錯並跳過那個事件；測試 `test_real_event_files_are_valid` 會檢查所有正式事件檔。
 
-- 好處：有型別，可以在 Godot 編輯器檢視器裡直接編輯，之後做編輯器外掛比較順。
-- 代價：檔案格式比較雜，diff 不好讀；和 Godot 綁死。
-
-## 提案
-
-先用 A：第一版內容量小，好讀好改最重要；載入時做格式驗證並寫成測試。等格式穩定、內容變多，再評估改用 B 或做轉換工具。
-
-一個事件的最小結構草稿（只是討論用）：
+## 格式（第一版）
 
 ```json
 {
-  "id": "harbor_wake_up",
-  "trigger": { "type": "enter_area", "area": "harbor" },
-  "conditions": [ { "flag": "harbor_raid_done", "equals": false } ],
+  "id": "lookout_raid",
+  "trigger": { "type": "talk", "npc": "lookout" },
+  "priority": 10,
+  "conditions": [ { "flag": "woke_up", "equals": true } ],
   "steps": [
-    { "say": "fisher_wife", "text": "你醒了？昨晚浪大，是我家那口子把你撈上來的。" },
-    { "choice": [
-      { "text": "我是誰？", "goto": "ask_identity" },
-      { "text": "（沉默）", "goto": "silent" }
-    ] },
-    { "set_flag": "met_fisher_family", "value": true }
+    { "say": "lookout", "text": "台詞" },
+    { "choice": [ { "text": "選項", "goto": "fight" } ] },
+    { "label": "fight" },
+    { "set_flag": "raid_started", "value": true },
+    { "start_battle": "harbor_raid" }
   ]
 }
 ```
 
-## 待決定
+- `trigger`：`enter_area`（帶 `area`）或 `talk`（帶 `npc`）。
+- `priority`：選填數字，預設 0。同一個觸發有好幾個事件時，priority 大的先比對，再依 id 字母順序；第一個條件成立的事件會執行。
+- `conditions`：選填。每條是「旗標等於某值」，全部成立才執行。沒設過的旗標當作 `false`。
+- 每一步剛好一個動作：
+  - `say`：說話者 id（名稱在 `data/speakers.json`）＋ `text`。
+  - `choice`：選項陣列，每個選項跳到一個標籤。
+  - `label`：標記位置，本身不做事。
+  - `goto`：跳到標籤。
+  - `set_flag`：設定旗標，`value` 可以是布林、數字或文字。
+  - `start_battle`：結束事件，請場景開啟指定戰鬥。
+  - `end`：提早結束事件。
 
-- 選 A 還是 B。
-- 條件與旗標（flag）要多複雜：只有布林值，還是要支援數字、好感度比較。
-- 分支用 `goto` 標籤，還是巢狀結構。
+## 刻意先不做（之後需要再開 ADR 或修改這份）
+
+- 條件只有「等於」，沒有大於小於、好感度比較、且／或組合。
+- 分支用標籤＋goto，不用巢狀結構。內容變多、不好讀時再考慮。
+- 沒有事件編輯器；格式穩定後再評估改 Resource 或做轉換工具。
+- `start_battle` 的戰鬥 id 目前還沒被戰鬥場景使用（只有一場測試戰鬥）。

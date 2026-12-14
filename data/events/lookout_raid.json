@@ -1,0 +1,21 @@
+{
+	"id": "lookout_raid",
+	"trigger": { "type": "talk", "npc": "lookout" },
+	"priority": 10,
+	"conditions": [
+		{ "flag": "woke_up", "equals": true },
+		{ "flag": "raid_started", "equals": false }
+	],
+	"steps": [
+		{ "say": "lookout", "text": "你、你看那邊！兩條小船靠岸了，船上的人拿著倭刀！" },
+		{ "choice": [
+			{ "text": "跟我去擋住他們", "goto": "fight" },
+			{ "text": "快去叫人", "goto": "warn" }
+		] },
+		{ "label": "warn" },
+		{ "say": "lookout", "text": "來不及了，他們已經上碼頭了！" },
+		{ "label": "fight" },
+		{ "set_flag": "raid_started", "value": true },
+		{ "start_battle": "harbor_raid" }
+	]
+}

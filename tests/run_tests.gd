@@ -8,6 +8,8 @@ extends SceneTree
 const TEST_SCRIPTS := [
 	"res://tests/test_battle_grid.gd",
 	"res://tests/test_turn_order.gd",
+	"res://tests/test_events.gd",
+	"res://tests/test_town_map.gd",
 ]
 
 
