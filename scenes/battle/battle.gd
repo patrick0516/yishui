@@ -48,6 +48,8 @@ func _ready() -> void:
 		Unit.new("wokou_a", Unit.Team.ENEMY, Vector2i(10, 2), 10, 4, 18, 7, 2),
 		Unit.new("wokou_b", Unit.Team.ENEMY, Vector2i(10, 5), 7, 3, 20, 6, 3),
 	]
+	_units[0].max_hp = Game.state.hero_max_hp  # 主角帶著城鎮裡的氣血進場（奪舍反噬會扣）
+	_units[0].hp = Game.state.hero_hp
 	_order = Order.sort_units(_units)
 	_next_turn()
 
@@ -138,9 +140,11 @@ func _finish(result: String) -> void:
 	_phase = Phase.OVER
 	if result == "victory":
 		Game.state.set_flag("harbor_raid_won", true)
+		Game.state.hero_hp = maxi(1, _units[0].hp)  # 主角倒下但隊伍打贏，留 1 點
 		_label.text = "Victory! Enter: back to harbor"
 	else:
 		Game.state.set_flag("raid_started", false)  # 輸了可以再找小六重打
+		Game.state.hero_hp = Game.state.hero_max_hp  # 暫定：被漁家救回、休養好了
 		_label.text = "Defeat... Enter: back to harbor"
 	queue_redraw()
 

@@ -27,3 +27,25 @@ func test_unblock_rect_opens_cells() -> String:
 	if not map.can_enter(Vector2i(1, 2)) or map.can_enter(Vector2i(2, 2)):
 		return "只有被打開的格子能走"
 	return ""
+
+
+func test_crawl_cell_only_for_small() -> String:
+	var map := TownMap.new(Vector2i(3, 1))
+	map.block_rect(Rect2i(1, 0, 1, 1))
+	map.set_crawl(Vector2i(1, 0))
+	if map.can_enter(Vector2i(1, 0)):
+		return "人不能鑽籬笆縫"
+	if not map.can_enter(Vector2i(1, 0), true):
+		return "小動物應該鑽得過"
+	return ""
+
+
+func test_can_reach_beside_respects_fences() -> String:
+	var map := TownMap.new(Vector2i(5, 1))
+	map.block_rect(Rect2i(2, 0, 1, 1))
+	map.set_crawl(Vector2i(2, 0))
+	if map.can_reach_beside(Vector2i(0, 0), Vector2i(4, 0)):
+		return "籬笆另一邊的格子人走不到"
+	if not map.can_reach_beside(Vector2i(0, 0), Vector2i(2, 0)):
+		return "籬笆縫旁邊人走得到"
+	return ""
