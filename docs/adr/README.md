@@ -8,4 +8,5 @@
 | [0001](0001-godot-4-gdscript.md) | 引擎用 Godot 4，程式語言用 GDScript | 已接受 |
 | [0002](0002-battle-grid-separate-from-tilemap.md) | 戰鬥邏輯格與地圖畫面分離 | 已接受 |
 | [0003](0003-turn-order-by-shenfa.md) | 行動順序依身法個別排序 | 已接受（平手規則暫定） |
-| [0004](0004-event-data-format.md) | 劇情事件與對話的資料格式 | 提案中 |
+| [0004](0004-event-data-format.md) | 劇情事件與對話的資料格式（JSON） | 已接受 |
+| [0005](0005-hit-and-damage.md) | 攻擊的命中與傷害：比例式減傷＋命中機率 | 已接受（係數暫定） |
