@@ -2,7 +2,7 @@
 
 一款以劇情與角色關係為核心、具宋風架空世界與中式美學底蘊的 2D 像素開放式 RPG。玩家能在朝堂、江湖、軍方、民間與外國勢力之間選擇道路，並以自己的選擇改變人物命運與天下局勢。
 
-目前仍在企劃與原型階段，尚無可玩內容。
+目前在原型階段：已有可開啟的專案骨架與戰鬥規則的第一批程式，還沒有可玩內容。
 
 ## 想給劇情建議？
 
@@ -12,27 +12,58 @@
 
 ```
 yishui/
-├── project.godot        # Godot 專案設定（目前為 Godot 4.7 的空白骨架）
-├── icon.svg              # 專案圖示
+├── project.godot         # Godot 4.7 專案設定（640×360、Compatibility 渲染器）
+├── CONTEXT.md            # 領域詞彙表
+├── src/core/             # 遊戲狀態（劇情旗標）與全域單例 Game
+├── src/events/           # 劇情事件：讀取、格式檢查、逐步執行（ADR 0004）
+├── src/town/             # 城鎮探索邏輯地圖、奪舍規則
+├── src/battle/           # 戰鬥純邏輯：邏輯格、角色數值、行動順序、命中與傷害、敵方 AI
+├── src/art/              # 色盤與程式畫的佔位美術：角色、頭像、漁港背景、戰鬥棋盤（ADR 0008）
+├── scenes/town/          # 漁港城鎮：走動動畫、和 NPC 對話、奪舍貓、海浪與燈籠
+├── scenes/ui/            # 對話框（打字機效果、頭像、名牌）與狀態列
+├── scenes/battle/        # 戰鬥場景與介面：移動、出招動畫、傷害數字、敵方自動行動、勝負
+├── assets/fonts/         # 像素中文字型 Fusion Pixel（SIL OFL 1.1，授權檔在同目錄）
+├── assets/ui/            # 介面框九宮格圖與主題 theme.tres
+├── assets/shaders/       # 畫面氣氛（暗角與色調）
+├── tools/art/            # 產生介面框圖的腳本
+├── data/events/          # 劇情事件 JSON，一個事件一個檔
+├── data/battles/         # 戰鬥設定 JSON：地圖大小、障礙、雙方角色、勝敗後的旗標（ADR 0007）
+├── data/speakers.json    # 說話者 id 對應顯示名稱
+├── tests/                # 單元測試與最小測試執行器
 └── docs/
-    └── game-design/       # 遊戲企劃文件（見下方說明）
-        ├── 00 專案狀態.md
-        ├── 01 遊戲願景.md
-        ├── 02 世界觀.md
-        ├── 03 故事與角色.md
-        ├── 04 開放世界與區域.md
-        ├── 05 玩法系統.md
-        ├── 06 美術與聲音.md
-        ├── 07 Demo 與路線圖.md
-        ├── 08 朝堂勢力與主角前史.md
-        ├── 09 核心玩法與玩家道路.md
-        ├── 決策紀錄.md
-        └── assets/          # 企劃文件中引用的示意圖
+    ├── adr/              # 架構決策紀錄
+    └── game-design/      # 遊戲企劃文件（舊版，宋風／Unity，待更新）
 ```
 
-專案目前只有引擎的初始骨架，尚未開始實際開發。
+引擎已確定使用 **Godot 4 + GDScript**（見 [ADR 0001](docs/adr/0001-godot-4-gdscript.md)）。`docs/game-design/` 裡寫 Unity 的部分是舊決定，尚未更新。
 
-> **注意**：企劃文件（`決策紀錄.md`）中記錄的技術方向是使用 **Unity + C#** 開發，但目前這個 repo 是 **Godot 4.7** 專案骨架，兩者尚未一致，之後需要再確認實際採用哪個引擎。
+## 執行
+
+在自己電腦上開：
+
+1. 到 Godot 官網 <https://godotengine.org/download> 下載 Godot 4.7（標準版，不要 .NET 版），解壓縮就能用，不用安裝。
+2. 下載這個專案：GitHub 頁面上按 Code → Download ZIP（要看還沒合併的版本，先切到 `skeleton/first-playable` 分支），解壓縮。
+3. 打開 Godot，按 Import，選專案資料夾裡的 `project.godot`，再按 Import & Edit。
+4. 進到編輯器後按 F5（或右上角的播放鍵）開始玩。
+
+用 Godot 4.7 開啟專案後按 F5。開場會先播主角在漁家醒來的對話（Enter 看下一句，上下鍵選選項）。之後用方向鍵走動，面對 NPC 按 Enter 說話；醒來後去碼頭找望海的小六，會觸發倭寇上岸、進入戰鬥。
+
+戰鬥中輪到我方時，方向鍵移動游標、Enter 走到藍色格；走完後方向鍵選相鄰的敵人、Enter 攻擊，Esc 不攻擊直接結束。敵方會自動行動。打贏或打輸後按 Enter 回漁港；打贏後再和小六、陳老漢說話會有後續對話。
+
+打退倭寇後，碼頭會出現一個錦衣衛小旗來查人。可以說實話、隱瞞或動手，三條路會帶來不同的同伴和結尾；之前用貓偷聽過斗笠人的話，隱瞞時會多一個選項。做法見 [ADR 0007](docs/adr/0007-battle-data-and-story-branches.md)。和陳老漢說話會看到結尾，第一個可玩版本到此結束。
+
+漁港東邊的花貓說過一次話後，面對牠按 Q 可以奪舍、改操控貓，鑽過網寮後面的籬笆縫去偷聽院子裡的人；再按 Q 回到本體。附身最多走 20 步，走滿會被彈回並扣主角氣血，規則見 [ADR 0006](docs/adr/0006-minimal-possession.md)。命中與傷害規則見 [ADR 0005](docs/adr/0005-hit-and-damage.md)。
+
+劇情文字是佔位內容，之後依企劃改寫。角色、地圖、頭像是程式畫的佔位美術，介面、字型、色調與動畫則是照成品的方向做的；分工與之後怎麼換掉見 [ADR 0008](docs/adr/0008-placeholder-art-pipeline.md)。素材來源與授權列在 [assets/CREDITS.md](assets/CREDITS.md)。
+
+## 測試
+
+```
+godot --headless --path . --import
+godot --headless --path . -s res://tests/run_tests.gd
+```
+
+第一行讓 Godot 先建立專案快取，第二行執行 `tests/` 裡的所有測試，全部通過時結束碼為 0。
 
 ## 遊戲企劃文件
 

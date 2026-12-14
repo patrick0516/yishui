@@ -1,0 +1,11 @@
+{
+	"id": "old_fisher_ending_hide",
+	"trigger": { "type": "talk", "npc": "old_fisher" },
+	"priority": 30,
+	"conditions": [ { "flag": "branch", "equals": "hide" } ],
+	"steps": [
+		{ "say": "old_fisher", "text": "他記下你的臉了，過些日子還會再來。這村子留不得你了。" },
+		{ "say": "old_fisher", "text": "我在杭州有個老相識，開鏢局的，嘴緊。我陪你走一趟。" },
+		{ "say": "narrator", "text": "【隱瞞】你和陳老漢趁夜離開漁村，前往杭州。第一個可玩版本結束，謝謝遊玩。" }
+	]
+}

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bo86gluafiy3m"
-path="res://.godot/imported/主角前史與失憶開局事件鏈.png-11331aaf15bb51f8196aadc203c69c35.ctex"
+uid="uid://2yhjgcmhnwqy"
+path="res://.godot/imported/next_arrow.png-759cbff76df60c7ab759c04ee6401d42.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/game-design/assets/主角前史與失憶開局事件鏈.png"
-dest_files=["res://.godot/imported/主角前史與失憶開局事件鏈.png-11331aaf15bb51f8196aadc203c69c35.ctex"]
+source_file="res://assets/ui/next_arrow.png"
+dest_files=["res://.godot/imported/next_arrow.png-759cbff76df60c7ab759c04ee6401d42.ctex"]
 
 [params]
 

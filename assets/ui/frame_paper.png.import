@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddw2gemclruwk"
-path="res://.godot/imported/朝堂人物與派系關係.png-d742fb0567bb49cc120932ec9134a733.ctex"
+uid="uid://do1gdwqmgp8il"
+path="res://.godot/imported/frame_paper.png-b0ea3014f49022c4659c61bbc978c471.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/game-design/assets/朝堂人物與派系關係.png"
-dest_files=["res://.godot/imported/朝堂人物與派系關係.png-d742fb0567bb49cc120932ec9134a733.ctex"]
+source_file="res://assets/ui/frame_paper.png"
+dest_files=["res://.godot/imported/frame_paper.png-b0ea3014f49022c4659c61bbc978c471.ctex"]
 
 [params]
 

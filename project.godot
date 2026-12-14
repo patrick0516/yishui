@@ -10,19 +10,30 @@ config_version=5
 
 [application]
 
-config/name="新遊戲專案"
-config/features=PackedStringArray("4.7", "Forward Plus")
+config/name="燈下歸"
+run/main_scene="res://scenes/town/town.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[autoload]
+
+Game="*res://src/core/game.gd"
 
 [display]
 
-window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="viewport"
+window/stretch/scale_mode="integer"
 
-[physics]
+[gui]
 
-3d/physics_engine="Jolt Physics"
+theme/custom="res://assets/ui/theme.tres"
 
 [rendering]
 
-rendering_device/driver.windows="d3d12"
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

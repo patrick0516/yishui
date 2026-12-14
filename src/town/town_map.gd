@@ -1,0 +1,88 @@
+extends RefCounted
+## 城鎮探索用的邏輯地圖：哪些格子能走、哪格站著哪個 NPC。
+## 只管規則，畫面由城鎮場景畫（之後換成 TileMapLayer，見 ADR 0002）。
+
+var size: Vector2i
+var _blocked: Dictionary = {}  # Vector2i -> true
+var _npcs: Dictionary = {}  # Vector2i -> NPC id
+var _crawl: Dictionary = {}  # Vector2i -> true：籬笆縫、狗洞，只有小動物鑽得過
+
+
+func _init(map_size: Vector2i) -> void:
+	size = map_size
+
+
+func in_bounds(cell: Vector2i) -> bool:
+	return cell.x >= 0 and cell.y >= 0 and cell.x < size.x and cell.y < size.y
+
+
+func block_rect(rect: Rect2i) -> void:
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			_blocked[Vector2i(x, y)] = true
+
+
+func unblock_rect(rect: Rect2i) -> void:
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			_blocked.erase(Vector2i(x, y))
+
+
+func is_blocked(cell: Vector2i) -> bool:
+	return _blocked.has(cell)
+
+
+## 把一格設成「只有小動物能鑽過」：人走不過去，附身的貓可以。
+func set_crawl(cell: Vector2i) -> void:
+	_blocked.erase(cell)
+	_crawl[cell] = true
+
+
+func is_crawl(cell: Vector2i) -> bool:
+	return _crawl.has(cell)
+
+
+func place_npc(npc_id: String, cell: Vector2i) -> void:
+	_npcs[cell] = npc_id
+
+
+func npc_at(cell: Vector2i) -> String:
+	return _npcs.get(cell, "")
+
+
+func npc_cells() -> Dictionary:
+	return _npcs
+
+
+func remove_npc(cell: Vector2i) -> void:
+	_npcs.erase(cell)
+
+
+## 能走進去：在地圖內、不是障礙、沒有 NPC 站著。small 為 true 時（附身的動物）也能鑽過籬笆縫。
+func can_enter(cell: Vector2i, small: bool = false) -> bool:
+	if not in_bounds(cell) or _blocked.has(cell) or _npcs.has(cell):
+		return false
+	return small or not _crawl.has(cell)
+
+
+## 從 origin 用人的腳程（不能鑽籬笆縫）走得到的所有格子。
+func walkable_from(origin: Vector2i) -> Dictionary:
+	var seen: Dictionary = {origin: true}
+	var frontier: Array[Vector2i] = [origin]
+	while not frontier.is_empty():
+		var current: Vector2i = frontier.pop_front()
+		for dir in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next: Vector2i = current + dir
+			if not seen.has(next) and can_enter(next):
+				seen[next] = true
+				frontier.append(next)
+	return seen
+
+
+## 人能不能走到某格的旁邊（例如走去和貓說話）。
+func can_reach_beside(origin: Vector2i, cell: Vector2i) -> bool:
+	var walkable := walkable_from(origin)
+	for dir in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if walkable.has(cell + dir):
+			return true
+	return false

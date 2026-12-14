@@ -1,0 +1,11 @@
+{
+	"id": "old_fisher_ending_fight",
+	"trigger": { "type": "talk", "npc": "old_fisher" },
+	"priority": 30,
+	"conditions": [ { "flag": "branch", "equals": "fight" } ],
+	"steps": [
+		{ "say": "old_fisher", "text": "你打了錦衣衛……他跑回去，不出三天，緝拿的文書就會貼滿沿海。" },
+		{ "say": "lookout", "text": "我跟你走！我認得一條走私船的路子，能出海。" },
+		{ "say": "narrator", "text": "【動手】你帶著小六搭上走私船，往舟山群島去。第一個可玩版本結束，謝謝遊玩。" }
+	]
+}

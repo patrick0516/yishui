@@ -1,0 +1,14 @@
+{
+	"title": "漁港　倭寇登岸",
+	"id": "harbor_raid",
+	"size": [12, 8],
+	"blocked": [[5, 2], [5, 3], [6, 5]],
+	"units": [
+		{ "id": "hero", "team": "player", "cell": [1, 3], "shenfa": 12, "move": 4, "hp": 30, "attack": 9, "defense": 3 },
+		{ "id": "old_fisher", "team": "player", "cell": [1, 5], "shenfa": 8, "move": 3, "hp": 22, "attack": 6, "defense": 2 },
+		{ "id": "wokou_a", "team": "enemy", "cell": [10, 2], "shenfa": 10, "move": 4, "hp": 18, "attack": 7, "defense": 2 },
+		{ "id": "wokou_b", "team": "enemy", "cell": [10, 5], "shenfa": 7, "move": 3, "hp": 20, "attack": 6, "defense": 3 }
+	],
+	"on_victory": { "harbor_raid_won": true },
+	"on_defeat": { "raid_started": false }
+}
