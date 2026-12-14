@@ -1,12 +1,15 @@
 extends Node2D
-## 漁港城鎮（佔位畫面）：色塊地圖、可走動的主角、可對話的 NPC、奪舍貓。
-## 方向鍵移動，確認鍵（Enter／空白）和面前的 NPC 說話。
+## 漁港城鎮：可走動的主角、可對話的 NPC、奪舍貓。
+## 方向鍵移動（按住會一直走），確認鍵（Enter／空白）和面前的 NPC 說話。
 ## 和花貓說過話後，面對牠按 Q 奪舍、改操控貓；附身中再按 Q 解除（規則見 ADR 0006）。
-## 之後會換成 TileMapLayer 地圖和正式美術。
+## 畫面目前是程式畫的佔位美術（ADR 0008）；邏輯仍以格子為準，畫面只是把格子補成平滑移動。
 
 const TownMap := preload("res://src/town/town_map.gd")
 const Possession := preload("res://src/town/possession.gd")
 const Library := preload("res://src/events/event_library.gd")
+const Pal := preload("res://src/art/palette.gd")
+const Sprites := preload("res://src/art/sprite_painter.gd")
+const TownPainter := preload("res://src/art/town_painter.gd")
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const AREA_ID := "harbor"
 const CELL_SIZE := 16
@@ -15,13 +18,26 @@ const SEA_TOP := 16  # 這一列以下是海
 const START_CELL := Vector2i(6, 6)
 const CAT_ID := "cat"
 const CAT_START := Vector2i(30, 10)
-const NPC_COLORS := {
-	"old_fisher": Color("c9a66b"),
-	"cat": Color("d98c3f"),
-	"lookout": Color("7fb069"),
-	"stranger": Color("8a5fa8"),
-	"xiaoqi": Color("b03a3a"),
-}
+const MOVE_TIME := 0.14  # 走一格要幾秒
+const HOUSES := [Rect2i(3, 2, 7, 4), Rect2i(14, 2, 6, 4)]  # 漁家（主角醒來的屋子）、鄰居
+const SHED := Rect2i(26, 3, 8, 5)  # 網寮
+const YARD := Rect2i(34, 1, 6, 9)  # 網寮後面用籬笆圍起來的院子（含籬笆）
+const CRAWL := Vector2i(34, 8)  # 籬笆上只有貓鑽得過的縫
+const DOCK := Rect2i(22, SEA_TOP, 4, 4)  # 碼頭伸進海裡，可以走
+const TREES := [Vector2i(1, 9), Vector2i(12, 7), Vector2i(1, 13), Vector2i(31, 13), Vector2i(38, 12), Vector2i(20, 6)]
+## 擋路的小擺設：酒桶、木箱、曬魚架（兩格寬）、水井。
+const PROPS := [
+	{"kind": "barrel", "cell": Vector2i(25, 6)},
+	{"kind": "barrel", "cell": Vector2i(25, 7)},
+	{"kind": "crate", "cell": Vector2i(26, 8)},
+	{"kind": "rack", "cell": Vector2i(8, 12), "width": 2},
+	{"kind": "rack", "cell": Vector2i(13, 13), "width": 2},
+	{"kind": "well", "cell": Vector2i(11, 4)},
+	{"kind": "crate", "cell": Vector2i(21, 15)},
+	{"kind": "barrel", "cell": Vector2i(27, 15)},
+]
+## 掛燈籠的位置（畫素座標），在屋簷兩角和碼頭口。
+const LANTERNS := [Vector2(52, 52), Vector2(156, 52), Vector2(228, 52), Vector2(316, 52), Vector2(350, 238), Vector2(417, 238)]
 ## 只在某些旗標成立時才出現的 NPC。打退倭寇後錦衣衛小旗來查人，事情了結就離開。
 const CONDITIONAL_NPCS := {
 	"xiaoqi": {
@@ -49,23 +65,25 @@ var _possession: Possession = Possession.new()
 var _player_cell := START_CELL
 var _cat_cell := CAT_START
 var _facing := Vector2i.DOWN
+var _npc_facing: Dictionary = {}  # NPC id -> 面向
+var _background: Texture2D
+var _time := 0.0
+
+## 畫面上的位置（畫素）。邏輯格子一變，這裡在 MOVE_TIME 內追上去。
+var _player_pos := Vector2.ZERO
+var _cat_pos := Vector2.ZERO
+var _move_from := Vector2.ZERO
+var _move_to := Vector2.ZERO
+var _move_t := 1.0
+var _step_count := 0
+var _queued := Vector2i.ZERO
 
 @onready var _dialogue = $DialogueBox
-@onready var _hint: Label = $Hint
+@onready var _hud = $Hud
 
 
 func _ready() -> void:
-	_map = TownMap.new(MAP_SIZE)
-	_map.block_rect(Rect2i(0, SEA_TOP, MAP_SIZE.x, MAP_SIZE.y - SEA_TOP))  # 海
-	_map.unblock_rect(Rect2i(22, SEA_TOP, 4, 4))  # 碼頭伸進海裡，可以走
-	_map.block_rect(Rect2i(3, 2, 7, 4))  # 漁家（主角醒來的屋子）
-	_map.block_rect(Rect2i(14, 2, 6, 4))  # 鄰居
-	_map.block_rect(Rect2i(26, 3, 8, 5))  # 網寮
-	# 網寮後面用籬笆圍起來的院子，只有一道貓鑽得過的縫
-	_map.block_rect(Rect2i(34, 1, 6, 1))
-	_map.block_rect(Rect2i(34, 9, 6, 1))
-	_map.block_rect(Rect2i(34, 2, 1, 7))
-	_map.set_crawl(Vector2i(34, 8))
+	_map = build_map()
 	_map.place_npc("old_fisher", Vector2i(21, 12))
 	_map.place_npc("lookout", Vector2i(24, 19))
 	_map.place_npc("stranger", Vector2i(37, 5))
@@ -75,21 +93,80 @@ func _ready() -> void:
 		_cat_cell = Game.town_cat_cell
 	_map.place_npc(CAT_ID, _cat_cell)
 	_sync_conditional_npcs()
+	_npc_facing = {"lookout": Vector2i.UP, "stranger": Vector2i.LEFT, CAT_ID: Vector2i.LEFT}
+	_player_pos = _cell_pos(_player_cell)
+	_cat_pos = _cell_pos(_cat_cell)
+	_background = TownPainter.new().paint(_layout())
 	_dialogue.finished.connect(_on_dialogue_finished)
+	Game.set_mood("day")
 	_try_event("enter_area", AREA_ID)
 	_refresh()
 
 
+## 地形：海、房子、網寮、籬笆、樹和擺設都擋路；碼頭可以走；籬笆縫只有貓過得去。
+## 寫成靜態函式，測試可以直接檢查每個 NPC 都走得到。
+static func build_map() -> TownMap:
+	var map := TownMap.new(MAP_SIZE)
+	map.block_rect(Rect2i(0, SEA_TOP, MAP_SIZE.x, MAP_SIZE.y - SEA_TOP))  # 海
+	map.unblock_rect(DOCK)
+	for house: Rect2i in HOUSES:
+		map.block_rect(house)
+	map.block_rect(SHED)
+	map.block_rect(Rect2i(YARD.position, Vector2i(YARD.size.x, 1)))  # 上排籬笆
+	map.block_rect(Rect2i(YARD.position.x, YARD.end.y - 1, YARD.size.x, 1))  # 下排籬笆
+	map.block_rect(Rect2i(YARD.position.x, YARD.position.y + 1, 1, YARD.size.y - 2))  # 左排籬笆
+	map.set_crawl(CRAWL)
+	for tree: Vector2i in TREES:
+		map.block_rect(Rect2i(tree, Vector2i.ONE))
+	for prop: Dictionary in PROPS:
+		map.block_rect(Rect2i(prop["cell"], Vector2i(prop.get("width", 1), 1)))
+	return map
+
+
+func _layout() -> Dictionary:
+	var fence: Array = []
+	for cell in _cells_in(YARD):
+		var on_edge := cell.y == YARD.position.y or cell.y == YARD.end.y - 1 or cell.x == YARD.position.x
+		if on_edge and cell != CRAWL:
+			fence.append(cell)
+	var path: Array = []
+	for y in range(6, 11):
+		path.append(Vector2i(6, y))
+	for y in range(6, 10):
+		path.append(Vector2i(17, y))
+	for x in range(6, 24):
+		path.append(Vector2i(x, 10))
+	for y in range(10, SEA_TOP):
+		path.append(Vector2i(23, y))
+		path.append(Vector2i(24, y))
+	return {
+		"size": MAP_SIZE, "houses": HOUSES, "shed": SHED, "yard": YARD, "fence": fence,
+		"crawl": CRAWL, "trees": TREES, "dock": DOCK, "path": path, "props": PROPS, "sea_top": SEA_TOP,
+	}
+
+
+func _cells_in(rect: Rect2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			cells.append(Vector2i(x, y))
+	return cells
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if _dialogue.is_playing():
+	if _dialogue.is_playing() or Game.is_changing_scene:
 		return
 	for action: String in MOVES:
-		if event.is_action_pressed(action, true):
-			_move(MOVES[action])
+		if event.is_action_pressed(action) and not event.is_echo():
+			if _is_moving():
+				_queued = MOVES[action]
+			else:
+				_move(MOVES[action])
 			return
 	if event.is_action_pressed("ui_accept"):
 		var npc := _map.npc_at(_controlled_cell() + _facing)
 		if not npc.is_empty():
+			_npc_facing[npc] = -_facing  # 被搭話的人轉過來面對你
 			_try_event("talk", npc)
 	elif event.is_action_pressed("possess"):
 		if _possession.active:
@@ -98,16 +175,52 @@ func _unhandled_input(event: InputEvent) -> void:
 			_possess()
 
 
+func _process(delta: float) -> void:
+	_time += delta
+	if _is_moving():
+		_move_t = minf(1.0, _move_t + delta / MOVE_TIME)
+		var pos := _move_from.lerp(_move_to, _move_t)
+		if _possession.active:
+			_cat_pos = pos
+		else:
+			_player_pos = pos
+		if not _is_moving():
+			_continue_walking()
+	queue_redraw()
+
+
+func _is_moving() -> bool:
+	return _move_t < 1.0
+
+
+## 走完一格：有排隊的方向就走那邊，否則按住方向鍵就繼續走。
+func _continue_walking() -> void:
+	if _dialogue.is_playing() or Game.is_changing_scene:
+		_queued = Vector2i.ZERO
+		return
+	var next := _queued
+	_queued = Vector2i.ZERO
+	if next == Vector2i.ZERO:
+		for action: String in MOVES:
+			if Input.is_action_pressed(action):
+				next = MOVES[action]
+				break
+	if next != Vector2i.ZERO:
+		_move(next)
+
+
 func _controlled_cell() -> Vector2i:
 	return _cat_cell if _possession.active else _player_cell
 
 
 func _move(direction: Vector2i) -> void:
 	_facing = direction
+	var from_cell := _controlled_cell()
 	if _possession.active:
 		var target := _cat_cell + direction
 		if target != _player_cell and _map.can_enter(target, true):
 			_cat_cell = target
+			_start_tween(from_cell, target)
 			if _possession.take_step(Game.state):
 				_put_cat_back()
 				_dialogue.play(OVERRUN_EVENT)
@@ -115,12 +228,21 @@ func _move(direction: Vector2i) -> void:
 		var target := _player_cell + direction
 		if _map.can_enter(target):
 			_player_cell = target
+			_start_tween(from_cell, target)
 	_refresh()
+
+
+func _start_tween(from_cell: Vector2i, to_cell: Vector2i) -> void:
+	_move_from = _cell_pos(from_cell)
+	_move_to = _cell_pos(to_cell)
+	_move_t = 0.0
+	_step_count += 1
 
 
 func _possess() -> void:
 	_map.remove_npc(_cat_cell)
 	_possession.start(Game.state)
+	Game.set_mood("possess")
 	_refresh()
 
 
@@ -132,16 +254,21 @@ func _release() -> void:
 
 ## 附身結束，貓留在原地；如果牠停在主角走不到的地方，就讓牠自己跑回老位置，之後還能再附身。
 func _put_cat_back() -> void:
+	_npc_facing[CAT_ID] = _facing
 	_facing = Vector2i.DOWN
+	_move_t = 1.0
 	if _cat_cell == _player_cell or _map.is_crawl(_cat_cell) or not _map.can_reach_beside(_player_cell, _cat_cell):
 		_cat_cell = CAT_START
+	_cat_pos = _cell_pos(_cat_cell)
 	_map.place_npc(CAT_ID, _cat_cell)
+	Game.set_mood("day")
 
 
 func _try_event(trigger_type: String, key: String) -> void:
 	var event := Library.find_event(Game.events, trigger_type, key, Game.state)
 	if not event.is_empty():
 		_dialogue.play(event)
+		_hud.set_keys_visible(false)
 
 
 func _sync_conditional_npcs() -> void:
@@ -156,70 +283,154 @@ func _sync_conditional_npcs() -> void:
 
 func _on_dialogue_finished(battle_id: String) -> void:
 	_sync_conditional_npcs()
+	_hud.set_keys_visible(true)
 	_refresh()
 	if battle_id.is_empty():
 		return
 	Game.town_player_cell = _player_cell
 	Game.town_cat_cell = _cat_cell
 	Game.pending_battle = battle_id
-	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
+	Game.go_to(BATTLE_SCENE)
 
 
 func _refresh() -> void:
-	var hp := "氣血 %d/%d" % [Game.state.hero_hp, Game.state.hero_max_hp]
-	var ally: Variant = Game.state.get_flag("party_ally", "")
-	if ally is String and not ally.is_empty():
-		hp += "   同伴：%s" % Game.speaker_name(ally)
+	var ally := ""
+	var ally_id: Variant = Game.state.get_flag("party_ally", "")
+	if ally_id is String and not ally_id.is_empty():
+		ally = Game.speaker_name(ally_id)
+	var hint := "方向鍵 走動　Enter 交談"
+	var steps := -1
 	if _possession.active:
-		_hint.text = "%s   貓還能走 %d 步   Q 回本體" % [hp, _possession.steps_left]
-	else:
-		_hint.text = "%s   方向鍵走動   Enter 交談" % hp
-		if Game.state.get_flag("possession_awakened"):
-			_hint.text += "   面對貓按 Q 附身"
-	queue_redraw()
+		hint = "方向鍵 走動　Q 回本體"
+		steps = _possession.steps_left
+	elif Game.state.get_flag("possession_awakened"):
+		hint += "　Q 附身（面對貓）"
+	_hud.show_status(Game.state.hero_hp, Game.state.hero_max_hp, ally, hint, steps)
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, Vector2(MAP_SIZE * CELL_SIZE)), Color("6b6b4f"))  # 沙地
-	for y in MAP_SIZE.y:
-		for x in MAP_SIZE.x:
-			var cell := Vector2i(x, y)
-			if _map.is_blocked(cell):
-				var color := Color("2b4a5e") if y >= SEA_TOP else Color("4a3a2e")
-				draw_rect(_cell_rect(cell), color)
-			elif _map.is_crawl(cell):
-				draw_rect(_cell_rect(cell), Color("4a3a2e"))
-				draw_rect(_cell_rect(cell).grow(-5), Color("6b6b4f"))  # 籬笆上的縫
-			elif y >= SEA_TOP:
-				draw_rect(_cell_rect(cell), Color("8a6d48"))  # 碼頭木板
+	draw_texture(_background, Vector2.ZERO)
+	_draw_sea()
+	# 人和貓照腳的位置由上往下畫，下面的人會擋住上面的人
+	var actors: Array = []
 	var npcs: Dictionary = _map.npc_cells()
 	for cell: Vector2i in npcs:
-		_draw_body(cell, NPC_COLORS.get(npcs[cell], Color.WHITE), 2)
-		_draw_initial(cell, Game.speaker_name(npcs[cell]))
+		var npc_id: String = npcs[cell]
+		var pos := _cat_pos if npc_id == CAT_ID else _cell_pos(cell)
+		actors.append({"id": npc_id, "pos": pos, "facing": _npc_facing.get(npc_id, Vector2i.DOWN), "frame": 0})
+	var walking_frame := 0
+	if _is_moving():
+		walking_frame = 1 + _step_count % 2
 	if _possession.active:
-		_draw_body(_player_cell, Color("e0e0e0").darkened(0.5), 2)  # 失去意識的本體
-		_draw_body(_cat_cell, NPC_COLORS[CAT_ID].lightened(0.3), 4)
-		_draw_eye(_cat_cell)
+		actors.append({"id": "hero", "pos": _player_pos, "facing": Vector2i.DOWN, "frame": 0, "dim": true})
+		actors.append({"id": CAT_ID, "pos": _cat_pos, "facing": _facing, "frame": walking_frame, "spirit": true})
 	else:
-		_draw_body(_player_cell, Color("e0e0e0"), 2)
-		_draw_eye(_player_cell)
+		actors.append({"id": "hero", "pos": _player_pos, "facing": _facing, "frame": walking_frame})
+	actors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
+	for actor: Dictionary in actors:
+		_draw_shadow(actor["pos"])
+	for actor: Dictionary in actors:
+		_draw_actor(actor)
+	_draw_lanterns()
+	_draw_name_tag()
 
 
-func _draw_body(cell: Vector2i, color: Color, inset: int) -> void:
-	draw_rect(_cell_rect(cell).grow(-inset), color)
+func _draw_sea() -> void:
+	var top := float(SEA_TOP * CELL_SIZE)
+	var areas := [
+		Rect2(0, top, DOCK.position.x * CELL_SIZE, 104),
+		Rect2(DOCK.end.x * CELL_SIZE, top, (MAP_SIZE.x - DOCK.end.x) * CELL_SIZE, 104),
+		Rect2(DOCK.position.x * CELL_SIZE, DOCK.end.y * CELL_SIZE, DOCK.size.x * CELL_SIZE, 40),
+	]
+	for area: Rect2 in areas:
+		draw_rect(area, Pal.SEA)
+	# 一道道往岸邊推的浪紋
+	for row in 6:
+		var y := top + 8 + row * 15
+		var speed := 6.0 + row * 2.0
+		for i in 9:
+			var x := fposmod(i * 83.0 + row * 37.0 + _time * speed, 700.0) - 40.0
+			var wave := Rect2(x, y + sin(_time * 1.3 + i) * 1.5, 14 + (i % 3) * 6, 1)
+			if not _in_dock(wave.position):
+				draw_rect(wave, Pal.SEA_LIGHT)
+	# 碼頭邊的木樁
+	for post_x in [DOCK.position.x * CELL_SIZE + 2, DOCK.end.x * CELL_SIZE - 5]:
+		draw_rect(Rect2(post_x, DOCK.end.y * CELL_SIZE, 3, 10), Pal.WOOD_DARK)
+	# 岸邊的白浪，隨潮水進退
+	var tide := sin(_time * 0.9) * 2.0
+	for x in range(0, MAP_SIZE.x * CELL_SIZE, 2):
+		if x >= DOCK.position.x * CELL_SIZE and x < DOCK.end.x * CELL_SIZE:
+			continue
+		var y := top + 1.0 + tide + sin(x * 0.11 + _time * 2.0) * 1.0
+		draw_rect(Rect2(x, y, 2, 2), Pal.FOAM)
+	# 停在碼頭邊的小舢板，跟著浪上下
+	var boat := Vector2(17 * CELL_SIZE, 18 * CELL_SIZE + sin(_time * 1.6) * 1.5)
+	draw_colored_polygon(PackedVector2Array([boat, boat + Vector2(44, 0), boat + Vector2(38, 8), boat + Vector2(6, 8)]), Pal.WOOD)
+	draw_rect(Rect2(boat + Vector2(4, 0), Vector2(36, 2)), Pal.WOOD_DARK)
+	draw_rect(Rect2(boat + Vector2(14, -10), Vector2(16, 10)), Pal.STONE)
+	draw_rect(Rect2(boat + Vector2(14, -11), Vector2(16, 2)), Pal.ROOF)
 
 
-## 在色塊上寫名字的第一個字，讓人分得出誰是誰（之後換成正式美術就拿掉）。
-func _draw_initial(cell: Vector2i, npc_name: String) -> void:
-	var rect := _cell_rect(cell).grow(-2)
-	draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, rect.size.y - 1), npc_name.left(1),
-			HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 10, Color("202020"))
+func _in_dock(point: Vector2) -> bool:
+	return Rect2(Vector2(DOCK.position * CELL_SIZE), Vector2(DOCK.size * CELL_SIZE)).has_point(point)
 
 
-func _draw_eye(cell: Vector2i) -> void:
-	var eye := Vector2(cell * CELL_SIZE) + Vector2(CELL_SIZE, CELL_SIZE) / 2 + Vector2(_facing) * 4
-	draw_circle(eye, 2, Color("202020"))
+func _draw_shadow(pos: Vector2) -> void:
+	var foot := pos + Vector2(CELL_SIZE / 2.0, CELL_SIZE - 2)
+	draw_set_transform(foot, 0.0, Vector2(1.0, 0.4))
+	draw_circle(Vector2.ZERO, 6.0, Color(0.1, 0.08, 0.06, 0.28))
+	draw_set_transform(Vector2.ZERO)
 
 
-func _cell_rect(cell: Vector2i) -> Rect2:
-	return Rect2(Vector2(cell * CELL_SIZE), Vector2(CELL_SIZE, CELL_SIZE))
+func _draw_actor(actor: Dictionary) -> void:
+	var pos: Vector2 = actor["pos"]
+	var bob := 0.0
+	if actor["frame"] == 0 and actor["id"] != CAT_ID:
+		bob = roundf(sin(_time * 2.0 + pos.x * 0.1) * 0.5)  # 站著也微微起伏，看起來是活的
+	var modulate := Color(0.55, 0.55, 0.62) if actor.get("dim", false) else Color.WHITE
+	if actor["id"] == CAT_ID:
+		if actor.get("spirit", false):
+			var pulse := 0.25 + 0.15 * sin(_time * 5.0)
+			draw_circle(pos + Vector2(8, 10), 9.0, Color(0.7, 0.6, 1.0, pulse))
+		draw_texture(Sprites.cat(actor["facing"], actor["frame"]), pos.round(), modulate)
+	else:
+		draw_texture(Sprites.person(actor["id"], actor["facing"], actor["frame"]), (pos + Vector2(0, -8 + bob)).round(), modulate)
+
+
+func _draw_lanterns() -> void:
+	for i in LANTERNS.size():
+		var p: Vector2 = LANTERNS[i]
+		var flicker := 0.85 + 0.15 * sin(_time * 7.0 + i * 1.7)
+		draw_circle(p + Vector2(0, 4), 14.0, Color(1.0, 0.6, 0.3, 0.08 * flicker))
+		draw_circle(p + Vector2(0, 4), 8.0, Color(1.0, 0.65, 0.35, 0.12 * flicker))
+		if p.y > SEA_TOP * CELL_SIZE - 32:  # 碼頭口的燈籠掛在竹竿上
+			draw_rect(Rect2(p + Vector2(-1, -6), Vector2(2, 24)), Pal.WOOD_DARK)
+			draw_rect(Rect2(p + Vector2(-1, -6), Vector2(5, 2)), Pal.WOOD_DARK)
+		else:
+			draw_line(p + Vector2(0, -4), p, Pal.INK, 1.0)
+		draw_rect(Rect2(p + Vector2(-3, 0), Vector2(6, 8)), Pal.CINNABAR)
+		draw_rect(Rect2(p + Vector2(-2, 1), Vector2(4, 6)), Color8(220, 96, 60))
+		draw_rect(Rect2(p + Vector2(-3, 0), Vector2(6, 1)), Pal.INK)
+		draw_rect(Rect2(p + Vector2(-3, 7), Vector2(6, 1)), Pal.INK)
+
+
+## 面對 NPC 時，在他頭上顯示名字，玩家知道按 Enter 會和誰說話。
+func _draw_name_tag() -> void:
+	if _dialogue.is_playing() or _is_moving():
+		return
+	var npc_id := _map.npc_at(_controlled_cell() + _facing)
+	if npc_id.is_empty():
+		return
+	var font := Game.ui_font()
+	var label := Game.speaker_name(npc_id)
+	var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	var head := _cell_pos(_controlled_cell() + _facing) + Vector2(CELL_SIZE / 2.0, -12)
+	var box := Rect2(head - Vector2(width / 2.0 + 4, 14), Vector2(width + 8, 14)).abs()
+	box.position = box.position.round()
+	draw_rect(box, Color(Pal.INK, 0.85))
+	draw_rect(box, Pal.GOLD, false, 1.0)
+	draw_string(font, box.position + Vector2(4, 11), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Pal.PAPER)
+
+
+func _cell_pos(cell: Vector2i) -> Vector2:
+	return Vector2(cell * CELL_SIZE)

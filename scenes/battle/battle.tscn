@@ -1,19 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/battle/battle.gd" id="1_battle"]
+[ext_resource type="Script" path="res://scenes/battle/battle_hud.gd" id="2_hud"]
 
 [node name="Battle" type="Node2D"]
 script = ExtResource("1_battle")
 
-[node name="TurnLabel" type="Label" parent="."]
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 624.0
-offset_bottom = 40.0
-text = "Turn"
-
-[node name="LogLabel" type="Label" parent="."]
-offset_left = 16.0
-offset_top = 260.0
-offset_right = 624.0
-offset_bottom = 348.0
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("2_hud")

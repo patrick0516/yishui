@@ -67,3 +67,13 @@ func test_real_battle_files_are_valid() -> String:
 		if not setup["errors"].is_empty():
 			return "%s：%s" % [file_name, setup["errors"]]
 	return ""
+
+
+func test_title_is_optional() -> String:
+	var data := _sample()
+	if Setup.build(data, State.new())["title"] != "":
+		return "沒寫 title 時應該是空字串"
+	data["title"] = "漁港　倭寇登岸"
+	if Setup.build(data, State.new())["title"] != "漁港　倭寇登岸":
+		return "title 沒讀進來"
+	return ""

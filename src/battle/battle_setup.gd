@@ -18,7 +18,7 @@ static func load_battle(battle_id: String, state: State) -> Dictionary:
 	return build(data, state)
 
 
-## 回傳 {"grid", "units", "on_victory", "on_defeat", "errors"}；有錯時只保證 errors 存在。
+## 回傳 {"grid", "units", "title", "on_victory", "on_defeat", "errors"}；有錯時只保證 errors 存在。
 static func build(data: Variant, state: State) -> Dictionary:
 	var errors := validate(data)
 	if not errors.is_empty():
@@ -39,6 +39,7 @@ static func build(data: Variant, state: State) -> Dictionary:
 	return {
 		"grid": grid,
 		"units": units,
+		"title": str(data.get("title", "")),
 		"on_victory": data.get("on_victory", {}),
 		"on_defeat": data.get("on_defeat", {}),
 		"errors": [],

@@ -18,9 +18,14 @@ yishui/
 ├── src/events/           # 劇情事件：讀取、格式檢查、逐步執行（ADR 0004）
 ├── src/town/             # 城鎮探索邏輯地圖、奪舍規則
 ├── src/battle/           # 戰鬥純邏輯：邏輯格、角色數值、行動順序、命中與傷害、敵方 AI
-├── scenes/town/          # 漁港城鎮（色塊佔位）：走動、和 NPC 對話、奪舍貓
-├── scenes/ui/            # 對話框
-├── scenes/battle/        # 戰鬥場景（色塊佔位）：移動、攻擊、敵方自動行動、勝負
+├── src/art/              # 色盤與程式畫的佔位美術：角色、頭像、漁港背景、戰鬥棋盤（ADR 0008）
+├── scenes/town/          # 漁港城鎮：走動動畫、和 NPC 對話、奪舍貓、海浪與燈籠
+├── scenes/ui/            # 對話框（打字機效果、頭像、名牌）與狀態列
+├── scenes/battle/        # 戰鬥場景與介面：移動、出招動畫、傷害數字、敵方自動行動、勝負
+├── assets/fonts/         # 像素中文字型 Fusion Pixel（SIL OFL 1.1，授權檔在同目錄）
+├── assets/ui/            # 介面框九宮格圖與主題 theme.tres
+├── assets/shaders/       # 畫面氣氛（暗角與色調）
+├── tools/art/            # 產生介面框圖的腳本
 ├── data/events/          # 劇情事件 JSON，一個事件一個檔
 ├── data/battles/         # 戰鬥設定 JSON：地圖大小、障礙、雙方角色、勝敗後的旗標（ADR 0007）
 ├── data/speakers.json    # 說話者 id 對應顯示名稱
@@ -49,7 +54,7 @@ yishui/
 
 漁港東邊的花貓說過一次話後，面對牠按 Q 可以奪舍、改操控貓，鑽過網寮後面的籬笆縫去偷聽院子裡的人；再按 Q 回到本體。附身最多走 20 步，走滿會被彈回並扣主角氣血，規則見 [ADR 0006](docs/adr/0006-minimal-possession.md)。命中與傷害規則見 [ADR 0005](docs/adr/0005-hit-and-damage.md)。
 
-劇情文字是佔位內容，之後依企劃改寫。中文字目前靠作業系統的字型顯示，正式字型還沒選。
+劇情文字是佔位內容，之後依企劃改寫。角色、地圖、頭像是程式畫的佔位美術，介面、字型、色調與動畫則是照成品的方向做的；分工與之後怎麼換掉見 [ADR 0008](docs/adr/0008-placeholder-art-pipeline.md)。素材來源與授權列在 [assets/CREDITS.md](assets/CREDITS.md)。
 
 ## 測試
 
