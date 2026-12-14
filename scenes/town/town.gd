@@ -20,6 +20,17 @@ const NPC_COLORS := {
 	"cat": Color("d98c3f"),
 	"lookout": Color("7fb069"),
 	"stranger": Color("8a5fa8"),
+	"xiaoqi": Color("b03a3a"),
+}
+## 只在某些旗標成立時才出現的 NPC。打退倭寇後錦衣衛小旗來查人，事情了結就離開。
+const CONDITIONAL_NPCS := {
+	"xiaoqi": {
+		"cell": Vector2i(22, 14),
+		"conditions": [
+			{"flag": "harbor_raid_won", "equals": true},
+			{"flag": "xiaoqi_resolved", "equals": false},
+		],
+	},
 }
 const MOVES := {
 	"ui_left": Vector2i.LEFT,
@@ -63,6 +74,7 @@ func _ready() -> void:
 	if Game.town_cat_cell != Vector2i(-1, -1):
 		_cat_cell = Game.town_cat_cell
 	_map.place_npc(CAT_ID, _cat_cell)
+	_sync_conditional_npcs()
 	_dialogue.finished.connect(_on_dialogue_finished)
 	_try_event("enter_area", AREA_ID)
 	_refresh()
@@ -132,7 +144,18 @@ func _try_event(trigger_type: String, key: String) -> void:
 		_dialogue.play(event)
 
 
+func _sync_conditional_npcs() -> void:
+	for npc_id: String in CONDITIONAL_NPCS:
+		var spec: Dictionary = CONDITIONAL_NPCS[npc_id]
+		var shown := Library.conditions_hold(spec["conditions"], Game.state)
+		if shown and _map.npc_at(spec["cell"]).is_empty():
+			_map.place_npc(npc_id, spec["cell"])
+		elif not shown and _map.npc_at(spec["cell"]) == npc_id:
+			_map.remove_npc(spec["cell"])
+
+
 func _on_dialogue_finished(battle_id: String) -> void:
+	_sync_conditional_npcs()
 	_refresh()
 	if battle_id.is_empty():
 		return
@@ -143,13 +166,16 @@ func _on_dialogue_finished(battle_id: String) -> void:
 
 
 func _refresh() -> void:
-	var hp := "HP %d/%d" % [Game.state.hero_hp, Game.state.hero_max_hp]
+	var hp := "氣血 %d/%d" % [Game.state.hero_hp, Game.state.hero_max_hp]
+	var ally: Variant = Game.state.get_flag("party_ally", "")
+	if ally is String and not ally.is_empty():
+		hp += "   同伴：%s" % Game.speaker_name(ally)
 	if _possession.active:
-		_hint.text = "%s   Cat: %d steps left   Q: return" % [hp, _possession.steps_left]
+		_hint.text = "%s   貓還能走 %d 步   Q 回本體" % [hp, _possession.steps_left]
 	else:
-		_hint.text = "%s   Arrows: move   Enter: talk" % hp
+		_hint.text = "%s   方向鍵走動   Enter 交談" % hp
 		if Game.state.get_flag("possession_awakened"):
-			_hint.text += "   Q (facing cat): possess"
+			_hint.text += "   面對貓按 Q 附身"
 	queue_redraw()
 
 
@@ -169,6 +195,7 @@ func _draw() -> void:
 	var npcs: Dictionary = _map.npc_cells()
 	for cell: Vector2i in npcs:
 		_draw_body(cell, NPC_COLORS.get(npcs[cell], Color.WHITE), 2)
+		_draw_initial(cell, Game.speaker_name(npcs[cell]))
 	if _possession.active:
 		_draw_body(_player_cell, Color("e0e0e0").darkened(0.5), 2)  # 失去意識的本體
 		_draw_body(_cat_cell, NPC_COLORS[CAT_ID].lightened(0.3), 4)
@@ -180,6 +207,13 @@ func _draw() -> void:
 
 func _draw_body(cell: Vector2i, color: Color, inset: int) -> void:
 	draw_rect(_cell_rect(cell).grow(-inset), color)
+
+
+## 在色塊上寫名字的第一個字，讓人分得出誰是誰（之後換成正式美術就拿掉）。
+func _draw_initial(cell: Vector2i, npc_name: String) -> void:
+	var rect := _cell_rect(cell).grow(-2)
+	draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, rect.size.y - 1), npc_name.left(1),
+			HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 10, Color("202020"))
 
 
 func _draw_eye(cell: Vector2i) -> void:

@@ -50,10 +50,22 @@ static func _goes_before(a: Dictionary, b: Dictionary) -> bool:
 
 ## 條件全部成立才回傳 true。沒設過的旗標當作 false。
 static func conditions_met(event: Dictionary, state: State) -> bool:
-	for condition: Dictionary in event.get("conditions", []):
-		if state.get_flag(condition["flag"]) != condition["equals"]:
+	return conditions_hold(event.get("conditions", []), state)
+
+
+## 一組條件（事件的 conditions 或選項的 conditions）是否全部成立。
+static func conditions_hold(conditions: Array, state: State) -> bool:
+	for condition: Dictionary in conditions:
+		if not _same(state.get_flag(condition["flag"]), condition["equals"]):
 			return false
 	return true
+
+
+## 旗標可能是布林、文字或數字；型別不同就當作不相等（GDScript 直接比會報錯）。
+static func _same(a: Variant, b: Variant) -> bool:
+	if (a is int or a is float) and (b is int or b is float):
+		return a == b
+	return typeof(a) == typeof(b) and a == b
 
 
 ## 依觸發方式找第一個條件成立的事件（priority 大的優先）。找不到回傳空的 Dictionary。

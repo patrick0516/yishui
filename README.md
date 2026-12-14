@@ -22,6 +22,7 @@ yishui/
 ├── scenes/ui/            # 對話框
 ├── scenes/battle/        # 戰鬥場景（色塊佔位）：移動、攻擊、敵方自動行動、勝負
 ├── data/events/          # 劇情事件 JSON，一個事件一個檔
+├── data/battles/         # 戰鬥設定 JSON：地圖大小、障礙、雙方角色、勝敗後的旗標（ADR 0007）
 ├── data/speakers.json    # 說話者 id 對應顯示名稱
 ├── tests/                # 單元測試與最小測試執行器
 └── docs/
@@ -33,9 +34,18 @@ yishui/
 
 ## 執行
 
+在自己電腦上開：
+
+1. 到 Godot 官網 <https://godotengine.org/download> 下載 Godot 4.7（標準版，不要 .NET 版），解壓縮就能用，不用安裝。
+2. 下載這個專案：GitHub 頁面上按 Code → Download ZIP（要看還沒合併的版本，先切到 `skeleton/first-playable` 分支），解壓縮。
+3. 打開 Godot，按 Import，選專案資料夾裡的 `project.godot`，再按 Import & Edit。
+4. 進到編輯器後按 F5（或右上角的播放鍵）開始玩。
+
 用 Godot 4.7 開啟專案後按 F5。開場會先播主角在漁家醒來的對話（Enter 看下一句，上下鍵選選項）。之後用方向鍵走動，面對 NPC 按 Enter 說話；醒來後去碼頭找望海的小六，會觸發倭寇上岸、進入戰鬥。
 
 戰鬥中輪到我方時，方向鍵移動游標、Enter 走到藍色格；走完後方向鍵選相鄰的敵人、Enter 攻擊，Esc 不攻擊直接結束。敵方會自動行動。打贏或打輸後按 Enter 回漁港；打贏後再和小六、陳老漢說話會有後續對話。
+
+打退倭寇後，碼頭會出現一個錦衣衛小旗來查人。可以說實話、隱瞞或動手，三條路會帶來不同的同伴和結尾；之前用貓偷聽過斗笠人的話，隱瞞時會多一個選項。做法見 [ADR 0007](docs/adr/0007-battle-data-and-story-branches.md)。和陳老漢說話會看到結尾，第一個可玩版本到此結束。
 
 漁港東邊的花貓說過一次話後，面對牠按 Q 可以奪舍、改操控貓，鑽過網寮後面的籬笆縫去偷聽院子裡的人；再按 Q 回到本體。附身最多走 20 步，走滿會被彈回並扣主角氣血，規則見 [ADR 0006](docs/adr/0006-minimal-possession.md)。命中與傷害規則見 [ADR 0005](docs/adr/0005-hit-and-damage.md)。
 

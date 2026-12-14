@@ -134,3 +134,69 @@ func test_real_event_files_are_valid() -> String:
 	if loaded["events"].is_empty():
 		return "data/events 應該至少有一個事件"
 	return ""
+
+
+func _gated_choice_event() -> Dictionary:
+	return {
+		"id": "gated",
+		"trigger": {"type": "talk", "npc": "a"},
+		"steps": [
+			{"choice": [
+				{"text": "一般", "goto": "plain"},
+				{"text": "知道內情才有", "goto": "secret", "conditions": [{"flag": "knows", "equals": true}]},
+			]},
+			{"label": "secret"},
+			{"set_flag": "told", "value": true},
+			{"label": "plain"},
+		],
+	}
+
+
+func test_hidden_option_is_not_shown_or_chosen() -> String:
+	var state := State.new()
+	var runner := Runner.new()
+	runner.start(_gated_choice_event(), state)
+	if runner.visible_options().size() != 1:
+		return "條件不成立時應只看得到 1 個選項"
+	runner.choose(1)  # 看不到的選項不能選
+	if runner.is_finished():
+		return "選了看不到的選項，事件不該往下走"
+	runner.choose(0)
+	if not runner.is_finished() or state.get_flag("told"):
+		return "選一般選項應該直接結束且不設 told"
+	return ""
+
+
+func test_shown_option_can_be_chosen() -> String:
+	var state := State.new()
+	state.set_flag("knows", true)
+	var runner := Runner.new()
+	runner.start(_gated_choice_event(), state)
+	if runner.visible_options().size() != 2:
+		return "條件成立時應看得到 2 個選項"
+	runner.choose(1)
+	if not state.get_flag("told"):
+		return "選了第二個選項應該設 told"
+	return ""
+
+
+func test_choice_with_only_gated_options_is_reported() -> String:
+	var event := _gated_choice_event()
+	event["steps"][0]["choice"].pop_front()
+	if Validator.validate(event).is_empty():
+		return "選項全部帶條件應該要報錯"
+	return ""
+
+
+func test_conditions_compare_text_against_unset_flag() -> String:
+	var event := {"conditions": [{"flag": "branch", "equals": "truth"}]}
+	var state := State.new()
+	if Library.conditions_met(event, state):
+		return "沒設過的旗標不該等於文字"
+	state.set_flag("branch", "hide")
+	if Library.conditions_met(event, state):
+		return "hide 不該等於 truth"
+	state.set_flag("branch", "truth")
+	if not Library.conditions_met(event, state):
+		return "truth 應該成立"
+	return ""

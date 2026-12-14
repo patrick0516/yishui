@@ -7,6 +7,7 @@ extends RefCounted
 ## start_battle 會讓事件停下並記住要開哪場戰鬥，由場景負責切換。
 
 const State := preload("res://src/core/game_state.gd")
+const Library := preload("res://src/events/event_library.gd")
 const MAX_AUTO_STEPS := 1000  # 防止 goto 互跳造成無窮迴圈
 
 var battle_requested := ""
@@ -50,11 +51,19 @@ func advance() -> void:
 	_run_automatic_steps()
 
 
-## 選第 option_index 個選項（從 0 開始），跳到它的標籤。
+## 目前選項中玩家看得到的那些（帶 conditions 的選項，條件不成立就藏起來）。
+func visible_options() -> Array:
+	if _finished or not _steps[_index].has("choice"):
+		return []
+	return _steps[_index]["choice"].filter(
+			func(option: Dictionary) -> bool: return Library.conditions_hold(option.get("conditions", []), _state))
+
+
+## 選看得到的第 option_index 個選項（從 0 開始），跳到它的標籤。
 func choose(option_index: int) -> void:
 	if _finished or not _steps[_index].has("choice"):
 		return
-	var options: Array = _steps[_index]["choice"]
+	var options := visible_options()
 	if option_index < 0 or option_index >= options.size():
 		return
 	_index = _labels[options[option_index]["goto"]]

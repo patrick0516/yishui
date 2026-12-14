@@ -2,10 +2,12 @@
 	"id": "old_fisher_after_victory",
 	"trigger": { "type": "talk", "npc": "old_fisher" },
 	"priority": 20,
-	"conditions": [ { "flag": "harbor_raid_won", "equals": true } ],
+	"conditions": [
+		{ "flag": "harbor_raid_won", "equals": true },
+		{ "flag": "xiaoqi_resolved", "equals": false }
+	],
 	"steps": [
 		{ "say": "old_fisher", "text": "我看見了。你出手的架勢，是官家教出來的。" },
-		{ "say": "old_fisher", "text": "記住，這村裡只當你是個撈上岸的落水人。往後的路，等你想起自己是誰再說。" },
-		{ "say": "narrator", "text": "（第一個可玩版本到這裡為止）" }
+		{ "say": "old_fisher", "text": "碼頭那邊來了個穿飛魚服的錦衣衛，說要查擋倭寇的人。你自己掂量著怎麼答。" }
 	]
 }

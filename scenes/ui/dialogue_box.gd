@@ -51,7 +51,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var step := _runner.current_step()
 	if step.has("choice"):
-		var count: int = step["choice"].size()
+		var count: int = _runner.visible_options().size()
 		if event.is_action_pressed("ui_up"):
 			_choice_index = (_choice_index - 1 + count) % count
 		elif event.is_action_pressed("ui_down"):
@@ -84,8 +84,9 @@ func _refresh() -> void:
 		_speaker.text = ""
 		_text.hide()
 		var lines: Array[String] = []
-		for i in step["choice"].size():
+		var options := _runner.visible_options()
+		for i in options.size():
 			var marker := "▶ " if i == _choice_index else "　 "
-			lines.append(marker + str(step["choice"][i]["text"]))
+			lines.append(marker + str(options[i]["text"]))
 		_choices.text = "\n".join(lines)
 		_choices.show()

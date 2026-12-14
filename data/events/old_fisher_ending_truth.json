@@ -1,0 +1,11 @@
+{
+	"id": "old_fisher_ending_truth",
+	"trigger": { "type": "talk", "npc": "old_fisher" },
+	"priority": 30,
+	"conditions": [ { "flag": "branch", "equals": "truth" } ],
+	"steps": [
+		{ "say": "old_fisher", "text": "你跟那錦衣衛說了實話？……也好，躲不是辦法。" },
+		{ "say": "old_fisher", "text": "沈鐸說要帶你去寧波衛所，見一位認得指揮使的千戶。路上當心，官家的人也不全是一條心。" },
+		{ "say": "narrator", "text": "【實話】你和沈鐸動身前往寧波。第一個可玩版本結束，謝謝遊玩。" }
+	]
+}

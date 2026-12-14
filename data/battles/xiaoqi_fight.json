@@ -1,0 +1,13 @@
+{
+	"id": "xiaoqi_fight",
+	"size": [12, 8],
+	"blocked": [[4, 1], [4, 2], [7, 5], [7, 6]],
+	"units": [
+		{ "id": "hero", "team": "player", "cell": [1, 4], "shenfa": 12, "move": 4, "hp": 30, "attack": 9, "defense": 3 },
+		{ "id": "old_fisher", "team": "player", "cell": [1, 6], "shenfa": 8, "move": 3, "hp": 22, "attack": 6, "defense": 2 },
+		{ "id": "xiaoqi", "team": "enemy", "cell": [10, 3], "shenfa": 13, "move": 4, "hp": 24, "attack": 8, "defense": 4 },
+		{ "id": "xiaowei", "team": "enemy", "cell": [10, 5], "shenfa": 8, "move": 3, "hp": 16, "attack": 6, "defense": 3 }
+	],
+	"on_victory": { "xiaoqi_resolved": true, "branch": "fight", "party_ally": "lookout" },
+	"on_defeat": {}
+}

@@ -11,3 +11,4 @@
 | [0004](0004-event-data-format.md) | 劇情事件與對話的資料格式（JSON） | 已接受 |
 | [0005](0005-hit-and-damage.md) | 攻擊的命中與傷害：比例式減傷＋命中機率 | 已接受（係數暫定） |
 | [0006](0006-minimal-possession.md) | 最小版奪舍：限時步數與反噬 | 已接受（數值暫定） |
+| [0007](0007-battle-data-and-story-branches.md) | 戰鬥資料檔、劇情分支旗標與有條件的選項 | 提案中 |

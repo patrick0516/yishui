@@ -12,6 +12,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_town_map.gd",
 	"res://tests/test_combat.gd",
 	"res://tests/test_possession.gd",
+	"res://tests/test_battle_setup.gd",
 ]
 
 

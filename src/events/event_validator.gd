@@ -30,13 +30,7 @@ static func validate(event: Variant) -> PackedStringArray:
 	if event.has("priority") and not (event["priority"] is float or event["priority"] is int):
 		errors.append(prefix + "priority 必須是數字")
 
-	var conditions: Variant = event.get("conditions", [])
-	if not conditions is Array:
-		errors.append(prefix + "conditions 必須是陣列")
-	else:
-		for condition: Variant in conditions:
-			if not condition is Dictionary or not condition.get("flag") is String or not condition.has("equals"):
-				errors.append(prefix + "每個條件都要有 flag（文字）和 equals")
+	_check_conditions(event.get("conditions", []), prefix, errors)
 
 	var steps: Variant = event.get("steps")
 	if not steps is Array or (steps as Array).is_empty():
@@ -64,11 +58,18 @@ static func validate(event: Variant) -> PackedStringArray:
 				if not options is Array or (options as Array).is_empty():
 					errors.append(where + "choice 必須是非空陣列")
 				else:
+					var always_shown := false
 					for option: Variant in options:
 						if not option is Dictionary or not option.get("text") is String or not option.get("goto") is String:
 							errors.append(where + "每個選項都要有 text 和 goto")
+							continue
+						gotos.append(option["goto"])
+						if option.has("conditions"):
+							_check_conditions(option["conditions"], where + "選項「%s」" % option["text"], errors)
 						else:
-							gotos.append(option["goto"])
+							always_shown = true
+					if not always_shown:
+						errors.append(where + "至少要有一個選項不帶 conditions，免得一個都看不到")
 			"set_flag":
 				if not step["set_flag"] is String or not step.has("value"):
 					errors.append(where + "set_flag 要有旗標名稱和 value")
@@ -93,3 +94,12 @@ static func validate(event: Variant) -> PackedStringArray:
 		if not labels.has(target):
 			errors.append(prefix + "找不到標籤 %s" % target)
 	return errors
+
+
+static func _check_conditions(conditions: Variant, prefix: String, errors: PackedStringArray) -> void:
+	if not conditions is Array:
+		errors.append(prefix + "conditions 必須是陣列")
+		return
+	for condition: Variant in conditions:
+		if not condition is Dictionary or not condition.get("flag") is String or not condition.has("equals"):
+			errors.append(prefix + "每個條件都要有 flag（文字）和 equals")
