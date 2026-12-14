@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/town/town.gd" id="1_town"]
+
+[node name="Town" type="Node2D"]
+script = ExtResource("1_town")
+
+[node name="Hint" type="Label" parent="."]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 624.0
+offset_bottom = 64.0
+text = "Fishing harbor (placeholder)
+Press Enter to start a test battle"
