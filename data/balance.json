@@ -1,0 +1,203 @@
+{
+	"_說明": "戰鬥與成長的公式常數（docs/design/09 第 1、3、7.2 節，ADR 0017）。改數值改這裡，程式不寫死。",
+	"action_gate": 1000,
+	"start_ct": {
+		"speed_mult": 4,
+		"random_max": 99
+	},
+	"recovery": {
+		"fast": 250,
+		"mid": 0,
+		"slow": -200,
+		"move_only": 250,
+		"wait": 250,
+		"guard": 300,
+		"item": 250,
+		"meditate": 0
+	},
+	"slow_speed_mult": 0.7,
+	"derived": {
+		"hp": {
+			"base": 60,
+			"gengu": 6,
+			"per_level": 8
+		},
+		"mp": {
+			"base": 30,
+			"neixi": 4
+		},
+		"outer_attack": {
+			"blade": {
+				"bili": 1.2,
+				"shenfa": 0.4
+			},
+			"pole": {
+				"bili": 1.1,
+				"gengu": 0.4
+			},
+			"bow": {
+				"shenfa": 0.9,
+				"bili": 0.6
+			},
+			"unarmed": {
+				"bili": 1.0,
+				"shenfa": 0.5
+			}
+		},
+		"inner_attack": {
+			"neixi": 1.2,
+			"wuxing": 0.4
+		},
+		"outer_defense": {
+			"gengu": 1.0
+		},
+		"inner_defense": {
+			"neixi": 0.6,
+			"gengu": 0.4
+		},
+		"speed": {
+			"base": 50,
+			"shenfa": 2
+		},
+		"move": {
+			"base": 3,
+			"shenfa_per": 12,
+			"max": 7
+		},
+		"accuracy": {
+			"shenfa": 0.5,
+			"wuxing": 0.5
+		},
+		"evasion": {
+			"shenfa": 0.8
+		},
+		"crit": {
+			"base": 5,
+			"fuyuan": 0.3,
+			"wuxing": 0.1
+		},
+		"block": {
+			"base": 5,
+			"gengu": 0.3
+		},
+		"resist": {
+			"gengu": 1,
+			"neixi": 1,
+			"max": 60
+		},
+		"mp_regen": {
+			"neixi": 0.3
+		}
+	},
+	"damage": {
+		"defense_k": 60,
+		"cheng_bonus": 0.05,
+		"variance": [
+			0.95,
+			1.05
+		],
+		"crit_mult": 1.5,
+		"block_mult": 0.5,
+		"min": 1,
+		"exposed_outer_defense": 0.7
+	},
+	"hit": {
+		"k": 0.5,
+		"min": 20,
+		"max": 98,
+		"dark_ranged_penalty": 15,
+		"guard_evasion": 10,
+		"shallow_evasion": -10,
+		"guard_block": 25
+	},
+	"facing": {
+		"front": {
+			"dmg": 1.0,
+			"block": 1.0,
+			"eva": 1.0
+		},
+		"side": {
+			"dmg": 1.1,
+			"block": 0.5,
+			"eva": 1.0
+		},
+		"back": {
+			"dmg": 1.3,
+			"block": 0.0,
+			"eva": 0.5
+		}
+	},
+	"qi": {
+		"max": 100,
+		"turn": 5,
+		"hit": 10,
+		"hurt": 6,
+		"kill": 20,
+		"meditate": 15,
+		"player_only": true
+	},
+	"meditate_mp_ratio": 0.25,
+	"zoc_leave_extra_cost": 1,
+	"knockback": {
+		"collide_damage_ratio": 0.1,
+		"collide_stun_chance": 30
+	},
+	"fire_cell_actions": 2,
+	"enemy_class": {
+		"player": {
+			"hp": 1.0,
+			"dmg": 1.0,
+			"exp": 0
+		},
+		"minion": {
+			"dmg": 0.8,
+			"exp": 1
+		},
+		"normal": {
+			"dmg": 1.0,
+			"exp": 1.5
+		},
+		"elite": {
+			"dmg": 1.0,
+			"exp": 3
+		},
+		"boss": {
+			"dmg": 1.0,
+			"exp": 4
+		}
+	},
+	"difficulty": {
+		"easy": {
+			"enemy_dmg": 0.85,
+			"ai_position": 0
+		},
+		"normal": {
+			"enemy_dmg": 1.0,
+			"ai_position": 1
+		},
+		"hard": {
+			"enemy_dmg": 1.2,
+			"ai_position": 1
+		}
+	},
+	"ai": {
+		"kill_bonus": 25,
+		"kill_threshold": 0.9,
+		"risk_scale": 20,
+		"status_value": {
+			"broken_weapon": 30,
+			"exposed": 8,
+			"slow": 8,
+			"bleed": 6,
+			"burn": 6,
+			"knockback": 3,
+			"stun": 10
+		},
+		"position": {
+			"back": 6,
+			"side": 3,
+			"flank": 5,
+			"shallow": -4
+		}
+	}
+}

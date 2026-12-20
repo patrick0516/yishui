@@ -1,0 +1,42 @@
+{
+	"_說明": "特質（docs/design/09 第 1 節）。包紮三選一：calm→cold_hand、used→old_blade、silent→silent。",
+	"body_remembers": {
+		"name": "身體記得",
+		"desc": "對燭衛刀法閃避 +10、格擋率 +10%。",
+		"vs_art": "zhuwei_dao",
+		"evasion_add": 10,
+		"block_add": 10
+	},
+	"fengdeng_poison": {
+		"name": "封燈餘毒",
+		"desc": "燭門刀法與燭心訣最多練到 3 成；多的經驗先存著。"
+	},
+	"veteran": {
+		"name": "老兵",
+		"desc": "用長兵時格擋率 +10%。",
+		"weapon": "pole",
+		"block_add": 10
+	},
+	"old_wound": {
+		"name": "舊傷",
+		"desc": "已計入身法 7；休息一晚以外，不能在野外回氣血。"
+	},
+	"cold_hand": {
+		"name": "冷手",
+		"desc": "暴擊率 +3%，心魔 +5。",
+		"crit_add": 3,
+		"xinmo": 5
+	},
+	"old_blade": {
+		"name": "舊刀",
+		"desc": "刀類武學修練經驗 +10%。",
+		"art_exp_mult": {
+			"blade": 1.1
+		}
+	},
+	"silent": {
+		"name": "無言",
+		"desc": "狀態抗性 +5%。",
+		"resist_add": 5
+	}
+}

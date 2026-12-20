@@ -1,0 +1,28 @@
+{
+	"id": "pirate_bow",
+	"name": "海寇弓手",
+	"class": "minion",
+	"level": 2,
+	"attrs": {
+		"bili": 9,
+		"gengu": 8,
+		"shenfa": 13,
+		"neixi": 4,
+		"wuxing": 7,
+		"fuyuan": 6
+	},
+	"equip": {
+		"weapon": "pirate_bow",
+		"body": "cloth_shirt"
+	},
+	"arts": {
+		"haikou_zaxue": 2
+	},
+	"skills": [
+		"fangjian",
+		"huojian"
+	],
+	"ai": "skirmisher",
+	"hp_mult": 0.4,
+	"loot": "pirate_bow"
+}

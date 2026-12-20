@@ -1,0 +1,28 @@
+{
+	"id": "zhu_liu",
+	"name": "褚六",
+	"class": "normal",
+	"level": 3,
+	"attrs": {
+		"bili": 13,
+		"gengu": 10,
+		"shenfa": 13,
+		"neixi": 5,
+		"wuxing": 6,
+		"fuyuan": 6
+	},
+	"equip": {
+		"weapon": "long_staff",
+		"body": "zhusi_coat"
+	},
+	"arts": {
+		"xun_gun": 3
+	},
+	"skills": [
+		"dianzhang",
+		"hengsao"
+	],
+	"ai": "reckless",
+	"hp_mult": 0.6,
+	"ai_focus": "hero"
+}

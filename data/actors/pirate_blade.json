@@ -1,0 +1,28 @@
+{
+	"id": "pirate_blade",
+	"name": "海寇刀手",
+	"class": "minion",
+	"level": 2,
+	"attrs": {
+		"bili": 11,
+		"gengu": 9,
+		"shenfa": 11,
+		"neixi": 4,
+		"wuxing": 5,
+		"fuyuan": 5
+	},
+	"equip": {
+		"weapon": "pirate_saber",
+		"body": "leather_vest"
+	},
+	"arts": {
+		"haikou_zaxue": 2
+	},
+	"skills": [
+		"fanlang",
+		"luandao"
+	],
+	"ai": "reckless",
+	"hp_mult": 0.45,
+	"loot": "pirate_blade"
+}

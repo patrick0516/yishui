@@ -1,0 +1,78 @@
+{
+	"id": "zhuwei_dao",
+	"name": "燭衛刀法",
+	"category": "blade",
+	"tier": "advanced",
+	"max_cheng": 10,
+	"passive": {
+		"flank_bonus": 1.2
+	},
+	"skills": [
+		{
+			"id": "xunye",
+			"name": "巡夜斬",
+			"shape": "single",
+			"power": 1.0,
+			"inner": 0.1,
+			"hit": 90,
+			"crit_bonus": 0,
+			"mp": 0,
+			"cooldown": 0,
+			"speed": "mid",
+			"weapon": "blade",
+			"unlock": {
+				"cheng": 1
+			},
+			"vfx": "vfx_xunye",
+			"anim": "slash"
+		},
+		{
+			"id": "jiebu",
+			"name": "截步",
+			"shape": "single",
+			"power": 0.8,
+			"inner": 0.1,
+			"hit": 88,
+			"crit_bonus": 0,
+			"mp": 8,
+			"cooldown": 2,
+			"speed": "fast",
+			"weapon": "blade",
+			"unlock": {
+				"cheng": 2
+			},
+			"effects": [
+				{
+					"status": "slow",
+					"chance": 60
+				}
+			],
+			"vfx": "vfx_jiebu",
+			"anim": "slash_low"
+		},
+		{
+			"id": "zhaodan",
+			"name": "照膽",
+			"shape": "line2",
+			"power": 1.1,
+			"inner": 0.2,
+			"hit": 88,
+			"crit_bonus": 5,
+			"mp": 12,
+			"cooldown": 3,
+			"speed": "mid",
+			"weapon": "blade",
+			"unlock": {
+				"cheng": 4
+			},
+			"effects": [
+				{
+					"status": "exposed",
+					"chance": 50
+				}
+			],
+			"vfx": "vfx_zhaodan",
+			"anim": "thrust"
+		}
+	]
+}

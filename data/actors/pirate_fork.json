@@ -1,0 +1,28 @@
+{
+	"id": "pirate_fork",
+	"name": "海寇叉手",
+	"class": "minion",
+	"level": 2,
+	"attrs": {
+		"bili": 12,
+		"gengu": 10,
+		"shenfa": 9,
+		"neixi": 4,
+		"wuxing": 5,
+		"fuyuan": 5
+	},
+	"equip": {
+		"weapon": "fishing_fork",
+		"body": "leather_vest"
+	},
+	"arts": {
+		"haikou_zaxue": 2
+	},
+	"skills": [
+		"chayu",
+		"tuocha"
+	],
+	"ai": "grappler",
+	"hp_mult": 0.5,
+	"loot": "pirate_fork"
+}

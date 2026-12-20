@@ -1,0 +1,51 @@
+{
+	"id": "xun_gun",
+	"name": "巡棍",
+	"category": "pole",
+	"tier": "basic",
+	"max_cheng": 10,
+	"skills": [
+		{
+			"id": "dianzhang",
+			"name": "點杖",
+			"shape": "line2",
+			"power": 1.0,
+			"inner": 0,
+			"hit": 88,
+			"crit_bonus": 0,
+			"mp": 0,
+			"cooldown": 0,
+			"speed": "mid",
+			"weapon": "pole",
+			"unlock": {
+				"cheng": 1
+			},
+			"vfx": "vfx_pole_thrust",
+			"anim": "thrust"
+		},
+		{
+			"id": "hengsao",
+			"name": "橫掃",
+			"shape": "around8",
+			"power": 0.75,
+			"inner": 0,
+			"hit": 85,
+			"crit_bonus": 0,
+			"mp": 8,
+			"cooldown": 2,
+			"speed": "mid",
+			"weapon": "pole",
+			"unlock": {
+				"cheng": 2
+			},
+			"effects": [
+				{
+					"status": "knockback",
+					"chance": 40
+				}
+			],
+			"vfx": "vfx_pole_sweep",
+			"anim": "sweep"
+		}
+	]
+}
