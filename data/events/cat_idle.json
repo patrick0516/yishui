@@ -1,7 +1,13 @@
 {
 	"id": "cat_idle",
-	"trigger": { "type": "talk", "npc": "cat" },
+	"trigger": {
+		"type": "talk",
+		"npc": "cat"
+	},
 	"steps": [
-		{ "say": "cat", "text": "喵？" }
+		{
+			"say": "cat",
+			"text": "喵？"
+		}
 	]
 }

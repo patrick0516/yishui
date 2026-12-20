@@ -1,7 +1,13 @@
 {
 	"id": "lookout_idle",
-	"trigger": { "type": "talk", "npc": "lookout" },
+	"trigger": {
+		"type": "talk",
+		"npc": "lookout"
+	},
 	"steps": [
-		{ "say": "lookout", "text": "我在看海。阿爹說倭船來的時候，海鳥會先散。" }
+		{
+			"say": "lookout",
+			"text": "我在看海。阿爹說倭船來的時候，海鳥會先散。"
+		}
 	]
 }

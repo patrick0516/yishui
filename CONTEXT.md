@@ -40,3 +40,4 @@
 | 畫面規格 | `Screen` | 內部畫布 960×540、每格 32 像素（ADR 0010） |
 | 美術入口 | `ArtLibrary` | 場景向它要角色走路圖、背景、頭像；有正式圖用正式圖，沒有就用佔位圖（ADR 0010） |
 | 走路圖 | sprite sheet | 一個角色一張 PNG：四列是下、左、右、上，每列是站立和走路幀 |
+| 劇本 | story script | `story/*.txt`，劇情的正本；用 `tools/story/story_to_json.gd` 轉成 `data/events/`（ADR 0011） |

@@ -1,8 +1,19 @@
 {
 	"id": "stranger_cat_again",
-	"trigger": { "type": "talk", "npc": "stranger" },
-	"conditions": [ { "flag": "possessing", "equals": true } ],
+	"trigger": {
+		"type": "talk",
+		"npc": "stranger"
+	},
+	"conditions": [
+		{
+			"flag": "possessing",
+			"equals": true
+		}
+	],
 	"steps": [
-		{ "say": "stranger", "text": "去去去，哪來的野貓。" }
+		{
+			"say": "stranger",
+			"text": "去去去，哪來的野貓。"
+		}
 	]
 }

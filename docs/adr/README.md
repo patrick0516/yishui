@@ -15,3 +15,4 @@
 | [0008](0008-placeholder-art-pipeline.md) | 美術先用程式畫的佔位圖＋可替換的介面素材 | 提案中 |
 | [0009](0009-three-layer-architecture.md) | 三層程式架構：畫面層、管理者層、資料層 | 提案中 |
 | [0010](0010-resolution-and-art-slots.md) | 畫面 960×540、每格 32 像素，正式美術用固定位置與可調尺寸載入 | 提案中 |
+| [0011](0011-story-script-format.md) | 劇本格式：用文字寫劇情，工具轉成事件 JSON | 提案中 |
