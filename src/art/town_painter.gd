@@ -52,6 +52,14 @@ func paint(layout: Dictionary, seed_value: int = 7) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
+## 房子兩扇窗的中心（佔位圖的像素座標）；光影層用它在窗上點燈（ADR 0012）。
+static func window_centers(house_px: Rect2i) -> Array[Vector2]:
+	var x := house_px.position.x
+	var y := house_px.position.y
+	var w := house_px.size.x
+	return [Vector2(x + 17, y + 31), Vector2(x + w - 17, y + 31)]
+
+
 func _px(r: Rect2i) -> Rect2i:
 	return Rect2i(r.position * cell, r.size * cell)
 
@@ -81,7 +89,7 @@ func _paint_house(img: Image, r: Rect2i) -> void:
 	img.fill_rect(Rect2i(door_x + 6, y + h - 20, 2, 20), Pal.WOOD_DARK)
 	img.fill_rect(Rect2i(door_x - 1, y + h - 21, 16, 1), Pal.INK)
 	# 窗櫺
-	for wx in [x + 10, x + w - 24]:
+	for wx in [x + 10, x + w - 24]:  # 改位置要一起改 window_centers()
 		img.fill_rect(Rect2i(wx, y + 26, 14, 10), Pal.WOOD_DARK)
 		for i in range(0, 14, 3):
 			img.fill_rect(Rect2i(wx + i, y + 26, 1, 10), Pal.WOOD)

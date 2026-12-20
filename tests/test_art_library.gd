@@ -74,3 +74,17 @@ func test_town_is_bigger_than_screen() -> String:
 	if pixels.x <= Screen.SIZE.x or pixels.y <= Screen.SIZE.y:
 		return "漁港地圖 %s 不比畫面大，就不需要捲動了" % pixels
 	return ""
+
+
+func test_lighting_presets_complete() -> String:
+	var presets: Dictionary = (load("res://scenes/town/town_lighting.gd") as GDScript).call("load_presets")
+	var keys := ["ambient", "lantern_color", "lantern_energy", "lantern_radius", "window_color", "window_energy", "window_radius", "fog_alpha"]
+	for id in ["day", "dusk", "night"]:
+		if not presets.has(id):
+			return "少了光影預設 %s" % id
+		for key: String in keys:
+			if not presets[id].has(key):
+				return "光影預設 %s 少了 %s" % [id, key]
+	if not presets.has(Town.LIGHTING_PRESET):
+		return "漁港用的預設 %s 不存在" % Town.LIGHTING_PRESET
+	return ""

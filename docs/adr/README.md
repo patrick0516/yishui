@@ -16,3 +16,4 @@
 | [0009](0009-three-layer-architecture.md) | 三層程式架構：畫面層、管理者層、資料層 | 提案中 |
 | [0010](0010-resolution-and-art-slots.md) | 畫面 960×540、每格 32 像素，正式美術用固定位置與可調尺寸載入 | 提案中 |
 | [0011](0011-story-script-format.md) | 劇本格式：用文字寫劇情，工具轉成事件 JSON | 提案中 |
+| [0012](0012-lighting-layer.md) | 光影與環境層：Godot 2D 光源、近景霧與環境小動畫 | 提案中 |
