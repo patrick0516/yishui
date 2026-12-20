@@ -30,4 +30,10 @@
 | 奪舍 | `Possession` | 主角把意識附到動物身上、改操控牠；附身有步數上限（ADR 0006） |
 | 反噬 | overrun | 附身步數用完被彈回本體，扣主角氣血 |
 | 籬笆縫 | crawl cell | 只有小動物鑽得過的格子，人走不過去 |
-| 主角氣血 | `GameState.hero_hp` | 城鎮與戰鬥共用的主角氣血 |
+| 主角氣血 | `GameState.data.hero_hp` | 城鎮與戰鬥共用的主角氣血 |
+| 遊戲狀態 | `GameState.data` | 一局遊戲的全部狀態，唯一的真實資料；存檔就是把它轉成 JSON（ADR 0009） |
+| 管理者 | manager | 管理者層的 autoload：`GameState`、`Story`、`Party`、`WorldClock`、`SaveSystem`；畫面要改狀態都找它們（ADR 0009） |
+| 劇情管理者 | `Story` | 讀進全部事件和說話者，依觸發方式找事件 |
+| 隊伍 | `Party` | 主角與同伴；目前同伴記在旗標 `party_ally` |
+| 日曆 | `WorldClock` | 遊戲內第幾天；移動和休息花天數（還沒接上） |
+| 存檔 | `SaveSystem` | 把遊戲狀態寫進 `user://saves/`、讀回來 |
