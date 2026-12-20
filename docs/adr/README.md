@@ -13,3 +13,4 @@
 | [0006](0006-minimal-possession.md) | 最小版奪舍：限時步數與反噬 | 已接受（數值暫定） |
 | [0007](0007-battle-data-and-story-branches.md) | 戰鬥資料檔、劇情分支旗標與有條件的選項 | 提案中 |
 | [0008](0008-placeholder-art-pipeline.md) | 美術先用程式畫的佔位圖＋可替換的介面素材 | 提案中 |
+| [0009](0009-three-layer-architecture.md) | 三層程式架構：畫面層、管理者層、資料層 | 提案中 |

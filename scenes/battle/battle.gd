@@ -1,5 +1,5 @@
 extends Node2D
-## 戰鬥場景。要打哪一場由 Game.pending_battle 決定，資料在 data/battles（ADR 0007）。
+## 戰鬥場景。要打哪一場由 GameState 記的待打戰鬥決定，資料在 data/battles（ADR 0007）。
 ## 輪到我方：方向鍵移動游標、Enter 走到藍色格；走完後方向鍵選相鄰敵人、Enter 攻擊，Esc 不攻擊直接結束。
 ## 敵方自動行動。敵方全倒算勝利，我方全倒算失敗，結束後回漁港。
 ## 規則見 ADR 0003（行動順序）與 ADR 0005（命中與傷害）；畫面見 ADR 0008。
@@ -58,8 +58,8 @@ var _time := 0.0
 func _ready() -> void:
 	rng.randomize()
 	Game.set_mood("battle")
-	var battle_id: String = Game.pending_battle if not Game.pending_battle.is_empty() else DEFAULT_BATTLE
-	var setup := Setup.load_battle(battle_id, Game.state)
+	var battle_id := GameState.pending_battle_or(DEFAULT_BATTLE)
+	var setup := Setup.load_battle(battle_id, GameState.data)
 	if not setup["errors"].is_empty():
 		for error: String in setup["errors"]:
 			push_error(error)
@@ -249,19 +249,18 @@ func _finish(result: String) -> void:
 	if result == "victory":
 		_apply_flags(_on_victory)
 		if hero != null:
-			Game.state.hero_hp = maxi(1, hero.hp)  # 主角倒下但隊伍打贏，留 1 點
+			GameState.set_hero_hp(maxi(1, hero.hp))  # 主角倒下但隊伍打贏，留 1 點
 		_hud.show_banner("勝　利", "按 Enter 回漁港")
 	else:
 		_apply_flags(_on_defeat)
-		Game.state.hero_hp = Game.state.hero_max_hp  # 暫定：被漁家救回、休養好了
+		GameState.heal_hero()  # 暫定：被漁家救回、休養好了
 		_hud.show_banner("敗　北", "按 Enter 回漁港")
-	Game.pending_battle = ""
+	GameState.clear_pending_battle()
 	_refresh()
 
 
 func _apply_flags(flags: Dictionary) -> void:
-	for flag_name: String in flags:
-		Game.state.set_flag(flag_name, flags[flag_name])
+	GameState.set_flags(flags)
 
 
 func _find_unit(unit_id: String) -> Unit:
@@ -405,7 +404,7 @@ func _draw_popup(popup: Dictionary) -> void:
 
 
 func _name(unit: Unit) -> String:
-	var unit_name: String = Game.speaker_name(unit.id)
+	var unit_name: String = Story.speaker_name(unit.id)
 	return unit_name if not unit_name.is_empty() else unit.id
 
 

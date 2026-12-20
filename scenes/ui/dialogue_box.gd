@@ -91,7 +91,7 @@ func is_line_complete() -> bool:
 
 
 func play(event: Dictionary) -> void:
-	_runner.start(event, Game.state)
+	_runner.start(event, GameState.data)
 	_root.show()
 	_refresh()
 
@@ -155,7 +155,7 @@ func _show_line(speaker_id: String, line: String) -> void:
 	_portrait.texture = face
 	var narrator := speaker_id == "narrator"
 	_name_tag.visible = not narrator
-	_speaker.text = Game.speaker_name(speaker_id)
+	_speaker.text = Story.speaker_name(speaker_id)
 	_name_tag.reset_size()
 	_name_tag.position = BOX_RECT.position + Vector2(88 if face != null else 12, -9)
 	_text.text = line

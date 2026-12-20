@@ -14,7 +14,8 @@
 yishui/
 ├── project.godot         # Godot 4.7 專案設定（640×360、Compatibility 渲染器）
 ├── CONTEXT.md            # 領域詞彙表
-├── src/core/             # 遊戲狀態（劇情旗標）與全域單例 Game
+├── src/core/             # 遊戲狀態資料（GameStateData）與畫面用的全域單例 Game
+├── src/managers/         # 管理者層 autoload：GameState、Story、Party、WorldClock、SaveSystem（ADR 0009）
 ├── src/events/           # 劇情事件：讀取、格式檢查、逐步執行（ADR 0004）
 ├── src/town/             # 城鎮探索邏輯地圖、奪舍規則
 ├── src/battle/           # 戰鬥純邏輯：邏輯格、角色數值、行動順序、命中與傷害、敵方 AI

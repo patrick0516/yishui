@@ -17,6 +17,11 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+GameState="*res://src/managers/game_state_manager.gd"
+Story="*res://src/managers/story.gd"
+Party="*res://src/managers/party.gd"
+WorldClock="*res://src/managers/world_clock.gd"
+SaveSystem="*res://src/managers/save_system.gd"
 Game="*res://src/core/game.gd"
 
 [display]

@@ -6,7 +6,6 @@ extends Node2D
 
 const TownMap := preload("res://src/town/town_map.gd")
 const Possession := preload("res://src/town/possession.gd")
-const Library := preload("res://src/events/event_library.gd")
 const Pal := preload("res://src/art/palette.gd")
 const Sprites := preload("res://src/art/sprite_painter.gd")
 const TownPainter := preload("res://src/art/town_painter.gd")
@@ -87,10 +86,11 @@ func _ready() -> void:
 	_map.place_npc("old_fisher", Vector2i(21, 12))
 	_map.place_npc("lookout", Vector2i(24, 19))
 	_map.place_npc("stranger", Vector2i(37, 5))
-	if Game.town_player_cell != Vector2i(-1, -1):
-		_player_cell = Game.town_player_cell
-	if Game.town_cat_cell != Vector2i(-1, -1):
-		_cat_cell = Game.town_cat_cell
+	var state := GameState.data
+	if state.town_player_cell != state.NO_CELL:
+		_player_cell = state.town_player_cell
+	if state.town_cat_cell != state.NO_CELL:
+		_cat_cell = state.town_cat_cell
 	_map.place_npc(CAT_ID, _cat_cell)
 	_sync_conditional_npcs()
 	_npc_facing = {"lookout": Vector2i.UP, "stranger": Vector2i.LEFT, CAT_ID: Vector2i.LEFT}
@@ -171,7 +171,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("possess"):
 		if _possession.active:
 			_release()
-		elif _map.npc_at(_player_cell + _facing) == CAT_ID and Game.state.get_flag("possession_awakened"):
+		elif _map.npc_at(_player_cell + _facing) == CAT_ID and GameState.get_flag("possession_awakened"):
 			_possess()
 
 
@@ -221,7 +221,7 @@ func _move(direction: Vector2i) -> void:
 		if target != _player_cell and _map.can_enter(target, true):
 			_cat_cell = target
 			_start_tween(from_cell, target)
-			if _possession.take_step(Game.state):
+			if _possession.take_step(GameState.data):
 				_put_cat_back()
 				_dialogue.play(OVERRUN_EVENT)
 	else:
@@ -241,13 +241,13 @@ func _start_tween(from_cell: Vector2i, to_cell: Vector2i) -> void:
 
 func _possess() -> void:
 	_map.remove_npc(_cat_cell)
-	_possession.start(Game.state)
+	_possession.start(GameState.data)
 	Game.set_mood("possess")
 	_refresh()
 
 
 func _release() -> void:
-	_possession.release(Game.state)
+	_possession.release(GameState.data)
 	_put_cat_back()
 	_refresh()
 
@@ -265,7 +265,7 @@ func _put_cat_back() -> void:
 
 
 func _try_event(trigger_type: String, key: String) -> void:
-	var event := Library.find_event(Game.events, trigger_type, key, Game.state)
+	var event := Story.find_event(trigger_type, key)
 	if not event.is_empty():
 		_dialogue.play(event)
 		_hud.set_keys_visible(false)
@@ -274,7 +274,7 @@ func _try_event(trigger_type: String, key: String) -> void:
 func _sync_conditional_npcs() -> void:
 	for npc_id: String in CONDITIONAL_NPCS:
 		var spec: Dictionary = CONDITIONAL_NPCS[npc_id]
-		var shown := Library.conditions_hold(spec["conditions"], Game.state)
+		var shown := Story.conditions_hold(spec["conditions"])
 		if shown and _map.npc_at(spec["cell"]).is_empty():
 			_map.place_npc(npc_id, spec["cell"])
 		elif not shown and _map.npc_at(spec["cell"]) == npc_id:
@@ -287,25 +287,20 @@ func _on_dialogue_finished(battle_id: String) -> void:
 	_refresh()
 	if battle_id.is_empty():
 		return
-	Game.town_player_cell = _player_cell
-	Game.town_cat_cell = _cat_cell
-	Game.pending_battle = battle_id
+	GameState.request_battle(battle_id, _player_cell, _cat_cell)
 	Game.go_to(BATTLE_SCENE)
 
 
 func _refresh() -> void:
-	var ally := ""
-	var ally_id: Variant = Game.state.get_flag("party_ally", "")
-	if ally_id is String and not ally_id.is_empty():
-		ally = Game.speaker_name(ally_id)
+	var ally := Party.ally_name()
 	var hint := "方向鍵 走動　Enter 交談"
 	var steps := -1
 	if _possession.active:
 		hint = "方向鍵 走動　Q 回本體"
 		steps = _possession.steps_left
-	elif Game.state.get_flag("possession_awakened"):
+	elif GameState.get_flag("possession_awakened"):
 		hint += "　Q 附身（面對貓）"
-	_hud.show_status(Game.state.hero_hp, Game.state.hero_max_hp, ally, hint, steps)
+	_hud.show_status(GameState.data.hero_hp, GameState.data.hero_max_hp, ally, hint, steps)
 
 
 func _draw() -> void:
@@ -422,7 +417,7 @@ func _draw_name_tag() -> void:
 	if npc_id.is_empty():
 		return
 	var font := Game.ui_font()
-	var label := Game.speaker_name(npc_id)
+	var label := Story.speaker_name(npc_id)
 	var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	var head := _cell_pos(_controlled_cell() + _facing) + Vector2(CELL_SIZE / 2.0, -12)
 	var box := Rect2(head - Vector2(width / 2.0 + 4, 14), Vector2(width + 8, 14)).abs()
