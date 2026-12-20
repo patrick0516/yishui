@@ -3,15 +3,20 @@ extends Node2D
 ## 方向鍵移動（按住會一直走），確認鍵（Enter／空白）和面前的 NPC 說話。
 ## 和花貓說過話後，面對牠按 Q 奪舍、改操控貓；附身中再按 Q 解除（規則見 ADR 0006）。
 ## 畫面目前是程式畫的佔位美術（ADR 0008）；邏輯仍以格子為準，畫面只是把格子補成平滑移動。
+## 960×540、每格 32 像素（ADR 0010）：地圖比畫面大，鏡頭跟著主角（或附身的貓）捲動。
+## 角色圖和背景向 ArtLibrary 要，正式圖放進 assets/ 就會換上；佔位圖是 16 像素畫的，放大兩倍畫。
 
 const TownMap := preload("res://src/town/town_map.gd")
 const Possession := preload("res://src/town/possession.gd")
 const Pal := preload("res://src/art/palette.gd")
-const Sprites := preload("res://src/art/sprite_painter.gd")
 const TownPainter := preload("res://src/art/town_painter.gd")
+const Art := preload("res://src/art/art_library.gd")
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const AREA_ID := "harbor"
-const CELL_SIZE := 16
+const CELL_SIZE := 32
+## 佔位美術（背景、海、燈籠）原本是照每格 16 像素畫的，畫的時候放大 PLACEHOLDER_SCALE 倍。
+const PLACEHOLDER_CELL := 16
+const PLACEHOLDER_SCALE := CELL_SIZE / PLACEHOLDER_CELL
 const MAP_SIZE := Vector2i(40, 22)
 const SEA_TOP := 16  # 這一列以下是海
 const START_CELL := Vector2i(6, 6)
@@ -35,7 +40,7 @@ const PROPS := [
 	{"kind": "crate", "cell": Vector2i(21, 15)},
 	{"kind": "barrel", "cell": Vector2i(27, 15)},
 ]
-## 掛燈籠的位置（畫素座標），在屋簷兩角和碼頭口。
+## 掛燈籠的位置（佔位美術的 16 像素座標），在屋簷兩角和碼頭口。
 const LANTERNS := [Vector2(52, 52), Vector2(156, 52), Vector2(228, 52), Vector2(316, 52), Vector2(350, 238), Vector2(417, 238)]
 ## 只在某些旗標成立時才出現的 NPC。打退倭寇後錦衣衛小旗來查人，事情了結就離開。
 const CONDITIONAL_NPCS := {
@@ -66,6 +71,8 @@ var _cat_cell := CAT_START
 var _facing := Vector2i.DOWN
 var _npc_facing: Dictionary = {}  # NPC id -> 面向
 var _background: Texture2D
+var _background_is_art := false  # true：正式背景圖，原尺寸畫；false：佔位圖，放大畫
+var _camera: Camera2D
 var _time := 0.0
 
 ## 畫面上的位置（畫素）。邏輯格子一變，這裡在 MOVE_TIME 內追上去。
@@ -96,11 +103,33 @@ func _ready() -> void:
 	_npc_facing = {"lookout": Vector2i.UP, "stranger": Vector2i.LEFT, CAT_ID: Vector2i.LEFT}
 	_player_pos = _cell_pos(_player_cell)
 	_cat_pos = _cell_pos(_cat_cell)
-	_background = TownPainter.new().paint(_layout())
+	_background = Art.background(AREA_ID)
+	_background_is_art = _background != null
+	if not _background_is_art:
+		_background = TownPainter.new().paint(_layout())
+	_setup_camera()
 	_dialogue.finished.connect(_on_dialogue_finished)
 	Game.set_mood("day")
 	_try_event("enter_area", AREA_ID)
 	_refresh()
+
+
+## 鏡頭只在地圖範圍內移動，地圖邊緣不會露出黑邊。
+func _setup_camera() -> void:
+	_camera = Camera2D.new()
+	_camera.limit_left = 0
+	_camera.limit_top = 0
+	_camera.limit_right = MAP_SIZE.x * CELL_SIZE
+	_camera.limit_bottom = MAP_SIZE.y * CELL_SIZE
+	add_child(_camera)
+	_camera.make_current()
+	_update_camera()
+	_camera.reset_smoothing()
+
+
+func _update_camera() -> void:
+	var focus := _cat_pos if _possession.active else _player_pos
+	_camera.position = (focus + Vector2(CELL_SIZE, CELL_SIZE) / 2.0).round()
 
 
 ## 地形：海、房子、網寮、籬笆、樹和擺設都擋路；碼頭可以走；籬笆縫只有貓過得去。
@@ -186,6 +215,7 @@ func _process(delta: float) -> void:
 			_player_pos = pos
 		if not _is_moving():
 			_continue_walking()
+	_update_camera()
 	queue_redraw()
 
 
@@ -304,8 +334,13 @@ func _refresh() -> void:
 
 
 func _draw() -> void:
-	draw_texture(_background, Vector2.ZERO)
-	_draw_sea()
+	if _background_is_art:
+		draw_texture(_background, Vector2.ZERO)
+	else:
+		draw_texture_rect(_background, Rect2(Vector2.ZERO, _background.get_size() * PLACEHOLDER_SCALE), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * PLACEHOLDER_SCALE)
+		_draw_sea()
+		draw_set_transform(Vector2.ZERO)
 	# 人和貓照腳的位置由上往下畫，下面的人會擋住上面的人
 	var actors: Array = []
 	var npcs: Dictionary = _map.npc_cells()
@@ -326,16 +361,19 @@ func _draw() -> void:
 		_draw_shadow(actor["pos"])
 	for actor: Dictionary in actors:
 		_draw_actor(actor)
-	_draw_lanterns()
+	if not _background_is_art:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * PLACEHOLDER_SCALE)
+		_draw_lanterns()
+		draw_set_transform(Vector2.ZERO)
 	_draw_name_tag()
 
 
 func _draw_sea() -> void:
-	var top := float(SEA_TOP * CELL_SIZE)
+	var top := float(SEA_TOP * PLACEHOLDER_CELL)
 	var areas := [
-		Rect2(0, top, DOCK.position.x * CELL_SIZE, 104),
-		Rect2(DOCK.end.x * CELL_SIZE, top, (MAP_SIZE.x - DOCK.end.x) * CELL_SIZE, 104),
-		Rect2(DOCK.position.x * CELL_SIZE, DOCK.end.y * CELL_SIZE, DOCK.size.x * CELL_SIZE, 40),
+		Rect2(0, top, DOCK.position.x * PLACEHOLDER_CELL, 104),
+		Rect2(DOCK.end.x * PLACEHOLDER_CELL, top, (MAP_SIZE.x - DOCK.end.x) * PLACEHOLDER_CELL, 104),
+		Rect2(DOCK.position.x * PLACEHOLDER_CELL, DOCK.end.y * PLACEHOLDER_CELL, DOCK.size.x * PLACEHOLDER_CELL, 40),
 	]
 	for area: Rect2 in areas:
 		draw_rect(area, Pal.SEA)
@@ -349,17 +387,17 @@ func _draw_sea() -> void:
 			if not _in_dock(wave.position):
 				draw_rect(wave, Pal.SEA_LIGHT)
 	# 碼頭邊的木樁
-	for post_x in [DOCK.position.x * CELL_SIZE + 2, DOCK.end.x * CELL_SIZE - 5]:
-		draw_rect(Rect2(post_x, DOCK.end.y * CELL_SIZE, 3, 10), Pal.WOOD_DARK)
+	for post_x in [DOCK.position.x * PLACEHOLDER_CELL + 2, DOCK.end.x * PLACEHOLDER_CELL - 5]:
+		draw_rect(Rect2(post_x, DOCK.end.y * PLACEHOLDER_CELL, 3, 10), Pal.WOOD_DARK)
 	# 岸邊的白浪，隨潮水進退
 	var tide := sin(_time * 0.9) * 2.0
-	for x in range(0, MAP_SIZE.x * CELL_SIZE, 2):
-		if x >= DOCK.position.x * CELL_SIZE and x < DOCK.end.x * CELL_SIZE:
+	for x in range(0, MAP_SIZE.x * PLACEHOLDER_CELL, 2):
+		if x >= DOCK.position.x * PLACEHOLDER_CELL and x < DOCK.end.x * PLACEHOLDER_CELL:
 			continue
 		var y := top + 1.0 + tide + sin(x * 0.11 + _time * 2.0) * 1.0
 		draw_rect(Rect2(x, y, 2, 2), Pal.FOAM)
 	# 停在碼頭邊的小舢板，跟著浪上下
-	var boat := Vector2(17 * CELL_SIZE, 18 * CELL_SIZE + sin(_time * 1.6) * 1.5)
+	var boat := Vector2(17 * PLACEHOLDER_CELL, 18 * PLACEHOLDER_CELL + sin(_time * 1.6) * 1.5)
 	draw_colored_polygon(PackedVector2Array([boat, boat + Vector2(44, 0), boat + Vector2(38, 8), boat + Vector2(6, 8)]), Pal.WOOD)
 	draw_rect(Rect2(boat + Vector2(4, 0), Vector2(36, 2)), Pal.WOOD_DARK)
 	draw_rect(Rect2(boat + Vector2(14, -10), Vector2(16, 10)), Pal.STONE)
@@ -367,13 +405,13 @@ func _draw_sea() -> void:
 
 
 func _in_dock(point: Vector2) -> bool:
-	return Rect2(Vector2(DOCK.position * CELL_SIZE), Vector2(DOCK.size * CELL_SIZE)).has_point(point)
+	return Rect2(Vector2(DOCK.position * PLACEHOLDER_CELL), Vector2(DOCK.size * PLACEHOLDER_CELL)).has_point(point)
 
 
 func _draw_shadow(pos: Vector2) -> void:
 	var foot := pos + Vector2(CELL_SIZE / 2.0, CELL_SIZE - 2)
 	draw_set_transform(foot, 0.0, Vector2(1.0, 0.4))
-	draw_circle(Vector2.ZERO, 6.0, Color(0.1, 0.08, 0.06, 0.28))
+	draw_circle(Vector2.ZERO, CELL_SIZE * 0.38, Color(0.1, 0.08, 0.06, 0.28))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -383,13 +421,13 @@ func _draw_actor(actor: Dictionary) -> void:
 	if actor["frame"] == 0 and actor["id"] != CAT_ID:
 		bob = roundf(sin(_time * 2.0 + pos.x * 0.1) * 0.5)  # 站著也微微起伏，看起來是活的
 	var modulate := Color(0.55, 0.55, 0.62) if actor.get("dim", false) else Color.WHITE
-	if actor["id"] == CAT_ID:
-		if actor.get("spirit", false):
-			var pulse := 0.25 + 0.15 * sin(_time * 5.0)
-			draw_circle(pos + Vector2(8, 10), 9.0, Color(0.7, 0.6, 1.0, pulse))
-		draw_texture(Sprites.cat(actor["facing"], actor["frame"]), pos.round(), modulate)
-	else:
-		draw_texture(Sprites.person(actor["id"], actor["facing"], actor["frame"]), (pos + Vector2(0, -8 + bob)).round(), modulate)
+	var actor_id: String = actor["id"]
+	var rect := Art.actor_rect(actor_id, CELL_SIZE)
+	rect.position = (pos + rect.position + Vector2(0, bob)).round()
+	if actor_id == CAT_ID and actor.get("spirit", false):
+		var pulse := 0.25 + 0.15 * sin(_time * 5.0)
+		draw_circle(rect.get_center() + Vector2(0, 4), CELL_SIZE * 0.56, Color(0.7, 0.6, 1.0, pulse))
+	draw_texture_rect(Art.actor_frame(actor_id, actor["facing"], actor["frame"]), rect, false, modulate)
 
 
 func _draw_lanterns() -> void:
@@ -398,7 +436,7 @@ func _draw_lanterns() -> void:
 		var flicker := 0.85 + 0.15 * sin(_time * 7.0 + i * 1.7)
 		draw_circle(p + Vector2(0, 4), 14.0, Color(1.0, 0.6, 0.3, 0.08 * flicker))
 		draw_circle(p + Vector2(0, 4), 8.0, Color(1.0, 0.65, 0.35, 0.12 * flicker))
-		if p.y > SEA_TOP * CELL_SIZE - 32:  # 碼頭口的燈籠掛在竹竿上
+		if p.y > SEA_TOP * PLACEHOLDER_CELL - 32:  # 碼頭口的燈籠掛在竹竿上
 			draw_rect(Rect2(p + Vector2(-1, -6), Vector2(2, 24)), Pal.WOOD_DARK)
 			draw_rect(Rect2(p + Vector2(-1, -6), Vector2(5, 2)), Pal.WOOD_DARK)
 		else:
@@ -419,7 +457,8 @@ func _draw_name_tag() -> void:
 	var font := Game.ui_font()
 	var label := Story.speaker_name(npc_id)
 	var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-	var head := _cell_pos(_controlled_cell() + _facing) + Vector2(CELL_SIZE / 2.0, -12)
+	var top := Art.actor_rect(npc_id, CELL_SIZE).position.y
+	var head := _cell_pos(_controlled_cell() + _facing) + Vector2(CELL_SIZE / 2.0, top - 2)
 	var box := Rect2(head - Vector2(width / 2.0 + 4, 14), Vector2(width + 8, 14)).abs()
 	box.position = box.position.round()
 	draw_rect(box, Color(Pal.INK, 0.85))

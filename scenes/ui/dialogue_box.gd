@@ -7,11 +7,13 @@ extends CanvasLayer
 signal finished(battle_id: String)
 
 const Runner := preload("res://src/events/event_runner.gd")
-const Sprites := preload("res://src/art/sprite_painter.gd")
+const Art := preload("res://src/art/art_library.gd")
+const Screen := preload("res://src/core/screen.gd")
 const ARROW := preload("res://assets/ui/next_arrow.png")
 const CHARS_PER_SECOND := 36.0
-const BOX_RECT := Rect2(16, 264, 608, 88)
-const PORTRAIT_SIZE := 64
+## 對話框在畫面下方，左右各留 24 像素（960×540，ADR 0010）。
+const BOX_RECT := Rect2(24, Screen.SIZE.y - 148, Screen.SIZE.x - 48, 136)
+const PORTRAIT_SIZE := 104
 
 var _runner: Runner = Runner.new()
 var _choice_index := 0
@@ -63,7 +65,8 @@ func _ready() -> void:
 	_text.theme_type_variation = &"InkText"
 	_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_text.custom_minimum_size = Vector2(0, 40)
+	_text.custom_minimum_size = Vector2(0, 80)
+	_text.add_theme_font_size_override("font_size", Screen.DIALOGUE_FONT)
 	column.add_child(_text)
 	_choices = VBoxContainer.new()
 	_choices.add_theme_constant_override("separation", 1)
@@ -106,7 +109,7 @@ func _process(delta: float) -> void:
 	var waiting := _text.visible and is_line_complete()
 	_arrow.visible = waiting
 	if waiting:
-		_arrow.position = BOX_RECT.end - Vector2(24, 16 - roundf(sin(_time * 6.0)))
+		_arrow.position = BOX_RECT.end - Vector2(32, 22 - roundf(sin(_time * 6.0)))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -150,14 +153,14 @@ func _refresh() -> void:
 
 
 func _show_line(speaker_id: String, line: String) -> void:
-	var face: Texture2D = Sprites.face(speaker_id)
+	var face: Texture2D = Art.portrait(speaker_id)
 	_portrait_frame.visible = face != null
 	_portrait.texture = face
 	var narrator := speaker_id == "narrator"
 	_name_tag.visible = not narrator
 	_speaker.text = Story.speaker_name(speaker_id)
 	_name_tag.reset_size()
-	_name_tag.position = BOX_RECT.position + Vector2(88 if face != null else 12, -9)
+	_name_tag.position = BOX_RECT.position + Vector2(PORTRAIT_SIZE + 28 if face != null else 16, -11)
 	_text.text = line
 	_text.visible_characters = 0
 	_shown_chars = 0.0
@@ -184,6 +187,7 @@ func _show_choices() -> void:
 			option_row.add_theme_stylebox_override("panel", plain)
 		var label := Label.new()
 		label.theme_type_variation = &"InkText"
+		label.add_theme_font_size_override("font_size", Screen.DIALOGUE_FONT)
 		label.text = ("▶ " if i == _choice_index else "　 ") + str(options[i]["text"])
 		option_row.add_child(label)
 		_choices.add_child(option_row)

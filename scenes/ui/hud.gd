@@ -2,7 +2,7 @@ extends CanvasLayer
 ## 城鎮的狀態列：左上角氣血條與同伴，右下角按鍵提示（ADR 0008）。
 
 const Pal := preload("res://src/art/palette.gd")
-const BAR_SIZE := Vector2(72, 6)
+const BAR_SIZE := Vector2(96, 6)
 
 var _status: PanelContainer
 var _hp_label: Label
@@ -17,7 +17,7 @@ func _ready() -> void:
 	layer = 5
 	_status = PanelContainer.new()
 	_status.theme_type_variation = &"InkPanel"
-	_status.position = Vector2(6, 6)
+	_status.position = Vector2(12, 12)
 	add_child(_status)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
@@ -63,7 +63,7 @@ func show_status(hp: int, max_hp: int, ally: String, hint: String, spirit_steps:
 	_keys.text = hint
 	_keys_panel.reset_size()
 	var viewport := get_viewport().get_visible_rect().size
-	_keys_panel.position = viewport - _keys_panel.size - Vector2(6, 6)
+	_keys_panel.position = viewport - _keys_panel.size - Vector2(12, 12)
 
 
 ## 對話時把右下角提示收起來，免得蓋到對話框。

@@ -1,0 +1,10 @@
+{
+	"_說明": "正式美術的尺寸設定（ADR 0010）。角色尺寸還沒最後定案（32×48 或 64×96），改這裡就好，不用改程式。",
+	"tile_size": 32,
+	"actor_frame_size": [32, 48],
+	"animal_frame_size": [32, 32],
+	"sheet_columns": 4,
+	"actors": {
+		"cat": { "frame_size": [32, 32] }
+	}
+}

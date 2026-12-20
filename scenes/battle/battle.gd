@@ -12,12 +12,14 @@ const Rules := preload("res://src/battle/combat_rules.gd")
 const AI := preload("res://src/battle/battle_ai.gd")
 const Setup := preload("res://src/battle/battle_setup.gd")
 const Pal := preload("res://src/art/palette.gd")
-const Sprites := preload("res://src/art/sprite_painter.gd")
+const Art := preload("res://src/art/art_library.gd")
+const Screen := preload("res://src/core/screen.gd")
 const BattlePainter := preload("res://src/art/battle_painter.gd")
 const DEFAULT_BATTLE := "harbor_raid"
 const TOWN_SCENE := "res://scenes/town/town.tscn"
 const CELL_SIZE := 32
-const GRID_ORIGIN := Vector2(128, 34)
+## 棋盤依大小在畫面上置中（_ready 算），但上緣至少留 GRID_TOP 給標題。
+const GRID_TOP := 56
 const ENEMY_DELAY := 0.35  # 敵方每個動作之間停多久（秒），讓玩家看得到
 const STEP_TIME := 0.09  # 走一格的動畫時間
 const BANNER_TIME := 1.4
@@ -41,6 +43,7 @@ var _reachable: Array[Vector2i] = []
 var _on_victory: Dictionary = {}
 var _on_defeat: Dictionary = {}
 var _background: Texture2D
+var _grid_origin := Vector2(0, GRID_TOP)
 
 ## 只給畫面用的狀態
 var _pos: Dictionary = {}  # Unit -> 畫素位置（格子左上角）
@@ -75,7 +78,9 @@ func _ready() -> void:
 		for x in _grid.size.x:
 			if not _grid.is_walkable(Vector2i(x, y)):
 				blocked.append(Vector2i(x, y))
-	_background = BattlePainter.paint(Vector2i(640, 360), _grid.size, blocked, Vector2i(GRID_ORIGIN), CELL_SIZE)
+	_grid_origin = Vector2(roundf((Screen.SIZE.x - _grid.size.x * CELL_SIZE) / 2.0),
+			maxf(GRID_TOP, roundf((Screen.SIZE.y - _grid.size.y * CELL_SIZE) / 2.0) - 16))
+	_background = BattlePainter.paint(Vector2i(Screen.SIZE), _grid.size, blocked, Vector2i(_grid_origin), CELL_SIZE)
 	for unit: Unit in _units:
 		_pos[unit] = _cell_pos(unit.cell)
 		_offset[unit] = Vector2.ZERO
@@ -366,8 +371,9 @@ func _draw_unit(unit: Unit) -> void:
 	var tint := Color(1, 1, 1, alpha)
 	if _flash.has(unit) and int(_flash[unit] * 20.0) % 2 == 0:
 		tint = Color(1.0, 0.35, 0.3, alpha)
-	var sprite := Sprites.person(unit.id, facing, walking)
-	draw_texture_rect(sprite, Rect2((base + Vector2(0, -18)).round(), Vector2(32, 48)), false, tint)
+	var rect := Art.actor_rect(unit.id, CELL_SIZE)
+	rect.position = (base + rect.position + Vector2(0, -2)).round()
+	draw_texture_rect(Art.actor_frame(unit.id, facing, walking), rect, false, tint)
 	# 腳下的小氣血條
 	var bar := Rect2(base + Vector2(4, CELL_SIZE - 3), Vector2(CELL_SIZE - 8, 3))
 	draw_rect(bar, Color(0.27, 0.12, 0.11, alpha))
@@ -409,7 +415,7 @@ func _name(unit: Unit) -> String:
 
 
 func _cell_pos(cell: Vector2i) -> Vector2:
-	return GRID_ORIGIN + Vector2(cell) * CELL_SIZE
+	return _grid_origin + Vector2(cell) * CELL_SIZE
 
 
 func _cell_rect(cell: Vector2i) -> Rect2:
