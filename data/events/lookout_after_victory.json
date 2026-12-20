@@ -1,11 +1,28 @@
 {
 	"id": "lookout_after_victory",
-	"trigger": { "type": "talk", "npc": "lookout" },
+	"trigger": {
+		"type": "talk",
+		"npc": "lookout"
+	},
 	"priority": 20,
-	"conditions": [ { "flag": "harbor_raid_won", "equals": true } ],
+	"conditions": [
+		{
+			"flag": "harbor_raid_won",
+			"equals": true
+		}
+	],
 	"steps": [
-		{ "say": "lookout", "text": "你……你那幾下，不像是打漁的人會的。" },
-		{ "say": "lookout", "text": "那些倭寇身上帶著一面令牌，上頭刻的字我不認得。你要不要去問問陳老漢？" },
-		{ "set_flag": "got_token_hint", "value": true }
+		{
+			"say": "lookout",
+			"text": "你……你那幾下，不像是打漁的人會的。"
+		},
+		{
+			"say": "lookout",
+			"text": "那些倭寇身上帶著一面令牌，上頭刻的字我不認得。你要不要去問問陳老漢？"
+		},
+		{
+			"set_flag": "got_token_hint",
+			"value": true
+		}
 	]
 }

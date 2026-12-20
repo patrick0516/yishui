@@ -1,13 +1,36 @@
 {
 	"id": "cat_talk",
-	"trigger": { "type": "talk", "npc": "cat" },
+	"trigger": {
+		"type": "talk",
+		"npc": "cat"
+	},
 	"priority": 10,
-	"conditions": [ { "flag": "possession_awakened", "equals": false } ],
+	"conditions": [
+		{
+			"flag": "possession_awakened",
+			"equals": false
+		}
+	],
 	"steps": [
-		{ "say": "cat", "text": "喵。" },
-		{ "say": "narrator", "text": "花貓盯著你，眼神不像貓。你一陣恍惚，彷彿從牠的眼睛裡看見了自己。" },
-		{ "say": "narrator", "text": "有個念頭從很深的地方浮上來：只要再往前一步，你就能住進那雙眼睛裡。" },
-		{ "say": "narrator", "text": "（面對花貓按 Q 奪舍。附身最多走 20 步，用完會被彈回本體並受反噬；再按 Q 可以自己回來。）" },
-		{ "set_flag": "possession_awakened", "value": true }
+		{
+			"say": "cat",
+			"text": "喵。"
+		},
+		{
+			"say": "narrator",
+			"text": "花貓盯著你，眼神不像貓。你一陣恍惚，彷彿從牠的眼睛裡看見了自己。"
+		},
+		{
+			"say": "narrator",
+			"text": "有個念頭從很深的地方浮上來：只要再往前一步，你就能住進那雙眼睛裡。"
+		},
+		{
+			"say": "narrator",
+			"text": "（面對花貓按 Q 奪舍。附身最多走 20 步，用完會被彈回本體並受反噬；再按 Q 可以自己回來。）"
+		},
+		{
+			"set_flag": "possession_awakened",
+			"value": true
+		}
 	]
 }

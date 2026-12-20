@@ -1,10 +1,24 @@
 {
 	"id": "lookout_after_fight",
-	"trigger": { "type": "talk", "npc": "lookout" },
+	"trigger": {
+		"type": "talk",
+		"npc": "lookout"
+	},
 	"priority": 30,
-	"conditions": [ { "flag": "branch", "equals": "fight" } ],
+	"conditions": [
+		{
+			"flag": "branch",
+			"equals": "fight"
+		}
+	],
 	"steps": [
-		{ "say": "lookout", "text": "錦衣衛都打不過你！你去哪我就去哪。" },
-		{ "say": "lookout", "text": "陳老漢在等你，去跟他說一聲吧。" }
+		{
+			"say": "lookout",
+			"text": "錦衣衛都打不過你！你去哪我就去哪。"
+		},
+		{
+			"say": "lookout",
+			"text": "陳老漢在等你，去跟他說一聲吧。"
+		}
 	]
 }

@@ -1,21 +1,63 @@
 {
 	"id": "harbor_wake_up",
-	"trigger": { "type": "enter_area", "area": "harbor" },
-	"conditions": [ { "flag": "woke_up", "equals": false } ],
+	"trigger": {
+		"type": "enter_area",
+		"area": "harbor"
+	},
+	"conditions": [
+		{
+			"flag": "woke_up",
+			"equals": false
+		}
+	],
 	"steps": [
-		{ "say": "narrator", "text": "鹹腥的海風從窗縫灌進來。你睜開眼，頭痛得像被人用船槳敲過。" },
-		{ "say": "fisher_wife", "text": "你醒了？昨晚浪大，是我家老頭子把你從海裡撈上來的。" },
-		{ "choice": [
-			{ "text": "我是誰？", "goto": "ask_identity" },
-			{ "text": "（沉默）", "goto": "silent" }
-		] },
-		{ "label": "ask_identity" },
-		{ "say": "fisher_wife", "text": "這要問你自己了。你身上只剩一件濕透的中衣，連塊腰牌都沒有。" },
-		{ "goto": "after" },
-		{ "label": "silent" },
-		{ "say": "fisher_wife", "text": "不想說也罷。這漁村裡，誰沒有幾件不想提的事。" },
-		{ "label": "after" },
-		{ "say": "fisher_wife", "text": "能走動就出去透透氣吧。碼頭上陳老漢在補網，他見的世面多。" },
-		{ "set_flag": "woke_up", "value": true }
+		{
+			"say": "narrator",
+			"text": "鹹腥的海風從窗縫灌進來。你睜開眼，頭痛得像被人用船槳敲過。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "你醒了？昨晚浪大，是我家老頭子把你從海裡撈上來的。"
+		},
+		{
+			"choice": [
+				{
+					"text": "我是誰？",
+					"goto": "ask_identity"
+				},
+				{
+					"text": "（沉默）",
+					"goto": "silent"
+				}
+			]
+		},
+		{
+			"label": "ask_identity"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "這要問你自己了。你身上只剩一件濕透的中衣，連塊腰牌都沒有。"
+		},
+		{
+			"goto": "after"
+		},
+		{
+			"label": "silent"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "不想說也罷。這漁村裡，誰沒有幾件不想提的事。"
+		},
+		{
+			"label": "after"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "能走動就出去透透氣吧。碼頭上陳老漢在補網，他見的世面多。"
+		},
+		{
+			"set_flag": "woke_up",
+			"value": true
+		}
 	]
 }

@@ -29,7 +29,9 @@ yishui/
 ├── assets/sprites/       # 正式角色走路圖放這裡（格式見該目錄 README.md，ADR 0010）
 ├── data/art/             # 美術尺寸設定 sprites.json（角色 32×48，可改）
 ├── tools/art/            # 產生介面框圖的腳本
-├── data/events/          # 劇情事件 JSON，一個事件一個檔
+├── story/                # 劇本（劇情正本，像寫劇本一樣的文字，ADR 0011）
+├── tools/story/          # 劇本轉 JSON 的工具
+├── data/events/          # 劇情事件 JSON（由劇本轉出來，不要手改）
 ├── data/battles/         # 戰鬥設定 JSON：地圖大小、障礙、雙方角色、勝敗後的旗標（ADR 0007）
 ├── data/speakers.json    # 說話者 id 對應顯示名稱
 ├── tests/                # 單元測試與最小測試執行器

@@ -1,15 +1,36 @@
 {
 	"id": "old_fisher_ending_hide_told",
-	"trigger": { "type": "talk", "npc": "old_fisher" },
+	"trigger": {
+		"type": "talk",
+		"npc": "old_fisher"
+	},
 	"priority": 31,
 	"conditions": [
-		{ "flag": "branch", "equals": "hide" },
-		{ "flag": "told_xiaoqi_stranger", "equals": true }
+		{
+			"flag": "branch",
+			"equals": "hide"
+		},
+		{
+			"flag": "told_xiaoqi_stranger",
+			"equals": true
+		}
 	],
 	"steps": [
-		{ "say": "old_fisher", "text": "網寮那邊吵起來了。那錦衣衛去了，戴斗笠的人卻早不見了。" },
-		{ "say": "old_fisher", "text": "他記下你的臉，也記下你幫了他一把。下回再見，不知是敵是友。" },
-		{ "say": "old_fisher", "text": "我在杭州有個老相識，開鏢局的，嘴緊。我陪你走一趟。" },
-		{ "say": "narrator", "text": "【隱瞞・透露斗笠人】你和陳老漢趁夜離開漁村，前往杭州。第一個可玩版本結束，謝謝遊玩。" }
+		{
+			"say": "old_fisher",
+			"text": "網寮那邊吵起來了。那錦衣衛去了，戴斗笠的人卻早不見了。"
+		},
+		{
+			"say": "old_fisher",
+			"text": "他記下你的臉，也記下你幫了他一把。下回再見，不知是敵是友。"
+		},
+		{
+			"say": "old_fisher",
+			"text": "我在杭州有個老相識，開鏢局的，嘴緊。我陪你走一趟。"
+		},
+		{
+			"say": "narrator",
+			"text": "【隱瞞・透露斗笠人】你和陳老漢趁夜離開漁村，前往杭州。第一個可玩版本結束，謝謝遊玩。"
+		}
 	]
 }

@@ -1,55 +1,170 @@
 {
 	"id": "xiaoqi_question",
-	"trigger": { "type": "talk", "npc": "xiaoqi" },
+	"trigger": {
+		"type": "talk",
+		"npc": "xiaoqi"
+	},
 	"priority": 10,
 	"conditions": [
-		{ "flag": "harbor_raid_won", "equals": true },
-		{ "flag": "xiaoqi_resolved", "equals": false }
+		{
+			"flag": "harbor_raid_won",
+			"equals": true
+		},
+		{
+			"flag": "xiaoqi_resolved",
+			"equals": false
+		}
 	],
 	"steps": [
-		{ "say": "xiaoqi", "text": "錦衣衛小旗沈鐸，奉命查倭寇登岸一事。聽說擋下倭寇的是個外鄉人。" },
-		{ "say": "narrator", "text": "他盯著你的臉看了很久，眉頭越皺越緊。" },
-		{ "say": "xiaoqi", "text": "……你這張臉，我好像在哪裡見過。你是哪裡人？" },
-		{ "choice": [
-			{ "text": "說實話：我什麼都不記得了", "goto": "truth" },
-			{ "text": "隱瞞：我是隔壁縣來投親的漁夫", "goto": "hide" },
-			{ "text": "動手：不能讓他帶人回去", "goto": "fight" }
-		] },
-
-		{ "label": "truth" },
-		{ "say": "hero", "text": "我不記得自己是誰。幾天前被浪打上這片灘，是陳老漢一家救了我。" },
-		{ "say": "xiaoqi", "text": "不記得……（他壓低聲音）三個月前，京裡傳出指揮使大人在海上出事，屍首一直沒找到。" },
-		{ "say": "xiaoqi", "text": "我不敢說就是你。但在弄清楚之前，我跟著你。" },
-		{ "set_flag": "xiaoqi_resolved", "value": true },
-		{ "set_flag": "branch", "value": "truth" },
-		{ "set_flag": "party_ally", "value": "xiaoqi" },
-		{ "say": "narrator", "text": "沈鐸成為你的同伴。" },
-		{ "end": true },
-
-		{ "label": "hide" },
-		{ "say": "hero", "text": "我是隔壁縣來投親的，打漁過日子。" },
-		{ "say": "xiaoqi", "text": "打漁？（他看了你的手一眼）打漁的手，虎口不會長這種繭。" },
-		{ "say": "xiaoqi", "text": "罷了。你替朝廷擋了倭寇，這回我只記下你的長相。" },
-		{ "choice": [
-			{ "text": "什麼都不說，讓他走", "goto": "hide_quiet" },
-			{ "text": "告訴他網寮後院那個斗笠人的事", "goto": "hide_tell",
-				"conditions": [ { "flag": "overheard_stranger", "equals": true } ] }
-		] },
-		{ "label": "hide_tell" },
-		{ "say": "hero", "text": "網寮後頭有個戴斗笠的人，說倭寇是收了銀子來鬧的，要趁亂翻村子找人。" },
-		{ "say": "xiaoqi", "text": "收了銀子？……這事比倭寇登岸大多了。多謝。" },
-		{ "say": "narrator", "text": "沈鐸按著刀，往網寮那頭去了。" },
-		{ "set_flag": "told_xiaoqi_stranger", "value": true },
-		{ "label": "hide_quiet" },
-		{ "set_flag": "xiaoqi_resolved", "value": true },
-		{ "set_flag": "branch", "value": "hide" },
-		{ "set_flag": "party_ally", "value": "old_fisher" },
-		{ "say": "narrator", "text": "陳老漢在遠處看見了，朝你點了點頭。陳老漢成為你的同伴。" },
-		{ "end": true },
-
-		{ "label": "fight" },
-		{ "say": "hero", "text": "（他認得這張臉。不能讓他回去報信。）" },
-		{ "say": "xiaoqi", "text": "好身手的漁夫。校尉，拿下！" },
-		{ "start_battle": "xiaoqi_fight" }
+		{
+			"say": "xiaoqi",
+			"text": "錦衣衛小旗沈鐸，奉命查倭寇登岸一事。聽說擋下倭寇的是個外鄉人。"
+		},
+		{
+			"say": "narrator",
+			"text": "他盯著你的臉看了很久，眉頭越皺越緊。"
+		},
+		{
+			"say": "xiaoqi",
+			"text": "……你這張臉，我好像在哪裡見過。你是哪裡人？"
+		},
+		{
+			"choice": [
+				{
+					"text": "說實話：我什麼都不記得了",
+					"goto": "truth"
+				},
+				{
+					"text": "隱瞞：我是隔壁縣來投親的漁夫",
+					"goto": "hide"
+				},
+				{
+					"text": "動手：不能讓他帶人回去",
+					"goto": "fight"
+				}
+			]
+		},
+		{
+			"label": "truth"
+		},
+		{
+			"say": "hero",
+			"text": "我不記得自己是誰。幾天前被浪打上這片灘，是陳老漢一家救了我。"
+		},
+		{
+			"say": "xiaoqi",
+			"text": "不記得……（他壓低聲音）三個月前，京裡傳出指揮使大人在海上出事，屍首一直沒找到。"
+		},
+		{
+			"say": "xiaoqi",
+			"text": "我不敢說就是你。但在弄清楚之前，我跟著你。"
+		},
+		{
+			"set_flag": "xiaoqi_resolved",
+			"value": true
+		},
+		{
+			"set_flag": "branch",
+			"value": "truth"
+		},
+		{
+			"set_flag": "party_ally",
+			"value": "xiaoqi"
+		},
+		{
+			"say": "narrator",
+			"text": "沈鐸成為你的同伴。"
+		},
+		{
+			"end": true
+		},
+		{
+			"label": "hide"
+		},
+		{
+			"say": "hero",
+			"text": "我是隔壁縣來投親的，打漁過日子。"
+		},
+		{
+			"say": "xiaoqi",
+			"text": "打漁？（他看了你的手一眼）打漁的手，虎口不會長這種繭。"
+		},
+		{
+			"say": "xiaoqi",
+			"text": "罷了。你替朝廷擋了倭寇，這回我只記下你的長相。"
+		},
+		{
+			"choice": [
+				{
+					"text": "什麼都不說，讓他走",
+					"goto": "hide_quiet"
+				},
+				{
+					"text": "告訴他網寮後院那個斗笠人的事",
+					"goto": "hide_tell",
+					"conditions": [
+						{
+							"flag": "overheard_stranger",
+							"equals": true
+						}
+					]
+				}
+			]
+		},
+		{
+			"label": "hide_tell"
+		},
+		{
+			"say": "hero",
+			"text": "網寮後頭有個戴斗笠的人，說倭寇是收了銀子來鬧的，要趁亂翻村子找人。"
+		},
+		{
+			"say": "xiaoqi",
+			"text": "收了銀子？……這事比倭寇登岸大多了。多謝。"
+		},
+		{
+			"say": "narrator",
+			"text": "沈鐸按著刀，往網寮那頭去了。"
+		},
+		{
+			"set_flag": "told_xiaoqi_stranger",
+			"value": true
+		},
+		{
+			"label": "hide_quiet"
+		},
+		{
+			"set_flag": "xiaoqi_resolved",
+			"value": true
+		},
+		{
+			"set_flag": "branch",
+			"value": "hide"
+		},
+		{
+			"set_flag": "party_ally",
+			"value": "old_fisher"
+		},
+		{
+			"say": "narrator",
+			"text": "陳老漢在遠處看見了，朝你點了點頭。陳老漢成為你的同伴。"
+		},
+		{
+			"end": true
+		},
+		{
+			"label": "fight"
+		},
+		{
+			"say": "hero",
+			"text": "（他認得這張臉。不能讓他回去報信。）"
+		},
+		{
+			"say": "xiaoqi",
+			"text": "好身手的漁夫。校尉，拿下！"
+		},
+		{
+			"start_battle": "xiaoqi_fight"
+		}
 	]
 }
