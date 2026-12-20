@@ -11,6 +11,9 @@ const Possession := preload("res://src/town/possession.gd")
 const Pal := preload("res://src/art/palette.gd")
 const TownPainter := preload("res://src/art/town_painter.gd")
 const Art := preload("res://src/art/art_library.gd")
+const Lighting := preload("res://scenes/town/town_lighting.gd")
+## 漁港的光影預設（data/art/lighting.json）。第一版的故事發生在傍晚。
+const LIGHTING_PRESET := "dusk"
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const AREA_ID := "harbor"
 const CELL_SIZE := 32
@@ -73,6 +76,7 @@ var _npc_facing: Dictionary = {}  # NPC id -> 面向
 var _background: Texture2D
 var _background_is_art := false  # true：正式背景圖，原尺寸畫；false：佔位圖，放大畫
 var _camera: Camera2D
+var _lighting: Lighting
 var _time := 0.0
 
 ## 畫面上的位置（畫素）。邏輯格子一變，這裡在 MOVE_TIME 內追上去。
@@ -108,10 +112,31 @@ func _ready() -> void:
 	if not _background_is_art:
 		_background = TownPainter.new().paint(_layout())
 	_setup_camera()
+	_setup_lighting()
 	_dialogue.finished.connect(_on_dialogue_finished)
 	Game.set_mood("day")
 	_try_event("enter_area", AREA_ID)
 	_refresh()
+
+
+## 光影層：燈籠位置、窗戶位置換算成 32 像素的世界座標。
+func _setup_lighting() -> void:
+	var lanterns: Array = []
+	var sea_lanterns: Array = []
+	for p: Vector2 in LANTERNS:
+		var world := (p + Vector2(0, 4)) * PLACEHOLDER_SCALE
+		lanterns.append(world)
+		if p.y > SEA_TOP * PLACEHOLDER_CELL - 32:
+			sea_lanterns.append(world)
+	var windows: Array = []
+	for house: Rect2i in HOUSES:
+		var px := Rect2i(house.position * PLACEHOLDER_CELL, house.size * PLACEHOLDER_CELL)
+		for p: Vector2 in TownPainter.window_centers(px):
+			windows.append(p * PLACEHOLDER_SCALE)
+	_lighting = Lighting.new()
+	add_child(_lighting)
+	_lighting.setup(lanterns, sea_lanterns, windows, Vector2(MAP_SIZE * CELL_SIZE), SEA_TOP * CELL_SIZE)
+	_lighting.apply(LIGHTING_PRESET)
 
 
 ## 鏡頭只在地圖範圍內移動，地圖邊緣不會露出黑邊。
