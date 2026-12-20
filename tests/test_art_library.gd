@@ -91,13 +91,27 @@ func test_lighting_presets_complete() -> String:
 
 
 func test_round2_hero_art_is_wired() -> String:
-	if not Art.has_sheet("hero"):
-		return "主角走路圖 assets/sprites/actors/hero.png 沒有載入"
-	var frame := Art.actor_frame("hero", Vector2i.RIGHT, 0) as AtlasTexture
-	if frame == null or frame.region != Rect2(0, 192, 64, 96):
-		return "主角朝右的站立圖應該切在第 3 列"
+	if not Art.has_sheet("hero") or not Art.has_anim("hero"):
+		return "主角動畫圖 assets/sprites/actors/hero.png 與 hero.json 沒有載入"
 	if Art.bust("hero") == null or Art.portrait("hero") == null or Art.cg("harbor_dusk") == null:
 		return "主角立繪、頭像或開場漁港插圖沒有載入"
-	if Art.bust("old_fisher") != null:
-		return "沒有立繪的人應回傳 null"
+	if Art.bust("old_fisher") != null or Art.has_anim("old_fisher"):
+		return "沒有立繪或動畫的人應回傳 null／false"
 	return ""
+
+
+func test_anim_frames_follow_json() -> String:
+	var info := Art.anim_info("hero")
+	if Art.anim_frame_rect(info, false, 0.0) != Rect2i(0, 0, 64, 96):
+		return "待機第 0 格應在左上角"
+	if Art.anim_frame_rect(info, false, 0.26) != Rect2i(64, 0, 64, 96):
+		return "待機每秒 4 格，0.26 秒應是第 1 格"
+	if Art.anim_frame_rect(info, true, 0.0) != Rect2i(0, 96, 64, 96):
+		return "走路第 0 格應在第 2 列開頭（第 8 格）"
+	if Art.anim_frame_rect(info, true, 0.75) != Rect2i(448, 96, 64, 96):
+		return "走路每秒 10 格，0.75 秒應是走路第 7 格"
+	if Art.anim_frame_rect(info, true, 0.85) != Rect2i(0, 96, 64, 96):
+		return "走路 8 格播完要從頭"
+	return ""
+
+

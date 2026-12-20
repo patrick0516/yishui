@@ -12,13 +12,14 @@ const Pal := preload("res://src/art/palette.gd")
 const TownPainter := preload("res://src/art/town_painter.gd")
 const Art := preload("res://src/art/art_library.gd")
 const Lighting := preload("res://scenes/town/town_lighting.gd")
+const Drawer := preload("res://src/art/actor_drawer.gd")
 ## 漁港的光影預設（data/art/lighting.json）。第一版的故事發生在傍晚。
 const LIGHTING_PRESET := "dusk"
 const CgLayer := preload("res://scenes/ui/cg_layer.gd")
 ## 第一次進漁港（還沒醒來）先播開場插圖。
 const INTRO_CG := "harbor_dusk"
 const INTRO_TITLE := "燈下歸"
-const INTRO_CAPTION := "東海　漁港　黃昏"
+const INTRO_CAPTION := "明州　白沙澳　黃昏"
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const AREA_ID := "harbor"
 const Screen := preload("res://src/core/screen.gd")
@@ -84,6 +85,8 @@ var _background_is_art := false  # true：正式背景圖，原尺寸畫；false
 var _camera: Camera2D
 var _lighting: Lighting
 var _intro_playing := false
+var _hero_side := 1  # 主角最後朝左（-1）或朝右（1）；側面圖朝上、朝下時沿用
+var _cat_side := -1
 var _time := 0.0
 
 ## 畫面上的位置（畫素）。邏輯格子一變，這裡在 MOVE_TIME 內追上去。
@@ -293,6 +296,11 @@ func _controlled_cell() -> Vector2i:
 
 func _move(direction: Vector2i) -> void:
 	_facing = direction
+	if direction.x != 0:
+		if _possession.active:
+			_cat_side = direction.x
+		else:
+			_hero_side = direction.x
 	var from_cell := _controlled_cell()
 	if _possession.active:
 		var target := _cat_cell + direction
@@ -400,10 +408,10 @@ func _draw() -> void:
 	if _is_moving():
 		walking_frame = 1 + _step_count % 2
 	if _possession.active:
-		actors.append({"id": "hero", "pos": _player_pos, "facing": Vector2i.DOWN, "frame": 0, "dim": true})
-		actors.append({"id": CAT_ID, "pos": _cat_pos, "facing": _facing, "frame": walking_frame, "spirit": true})
+		actors.append({"id": "hero", "pos": _player_pos, "facing": Vector2i.DOWN, "frame": 0, "dim": true, "side": _hero_side})
+		actors.append({"id": CAT_ID, "pos": _cat_pos, "facing": _facing, "frame": walking_frame, "spirit": true, "side": _cat_side})
 	else:
-		actors.append({"id": "hero", "pos": _player_pos, "facing": _facing, "frame": walking_frame})
+		actors.append({"id": "hero", "pos": _player_pos, "facing": _facing, "frame": walking_frame, "side": _hero_side})
 	actors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
 	for actor: Dictionary in actors:
 		_draw_shadow(actor["pos"])
@@ -466,7 +474,7 @@ func _draw_shadow(pos: Vector2) -> void:
 func _draw_actor(actor: Dictionary) -> void:
 	var pos: Vector2 = actor["pos"]
 	var bob := 0.0
-	if actor["frame"] == 0 and actor["id"] != CAT_ID:
+	if actor["frame"] == 0 and actor["id"] != CAT_ID and not Art.has_anim(actor["id"]):
 		bob = roundf(sin(_time * 2.0 + pos.x * 0.1) * 0.5)  # 站著也微微起伏，看起來是活的
 	var modulate := Color(0.55, 0.55, 0.62) if actor.get("dim", false) else Color.WHITE
 	var actor_id: String = actor["id"]
@@ -475,7 +483,9 @@ func _draw_actor(actor: Dictionary) -> void:
 	if actor_id == CAT_ID and actor.get("spirit", false):
 		var pulse := 0.25 + 0.15 * sin(_time * 5.0)
 		draw_circle(rect.get_center() + Vector2(0, 4), CELL_SIZE * 0.56, Color(0.7, 0.6, 1.0, pulse))
-	draw_texture_rect(Art.actor_frame(actor_id, actor["facing"], actor["frame"]), rect, false, modulate)
+	var facing: Vector2i = actor["facing"]
+	var side: int = actor.get("side", facing.x if facing.x != 0 else 1)
+	Drawer.draw(self, actor_id, rect, facing, side, actor["frame"], actor["frame"] > 0, _time, modulate)
 
 
 func _draw_lanterns() -> void:
