@@ -26,16 +26,21 @@ func _initialize() -> void:
 		file.store_string(JSON.stringify(_ordered(event), "\t", false) + "\n")
 		written[event["id"] + ".json"] = true
 	print("寫好 %d 個事件到 %s" % [written.size(), EVENTS_DIR])
+	if not result["notes"].is_empty():
+		print("還沒做成指令的演出 %d 行（遊戲會跳過，不算錯）：" % result["notes"].size())
+		for note: String in result["notes"]:
+			print("  " + note)
 	for name: String in DirAccess.get_files_at(EVENTS_DIR):
 		if name.get_extension() == "json" and not written.has(name):
 			print("提醒：%s 不是劇本產生的（劇本裡沒有這個事件 id）。如果事件改名了，舊檔要自己刪。" % name)
 	quit(0)
 
 
-## 讀整個資料夾的劇本，回傳 {"events", "errors"}；也檢查格式和 id 重複。測試會直接用這個函式。
+## 讀整個資料夾的劇本，回傳 {"events", "errors", "notes"}；也檢查格式和 id 重複。測試會直接用這個函式。
 static func convert_dir(dir_path: String, speakers: Dictionary) -> Dictionary:
 	var events: Array = []
 	var errors: Array[String] = []
+	var notes: Array[String] = []
 	var seen: Dictionary = {}
 	var files := Array(DirAccess.get_files_at(dir_path))
 	files.sort()
@@ -45,6 +50,7 @@ static func convert_dir(dir_path: String, speakers: Dictionary) -> Dictionary:
 		var path := dir_path.path_join(file_name)
 		var parsed := Parser.parse(FileAccess.get_file_as_string(path), speakers, file_name)
 		errors.append_array(parsed["errors"])
+		notes.append_array(parsed["notes"])
 		for event: Dictionary in parsed["events"]:
 			for problem in Validator.validate(event):
 				errors.append("%s：%s" % [file_name, problem])
@@ -52,7 +58,7 @@ static func convert_dir(dir_path: String, speakers: Dictionary) -> Dictionary:
 				errors.append("%s：事件 id %s 和 %s 重複" % [file_name, event["id"], seen[event["id"]]])
 			seen[event["id"]] = file_name
 			events.append(event)
-	return {"events": events, "errors": errors}
+	return {"events": events, "errors": errors, "notes": notes}
 
 
 ## 欄位依 id、trigger、priority、conditions、steps 排，檔案比較好讀；整數的 priority 寫成整數。

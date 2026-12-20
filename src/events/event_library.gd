@@ -69,11 +69,13 @@ static func _same(a: Variant, b: Variant) -> bool:
 
 
 ## 依觸發方式找第一個條件成立的事件（priority 大的優先）。找不到回傳空的 Dictionary。
-## trigger_type 是 "enter_area" 或 "talk"，key 是區域 id 或 NPC id。
+## trigger_type 見 Validator.TRIGGER_KEYS，key 是區域、NPC、物件或戰鬥 id（回到本體不用 key）。
 static func find_event(events: Array, trigger_type: String, key: String, state: State) -> Dictionary:
 	var key_field: String = Validator.TRIGGER_KEYS.get(trigger_type, "")
 	for event: Dictionary in events:
 		var trigger: Dictionary = event["trigger"]
-		if trigger["type"] == trigger_type and trigger[key_field] == key and conditions_met(event, state):
+		if trigger["type"] != trigger_type:
+			continue
+		if (key_field.is_empty() or trigger[key_field] == key) and conditions_met(event, state):
 			return event
 	return {}

@@ -2,8 +2,16 @@ extends RefCounted
 ## 檢查一個事件（從 JSON 讀出的 Dictionary）格式對不對（ADR 0004）。
 ## 回傳錯誤訊息清單；空清單代表沒問題。只檢查結構，不檢查劇情合不合理。
 
-const TRIGGER_KEYS := {"enter_area": "area", "talk": "npc"}
-const STEP_ACTIONS := ["say", "choice", "set_flag", "goto", "label", "start_battle", "end"]
+## 觸發種類 -> 要配的欄位（空字串代表不用配：回到本體只有一種）。
+const TRIGGER_KEYS := {"enter_area": "area", "talk": "npc", "inspect": "object", "battle_won": "battle", "return_body": ""}
+const STEP_ACTIONS := ["say", "choice", "set_flag", "goto", "label", "start_battle", "end", "expression", "direct"]
+## 演出種類 -> 一定要有的欄位（ADR 0015）。note 是還沒變成指令的演出備註，遊戲跳過。
+const DIRECTION_FIELDS := {
+	"black": ["seconds"], "fade": ["seconds"], "flash": ["seconds"], "shake": ["seconds"], "wait": ["seconds"],
+	"cg": ["id"], "cg_off": [], "card": ["text"], "toast": ["text"], "time": ["value"], "sound": ["id"],
+	"appear": ["actor", "cell"], "leave": ["actor"], "walk": ["actor", "cell"], "face": ["actor", "facing"],
+	"note": ["text"],
+}
 
 
 static func validate(event: Variant) -> PackedStringArray:
@@ -24,7 +32,7 @@ static func validate(event: Variant) -> PackedStringArray:
 		var trigger_type: Variant = trigger.get("type")
 		if not TRIGGER_KEYS.has(trigger_type):
 			errors.append(prefix + "trigger.type 只能是 %s" % ", ".join(TRIGGER_KEYS.keys()))
-		elif not trigger.get(TRIGGER_KEYS[trigger_type]) is String:
+		elif TRIGGER_KEYS[trigger_type] != "" and not trigger.get(TRIGGER_KEYS[trigger_type]) is String:
 			errors.append(prefix + "trigger 缺少文字欄位 %s" % TRIGGER_KEYS[trigger_type])
 
 	if event.has("priority") and not (event["priority"] is float or event["priority"] is int):
@@ -49,7 +57,25 @@ static func validate(event: Variant) -> PackedStringArray:
 		if actions.size() != 1:
 			errors.append(where + "要剛好有一個動作（%s）" % ", ".join(STEP_ACTIONS))
 			continue
+		if step.has("conditions"):
+			if actions[0] in ["label", "choice"]:
+				errors.append(where + "%s 不能帶 conditions（選項的條件寫在各選項上）" % actions[0])
+			else:
+				_check_conditions(step["conditions"], where, errors)
 		match actions[0]:
+			"expression":
+				if not step["expression"] is String or not step.get("face") is String or (step["face"] as String).is_empty():
+					errors.append(where + "expression 要有人物 id 和 face")
+			"direct":
+				var kind: Variant = step["direct"]
+				if not DIRECTION_FIELDS.has(kind):
+					errors.append(where + "direct 只能是 %s" % ", ".join(DIRECTION_FIELDS.keys()))
+				else:
+					for field: String in DIRECTION_FIELDS[kind]:
+						if not step.has(field):
+							errors.append(where + "演出 %s 缺少 %s" % [kind, field])
+					if step.has("cell") and not (step["cell"] is Array and (step["cell"] as Array).size() == 2):
+						errors.append(where + "cell 要是 [x, y]")
 			"say":
 				if not step["say"] is String or not step.get("text") is String:
 					errors.append(where + "say 要有說話者 id 和 text")

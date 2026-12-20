@@ -19,3 +19,4 @@
 | [0012](0012-lighting-layer.md) | 光影與環境層：Godot 2D 光源、近景霧與環境小動畫 | 提案中 |
 | [0013](0013-actor-64x96-and-48px-cells.md) | 角色 64×96、地圖格改 48 像素，接上第二輪唐風美術 | 提案中 |
 | [0014](0014-side-view-animation-sheets.md) | 側面動畫圖：照桌機的 sheet 格式播待機與走路，朝左時翻轉 | 提案中 |
+| [0015](0015-script-directions-and-triggers.md) | 劇本加上表情、演出、單句條件與三種新觸發（調查、回到本體、戰鬥勝利） | 提案中 |

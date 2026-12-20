@@ -1,5 +1,11 @@
 {
-	"_說明": "光影預設（ADR 0012）。ambient 是整體色調（越暗越像傍晚或夜裡），lantern／window 是燈籠和窗戶的光，fog_alpha 是近景霧的濃淡。顏色是 0 到 1 的 RGB。",
+	"_說明": "光影預設（ADR 0012）。ambient 是整體色調（越暗越像傍晚或夜裡），lantern／window 是燈籠和窗戶的光，fog_alpha 是近景霧的濃淡。顏色是 0 到 1 的 RGB。五個時段（漁港開場設計書 1.1）：dawn 第一天清晨、day 白天、dusk 黃昏、night 夜、dawn2 第二天清晨。dawn、dawn2 是暫定值，等場景拼好再調。",
+	"dawn": {
+		"ambient": [0.78, 0.84, 0.92],
+		"lantern_color": [1.0, 0.7, 0.42], "lantern_energy": 0.0, "lantern_radius": 72,
+		"window_color": [1.0, 0.75, 0.45], "window_energy": 0.35, "window_radius": 40,
+		"fog_alpha": 0.16
+	},
 	"day": {
 		"ambient": [1.0, 0.98, 0.95],
 		"lantern_color": [1.0, 0.7, 0.42], "lantern_energy": 0.0, "lantern_radius": 72,
@@ -10,12 +16,18 @@
 		"ambient": [0.72, 0.66, 0.78],
 		"lantern_color": [1.0, 0.64, 0.36], "lantern_energy": 0.95, "lantern_radius": 78,
 		"window_color": [1.0, 0.72, 0.42], "window_energy": 0.75, "window_radius": 44,
-		"fog_alpha": 0.10
+		"fog_alpha": 0.1
 	},
 	"night": {
 		"ambient": [0.36, 0.38, 0.55],
 		"lantern_color": [1.0, 0.6, 0.32], "lantern_energy": 1.5, "lantern_radius": 104,
 		"window_color": [1.0, 0.7, 0.4], "window_energy": 1.1, "window_radius": 52,
 		"fog_alpha": 0.14
+	},
+	"dawn2": {
+		"ambient": [0.8, 0.85, 0.9],
+		"lantern_color": [1.0, 0.66, 0.38], "lantern_energy": 0.3, "lantern_radius": 72,
+		"window_color": [1.0, 0.75, 0.45], "window_energy": 0.2, "window_radius": 40,
+		"fog_alpha": 0.22
 	}
 }

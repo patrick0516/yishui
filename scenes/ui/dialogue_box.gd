@@ -3,8 +3,13 @@ extends CanvasLayer
 ## 用法：play(event)，結束時發出 finished(battle_id)；battle_id 空字串代表沒有要開戰。
 ## 台詞一個字一個字出來，按確認鍵先把整句顯示完，再按一次看下一句。
 ## 有選項時用上下鍵選、確認鍵決定。外觀來自 assets/ui/theme.tres（ADR 0008）。
+##
+## 演出步驟（ADR 0015）：畫面層級的演出（黑畫面、淡黑、白閃、插圖、字卡、提示、等待）由這裡自己做；
+## 跟場景有關的（時段、晃動、人物出現／走動／轉向、音效）交給 director：場景把自己設成 director，
+## 實作 perform_direction(step)（可以 await）。沒有 director 或它不會的就跳過，劇情照樣走。
 
 signal finished(battle_id: String)
+signal _card_dismissed
 
 const Runner := preload("res://src/events/event_runner.gd")
 const Art := preload("res://src/art/art_library.gd")
@@ -17,7 +22,16 @@ const PORTRAIT_SIZE := 104
 ## 有半身立繪的人說話時，立繪放在對話框左上方（ADR 0013）。
 const BUST_SIZE := Vector2(240, 308)
 
+## 做場景演出的物件（通常是場景自己），要有 perform_direction(step) 方法。
+var director: Object = null
+
 var _runner: Runner = Runner.new()
+var _performing := false  # 正在做演出，玩家按鍵先不理（字卡除外）
+var _waiting_card := false
+var _cg: TextureRect  # 劇情插圖，蓋滿畫面，在對話框下面
+var _veil: ColorRect  # 黑畫面、淡黑、白閃用的整片顏色
+var _card: Label  # 字卡文字
+var _toast: Label  # 「獲得斷繩」這類提示
 var _choice_index := 0
 var _shown_chars := 0.0
 var _time := 0.0
@@ -94,7 +108,46 @@ func _ready() -> void:
 	_arrow = TextureRect.new()
 	_arrow.texture = ARROW
 	_root.add_child(_arrow)
+	_build_stage()
 	_root.hide()
+
+
+## 插圖（最底）、整片顏色和字卡（最上）、提示條。
+func _build_stage() -> void:
+	_cg = TextureRect.new()
+	_cg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_cg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cg.hide()
+	_root.add_child(_cg)
+	_root.move_child(_cg, 0)
+	_veil = ColorRect.new()
+	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_veil.color = Color(0, 0, 0, 0)
+	_root.add_child(_veil)
+	_root.move_child(_veil, 1)
+	_card = Label.new()
+	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_card.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_card.add_theme_font_size_override("font_size", Screen.DIALOGUE_FONT + 4)
+	_card.add_theme_color_override("font_color", Color(0.93, 0.89, 0.8))
+	_card.hide()
+	_root.add_child(_card)
+	_toast = Label.new()
+	_toast.theme_type_variation = &"InkText"
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.add_theme_font_size_override("font_size", Screen.DIALOGUE_FONT - 2)
+	_toast.add_theme_color_override("font_color", Color(0.98, 0.93, 0.78))
+	_toast.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_toast.add_theme_constant_override("shadow_offset_y", 2)
+	_toast.position = Vector2(0, 40)
+	_toast.size = Vector2(Screen.SIZE.x, 40)
+	_toast.modulate.a = 0.0
+	_root.add_child(_toast)
 
 
 func is_playing() -> bool:
@@ -128,6 +181,12 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _root.visible:
 		return
+	if _waiting_card and event.is_action_pressed("ui_accept"):
+		get_viewport().set_input_as_handled()
+		_card_dismissed.emit()
+		return
+	if _performing:
+		return
 	var step := _runner.current_step()
 	if step.has("choice"):
 		var count: int = _runner.visible_options().size()
@@ -155,18 +214,126 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	if _runner.is_finished():
-		_root.hide()
-		finished.emit(_runner.battle_requested)
+		_finish()
 		return
 	var step := _runner.current_step()
-	if step.has("say"):
+	if step.has("direct"):
+		_perform(step)
+	elif step.has("say"):
 		_show_line(step["say"], step["text"])
 	else:
 		_show_choices()
 
 
+## 現在是不是在等玩家按鍵看字卡（錄影腳本會用到）。
+func is_waiting_card() -> bool:
+	return _waiting_card
+
+
+func _finish() -> void:
+	if _performing:
+		return
+	if _veil.color.a > 0.0 or _cg.visible:
+		_performing = true
+		_hide_box()
+		_card.hide()
+		var tween := create_tween().set_parallel()
+		tween.tween_property(_veil, "color:a", 0.0, 0.4)
+		tween.tween_property(_cg, "modulate:a", 0.0, 0.4)
+		await tween.finished
+		_cg.hide()
+		_performing = false
+	_root.hide()
+	finished.emit(_runner.battle_requested)
+
+
+func _hide_box() -> void:
+	_panel.hide()
+	_name_tag.hide()
+	_bust_frame.hide()
+	_arrow.hide()
+	_text.hide()
+
+
+## 做一個演出步驟，做完往下走。
+func _perform(step: Dictionary) -> void:
+	_performing = true
+	_hide_box()
+	var seconds: float = step.get("seconds", 0.0)
+	match step["direct"]:
+		"black":
+			_veil.color = Color(0, 0, 0, 1)
+			await _wait(seconds)
+		"fade":
+			var tween := create_tween()
+			if _veil.color.a < 1.0:
+				_veil.color = Color(0, 0, 0, _veil.color.a)
+				tween.tween_property(_veil, "color:a", 1.0, seconds * 0.5)
+			tween.tween_property(_veil, "color:a", 0.0, seconds * 0.5)
+			await tween.finished
+		"flash":
+			_veil.color = Color(1, 1, 1, 1)
+			await create_tween().tween_property(_veil, "color:a", 0.0, seconds).finished
+			_veil.color = Color(0, 0, 0, 0)
+		"cg":
+			await _show_cg(step["id"])
+			await _wait(seconds)
+		"cg_off":
+			await create_tween().tween_property(_cg, "modulate:a", 0.0, 0.3).finished
+			_cg.hide()
+		"card":
+			if _veil.color.a < 1.0:
+				_veil.color = Color(0, 0, 0, _veil.color.a)
+				await create_tween().tween_property(_veil, "color:a", 1.0, 0.4).finished
+			_card.text = step["text"]
+			_card.modulate.a = 0.0
+			_card.show()
+			await create_tween().tween_property(_card, "modulate:a", 1.0, 0.5).finished
+			_waiting_card = true
+			await _card_dismissed
+			_waiting_card = false
+			_card.hide()
+		"toast":
+			_toast.text = step["text"]
+			var tween := create_tween()
+			tween.tween_property(_toast, "modulate:a", 1.0, 0.2)
+			tween.tween_interval(1.6)
+			tween.tween_property(_toast, "modulate:a", 0.0, 0.4)
+		"wait":
+			await _wait(seconds)
+		_:
+			if director != null and director.has_method("perform_direction"):
+				await director.perform_direction(step)
+	_performing = false
+	_runner.advance()
+	_refresh()
+
+
+func _wait(seconds: float) -> void:
+	if seconds > 0.0:
+		await get_tree().create_timer(seconds).timeout
+
+
+## 插圖淡入；插圖蓋住黑畫面，所以黑畫面在插圖出來後拿掉。沒有正式圖就用深色底寫上插圖 id，缺圖一看就知道。
+func _show_cg(cg_id: String) -> void:
+	var texture: Texture2D = Art.cg(cg_id)
+	if texture == null:
+		var image := Image.create(Screen.SIZE.x, Screen.SIZE.y, false, Image.FORMAT_RGB8)
+		image.fill(Color(0.1, 0.1, 0.13))
+		texture = ImageTexture.create_from_image(image)
+		_toast.text = "（缺插圖：%s）" % cg_id
+		_toast.modulate.a = 1.0
+		create_tween().tween_interval(1.2).finished.connect(func() -> void: _toast.modulate.a = 0.0)
+	_cg.texture = texture
+	_cg.modulate.a = 0.0
+	_cg.show()
+	await create_tween().tween_property(_cg, "modulate:a", 1.0, 0.4).finished
+	_veil.color.a = 0.0
+
+
 func _show_line(speaker_id: String, line: String) -> void:
-	var bust: Texture2D = Art.bust(speaker_id)
+	_panel.show()
+	var bust: Texture2D = Art.bust(speaker_id, _runner.face_of(speaker_id))
 	_bust_frame.visible = bust != null
 	if bust != null:
 		_bust.texture = bust
@@ -189,6 +356,7 @@ func _show_line(speaker_id: String, line: String) -> void:
 
 
 func _show_choices() -> void:
+	_panel.show()
 	_portrait_frame.hide()
 	_bust_frame.hide()
 	_name_tag.hide()

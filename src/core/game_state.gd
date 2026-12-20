@@ -27,6 +27,8 @@ var town_player_cell := NO_CELL
 var town_cat_cell := NO_CELL
 ## 事件要求開的戰鬥 id，戰鬥場景讀完就清掉。
 var pending_battle := ""
+## 剛打贏的戰鬥 id；回到城鎮時用來找「觸發：戰鬥勝利」的劇情，找過就清掉。
+var last_battle_won := ""
 
 
 func get_flag(flag_name: String, default_value: Variant = false) -> Variant:
@@ -49,6 +51,7 @@ func to_dict() -> Dictionary:
 		"town_player_cell": [town_player_cell.x, town_player_cell.y],
 		"town_cat_cell": [town_cat_cell.x, town_cat_cell.y],
 		"pending_battle": pending_battle,
+		"last_battle_won": last_battle_won,
 	}
 
 
@@ -62,6 +65,7 @@ static func from_dict(data: Dictionary) -> RefCounted:
 	state.town_player_cell = _cell(data.get("town_player_cell", null))
 	state.town_cat_cell = _cell(data.get("town_cat_cell", null))
 	state.pending_battle = str(data.get("pending_battle", ""))
+	state.last_battle_won = str(data.get("last_battle_won", ""))
 	return state
 
 
