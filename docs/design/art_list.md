@@ -56,6 +56,46 @@ FLUX.1 dev 不吃負面提示詞，所以全部用正面寫法。每張圖都是
 [道具圖示] single game item icon, centered, bold simple shape, flat colors with one highlight, thick outline, plain white background,
 ```
 
+## 插圖總表：遊戲已經在用的 22 張（2026-12-21 更新）
+
+劇本（`story/`）已經寫好要在哪一句出現哪張插圖，下面每張都還缺圖。遊戲讀 `assets/cg/<檔名>.png`，交件放 `art/delivery/cg/<檔名>.png`，程式那邊搬進 `assets/`。缺圖時遊戲會顯示深色底和「缺插圖」提示。
+
+**規格**（所有插圖相同）：
+
+- 960×540 PNG，不透明。用 1344×768 生，縮到 960×540。
+- 像素化比角色輕：先縮到 480×270，再用最近鄰放大回 960×540（設計書 7.1）。
+- 畫面重點放中間偏上：下方約 150 像素會被對話框蓋住（對話框高 136、離底 12）。
+- 會疊在一起連續出現的（例如序章四張、掛燈前後），色調要接得上。
+
+| 檔名 | 第幾幕 | 在劇本哪裡出現 | 備註 |
+| --- | --- | --- | --- |
+| `prologue_1_lanterns` | 序、夢二 | 序章開頭（停 2 秒）；夢二一閃 | 孩子視角的燈海 |
+| `prologue_2_shoulders` | 序、隱瞞結尾 | 「坐穩了」；小船上一閃 | 只看到幞頭後腦與肩膀 |
+| `prologue_3_fire` | 序、一、四 | 「燭司拿人」；大郎的燈閃一下；掛燈時閃一下 | 會被當閃回用，0.5 秒也要看得懂 |
+| `prologue_4_hand` | 序 | 「從今天起，你叫燼」 | 戴玉扳指的手 |
+| `act1_wake` | 一 | 醒來第一個畫面（停 2 秒） | |
+| `act1_patch` | 一 | 「床邊疊著一件深青袍子」（停 1.5 秒） | 袍子是褪色深青，袖口粗麻線補丁 |
+| `cat_closeup_1` | 二 | 花奴蹭腿（停 1 秒） | 黃色眼睛 |
+| `cat_closeup_2` | 二 | 「花奴盯著你，眼神不像貓」 | 眼睛轉成黑褐 |
+| `act3_mirror` | 三 | 斗笠人收紙條（停 1 秒） | 貓的低視角 |
+| `act3_blade` | 三 | 陳家床底 | |
+| `act3_roof_boats` | 三 | 屋簷看外島（停 2 秒） | |
+| `act3_interrogation` | 三 | 第一次回本體的閃回（1.5 秒） | 紅黑色調 |
+| `act4_hang_lamp` | 四 | 掛燈，手在抖 | 前後會插一張 `prologue_3_fire` |
+| `act4_lamp_sea` | 五 | 夜襲後燈落海（停 3 秒） | |
+| `act5_bandage` | 五 | 灶邊包紮，整段對話都在這張上 | 很暗，只有灶火 |
+| `act5_token` | 五 | 「令牌上刻著一個篆字：照」 | |
+| `act5_underwater` | 五 | 夢二「活下去」 | 不要出現臉 |
+| `act6_riders` | 六 | 第二天清晨霧中騎馬（停 2 秒） | 三人：沈鐸、褚六、馬平 |
+| `end_jade` | 結尾 | 說實話、隱瞞兩條路的玉珮 | |
+| `end_truth_fleet` | 結尾 | 說實話：船隊回港（停 2 秒） | |
+| `end_hide_boat` | 結尾 | 隱瞞：夜裡小船，整段對話在這張上 | |
+| `end_fight_caves` | 結尾 | 動手：翁山石窟 | |
+
+**立繪的表情檔名**：劇本寫「表情：阿蘭嫂＝笑」時，遊戲找 `assets/busts/<人物id>_<英文>.png`（例如 `fisher_wife_smile.png`），中英對照在 repo 的 `data/art/expressions.json`：笑 smile、擔心 worried、生氣 angry、強忍 holding_back、平靜 calm、皺眉 frown、冷峻 cold、痛苦 pain、極淡的笑 faint_smile、興奮 excited、害怕 scared、崇拜 admiring、倔強 stubborn、嚴肅 stern、震動 shaken、溫和 gentle、狐疑 suspicious、震驚 shocked、殺氣 menacing、獰笑 sneer、不耐 impatient、驚 startled。用中文後綴（`fisher_wife_笑.png`）也讀得到。找不到表情圖時用 `<人物id>.png`。
+
+**人物 id**：hero（裴燼）、fisher_wife（阿蘭嫂）、old_fisher（陳老漢）、lookout（小六）、cat（花奴）、stranger（斗笠人）、peddler（鹽販，同一個人挑擔時）、xiaoqi（沈鐸）、zhu_liu（褚六）、ma_ping（馬平）、wu_san（吳三）、he_siniang（何四娘）、a_you（阿柚）、old_wang（王婆）、zhou_sao（周嫂）。
+
 ## P0：先做（做完能截一張完整的白沙澳黃昏畫面）
 
 ### 角色（設計書 7.3）
