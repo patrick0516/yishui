@@ -1,0 +1,16 @@
+{
+	"id": "inspect_chen_candlestick",
+	"trigger": {
+		"type": "inspect",
+		"object": "chen_candlestick"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "銅燭台擦得很亮，可是沒有燭。"
+		},
+		{
+			"end": true
+		}
+	]
+}

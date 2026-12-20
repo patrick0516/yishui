@@ -1,0 +1,16 @@
+{
+	"id": "inspect_back_path",
+	"trigger": {
+		"type": "inspect",
+		"object": "back_path"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "一棵倒下的樹擋住了上山的小徑。"
+		},
+		{
+			"end": true
+		}
+	]
+}

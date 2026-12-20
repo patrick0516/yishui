@@ -1,0 +1,16 @@
+{
+	"id": "inspect_salt_crates",
+	"trigger": {
+		"type": "inspect",
+		"object": "salt_crates"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "箱上印著「鹽」字。可是花奴一跳上去就晃，是空的。"
+		},
+		{
+			"end": true
+		}
+	]
+}

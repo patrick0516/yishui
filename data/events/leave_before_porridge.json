@@ -1,0 +1,30 @@
+{
+	"id": "leave_before_porridge",
+	"trigger": {
+		"type": "enter_area",
+		"area": "harbor"
+	},
+	"conditions": [
+		{
+			"flag": "woke_up",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "fisher_wife",
+			"text": "（屋裡傳來）粥要涼了！吃了再出去！"
+		},
+		{
+			"direct": "area",
+			"area": "house_zheng",
+			"cell": [
+				6,
+				7
+			]
+		},
+		{
+			"end": true
+		}
+	]
+}

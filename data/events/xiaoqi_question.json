@@ -7,7 +7,7 @@
 	"priority": 10,
 	"conditions": [
 		{
-			"flag": "harbor_raid_won",
+			"flag": "xiaoqi_arrived",
 			"equals": true
 		},
 		{
@@ -17,20 +17,44 @@
 	],
 	"steps": [
 		{
-			"say": "xiaoqi",
-			"text": "清晏二十一年秋，燭司明州分署火長沈鐸，奉命查海寇登岸一事。"
+			"expression": "xiaoqi",
+			"face": "平靜"
 		},
 		{
 			"say": "xiaoqi",
-			"text": "聽說擋下海寇的是個外鄉人。"
+			"text": "清晏二十一年秋，明州分署火長沈鐸，奉命查海寇登岸一事。"
+		},
+		{
+			"say": "zhu_liu",
+			"text": "聽說擋下海寇的是個外鄉人，就是你？"
+		},
+		{
+			"direct": "note",
+			"text": "沈鐸的視線落到主角腰上的刀"
+		},
+		{
+			"expression": "xiaoqi",
+			"face": "狐疑"
+		},
+		{
+			"say": "xiaoqi",
+			"text": "燭司制式的橫刀。一個漁夫，哪來的？"
+		},
+		{
+			"direct": "note",
+			"text": "陳老漢一拐一拐上前"
+		},
+		{
+			"say": "old_fisher",
+			"text": "灘上撿的。前些日子浪大，什麼都往岸上沖。"
 		},
 		{
 			"say": "narrator",
-			"text": "他盯著你的臉看了很久，眉頭越皺越緊。"
+			"text": "沈鐸沒有答話。他盯著你的臉看了很久，眉頭越皺越緊。"
 		},
 		{
 			"say": "xiaoqi",
-			"text": "……你這張臉，我好像在哪裡見過。你是哪裡人？"
+			"text": "……你這張臉，某好像在哪裡見過。你是哪裡人？"
 		},
 		{
 			"choice": [
@@ -53,15 +77,27 @@
 		},
 		{
 			"say": "hero",
-			"text": "我不記得自己是誰。幾天前被浪打上這片灘，是陳老漢一家救了我。"
+			"text": "我不記得自己是誰。被浪打上這片灘，是阿蘭嫂一家救了我。"
+		},
+		{
+			"expression": "xiaoqi",
+			"face": "震驚"
 		},
 		{
 			"say": "xiaoqi",
-			"text": "不記得……（他壓低聲音）三個月前，京裡傳出燭司使大人在海上出事，屍首一直沒找到。"
+			"text": "不記得……（他壓低聲音）三個月前，燭司使大人在明州外海出事，屍首一直沒找到。"
 		},
 		{
 			"say": "xiaoqi",
-			"text": "我不敢說就是你。但在弄清楚之前，我跟著你。"
+			"text": "某不敢說就是你。但在弄清楚之前，某跟著你。"
+		},
+		{
+			"say": "zhu_liu",
+			"text": "火長！"
+		},
+		{
+			"say": "ma_ping",
+			"text": "是。"
 		},
 		{
 			"set_flag": "xiaoqi_resolved",
@@ -95,7 +131,7 @@
 		},
 		{
 			"say": "xiaoqi",
-			"text": "罷了。你替朝廷擋了海寇，這回我只記下你的長相。"
+			"text": "罷了。你替朝廷擋了海寇，這回某只記下你的長相。"
 		},
 		{
 			"choice": [
@@ -121,6 +157,10 @@
 		{
 			"say": "hero",
 			"text": "網寮後頭有個戴斗笠的人，說海寇是收了銀子來鬧的，要趁亂翻村子找人。"
+		},
+		{
+			"expression": "xiaoqi",
+			"face": "殺氣"
 		},
 		{
 			"say": "xiaoqi",
@@ -160,12 +200,20 @@
 			"label": "fight"
 		},
 		{
+			"expression": "hero",
+			"face": "冷峻"
+		},
+		{
 			"say": "hero",
 			"text": "（他認得這張臉。不能讓他回去報信。）"
 		},
 		{
+			"direct": "shake",
+			"seconds": 0.3
+		},
+		{
 			"say": "xiaoqi",
-			"text": "好身手的漁夫。褚六，拿下！"
+			"text": "好身手的漁夫。褚六、馬平，拿下！"
 		},
 		{
 			"start_battle": "xiaoqi_fight"

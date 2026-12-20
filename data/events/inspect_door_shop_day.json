@@ -1,0 +1,16 @@
+{
+	"id": "inspect_door_shop_day",
+	"trigger": {
+		"type": "inspect",
+		"object": "door_shop"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "雜貨鋪的門開著，何四娘在前面的攤子招呼。"
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"id": "fisher_wife_after_truth",
+	"trigger": {
+		"type": "talk",
+		"npc": "fisher_wife"
+	},
+	"conditions": [
+		{
+			"flag": "branch",
+			"equals": "truth"
+		}
+	],
+	"steps": [
+		{
+			"say": "fisher_wife",
+			"text": "官家的人……你自己小心。"
+		},
+		{
+			"end": true
+		}
+	]
+}

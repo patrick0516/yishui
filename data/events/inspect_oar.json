@@ -1,0 +1,16 @@
+{
+	"id": "inspect_oar",
+	"trigger": {
+		"type": "inspect",
+		"object": "oar_zheng"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "槳柄上刻著一個「海」字。"
+		},
+		{
+			"end": true
+		}
+	]
+}

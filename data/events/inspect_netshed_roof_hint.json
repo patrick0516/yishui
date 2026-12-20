@@ -1,0 +1,22 @@
+{
+	"id": "inspect_netshed_roof_hint",
+	"trigger": {
+		"type": "inspect",
+		"object": "netshed_roof"
+	},
+	"conditions": [
+		{
+			"flag": "possessing",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "網寮的屋簷不高，貓跳得上去。"
+		},
+		{
+			"end": true
+		}
+	]
+}

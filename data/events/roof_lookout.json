@@ -1,0 +1,42 @@
+{
+	"id": "roof_lookout",
+	"trigger": {
+		"type": "inspect",
+		"object": "netshed_roof"
+	},
+	"conditions": [
+		{
+			"flag": "possessing",
+			"equals": true
+		},
+		{
+			"flag": "saw_hidden_boats",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "note",
+			"text": "花奴站在網寮屋簷上，鏡頭往外海拉 4 秒"
+		},
+		{
+			"direct": "cg",
+			"id": "act3_roof_boats",
+			"seconds": 2.0
+		},
+		{
+			"say": "narrator",
+			"text": "外島的礁石後面，藏著兩條小船。船頭沒有點燈。"
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"set_flag": "saw_hidden_boats",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

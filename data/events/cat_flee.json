@@ -1,0 +1,26 @@
+{
+	"id": "cat_flee",
+	"trigger": {
+		"type": "talk",
+		"npc": "cat"
+	},
+	"conditions": [
+		{
+			"flag": "possession_awakened",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "note",
+			"text": "花奴跳開兩格，回頭看一眼"
+		},
+		{
+			"say": "narrator",
+			"text": "花奴一溜煙跑了。"
+		},
+		{
+			"end": true
+		}
+	]
+}

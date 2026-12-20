@@ -1,0 +1,22 @@
+{
+	"id": "a_you_day",
+	"trigger": {
+		"type": "talk",
+		"npc": "a_you"
+	},
+	"conditions": [
+		{
+			"flag": "possession_awakened",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "a_you",
+			"text": "你是從海裡來的嗎？海底有沒有宮殿？"
+		},
+		{
+			"end": true
+		}
+	]
+}

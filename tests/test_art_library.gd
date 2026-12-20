@@ -3,14 +3,14 @@ extends RefCounted
 
 const Art := preload("res://src/art/art_library.gd")
 const Screen := preload("res://src/core/screen.gd")
-const Town := preload("res://scenes/town/town.gd")
+const Area := preload("res://src/town/area_data.gd")
 
 
 func test_default_sizes_follow_decision() -> String:
 	if Art.actor_size("hero") != Vector2i(64, 96):
 		return "主角應是 64×96（ADR 0013），拿到 %s" % Art.actor_size("hero")
-	if Art.actor_size("cat") != Vector2i(48, 48):
-		return "貓應是 48×48"
+	if Art.actor_size("cat") != Vector2i(32, 32):
+		return "貓應是 32×32（漁港開場設計書）"
 	if Art.tile_size() != Screen.CELL:
 		return "每格大小和畫面規格不一致"
 	return ""
@@ -53,9 +53,9 @@ func test_atlas_cuts_from_sheet() -> String:
 
 
 func test_actor_stands_on_cell_bottom() -> String:
-	var rect := Art.actor_rect("hero", 48)
-	if rect != Rect2(-8, -48, 64, 96):
-		return "64×96 的人在 48 格裡應該腳踩格子底、左右各超出 8 像素，拿到 %s" % rect
+	var rect := Art.actor_rect("hero", 32)
+	if rect != Rect2(-16, -64, 64, 96):
+		return "64×96 的人在 32 格裡應該腳踩格子底、左右各超出 16 像素，拿到 %s" % rect
 	return ""
 
 
@@ -70,7 +70,7 @@ func test_placeholder_used_when_no_art() -> String:
 
 
 func test_town_is_bigger_than_screen() -> String:
-	var pixels := Vector2(Town.MAP_SIZE * Town.CELL_SIZE)
+	var pixels := Vector2(Area.size_of(Area.load_area("harbor")) * Screen.CELL)
 	if pixels.x <= Screen.SIZE.x or pixels.y <= Screen.SIZE.y:
 		return "漁港地圖 %s 不比畫面大，就不需要捲動了" % pixels
 	return ""
@@ -79,14 +79,12 @@ func test_town_is_bigger_than_screen() -> String:
 func test_lighting_presets_complete() -> String:
 	var presets: Dictionary = (load("res://scenes/town/town_lighting.gd") as GDScript).call("load_presets")
 	var keys := ["ambient", "lantern_color", "lantern_energy", "lantern_radius", "window_color", "window_energy", "window_radius", "fog_alpha"]
-	for id in ["day", "dusk", "night"]:
+	for id in ["dawn", "day", "dusk", "night", "dawn2"]:
 		if not presets.has(id):
 			return "少了光影預設 %s" % id
 		for key: String in keys:
 			if not presets[id].has(key):
 				return "光影預設 %s 少了 %s" % [id, key]
-	if not presets.has(Town.LIGHTING_PRESET):
-		return "漁港用的預設 %s 不存在" % Town.LIGHTING_PRESET
 	return ""
 
 

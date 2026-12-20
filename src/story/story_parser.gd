@@ -28,11 +28,11 @@ const TRIGGERS := {"進入": "enter_area", "對話": "talk", "調查": "inspect"
 ## 演出指令：劇本裡的第一個詞 -> JSON 的 direct 種類。參數寫在後面，用空白隔開。
 ##   黑畫面 [秒]、淡黑 [秒]、白閃、晃動 [秒]、等待 秒、插圖 <插圖id> [秒]、收插圖、字卡 <文字>、
 ##   提示 <文字>、時段 <清晨|白天|黃昏|夜|第二天清晨>、音效 <音效id>、
-##   出現 <人物> x,y、離開 <人物>、走到 <人物> x,y、面向 <人物> <上|下|左|右>
+##   出現 <人物> x,y、離開 <人物>、走到 <人物> x,y、面向 <人物> <上|下|左|右>、換場 <地圖id> [x,y]、回復
 const DIRECTIONS := {
 	"黑畫面": "black", "淡黑": "fade", "白閃": "flash", "晃動": "shake", "等待": "wait",
 	"插圖": "cg", "收插圖": "cg_off", "字卡": "card", "提示": "toast", "時段": "time", "音效": "sound",
-	"出現": "appear", "離開": "leave", "走到": "walk", "面向": "face",
+	"出現": "appear", "離開": "leave", "走到": "walk", "面向": "face", "換場": "area", "回復": "heal",
 }
 ## 各指令沒寫秒數時用多久。
 const DEFAULT_SECONDS := {"black": 1.0, "fade": 0.5, "flash": 0.25, "shake": 0.4, "wait": 1.0}
@@ -184,6 +184,17 @@ static func _direction(text: String, names: Dictionary, where: String, errors: A
 				errors.append(where + "音效要寫音效 id")
 				return {}
 			step["id"] = args[0]
+		"area":
+			if args.is_empty():
+				errors.append(where + "換場要寫地圖 id（data/maps 裡的檔名）")
+				return {}
+			step["area"] = args[0]
+			if args.size() > 1:
+				var at := _cell(args[1])
+				if at.is_empty():
+					errors.append(where + "換場的格子座標要寫成 12,5")
+					return {}
+				step["cell"] = at
 		"appear", "leave", "walk", "face":
 			if args.is_empty() or not names.has(args[0]):
 				errors.append(where + "「%s」後面要寫認得的人物" % words[0])
@@ -320,6 +331,8 @@ static func _direction_text(step: Dictionary, speakers: Dictionary) -> String:
 			return "%s %s" % [word, _speaker_label(step["actor"], speakers)]
 		"face":
 			return "%s %s %s" % [word, _speaker_label(step["actor"], speakers), FACINGS.find_key(step["facing"])]
+		"area":
+			return "%s %s" % [word, step["area"]] + (" %d,%d" % [step["cell"][0], step["cell"][1]] if step.has("cell") else "")
 	return word
 
 

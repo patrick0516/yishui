@@ -1,0 +1,23 @@
+{
+	"id": "inspect_well_again",
+	"trigger": {
+		"type": "inspect",
+		"object": "well"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "你喝了幾口井水。"
+		},
+		{
+			"direct": "heal"
+		},
+		{
+			"direct": "toast",
+			"text": "氣血回滿"
+		},
+		{
+			"end": true
+		}
+	]
+}

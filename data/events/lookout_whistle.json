@@ -1,0 +1,66 @@
+{
+	"id": "lookout_whistle",
+	"trigger": {
+		"type": "talk",
+		"npc": "lookout"
+	},
+	"conditions": [
+		{
+			"flag": "met_xiaoliu",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"expression": "lookout",
+			"face": "興奮"
+		},
+		{
+			"say": "lookout",
+			"text": "你就是我娘撈回來的那個？真的假的，你真的沒死？"
+		},
+		{
+			"say": "lookout",
+			"text": "給你看個好東西。"
+		},
+		{
+			"direct": "note",
+			"text": "小六吹竹哨示範，一長一短"
+		},
+		{
+			"direct": "toast",
+			"text": "一長一短＝有船"
+		},
+		{
+			"say": "lookout",
+			"text": "一長一短，是有船。兩長，是起風。三短……三短是出事了，我還沒吹過。"
+		},
+		{
+			"say": "lookout",
+			"text": "（學說書人拍腿）話說燭司使大人，一夜抄了三十家，連狗都不留——"
+		},
+		{
+			"direct": "wait",
+			"seconds": 1.5
+		},
+		{
+			"say": "hero",
+			"text": "……"
+		},
+		{
+			"expression": "lookout",
+			"face": "害怕"
+		},
+		{
+			"say": "lookout",
+			"text": "……你臉色好難看。我不說了。"
+		},
+		{
+			"set_flag": "met_xiaoliu",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

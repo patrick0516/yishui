@@ -1,0 +1,42 @@
+{
+	"id": "chen_morning",
+	"trigger": {
+		"type": "enter_area",
+		"area": "harbor"
+	},
+	"conditions": [
+		{
+			"flag": "dream_two_seen",
+			"equals": true
+		},
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "cg",
+			"id": "act6_riders",
+			"seconds": 2.0
+		},
+		{
+			"direct": "note",
+			"text": "第二天清晨，濃霧；馬蹄聲由遠而近；沈鐸、褚六、馬平從霧裡騎馬出來（4 秒鏡頭），村人遠遠躲著"
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"say": "old_fisher",
+			"text": "碼頭那邊來了個穿燭司公服的官差，說是燭司的人，要查擋海寇的人。你自己掂量著怎麼答。"
+		},
+		{
+			"set_flag": "xiaoqi_arrived",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

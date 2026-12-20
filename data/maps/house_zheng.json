@@ -1,0 +1,78 @@
+{
+	"_說明": "鄭家（阿蘭嫂家，設計書 1.2）。",
+	"id": "house_zheng",
+	"name": "鄭家",
+	"rows": [
+		"##############",
+		"##############",
+		"#...!.o...oo.#",
+		"#.oo.........#",
+		"#.oo..oo....o#",
+		"#.......@....#",
+		"#o.......o..o#",
+		"#............#",
+		"######++######"
+	],
+	"spawn": [4, 3],
+	"indoor": true,
+	"doors": [
+		{
+			"cells": [[6, 8], [7, 8]],
+			"to": "harbor",
+			"at": [17, 25],
+			"facing": "down"
+		}
+	],
+	"crawls": [],
+	"buildings": [],
+	"objects": [
+		{
+			"id": "bed_zheng",
+			"cells": [[2, 3], [3, 3], [2, 4], [3, 4]]
+		},
+		{
+			"id": "shrine_zheng",
+			"cells": [[6, 2]]
+		},
+		{
+			"id": "stove_zheng",
+			"cells": [[10, 2], [11, 2]]
+		},
+		{
+			"id": "water_jar",
+			"cells": [[12, 4]]
+		},
+		{
+			"id": "low_table",
+			"cells": [[6, 4], [7, 4]]
+		},
+		{
+			"id": "half_net",
+			"cells": [[9, 6]]
+		},
+		{
+			"id": "clothes_chest",
+			"cells": [[1, 6]]
+		},
+		{
+			"id": "fish_knife",
+			"cells": [[12, 6]]
+		},
+		{
+			"id": "window_scratch",
+			"cells": [[4, 2]],
+			"hidden": true
+		}
+	],
+	"lanterns": [
+		[6, 2],
+		[10, 2]
+	],
+	"npcs": [
+		{
+			"id": "fisher_wife",
+			"cell": [8, 5],
+			"times": ["dawn", "day", "night", "dawn2"]
+		}
+	]
+}

@@ -1,0 +1,62 @@
+{
+	"id": "dalang_lamp",
+	"trigger": {
+		"type": "inspect",
+		"object": "shrine_zheng"
+	},
+	"conditions": [
+		{
+			"flag": "woke_up",
+			"equals": true
+		},
+		{
+			"flag": "saw_dalang_lamp",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "牆上供著一塊小牌位，前面點著一盞小油燈。"
+		},
+		{
+			"direct": "note",
+			"text": "鏡頭推近燈火"
+		},
+		{
+			"direct": "cg",
+			"id": "prologue_3_fire",
+			"seconds": 0.5
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"expression": "hero",
+			"face": "痛苦"
+		},
+		{
+			"say": "narrator",
+			"text": "火苗晃了一下。你盯著它，忘了眨眼。"
+		},
+		{
+			"expression": "fisher_wife",
+			"face": "平靜"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "那是大郎的燈。我家老大，三年前沒回來。"
+		},
+		{
+			"direct": "note",
+			"text": "她轉身去刷鍋，不再說話"
+		},
+		{
+			"set_flag": "saw_dalang_lamp",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

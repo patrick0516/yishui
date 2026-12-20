@@ -1,0 +1,16 @@
+{
+	"id": "inspect_door_zhou",
+	"trigger": {
+		"type": "inspect",
+		"object": "door_zhou"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "周嫂家。門口一口醃魚缸，味道很衝。"
+		},
+		{
+			"end": true
+		}
+	]
+}

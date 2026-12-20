@@ -1,0 +1,26 @@
+{
+	"id": "fisher_wife_night",
+	"trigger": {
+		"type": "talk",
+		"npc": "fisher_wife"
+	},
+	"conditions": [
+		{
+			"flag": "bandaged",
+			"equals": true
+		},
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "fisher_wife",
+			"text": "手別碰水。睡吧。"
+		},
+		{
+			"end": true
+		}
+	]
+}

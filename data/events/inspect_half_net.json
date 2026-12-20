@@ -1,0 +1,16 @@
+{
+	"id": "inspect_half_net",
+	"trigger": {
+		"type": "inspect",
+		"object": "half_net"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "阿蘭嫂的針腳，和你袍子上的一樣粗。"
+		},
+		{
+			"end": true
+		}
+	]
+}

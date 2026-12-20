@@ -1,0 +1,16 @@
+{
+	"id": "inspect_laundry",
+	"trigger": {
+		"type": "inspect",
+		"object": "laundry_zhou"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "一排小衣服。這家有三個孩子。"
+		},
+		{
+			"end": true
+		}
+	]
+}

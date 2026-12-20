@@ -1,0 +1,26 @@
+{
+	"id": "old_wang_dusk",
+	"trigger": {
+		"type": "talk",
+		"npc": "old_wang"
+	},
+	"conditions": [
+		{
+			"flag": "lamp_called",
+			"equals": true
+		},
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "old_wang",
+			"text": "潮來潮去，不問來客。燈滅燈明，總有人歸。"
+		},
+		{
+			"end": true
+		}
+	]
+}

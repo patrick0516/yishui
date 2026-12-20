@@ -1,0 +1,26 @@
+{
+	"id": "fisher_wife_morning",
+	"trigger": {
+		"type": "talk",
+		"npc": "fisher_wife"
+	},
+	"conditions": [
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": true
+		},
+		{
+			"flag": "xiaoqi_resolved",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "fisher_wife",
+			"text": "官家的人來了……你自己小心。"
+		},
+		{
+			"end": true
+		}
+	]
+}

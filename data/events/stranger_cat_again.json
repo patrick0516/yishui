@@ -14,6 +14,17 @@
 		{
 			"say": "stranger",
 			"text": "去去去，哪來的野貓。"
+		},
+		{
+			"direct": "note",
+			"text": "他揮手，花奴往後跳一格"
+		},
+		{
+			"say": "narrator",
+			"text": "（從高處的木箱上靠近，他才不會發現你。）"
+		},
+		{
+			"end": true
 		}
 	]
 }

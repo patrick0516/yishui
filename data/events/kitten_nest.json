@@ -1,0 +1,22 @@
+{
+	"id": "kitten_nest",
+	"trigger": {
+		"type": "inspect",
+		"object": "kitten_nest"
+	},
+	"conditions": [
+		{
+			"flag": "possessing",
+			"equals": true
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "草叢深處窩著三隻小貓，餓得直叫。（支線「花奴的小貓」還沒做。）"
+		},
+		{
+			"end": true
+		}
+	]
+}

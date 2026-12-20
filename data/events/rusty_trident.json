@@ -1,0 +1,30 @@
+{
+	"id": "rusty_trident",
+	"trigger": {
+		"type": "inspect",
+		"object": "rusty_trident"
+	},
+	"conditions": [
+		{
+			"flag": "got_trident",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "你趴下來看，石縫下卡著一把銹掉的魚叉。"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得「銹魚叉」（小六可以裝備，攻擊 +1）"
+		},
+		{
+			"set_flag": "got_trident",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

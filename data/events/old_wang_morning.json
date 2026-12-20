@@ -1,0 +1,16 @@
+{
+	"id": "old_wang_morning",
+	"trigger": {
+		"type": "talk",
+		"npc": "old_wang"
+	},
+	"steps": [
+		{
+			"say": "old_wang",
+			"text": "去吧，燈還亮著。"
+		},
+		{
+			"end": true
+		}
+	]
+}

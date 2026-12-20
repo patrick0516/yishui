@@ -49,6 +49,11 @@ func setup(lanterns: Array, sea_lanterns: Array, windows: Array, map_size: Vecto
 	_add_fog()
 
 
+## 室內不要近景霧。
+func set_fog_visible(shown: bool) -> void:
+	_fog.visible = shown
+
+
 func apply(preset_id: String) -> void:
 	var presets := load_presets()
 	_preset = presets.get(preset_id, presets.get("day", {}))

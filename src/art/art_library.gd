@@ -16,7 +16,7 @@ const ANIMALS := ["cat"]
 ## 走路圖每一列的面向順序：下、左、右、上。
 const ROW_OF_FACING := {Vector2i.DOWN: 0, Vector2i.LEFT: 1, Vector2i.RIGHT: 2, Vector2i.UP: 3}
 const DEFAULT_CONFIG := {
-	"tile_size": 48, "actor_frame_size": [64, 96], "animal_frame_size": [48, 48], "sheet_columns": 4, "actors": {},
+	"tile_size": 32, "actor_frame_size": [64, 96], "animal_frame_size": [32, 32], "sheet_columns": 4, "actors": {},
 }
 
 static var _config: Dictionary = {}

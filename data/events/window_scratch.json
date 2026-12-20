@@ -1,0 +1,16 @@
+{
+	"id": "window_scratch",
+	"trigger": {
+		"type": "inspect",
+		"object": "window_scratch"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "窗台上有一道新的抓痕。像是有人在夢裡死命抓住什麼。"
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"id": "inspect_net_rack_1",
+	"trigger": {
+		"type": "inspect",
+		"object": "net_rack_1"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "網的結法很密，一格一格，打得一樣大。"
+		},
+		{
+			"end": true
+		}
+	]
+}

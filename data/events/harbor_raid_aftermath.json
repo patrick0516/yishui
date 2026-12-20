@@ -1,0 +1,40 @@
+{
+	"id": "harbor_raid_aftermath",
+	"trigger": {
+		"type": "battle_won",
+		"battle": "harbor_raid"
+	},
+	"steps": [
+		{
+			"direct": "note",
+			"text": "吳三撤退時的船撞翻燈柱"
+		},
+		{
+			"direct": "cg",
+			"id": "act4_lamp_sea",
+			"seconds": 3.0
+		},
+		{
+			"say": "wu_san",
+			"text": "有人花錢買這村子的命，你擋得了一次，擋不了第二次！"
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"direct": "time",
+			"value": "night"
+		},
+		{
+			"direct": "area",
+			"area": "house_zheng",
+			"cell": [
+				9,
+				3
+			]
+		},
+		{
+			"end": true
+		}
+	]
+}

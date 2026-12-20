@@ -1,0 +1,16 @@
+{
+	"id": "inspect_chen_door",
+	"trigger": {
+		"type": "inspect",
+		"object": "chen_door"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "門從裡面閂著。"
+		},
+		{
+			"end": true
+		}
+	]
+}

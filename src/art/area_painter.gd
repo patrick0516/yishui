@@ -1,0 +1,433 @@
+extends RefCounted
+## 程式畫的地圖佔位美術（ADR 0016）：照 data/maps 的版面圖畫地面，房子、樹、物件另外畫，
+## 好和人物一起依 y 排序（站在屋後的人會被屋頂擋住）。正式圖素（設計書第 7 節的 32 像素地塊與建築）
+## 進來後，地面改用 assets/backgrounds/<區域id>.png，房子與物件改用各自的圖，這裡只在缺圖時用。
+##
+## 地面一次畫成一張圖（ground_image）；房子、樹、物件每幀用 CanvasItem 的畫線函式畫（draw_* 函式）。
+
+const Pal := preload("res://src/art/palette.gd")
+const Area := preload("res://src/town/area_data.gd")
+
+const WATER := "~"
+const LAND := ".,\"="
+const FLOOR_WOOD := Color8(150, 112, 74)
+const FLOOR_WOOD_DARK := Color8(128, 94, 62)
+const BACK_WALL := Color8(176, 156, 120)
+const BEAM := Color8(84, 58, 38)
+const THATCH := Color8(158, 128, 76)
+const THATCH_DARK := Color8(122, 96, 56)
+const HILL := Color8(112, 124, 84)
+const HILL_DARK := Color8(92, 102, 70)
+const ROCK := Color8(96, 98, 100)
+const ROCK_LIGHT := Color8(132, 134, 132)
+const DOCK_STONE := Color8(150, 148, 138)
+const DOCK_STONE_DARK := Color8(118, 116, 108)
+
+
+## 地面圖：每格 cell 像素。
+static func ground_image(data: Dictionary, cell: int) -> Image:
+	var size := Area.size_of(data)
+	var image := Image.create(size.x * cell, size.y * cell, false, Image.FORMAT_RGBA8)
+	var indoor: bool = data.get("indoor", false)
+	var rng := RandomNumberGenerator.new()
+	var covered := {}  # 被房子蓋住的格子（地面畫草，房子另外畫）
+	for building: Dictionary in data.get("buildings", []):
+		var r: Array = building["rect"]
+		for by in range(int(r[1]), int(r[1]) + int(r[3])):
+			for bx in range(int(r[0]), int(r[0]) + int(r[2])):
+				covered[Vector2i(bx, by)] = true
+	for y in size.y:
+		for x in size.x:
+			var here := Vector2i(x, y)
+			rng.seed = hash(here) ^ 0x5bd1
+			var mark := _terrain(data, here)
+			var origin := here * cell
+			if indoor:
+				_paint_indoor(image, data, here, mark, origin, cell, rng)
+			elif mark == "#" and not covered.has(here):
+				_paint_wall(image, data, here, origin, cell)
+			else:
+				_paint_outdoor(image, data, here, mark, origin, cell, rng)
+	return image
+
+
+## 物件、門、人物站位底下是什麼地面：看四周最多的地面字元。
+static func _terrain(data: Dictionary, here: Vector2i) -> String:
+	var mark := Area.char_at(data, here)
+	if mark in LAND + WATER + "#%^":
+		return mark
+	if mark == "T":
+		return "\""
+	var counts := {}
+	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var near := Area.char_at(data, here + d)
+		if near in LAND + WATER:
+			counts[near] = counts.get(near, 0) + 1
+	var best := "."
+	var best_count := 0
+	for key: String in counts:
+		if counts[key] > best_count:
+			best = key
+			best_count = counts[key]
+	return best
+
+
+static func _paint_outdoor(image: Image, data: Dictionary, here: Vector2i, mark: String, origin: Vector2i, cell: int, rng: RandomNumberGenerator) -> void:
+	match mark:
+		"\"", "#":
+			_fill(image, origin, cell, Pal.GRASS)
+			for i in 10:
+				var p := origin + Vector2i(rng.randi_range(1, cell - 3), rng.randi_range(2, cell - 2))
+				image.fill_rect(Rect2i(p, Vector2i(1, 2)), Pal.GRASS_DARK if i % 3 else Pal.LEAF)
+			if rng.randf() < 0.12:
+				image.fill_rect(Rect2i(origin + Vector2i(rng.randi_range(4, cell - 8), rng.randi_range(4, cell - 8)), Vector2i(2, 2)), Pal.GOLD)
+		".":
+			_fill(image, origin, cell, Pal.PATH)
+			for i in 6:
+				var p := origin + Vector2i(rng.randi_range(1, cell - 4), rng.randi_range(1, cell - 4))
+				image.fill_rect(Rect2i(p, Vector2i(rng.randi_range(2, 3), 2)), Pal.SAND_DARK if i % 2 else Pal.SHADOW)
+			_soften_edge(image, data, here, origin, cell, "\"", Pal.GRASS_DARK)
+		",":
+			_fill(image, origin, cell, Pal.SAND)
+			for i in 8:
+				var p := origin + Vector2i(rng.randi_range(0, cell - 2), rng.randi_range(0, cell - 2))
+				image.fill_rect(Rect2i(p, Vector2i(1, 1)), Pal.SAND_LIGHT if i % 2 else Pal.SAND_DARK)
+			_soften_edge(image, data, here, origin, cell, "~", Pal.FOAM)
+		"=":
+			_fill(image, origin, cell, DOCK_STONE)
+			var half := cell / 2
+			image.fill_rect(Rect2i(origin + Vector2i(0, half - 1), Vector2i(cell, 1)), DOCK_STONE_DARK)
+			var shift := half if here.y % 2 else 0
+			image.fill_rect(Rect2i(origin + Vector2i(shift, 0), Vector2i(1, half)), DOCK_STONE_DARK)
+			image.fill_rect(Rect2i(origin + Vector2i((shift + half) % cell, half), Vector2i(1, half)), DOCK_STONE_DARK)
+			image.fill_rect(Rect2i(origin + Vector2i(0, cell - 1), Vector2i(cell, 1)), DOCK_STONE_DARK)
+		"~":
+			# 深淺照離岸距離，在格子之間內插，海面才不會一格一格的
+			var block := cell / 4
+			for by in 4:
+				for bx in 4:
+					var fx := (bx + 0.5) / 4.0 - 0.5
+					var fy := (by + 0.5) / 4.0 - 0.5
+					var nx := here + Vector2i(signi(int(signf(fx))), 0)
+					var ny := here + Vector2i(0, signi(int(signf(fy))))
+					var d0 := _water_depth(data, here)
+					var dx := _water_depth(data, nx) if Area.char_at(data, nx) == "~" else 0.0
+					var dy := _water_depth(data, ny) if Area.char_at(data, ny) == "~" else 0.0
+					var depth := d0 + (dx - d0) * absf(fx) + (dy - d0) * absf(fy)
+					var t := clampf(depth / 6.0, 0.0, 1.0)
+					image.fill_rect(Rect2i(origin + Vector2i(bx * block, by * block), Vector2i(block, block)), Pal.SEA_LIGHT.lerp(Pal.SEA.darkened(0.25), t))
+		"%":
+			var under := Pal.SEA if _near(data, here, WATER) else Pal.SAND
+			_fill(image, origin, cell, under)
+			_blob(image, origin, cell, ROCK, ROCK_LIGHT, rng)
+		"^":
+			_fill(image, origin, cell, HILL)
+			for i in 4:
+				var p := origin + Vector2i(rng.randi_range(0, cell - 10), rng.randi_range(0, cell - 3))
+				image.fill_rect(Rect2i(p, Vector2i(rng.randi_range(6, 10), 2)), HILL_DARK)
+		_:
+			_fill(image, origin, cell, Pal.PATH)
+
+
+static func _paint_indoor(image: Image, data: Dictionary, here: Vector2i, mark: String, origin: Vector2i, cell: int, rng: RandomNumberGenerator) -> void:
+	if Area.char_at(data, here) == "#":
+		var size := Area.size_of(data)
+		if here.y <= 1 and here.x > 0 and here.x < size.x - 1:
+			# 後牆：上面一排是樑，下面一排是土牆
+			_fill(image, origin, cell, BEAM if here.y == 0 else BACK_WALL)
+			if here.y == 1:
+				image.fill_rect(Rect2i(origin + Vector2i(0, cell - 4), Vector2i(cell, 4)), BEAM)
+				if here.x % 4 == 0:
+					image.fill_rect(Rect2i(origin, Vector2i(4, cell)), BEAM)
+		else:
+			_fill(image, origin, cell, Pal.INK.lightened(0.12))
+		return
+	_fill(image, origin, cell, FLOOR_WOOD)
+	image.fill_rect(Rect2i(origin + Vector2i(0, cell - 1), Vector2i(cell, 1)), FLOOR_WOOD_DARK)
+	var seam := (here.x * 7 + here.y * 3) % cell
+	image.fill_rect(Rect2i(origin + Vector2i(seam, 0), Vector2i(1, cell - 1)), FLOOR_WOOD_DARK)
+	if rng.randf() < 0.3:
+		image.fill_rect(Rect2i(origin + Vector2i(rng.randi_range(2, cell - 6), rng.randi_range(2, cell - 4)), Vector2i(3, 1)), FLOOR_WOOD_DARK)
+
+
+## 戶外不屬於房子的「#」：夯土矮牆（籬笆院子、網寮邊）。
+static func _paint_wall(image: Image, data: Dictionary, here: Vector2i, origin: Vector2i, cell: int) -> void:
+	_fill(image, origin, cell, Pal.WALL_DARK)
+	var open_below := Area.char_at(data, here + Vector2i.DOWN) != "#"
+	for row in range(4, cell, 8):
+		image.fill_rect(Rect2i(origin + Vector2i(0, row), Vector2i(cell, 1)), Pal.SHADOW)
+	image.fill_rect(Rect2i(origin, Vector2i(cell, 3)), Pal.WALL)
+	if open_below:
+		image.fill_rect(Rect2i(origin + Vector2i(0, cell - 4), Vector2i(cell, 4)), Pal.STONE_DARK)
+
+
+static func _fill(image: Image, origin: Vector2i, cell: int, color: Color) -> void:
+	image.fill_rect(Rect2i(origin, Vector2i(cell, cell)), color)
+
+
+static func _blob(image: Image, origin: Vector2i, cell: int, color: Color, light: Color, rng: RandomNumberGenerator) -> void:
+	var center := Vector2(cell / 2.0 + rng.randf_range(-3, 3), cell / 2.0 + rng.randf_range(-2, 2))
+	var radius := cell * rng.randf_range(0.42, 0.55)
+	for y in cell:
+		for x in cell:
+			var d := Vector2(x, y).distance_to(center)
+			if d < radius:
+				image.set_pixel(origin.x + x, origin.y + y, light if y < center.y - radius * 0.35 and d < radius * 0.8 else color)
+
+
+## 和另一種地面相鄰的邊，點幾個那種地面的顏色，讓交界不那麼硬。
+static func _soften_edge(image: Image, data: Dictionary, here: Vector2i, origin: Vector2i, cell: int, other: String, color: Color) -> void:
+	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if Area.char_at(data, here + d) != other:
+			continue
+		for i in range(0, cell, 3):
+			var edge := Vector2i(i, 0 if d == Vector2i.UP else cell - 2) if d.y != 0 else Vector2i(0 if d == Vector2i.LEFT else cell - 2, i)
+			image.fill_rect(Rect2i(origin + edge, Vector2i(2, 2)), color)
+
+
+static func _near(data: Dictionary, here: Vector2i, marks: String) -> bool:
+	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if Area.char_at(data, here + d) in marks:
+			return true
+	return false
+
+
+static func _water_depth(data: Dictionary, here: Vector2i) -> float:
+	for r in range(1, 7):
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var near := Area.char_at(data, here + d * r)
+			if near != "~" and near != "#":
+				return r - 1.0
+	return 6.0
+
+
+## 地圖上要和人物一起排序的東西：房子、樹、物件。回傳 [{kind, id, rect（像素）, sort_y}]。
+static func props(data: Dictionary, cell: int) -> Array:
+	var list: Array = []
+	for building: Dictionary in data.get("buildings", []):
+		var r: Array = building["rect"]
+		var rect := Rect2(r[0] * cell, r[1] * cell, r[2] * cell, r[3] * cell)
+		list.append({"kind": "building", "id": building["id"], "style": building.get("kind", "house"), "rect": rect,
+				"sort_y": rect.end.y, "doors": _door_columns(data, building)})
+	var size := Area.size_of(data)
+	for y in size.y:
+		for x in size.x:
+			if Area.char_at(data, Vector2i(x, y)) == "T":
+				var rect := Rect2(x * cell, y * cell, cell, cell)
+				list.append({"kind": "tree", "id": "tree", "rect": rect, "sort_y": rect.end.y, "seed": x * 31 + y})
+	for object: Dictionary in data.get("objects", []):
+		if object.get("hidden", false):
+			continue
+		var cells: Array = object["cells"]
+		var top_left := Vector2(cells[0][0], cells[0][1])
+		var bottom_right := top_left
+		for c: Variant in cells:
+			top_left = top_left.min(Vector2(c[0], c[1]))
+			bottom_right = bottom_right.max(Vector2(c[0], c[1]))
+		var rect := Rect2(top_left * cell, (bottom_right - top_left + Vector2.ONE) * cell)
+		list.append({"kind": "object", "id": object["id"], "rect": rect, "sort_y": rect.end.y - 1})
+	return list
+
+
+## 房子底排哪幾格是門（畫成門洞）。
+static func _door_columns(data: Dictionary, building: Dictionary) -> Array:
+	var r: Array = building["rect"]
+	var cols: Array = []
+	var bottom := int(r[1]) + int(r[3]) - 1
+	for x in range(int(r[0]), int(r[0]) + int(r[2])):
+		if Area.char_at(data, Vector2i(x, bottom)) in "+C":
+			cols.append(x - int(r[0]))
+	return cols
+
+
+## 房子的窗光位置（世界座標），給光影層。
+static func window_centers(prop: Dictionary, cell: int) -> Array:
+	var rect: Rect2 = prop["rect"]
+	var centers: Array = []
+	var wall_y := rect.end.y - cell * 1.0
+	var columns := int(rect.size.x / cell)
+	for i in columns:
+		if i == 0 or i == columns - 1 or i in prop["doors"] or i % 3 != 1:
+			continue
+		centers.append(Vector2(rect.position.x + (i + 0.5) * cell, wall_y))
+	return centers
+
+
+static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: float) -> void:
+	match prop["kind"]:
+		"building":
+			_draw_building(canvas, prop, cell)
+		"tree":
+			_draw_tree(canvas, prop["rect"], prop["seed"], time)
+		"object":
+			_draw_object(canvas, prop["id"], prop["rect"], cell, time)
+
+
+static func _draw_building(canvas: CanvasItem, prop: Dictionary, cell: int) -> void:
+	var rect: Rect2 = prop["rect"]
+	var style: String = prop["style"]
+	var thatch := style in ["shed", "hut"]
+	var wall_h := cell * 1.6 if style != "shed" else cell * 1.2
+	var wall := Rect2(rect.position.x, rect.end.y - wall_h, rect.size.x, wall_h)
+	var roof := Rect2(rect.position.x - 6, rect.position.y - cell * 0.5, rect.size.x + 12, rect.size.y + cell * 0.5 - wall_h + 6)
+	# 牆
+	var wall_color := Pal.WALL if style != "shed" else Pal.WOOD
+	canvas.draw_rect(wall, wall_color)
+	canvas.draw_rect(Rect2(wall.position.x, wall.end.y - 6, wall.size.x, 6), Pal.STONE_DARK)
+	var post := Pal.CINNABAR if style == "shrine" else Pal.WOOD_DARK
+	var columns := int(rect.size.x / cell)
+	for i in columns + 1:
+		if i % 2 == 0 or i == columns:
+			canvas.draw_rect(Rect2(wall.position.x + i * cell - (4 if i == columns else 0), wall.position.y, 4, wall.size.y), post)
+	# 門洞與窗（直欞窗：一排直的木條）
+	for i: int in prop["doors"]:
+		canvas.draw_rect(Rect2(wall.position.x + i * cell + 2, wall.end.y - cell * 1.15, cell - 4, cell * 1.15), Pal.INK)
+		canvas.draw_rect(Rect2(wall.position.x + i * cell + 2, wall.end.y - cell * 1.15, cell - 4, 3), Pal.WOOD_DARK)
+	if style != "shed":
+		for i in columns:
+			if i == 0 or i == columns - 1 or i in prop["doors"] or i % 3 != 1:
+				continue
+			var win := Rect2(wall.position.x + i * cell + 6, wall.position.y + 10, cell - 12, cell * 0.55)
+			canvas.draw_rect(win, Pal.INK.lightened(0.1))
+			for b in range(int(win.position.x) + 3, int(win.end.x), 4):
+				canvas.draw_rect(Rect2(b, win.position.y, 2, win.size.y), Pal.WOOD)
+	else:
+		# 網寮前面敞開，掛著漁網
+		for i in range(1, columns - 1):
+			if i in prop["doors"]:
+				continue
+			var net := Rect2(wall.position.x + i * cell + 3, wall.position.y + 6, cell - 6, wall.size.y - 14)
+			for k in range(0, int(net.size.x), 5):
+				canvas.draw_line(net.position + Vector2(k, 0), net.position + Vector2(k + 6, net.size.y), Pal.SAND_DARK, 1.0)
+	# 屋頂
+	var roof_color := THATCH if thatch else Pal.ROOF
+	var roof_dark := THATCH_DARK if thatch else Pal.ROOF_MID
+	canvas.draw_rect(roof, roof_color)
+	var step := 6 if thatch else 5
+	for x in range(int(roof.position.x), int(roof.end.x), step):
+		canvas.draw_line(Vector2(x, roof.position.y + 6), Vector2(x, roof.end.y - 2), roof_dark, 2.0 if not thatch else 1.0)
+	canvas.draw_rect(Rect2(roof.position.x, roof.end.y - 5, roof.size.x, 5), Pal.ROOF_LIGHT if not thatch else THATCH_DARK)
+	# 屋脊；瓦頂兩端翹起（鴟尾）
+	var ridge := Rect2(roof.position.x + 10, roof.position.y, roof.size.x - 20, 7)
+	canvas.draw_rect(ridge, Pal.INK if not thatch else THATCH_DARK)
+	if not thatch:
+		for end_x in [ridge.position.x, ridge.end.x]:
+			var dir := -1.0 if end_x == ridge.position.x else 1.0
+			canvas.draw_colored_polygon(PackedVector2Array([
+				Vector2(end_x, ridge.position.y + 7), Vector2(end_x + dir * 10, ridge.position.y - 8),
+				Vector2(end_x + dir * 4, ridge.position.y + 7)]), Pal.INK)
+		if style == "house":
+			# 壓瓦的石頭（設計書：屋頂壓石頭防風）
+			for k in 3:
+				var sx := roof.position.x + roof.size.x * (0.25 + k * 0.25)
+				canvas.draw_circle(Vector2(sx, roof.position.y + roof.size.y * 0.45), 4.0, Pal.STONE)
+
+
+static func _draw_tree(canvas: CanvasItem, rect: Rect2, seed_value: int, time: float) -> void:
+	var foot := Vector2(rect.get_center().x, rect.end.y - 4)
+	canvas.draw_rect(Rect2(foot.x - 4, foot.y - 30, 8, 30), Pal.WOOD_DARK)
+	var sway := sin(time * 0.8 + seed_value) * 1.5
+	var crown := foot + Vector2(sway, -50)
+	canvas.draw_circle(crown + Vector2(0, 6), 26.0, Pal.LEAF_DARK)
+	canvas.draw_circle(crown + Vector2(-12, 0), 17.0, Pal.LEAF)
+	canvas.draw_circle(crown + Vector2(11, -6), 16.0, Pal.LEAF)
+	canvas.draw_circle(crown + Vector2(2, -14), 13.0, Pal.LEAF.lightened(0.1))
+
+
+## 物件佔位圖：依 id 的關鍵字畫個像樣的形狀，畫不出來的畫成木箱。
+static func _draw_object(canvas: CanvasItem, object_id: String, rect: Rect2, cell: int, time: float) -> void:
+	var c := rect.get_center()
+	var bottom := rect.end.y
+	if object_id.begins_with("door_") or object_id in ["village_gate", "back_path", "chen_door", "yard_back_door", "netshed_roof"]:
+		return  # 門和出口畫在房子或地面上
+	if object_id == "well":
+		canvas.draw_circle(c + Vector2(0, 4), cell * 0.45, Pal.STONE_DARK)
+		canvas.draw_circle(c + Vector2(0, 2), cell * 0.3, Pal.SEA.darkened(0.3))
+		canvas.draw_rect(Rect2(c.x - 14, c.y - 26, 3, 24), Pal.WOOD_DARK)
+		canvas.draw_rect(Rect2(c.x + 11, c.y - 26, 3, 24), Pal.WOOD_DARK)
+		canvas.draw_rect(Rect2(c.x - 15, c.y - 28, 30, 4), Pal.WOOD)
+	elif object_id.begins_with("net_rack") or object_id == "mending_rack" or object_id == "fish_rack_zheng":
+		canvas.draw_rect(Rect2(rect.position.x + 2, bottom - 40, 3, 40), Pal.WOOD_DARK)
+		canvas.draw_rect(Rect2(rect.end.x - 5, bottom - 40, 3, 40), Pal.WOOD_DARK)
+		canvas.draw_rect(Rect2(rect.position.x, bottom - 42, rect.size.x, 3), Pal.WOOD)
+		var hang := Rect2(rect.position.x + 4, bottom - 39, rect.size.x - 8, 26)
+		if object_id == "fish_rack_zheng":
+			for k in range(int(hang.position.x), int(hang.end.x), 7):
+				canvas.draw_rect(Rect2(k, hang.position.y, 4, 12), Pal.SAND_DARK)
+		else:
+			for k in range(0, int(hang.size.x), 4):
+				canvas.draw_line(hang.position + Vector2(k, 0), hang.position + Vector2(k, hang.size.y + sin(time + k) * 1.0), Pal.SAND_DARK, 1.0)
+			canvas.draw_line(hang.position + Vector2(0, 8), hang.position + Vector2(hang.size.x, 8), Pal.SAND_DARK, 1.0)
+	elif object_id == "lamp_post":
+		canvas.draw_rect(Rect2(c.x - 3, bottom - 88, 6, 88), Pal.INK)
+		for k in 5:
+			var hook := Vector2(c.x + (k - 2) * 7, bottom - 84 + abs(k - 2) * 4)
+			canvas.draw_line(Vector2(c.x, hook.y - 2), hook, Pal.INK, 2.0)
+	elif object_id == "shop_stall":
+		canvas.draw_rect(Rect2(rect.position.x - 8, bottom - 22, rect.size.x + 16, 22), Pal.WOOD)
+		canvas.draw_rect(Rect2(rect.position.x - 10, bottom - 52, rect.size.x + 20, 10), Color8(70, 96, 140))
+		for k in 3:
+			canvas.draw_circle(Vector2(rect.position.x - 2 + k * 14, bottom - 26), 5.0, Pal.PAPER_DARK)
+	elif object_id in ["leaky_sampan", "broken_boat"]:
+		var bob := sin(time * 1.6) * 1.5 if object_id == "leaky_sampan" else 0.0
+		var b := Vector2(rect.position.x - 10, bottom - 14 + bob)
+		canvas.draw_colored_polygon(PackedVector2Array([b, b + Vector2(rect.size.x + 20, 0), b + Vector2(rect.size.x + 12, 12), b + Vector2(8, 12)]), Pal.WOOD)
+		canvas.draw_rect(Rect2(b + Vector2(4, 0), Vector2(rect.size.x + 12, 3)), Pal.WOOD_DARK)
+	elif object_id == "buoys":
+		for k in 4:
+			canvas.draw_circle(c + Vector2((k % 2) * 10 - 5, -6 - k * 6), 6.0, Pal.CINNABAR)
+	elif object_id in ["mooring_stone", "knot_post"]:
+		canvas.draw_rect(Rect2(c.x - 8, bottom - 22, 16, 20), Pal.STONE)
+		canvas.draw_rect(Rect2(c.x - 9, bottom - 14, 18, 3), Pal.SAND_DARK)
+	elif object_id == "oar_zheng":
+		canvas.draw_line(Vector2(c.x - 6, bottom - 4), Vector2(c.x + 8, bottom - 52), Pal.WOOD, 3.0)
+	elif object_id == "peddler_load":
+		canvas.draw_line(Vector2(rect.position.x - 6, bottom - 26), Vector2(rect.end.x + 6, bottom - 26), Pal.WOOD, 2.0)
+		for bx in [rect.position.x - 4, rect.end.x - 10]:
+			canvas.draw_rect(Rect2(bx, bottom - 20, 14, 18), THATCH)
+			canvas.draw_rect(Rect2(bx, bottom - 20, 14, 3), Pal.PAPER)
+	elif object_id in ["clam_basket", "salt_basket"]:
+		canvas.draw_rect(Rect2(c.x - 11, bottom - 18, 22, 16), THATCH)
+		canvas.draw_rect(Rect2(c.x - 12, bottom - 19, 24, 3), THATCH_DARK)
+	elif object_id == "laundry_zhou":
+		canvas.draw_rect(Rect2(c.x - 18, bottom - 56, 3, 54), Pal.WOOD_DARK)
+		canvas.draw_rect(Rect2(c.x + 15, bottom - 56, 3, 54), Pal.WOOD_DARK)
+		canvas.draw_line(Vector2(c.x - 18, bottom - 54), Vector2(c.x + 18, bottom - 54), Pal.INK, 1.0)
+		for k in 3:
+			canvas.draw_rect(Rect2(c.x - 14 + k * 10, bottom - 53 + sin(time * 2.0 + k) * 1.0, 8, 12), [Pal.PAPER, Color8(170, 120, 90), Color8(110, 130, 160)][k])
+	elif object_id == "lookout_top":
+		canvas.draw_rect(Rect2(c.x - 10, c.y + 4, 20, 4), Pal.STONE_DARK)
+	elif object_id.begins_with("bed") or object_id == "chen_bed":
+		canvas.draw_rect(Rect2(rect.position.x + 2, rect.position.y + 6, rect.size.x - 4, rect.size.y - 8), Pal.WOOD)
+		canvas.draw_rect(Rect2(rect.position.x + 6, rect.position.y + 10, rect.size.x - 12, rect.size.y - 18), Pal.PAPER_DARK)
+		canvas.draw_rect(Rect2(rect.position.x + 6, rect.position.y + 10, 18, 10), Pal.PAPER)
+	elif object_id == "stove_zheng":
+		canvas.draw_rect(Rect2(rect.position.x + 2, bottom - 30, rect.size.x - 4, 28), Pal.STONE)
+		canvas.draw_circle(Vector2(c.x - 10, bottom - 30), 9.0, Pal.INK)
+		canvas.draw_circle(Vector2(c.x + 12, bottom - 30), 7.0, Pal.INK)
+		canvas.draw_rect(Rect2(c.x - 6, bottom - 14, 12, 8), Color8(200, 90, 40, 220))
+	elif object_id in ["shrine_zheng", "chen_candlestick"]:
+		canvas.draw_rect(Rect2(c.x - 10, bottom - 26, 20, 24), Pal.WOOD_DARK)
+		canvas.draw_rect(Rect2(c.x - 4, bottom - 40, 8, 14), Pal.INK if object_id == "shrine_zheng" else Pal.GOLD)
+		if object_id == "shrine_zheng":
+			canvas.draw_circle(Vector2(c.x, bottom - 44 + sin(time * 9.0) * 0.6), 2.5, Color8(255, 196, 110))
+	elif object_id in ["water_jar", "chen_wine", "rain_barrel"]:
+		canvas.draw_circle(Vector2(c.x, bottom - 12), 12.0, Pal.STONE_DARK if object_id != "rain_barrel" else Pal.WOOD)
+		canvas.draw_circle(Vector2(c.x, bottom - 18), 8.0, Pal.SEA.darkened(0.2) if object_id != "chen_wine" else Pal.INK)
+	elif object_id == "low_table":
+		canvas.draw_rect(Rect2(rect.position.x + 2, bottom - 18, rect.size.x - 4, 8), Pal.WOOD)
+		canvas.draw_rect(Rect2(rect.position.x + 4, bottom - 10, 3, 8), Pal.WOOD_DARK)
+		canvas.draw_rect(Rect2(rect.end.x - 7, bottom - 10, 3, 8), Pal.WOOD_DARK)
+	elif object_id == "dead_fire":
+		canvas.draw_circle(c + Vector2(0, 6), 10.0, Pal.STONE_DARK)
+		canvas.draw_circle(c + Vector2(0, 6), 6.0, Pal.INK)
+	elif object_id == "fish_knife" or object_id == "chen_crutches":
+		canvas.draw_line(Vector2(c.x - 4, bottom - 8), Vector2(c.x + 4, bottom - 34), Pal.WOOD_DARK if object_id == "chen_crutches" else Pal.STONE, 3.0)
+	elif object_id == "half_net":
+		for k in range(0, 24, 4):
+			canvas.draw_line(Vector2(c.x - 12 + k, bottom - 14), Vector2(c.x - 10 + k, bottom - 2), Pal.SAND_DARK, 1.0)
+	else:
+		# 木箱、衣箱、鹽箱
+		canvas.draw_rect(Rect2(rect.position.x + 3, bottom - 24, rect.size.x - 6, 22), Pal.WOOD)
+		canvas.draw_rect(Rect2(rect.position.x + 3, bottom - 24, rect.size.x - 6, 3), Pal.WOOD_DARK)
+		canvas.draw_rect(Rect2(rect.position.x + 3, bottom - 13, rect.size.x - 6, 2), Pal.WOOD_DARK)

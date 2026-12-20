@@ -1,0 +1,16 @@
+{
+	"id": "inspect_mooring_stone",
+	"trigger": {
+		"type": "inspect",
+		"object": "mooring_stone"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "繩子繞了三圈。你的手自己伸過去，重新打了一個更牢的結。"
+		},
+		{
+			"end": true
+		}
+	]
+}

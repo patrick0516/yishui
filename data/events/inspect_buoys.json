@@ -1,0 +1,26 @@
+{
+	"id": "inspect_buoys",
+	"trigger": {
+		"type": "inspect",
+		"object": "buoys"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "一串紅漆浮標。"
+		},
+		{
+			"say": "narrator",
+			"text": "（附身花奴時，可以從這裡跳上網寮屋簷。）",
+			"conditions": [
+				{
+					"flag": "possession_awakened",
+					"equals": true
+				}
+			]
+		},
+		{
+			"end": true
+		}
+	]
+}

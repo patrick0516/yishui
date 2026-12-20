@@ -1,0 +1,33 @@
+{
+	"id": "bed_rest",
+	"trigger": {
+		"type": "inspect",
+		"object": "bed_zheng"
+	},
+	"conditions": [
+		{
+			"flag": "woke_up",
+			"equals": true
+		},
+		{
+			"flag": "bandaged",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "你在竹床上躺了一會兒。"
+		},
+		{
+			"direct": "heal"
+		},
+		{
+			"direct": "toast",
+			"text": "氣血回滿"
+		},
+		{
+			"end": true
+		}
+	]
+}
