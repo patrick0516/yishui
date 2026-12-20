@@ -1,0 +1,45 @@
+{
+	"image": "hero.png",
+	"frame_width": 64,
+	"frame_height": 96,
+	"hframes": 8,
+	"vframes": 2,
+	"facing": "right",
+	"pivot": {
+		"x": 32,
+		"y": 95,
+		"note": "feet on bottom row; use offset (0,-48) with centered=true, or centered=false + position at feet"
+	},
+	"animations": {
+		"idle": {
+			"row": 0,
+			"frames": [
+				0,
+				1,
+				2,
+				3
+			],
+			"fps": 4,
+			"loop": true
+		},
+		"walk": {
+			"row": 1,
+			"frames": [
+				8,
+				9,
+				10,
+				11,
+				12,
+				13,
+				14,
+				15
+			],
+			"fps": 10,
+			"loop": true
+		}
+	},
+	"mirroring": "Only right-facing frames are drawn. For left: Sprite2D/AnimatedSprite2D flip_h = true. The sword then appears on the other hip; acceptable for a 2D side view (common convention). Draw separate left frames later if the sword side must stay correct.",
+	"frame_index_formula": "index = row * hframes + column",
+	"palette_colours": 29,
+	"_來源": "art/round2 分支 commit ce06f90 的 art/ai_round2/hero_sheet_64x96.json（桌機 sprite_build.py 產生）"
+}

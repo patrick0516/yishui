@@ -20,6 +20,7 @@ const DEFAULT_CONFIG := {
 
 static var _config: Dictionary = {}
 static var _sheets: Dictionary = {}  # 角色 id -> Texture2D 或 null（找過沒有）
+static var _anims: Dictionary = {}  # 角色 id -> 動畫說明（hero.json 的內容）或空字典
 
 
 static func config() -> Dictionary:
@@ -99,6 +100,45 @@ static func bust(speaker_id: String) -> Texture2D:
 ## 劇情插圖（CG），例如開場的漁港全景。
 static func cg(cg_id: String) -> Texture2D:
 	return _load_if_exists(CG_DIR.path_join(cg_id + ".png"))
+
+
+## 這個角色有沒有「側面動畫圖」：走路圖旁邊放一個同名 .json（桌機 sprite_build.py 產生的格式），
+## 裡面寫每格大小、待機與走路各用哪幾格、每秒幾格。這種圖只畫朝右，朝左時左右翻轉（ADR 0014）。
+static func has_anim(actor_id: String) -> bool:
+	return not anim_info(actor_id).is_empty()
+
+
+static func anim_info(actor_id: String) -> Dictionary:
+	if not _anims.has(actor_id):
+		var info: Dictionary = {}
+		var path := ACTOR_DIR.path_join(actor_id + ".json")
+		if FileAccess.file_exists(path) and _sheet(actor_id) != null:
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if parsed is Dictionary and parsed.has("animations"):
+				info = parsed
+			else:
+				push_error("動畫說明格式不對：%s" % path)
+		_anims[actor_id] = info
+	return _anims[actor_id]
+
+
+## 動畫的某一格：moving 為真用 walk，否則用 idle；time 是秒數，依 fps 換算是第幾格。
+static func anim_frame(actor_id: String, moving: bool, time: float) -> AtlasTexture:
+	var info := anim_info(actor_id)
+	var atlas := AtlasTexture.new()
+	atlas.atlas = _sheet(actor_id)
+	atlas.region = Rect2(anim_frame_rect(info, moving, time))
+	return atlas
+
+
+static func anim_frame_rect(info: Dictionary, moving: bool, time: float) -> Rect2i:
+	var animations: Dictionary = info["animations"]
+	var anim: Dictionary = animations.get("walk" if moving else "idle", animations.values()[0])
+	var frames: Array = anim["frames"]
+	var index: int = int(frames[int(floorf(maxf(time, 0.0) * float(anim.get("fps", 8)))) % frames.size()])
+	var columns := int(info.get("hframes", 1))
+	var size := Vector2i(int(info["frame_width"]), int(info["frame_height"]))
+	return Rect2i(Vector2i(index % columns, index / columns) * size, size)
 
 
 static func has_sheet(actor_id: String) -> bool:

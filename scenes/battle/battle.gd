@@ -14,6 +14,7 @@ const Setup := preload("res://src/battle/battle_setup.gd")
 const Pal := preload("res://src/art/palette.gd")
 const Art := preload("res://src/art/art_library.gd")
 const Screen := preload("res://src/core/screen.gd")
+const Drawer := preload("res://src/art/actor_drawer.gd")
 const BattlePainter := preload("res://src/art/battle_painter.gd")
 const DEFAULT_BATTLE := "harbor_raid"
 const TOWN_SCENE := "res://scenes/town/town.tscn"
@@ -44,6 +45,7 @@ var _on_victory: Dictionary = {}
 var _on_defeat: Dictionary = {}
 var _background: Texture2D
 var _grid_origin := Vector2(0, GRID_TOP)
+var _shake_offset := Vector2.ZERO  # 這一幀畫面震動的位移，畫角色翻轉時要保留
 
 ## 只給畫面用的狀態
 var _pos: Dictionary = {}  # Unit -> 畫素位置（格子左上角）
@@ -331,6 +333,7 @@ func _draw() -> void:
 	if _shake > 0.0:
 		shake = Vector2(rng.randf_range(-2, 2), rng.randf_range(-2, 2)).round()
 	draw_set_transform(shake)
+	_shake_offset = shake
 	draw_texture(_background, Vector2.ZERO)
 	var pulse := 0.5 + 0.5 * sin(_time * 4.0)
 	if _phase == Phase.MOVE:
@@ -373,7 +376,7 @@ func _draw_unit(unit: Unit) -> void:
 		tint = Color(1.0, 0.35, 0.3, alpha)
 	var rect := Art.actor_rect(unit.id, CELL_SIZE)
 	rect.position = (base + rect.position + Vector2(0, -2)).round()
-	draw_texture_rect(Art.actor_frame(unit.id, facing, walking), rect, false, tint)
+	Drawer.draw(self, unit.id, rect, facing, facing.x, walking, walking > 0, _time, tint, _shake_offset)
 	# 腳下的小氣血條
 	var bar := Rect2(base + Vector2(4, CELL_SIZE - 3), Vector2(CELL_SIZE - 8, 3))
 	draw_rect(bar, Color(0.27, 0.12, 0.11, alpha))

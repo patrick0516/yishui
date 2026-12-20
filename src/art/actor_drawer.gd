@@ -1,0 +1,22 @@
+extends RefCounted
+## 把一個角色畫在畫面上（城鎮和戰鬥共用）。有側面動畫圖就播動畫、朝左時左右翻轉；
+## 沒有就用四方向走路圖或佔位圖（ADR 0010、0014）。
+
+const Art := preload("res://src/art/art_library.gd")
+
+
+## rect：角色在畫面上的位置大小（Art.actor_rect 算的）。side：1 朝右、-1 朝左（側面圖用）。
+## frame：四方向圖用的幀（0 站立，1 以後走路）。moving、time：側面動畫用。
+## canvas_offset：呼叫的人已經用 draw_set_transform 加上的位移（例如戰鬥的畫面震動），畫完會還原成它。
+static func draw(canvas: CanvasItem, actor_id: String, rect: Rect2, facing: Vector2i, side: int, frame: int,
+		moving: bool, time: float, modulate: Color, canvas_offset := Vector2.ZERO) -> void:
+	if not Art.has_anim(actor_id):
+		canvas.draw_texture_rect(Art.actor_frame(actor_id, facing, frame), rect, false, modulate)
+		return
+	var texture := Art.anim_frame(actor_id, moving, time)
+	if side >= 0:
+		canvas.draw_texture_rect(texture, rect, false, modulate)
+		return
+	canvas.draw_set_transform(canvas_offset + Vector2(rect.end.x, rect.position.y), 0.0, Vector2(-1, 1))
+	canvas.draw_texture_rect(texture, Rect2(Vector2.ZERO, rect.size), false, modulate)
+	canvas.draw_set_transform(canvas_offset)
