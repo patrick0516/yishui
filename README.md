@@ -33,7 +33,7 @@
 
 接下來（照 [製作順序](docs/design/02%20製作順序.md)）：其他角色與漁港地圖的正式美術 → 招式化戰鬥 → 武學修練 → 江湖關係 → 節點大地圖與日曆 → 存檔。
 
-最新的內容在還沒合併的 PR 分支上：`main` ← `skeleton/first-playable`（#2）← `tang/01-three-layers`（#3）← … 一路疊上去，**最新的是最上層的 `tang/07-art-round2`**。
+最新的內容在還沒合併的 PR 分支上：`main` ← `skeleton/first-playable`（#2）← `tang/01-three-layers`（#3）← … 一路疊上去，**最新的是最上層的 `tang/08-contributing`**。
 
 ## 在自己電腦上玩
 
@@ -75,9 +75,12 @@
 
 程式上的個別決定寫在 [`docs/adr/`](docs/adr/README.md)（架構決策紀錄，ADR），用詞統一在 [CONTEXT.md](CONTEXT.md)。2026-09 的宋風、Unity 版舊企劃封存在 [`docs/archive/`](docs/archive/README.md)。
 
-## 想給劇情建議？
+## 想參與？
 
-歡迎到 [Discussions 討論區](../../discussions) 留言。世界觀、角色、劇情走向或玩法的想法都可以，不需要另外開 Issue。
+- 劇情、世界觀、玩法的想法：到 [Discussions 討論區](../../discussions) 留言。
+- 遊戲錯誤或具體建議：開 Issue（有範本）。
+- 想發 PR：先看 [CONTRIBUTING.md](CONTRIBUTING.md)。所有 PR 由專案團隊審查後才合併。
+- 每次版本做了什麼、開發時自己做的決定、可能有問題的地方，都記在 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 專案結構
 
