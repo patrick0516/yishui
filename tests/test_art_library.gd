@@ -7,10 +7,10 @@ const Town := preload("res://scenes/town/town.gd")
 
 
 func test_default_sizes_follow_decision() -> String:
-	if Art.actor_size("hero") != Vector2i(32, 48):
-		return "主角預設應是 32×48，拿到 %s" % Art.actor_size("hero")
-	if Art.actor_size("cat") != Vector2i(32, 32):
-		return "貓應是 32×32"
+	if Art.actor_size("hero") != Vector2i(64, 96):
+		return "主角應是 64×96（ADR 0013），拿到 %s" % Art.actor_size("hero")
+	if Art.actor_size("cat") != Vector2i(48, 48):
+		return "貓應是 48×48"
 	if Art.tile_size() != Screen.CELL:
 		return "每格大小和畫面規格不一致"
 	return ""
@@ -53,16 +53,16 @@ func test_atlas_cuts_from_sheet() -> String:
 
 
 func test_actor_stands_on_cell_bottom() -> String:
-	var rect := Art.actor_rect("hero", 32)
-	if rect != Rect2(0, -16, 32, 48):
-		return "32×48 的人應該腳踩格子底、頭超出格子 16 像素，拿到 %s" % rect
+	var rect := Art.actor_rect("hero", 48)
+	if rect != Rect2(-8, -48, 64, 96):
+		return "64×96 的人在 48 格裡應該腳踩格子底、左右各超出 8 像素，拿到 %s" % rect
 	return ""
 
 
 func test_placeholder_used_when_no_art() -> String:
-	if Art.has_sheet("hero"):
-		return "repo 裡還沒有正式主角圖，這個測試要更新"
-	if Art.actor_frame("hero", Vector2i.DOWN, 0) == null or Art.actor_frame("cat", Vector2i.LEFT, 1) == null:
+	if Art.has_sheet("old_fisher"):
+		return "repo 裡還沒有陳老漢的正式圖，這個測試要更新"
+	if Art.actor_frame("old_fisher", Vector2i.DOWN, 0) == null or Art.actor_frame("cat", Vector2i.LEFT, 1) == null:
 		return "沒有正式圖時要回傳佔位圖"
 	if Art.background("harbor") != null:
 		return "沒有正式背景時應回傳 null"
@@ -87,4 +87,17 @@ func test_lighting_presets_complete() -> String:
 				return "光影預設 %s 少了 %s" % [id, key]
 	if not presets.has(Town.LIGHTING_PRESET):
 		return "漁港用的預設 %s 不存在" % Town.LIGHTING_PRESET
+	return ""
+
+
+func test_round2_hero_art_is_wired() -> String:
+	if not Art.has_sheet("hero"):
+		return "主角走路圖 assets/sprites/actors/hero.png 沒有載入"
+	var frame := Art.actor_frame("hero", Vector2i.RIGHT, 0) as AtlasTexture
+	if frame == null or frame.region != Rect2(0, 192, 64, 96):
+		return "主角朝右的站立圖應該切在第 3 列"
+	if Art.bust("hero") == null or Art.portrait("hero") == null or Art.cg("harbor_dusk") == null:
+		return "主角立繪、頭像或開場漁港插圖沒有載入"
+	if Art.bust("old_fisher") != null:
+		return "沒有立繪的人應回傳 null"
 	return ""

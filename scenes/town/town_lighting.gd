@@ -19,6 +19,7 @@ var _preset: Dictionary = {}
 var _time := 0.0
 var _map_size := Vector2.ZERO
 var _sea_top := 0.0
+var _radius_scale := 1.0  # 光的半徑是照每格 32 像素調的，格子變大就跟著放大
 var _sparks: Array = []  # 火星：{"pos", "life", "drift"}
 var _rng := RandomNumberGenerator.new()
 
@@ -29,8 +30,9 @@ static func load_presets() -> Dictionary:
 
 
 ## lanterns、windows 是世界座標；sea_top 是海岸線的 y；map_size 是地圖像素大小。
-func setup(lanterns: Array, sea_lanterns: Array, windows: Array, map_size: Vector2, sea_top: float) -> void:
+func setup(lanterns: Array, sea_lanterns: Array, windows: Array, map_size: Vector2, sea_top: float, radius_scale := 1.0) -> void:
 	_rng.seed = 11
+	_radius_scale = radius_scale
 	_map_size = map_size
 	_sea_top = sea_top
 	_modulate = CanvasModulate.new()
@@ -39,7 +41,7 @@ func setup(lanterns: Array, sea_lanterns: Array, windows: Array, map_size: Vecto
 	for p: Vector2 in lanterns:
 		_lanterns.append(_add_light(glow, p))
 	for p: Vector2 in sea_lanterns:
-		var reflection := _add_light(glow, Vector2(p.x, sea_top + 26))
+		var reflection := _add_light(glow, Vector2(p.x, sea_top + 26 * radius_scale))
 		reflection.scale = Vector2(0.35, 1.0)
 		_reflections.append(reflection)
 	for p: Vector2 in windows:
@@ -55,11 +57,11 @@ func apply(preset_id: String) -> void:
 	_modulate.color = _color(_preset["ambient"])
 	for light in _lanterns + _reflections:
 		light.color = _color(_preset["lantern_color"])
-		light.texture_scale = float(_preset["lantern_radius"]) * 2.0 / LIGHT_TEXTURE_SIZE
+		light.texture_scale = float(_preset["lantern_radius"]) * _radius_scale * 2.0 / LIGHT_TEXTURE_SIZE
 	for light in _windows:
 		light.color = _color(_preset["window_color"])
 		light.energy = float(_preset["window_energy"])
-		light.texture_scale = float(_preset["window_radius"]) * 2.0 / LIGHT_TEXTURE_SIZE
+		light.texture_scale = float(_preset["window_radius"]) * _radius_scale * 2.0 / LIGHT_TEXTURE_SIZE
 	_fog.modulate = Color(0.86, 0.88, 0.95, float(_preset["fog_alpha"]))
 
 

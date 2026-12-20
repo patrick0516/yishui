@@ -9,11 +9,13 @@ const CONFIG_PATH := "res://data/art/sprites.json"
 const ACTOR_DIR := "res://assets/sprites/actors"
 const BACKGROUND_DIR := "res://assets/backgrounds"
 const PORTRAIT_DIR := "res://assets/portraits"
+const BUST_DIR := "res://assets/busts"
+const CG_DIR := "res://assets/cg"
 const ANIMALS := ["cat"]
 ## 走路圖每一列的面向順序：下、左、右、上。
 const ROW_OF_FACING := {Vector2i.DOWN: 0, Vector2i.LEFT: 1, Vector2i.RIGHT: 2, Vector2i.UP: 3}
 const DEFAULT_CONFIG := {
-	"tile_size": 32, "actor_frame_size": [32, 48], "animal_frame_size": [32, 32], "sheet_columns": 4, "actors": {},
+	"tile_size": 48, "actor_frame_size": [64, 96], "animal_frame_size": [48, 48], "sheet_columns": 4, "actors": {},
 }
 
 static var _config: Dictionary = {}
@@ -87,6 +89,16 @@ static func background(area_id: String) -> Texture2D:
 static func portrait(speaker_id: String) -> Texture2D:
 	var art := _load_if_exists(PORTRAIT_DIR.path_join(speaker_id + ".png"))
 	return art if art != null else Sprites.face(speaker_id)
+
+
+## 對話時顯示的半身立繪（大張），沒有回傳 null，對話框就改用小頭像。
+static func bust(speaker_id: String) -> Texture2D:
+	return _load_if_exists(BUST_DIR.path_join(speaker_id + ".png"))
+
+
+## 劇情插圖（CG），例如開場的漁港全景。
+static func cg(cg_id: String) -> Texture2D:
+	return _load_if_exists(CG_DIR.path_join(cg_id + ".png"))
 
 
 static func has_sheet(actor_id: String) -> bool:

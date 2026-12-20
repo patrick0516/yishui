@@ -7,13 +7,17 @@
 - 引擎：Godot 4.7 + GDScript（見 [ADR 0001](docs/adr/0001-godot-4-gdscript.md)）
 - 專案名 `yishui`（易水）是 repo 代號，遊戲名是《燈下歸》
 
-![傍晚的漁港](docs/screenshots/harbor_dusk.png)
+![開場：黃昏的漁港](docs/screenshots/intro_cg.png)
 
-| 附身花貓偷聽 | 格子回合制戰鬥 |
+| 主角說話時的立繪 | 格子回合制戰鬥 |
 | --- | --- |
-| ![附身花貓](docs/screenshots/possess_cat.png) | ![戰鬥](docs/screenshots/battle.png) |
+| ![對話立繪](docs/screenshots/dialogue_bust.png) | ![戰鬥](docs/screenshots/battle.png) |
 
-> 截圖裡的角色和地圖還是程式畫的佔位圖；唐風正式美術正在接進遊戲。
+| 傍晚的漁港 | 附身花貓偷聽 |
+| --- | --- |
+| ![漁港](docs/screenshots/harbor_dusk.png) | ![附身花貓](docs/screenshots/possess_cat.png) |
+
+> 主角的走路圖、立繪和開場插圖是第二輪唐風美術；其他角色和可行走的漁港地圖還是程式畫的佔位圖。
 
 ## 目前進度
 
@@ -23,10 +27,11 @@
 - 擋下海寇登岸的格子回合制戰鬥
 - 燭司火長來查人：說實話、隱瞞、動手三條路，三種同伴與結尾
 - 960×540 畫面、地圖捲動、傍晚光影、燈籠與窗光、近景霧
+- 唐風主角：64×96 像素走路圖、對話立繪；開場漁港插圖
 - 用像寫劇本的文字寫劇情（[`story/`](story/)），工具轉成遊戲資料
 - 68 個自動測試
 
-接下來（照 [製作順序](docs/design/02%20製作順序.md)）：換上唐風正式美術 → 招式化戰鬥 → 武學修練 → 江湖關係 → 節點大地圖與日曆 → 存檔。
+接下來（照 [製作順序](docs/design/02%20製作順序.md)）：其他角色與漁港地圖的正式美術 → 招式化戰鬥 → 武學修練 → 江湖關係 → 節點大地圖與日曆 → 存檔。
 
 最新的內容在還沒合併的 PR 分支上：`main` ← `skeleton/first-playable`（#2）← `tang/01-three-layers`（#3）← … 一路疊上去，**最新的是最上層的 `tang/07-art-round2`**。
 
@@ -78,7 +83,7 @@
 
 ```
 yishui/
-├── project.godot         # Godot 4.7 專案設定（960×540、每格 32 像素、Compatibility 渲染器）
+├── project.godot         # Godot 4.7 專案設定（960×540、每格 48 像素、Compatibility 渲染器）
 ├── CONTEXT.md            # 領域詞彙表
 ├── src/core/             # 遊戲狀態資料（GameStateData）與畫面用的全域單例 Game
 ├── src/managers/         # 管理者層 autoload：GameState、Story、Party、WorldClock、SaveSystem（ADR 0009）
@@ -92,7 +97,8 @@ yishui/
 ├── assets/fonts/         # 像素中文字型 Fusion Pixel（SIL OFL 1.1，授權檔在同目錄）
 ├── assets/ui/            # 介面框九宮格圖與主題 theme.tres
 ├── assets/shaders/       # 畫面氣氛（暗角與色調）
-├── assets/sprites/       # 正式角色走路圖放這裡（格式見該目錄 README.md，ADR 0010）
+├── assets/sprites/       # 正式角色走路圖（格式見該目錄 README.md，ADR 0010、0013）
+├── assets/busts/         # 對話立繪；assets/portraits/ 小頭像；assets/cg/ 劇情插圖
 ├── data/art/             # 美術尺寸 sprites.json、光影預設 lighting.json
 ├── tools/art/            # 產生介面框圖的腳本
 ├── story/                # 劇本（劇情正本，像寫劇本一樣的文字，ADR 0011）
@@ -122,6 +128,6 @@ godot --headless --path . -s res://tools/story/story_to_json.gd
 
 ## 美術與授權
 
-- 目前遊戲裡的角色、地圖、頭像是程式畫的佔位圖（[ADR 0008](docs/adr/0008-placeholder-art-pipeline.md)）；介面框、字型、光影是照成品方向做的。
+- 主角走路圖、立繪、頭像和開場插圖來自第二輪 AI 美術（[ADR 0013](docs/adr/0013-actor-64x96-and-48px-cells.md)）；其他角色、可行走的地圖是程式畫的佔位圖（[ADR 0008](docs/adr/0008-placeholder-art-pipeline.md)）；介面框、字型、光影是照成品方向做的。
 - 唐風正式美術用 ComfyUI + **FLUX.1 dev** 在本機生成，再像素化與手修。FLUX.1 dev 是**非商用授權**的模型，第一版先用它把畫面做到最好；每張圖都記下用了哪個模型和設定，要發行前會再確認授權或換掉。
 - 像素中文字型 Fusion Pixel 採 SIL OFL 1.1。所有素材的來源與授權列在 [assets/CREDITS.md](assets/CREDITS.md)。
