@@ -94,7 +94,7 @@ FLUX.1 dev 不吃負面提示詞，所以全部用正面寫法。每張圖都是
 
 **立繪的表情檔名**：劇本寫「表情：阿蘭嫂＝笑」時，遊戲找 `assets/busts/<人物id>_<英文>.png`（例如 `fisher_wife_smile.png`），中英對照在 repo 的 `data/art/expressions.json`：笑 smile、擔心 worried、生氣 angry、強忍 holding_back、平靜 calm、皺眉 frown、冷峻 cold、痛苦 pain、極淡的笑 faint_smile、興奮 excited、害怕 scared、崇拜 admiring、倔強 stubborn、嚴肅 stern、震動 shaken、溫和 gentle、狐疑 suspicious、震驚 shocked、殺氣 menacing、獰笑 sneer、不耐 impatient、驚 startled。用中文後綴（`fisher_wife_笑.png`）也讀得到。找不到表情圖時用 `<人物id>.png`。
 
-**人物 id**：hero（裴燼）、fisher_wife（阿蘭嫂）、old_fisher（陳老漢）、lookout（小六）、cat（花奴）、stranger（斗笠人）、peddler（鹽販，同一個人挑擔時）、xiaoqi（沈鐸）、zhu_liu（褚六）、ma_ping（馬平）、wu_san（吳三）、he_siniang（何四娘）、a_you（阿柚）、old_wang（王婆）、zhou_sao（周嫂）。
+**人物 id**（角色圖、頭像、立繪檔名都用這個；海寇是 pirate_blade 刀手、pirate_fork 叉手、pirate_bow 弓手）：hero（裴燼）、fisher_wife（阿蘭嫂）、old_fisher（陳老漢）、lookout（小六）、cat（花奴）、stranger（斗笠人）、peddler（鹽販，同一個人挑擔時）、xiaoqi（沈鐸）、zhu_liu（褚六）、ma_ping（馬平）、wu_san（吳三）、he_siniang（何四娘）、a_you（阿柚）、old_wang（王婆）、zhou_sao（周嫂）。
 
 ## P0：先做（做完能截一張完整的白沙澳黃昏畫面）
 
@@ -161,12 +161,12 @@ FLUX.1 dev 不吃負面提示詞，所以全部用正面寫法。每張圖都是
 | --- | --- | --- | --- | --- | --- | --- |
 | 斗笠人（鹽販） | 1 + 1 | 挑擔行走 16、蹲坐 2 | 起身離開 3 | 21 | 劇情組英文段；像素重點：斗笠壓到鼻樑、扁擔兩頭鹽簍 | `sprites/actors/stranger.png（+ .json）；立繪 busts/stranger_<表情>.png；頭像 portraits/stranger.png` |
 | 沈鐸 | 1 + 4 | 行走 16 + 8；騎馬 4 方向 × 4（馬另畫，見下） | 戰鬥 11、招式「挑燈」4、被打暈倒地 3 | 46 | 劇情組英文段；像素重點：胸前暗紅燭紋、幞頭硬腳 | `sprites/actors/xiaoqi.png（+ .json）；立繪 busts/xiaoqi_<表情>.png；頭像 portraits/xiaoqi.png` |
-| 褚六 | 頭像 2 | 16 + 8；騎馬 16 | 戰鬥 11（長棍）、「掃堂」4 | 55 | young hot-tempered constable about twenty, plain black round-collar uniform with no emblem, black futou hat slightly crooked, holding a long wooden staff, impatient expression；像素重點：比沈鐸矮、長棍 | `sprites/actors/constable_chu.png（+ .json）；頭像 portraits/constable_chu.png` |
-| 馬平 | 頭像 1 | 16 + 8；騎馬 16 | 戰鬥 11、「守」2 | 53 | quiet steady constable around forty, plain black round-collar uniform, full beard, a straight Tang sword held low, calm unreadable face；像素重點：大鬍子、身材壯 | `sprites/actors/constable_ma.png（+ .json）；頭像 portraits/constable_ma.png` |
+| 褚六 | 頭像 2 | 16 + 8；騎馬 16 | 戰鬥 11（長棍）、「掃堂」4 | 55 | young hot-tempered constable about twenty, plain black round-collar uniform with no emblem, black futou hat slightly crooked, holding a long wooden staff, impatient expression；像素重點：比沈鐸矮、長棍 | `sprites/actors/zhu_liu.png（+ .json）；頭像 portraits/zhu_liu.png` |
+| 馬平 | 頭像 1 | 16 + 8；騎馬 16 | 戰鬥 11、「守」2 | 53 | quiet steady constable around forty, plain black round-collar uniform, full beard, a straight Tang sword held low, calm unreadable face；像素重點：大鬍子、身材壯 | `sprites/actors/ma_ping.png（+ .json）；頭像 portraits/ma_ping.png` |
 | 吳三「翻江鷂」 | 1 + 1，頭像 2 | 16 + 8 | 戰鬥 11、「翻江」4、撤退跳船 3 | 42 | 劇情組英文段（鷹紋刺青在右臂）；像素重點：紅頭巾、單邊貝殼耳環 | `sprites/actors/wu_san.png（+ .json）；立繪 busts/wu_san_<表情>.png；頭像 portraits/wu_san.png` |
 | 刀手 | — | 16 + 8 | 戰鬥 11、抓人質 2 | 37 | lean sea pirate, bare chest under a torn short vest, red cloth headband, curved sabre, barefoot；做 2 種顏色變體區分甲乙丙 | `sprites/actors/pirate_blade.png（+ .json）` |
-| 叉手 | — | 16 + 8 | 戰鬥 11（長叉刺） | 35 | stocky sea pirate with a long fishing trident, red headband, rolled trousers, rope belt | `sprites/actors/pirate_trident.png（+ .json）` |
-| 弓手 | — | 16 + 8 | 戰鬥 11（拉弓射箭）、箭 1 | 36 | thin sea pirate with a short bow and a quiver on the back, red headband, salt-stained tunic | `sprites/actors/pirate_archer.png（+ .json）` |
+| 叉手 | — | 16 + 8 | 戰鬥 11（長叉刺） | 35 | stocky sea pirate with a long fishing trident, red headband, rolled trousers, rope belt | `sprites/actors/pirate_fork.png（+ .json）` |
+| 弓手 | — | 16 + 8 | 戰鬥 11（拉弓射箭）、箭 1 | 36 | thin sea pirate with a short bow and a quiver on the back, red headband, salt-stained tunic | `sprites/actors/pirate_bow.png（+ .json）` |
 | 馬（三匹共用，換毛色） | — | 4 方向 × 4，每格 96×96 | 打響鼻 2 | 18 | small sturdy brown Chinese horse with a simple Tang saddle and bridle, side view；毛色變體：棕、黑、灰 | `sprites/actors/horse_{brown,black,grey}.png（+ .json，每格 96×96）` |
 
 ### 地面圖塊（設計書 7.4，每格 32×32、四邊可無縫拼接）
@@ -240,8 +240,8 @@ P1，16 個：斷繩（回燈結）、魚乾、照字銅令牌、家紋玉珮、
 | 角色 | 立繪 | 行走與待機 | 戰鬥與特殊動作 | 合計格數 | 提示詞要點（接共用開頭） | 對應檔名 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 何四娘 | 頭像 2 | 16 + 8 | 撥算盤 2 | 26 | slender shrewd shopkeeper woman in her mid-thirties, madder-red narrow-sleeve short jacket with a long dark grey skirt, hair in a high bun with a wooden hairpin, keys and an abacus pouch at the waist, sharp smile | `sprites/actors/he_siniang.png（+ .json）；頭像 portraits/he_siniang.png` |
-| 阿柚 | 頭像 1 | 16 + 8 | 踢毽子 4 | 28 | little girl about eight, two hair buns, apricot yellow short tunic, holding a feather shuttlecock, curious face；行走圖畫成 48×72 再置中放在 64×96 格裡 | `sprites/actors/ayou.png（+ .json）；頭像 portraits/ayou.png` |
-| 王婆 | 頭像 1 | 16 + 8 | 坐著挑蛤蜊 2、唱歌 2 | 28 | small old woman around seventy, grey-white jacket and skirt, a patched straw raincoat on the shoulders, a string of seashells on the wrist, cloudy eyes, gentle toothless smile | `sprites/actors/wang_po.png（+ .json）；頭像 portraits/wang_po.png` |
+| 阿柚 | 頭像 1 | 16 + 8 | 踢毽子 4 | 28 | little girl about eight, two hair buns, apricot yellow short tunic, holding a feather shuttlecock, curious face；行走圖畫成 48×72 再置中放在 64×96 格裡 | `sprites/actors/a_you.png（+ .json）；頭像 portraits/a_you.png` |
+| 王婆 | 頭像 1 | 16 + 8 | 坐著挑蛤蜊 2、唱歌 2 | 28 | small old woman around seventy, grey-white jacket and skirt, a patched straw raincoat on the shoulders, a string of seashells on the wrist, cloudy eyes, gentle toothless smile | `sprites/actors/old_wang.png（+ .json）；頭像 portraits/old_wang.png` |
 | 周嫂 | 頭像 1 | 16 + 8 | 晾衣 2、掛燈 2 | 28 | brisk fisherwoman around thirty with a baby tied on her back, ochre jacket and skirt, sleeves rolled up, loud cheerful face | `sprites/actors/zhou_sao.png（+ .json）；頭像 portraits/zhou_sao.png` |
 | 夢中剪影 | — | — | 年輕陳秋的肩與幞頭後腦、父親回頭的背影、戴玉扳指的手：各 1 張，用在插圖 | 3 | 只畫剪影與局部，不畫臉 | `cg/silhouette_{shoulders,father,hand}.png` |
 
