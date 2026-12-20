@@ -1,0 +1,38 @@
+{
+	"id": "hero",
+	"name": "裴燼",
+	"class": "player",
+	"level": 1,
+	"attrs": {
+		"bili": 15,
+		"gengu": 13,
+		"shenfa": 17,
+		"neixi": 10,
+		"wuxing": 15,
+		"fuyuan": 8
+	},
+	"equip": {
+		"weapon": "old_ring_blade",
+		"body": "patched_robe",
+		"head": "faded_headcloth",
+		"waist": "hemp_rope",
+		"feet": "straw_sandals"
+	},
+	"arts": {
+		"zhumen_dao": 1,
+		"zhuxin_jue": 2
+	},
+	"skills": [
+		"tiaodeng",
+		"jianzhu",
+		"jinyu",
+		"yandeng",
+		"zhumie"
+	],
+	"traits": [
+		"body_remembers",
+		"fengdeng_poison"
+	],
+	"xinmo": 30,
+	"display_name": "海生"
+}

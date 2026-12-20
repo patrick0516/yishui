@@ -1,0 +1,140 @@
+{
+	"id": "haikou_zaxue",
+	"name": "海寇雜學",
+	"category": "mixed",
+	"tier": "basic",
+	"max_cheng": 10,
+	"skills": [
+		{
+			"id": "fanlang",
+			"name": "翻浪砍",
+			"shape": "single",
+			"power": 0.8,
+			"inner": 0,
+			"hit": 85,
+			"crit_bonus": 0,
+			"mp": 0,
+			"cooldown": 0,
+			"speed": "mid",
+			"weapon": "blade",
+			"unlock": {
+				"cheng": 1
+			},
+			"vfx": "vfx_saber",
+			"anim": "slash"
+		},
+		{
+			"id": "luandao",
+			"name": "亂刀劈",
+			"shape": "row3",
+			"power": 0.7,
+			"inner": 0,
+			"hit": 80,
+			"crit_bonus": 0,
+			"mp": 10,
+			"cooldown": 3,
+			"speed": "mid",
+			"weapon": "blade",
+			"unlock": {
+				"cheng": 1
+			},
+			"effects": [
+				{
+					"status": "bleed",
+					"chance": 30
+				}
+			],
+			"vfx": "vfx_saber_row",
+			"anim": "slash_wide"
+		},
+		{
+			"id": "chayu",
+			"name": "叉魚",
+			"shape": "line2",
+			"power": 0.85,
+			"inner": 0,
+			"hit": 85,
+			"crit_bonus": 0,
+			"mp": 0,
+			"cooldown": 0,
+			"speed": "mid",
+			"weapon": "pole",
+			"unlock": {
+				"cheng": 1
+			},
+			"vfx": "vfx_fork",
+			"anim": "thrust"
+		},
+		{
+			"id": "tuocha",
+			"name": "拖叉",
+			"shape": "line2",
+			"power": 0.6,
+			"inner": 0,
+			"hit": 85,
+			"crit_bonus": 0,
+			"mp": 8,
+			"cooldown": 3,
+			"speed": "mid",
+			"weapon": "pole",
+			"unlock": {
+				"cheng": 2
+			},
+			"pull": 1,
+			"effects": [
+				{
+					"status": "exposed",
+					"chance": 50
+				}
+			],
+			"vfx": "vfx_fork_pull",
+			"anim": "pull"
+		},
+		{
+			"id": "fangjian",
+			"name": "放箭",
+			"shape": "ranged",
+			"power": 0.85,
+			"inner": 0,
+			"hit": 80,
+			"crit_bonus": 0,
+			"mp": 0,
+			"cooldown": 0,
+			"speed": "mid",
+			"weapon": "bow",
+			"unlock": {
+				"cheng": 1
+			},
+			"require": {
+				"no_adjacent_enemy": true
+			},
+			"vfx": "vfx_arrow",
+			"anim": "shoot"
+		},
+		{
+			"id": "huojian",
+			"name": "火箭",
+			"shape": "ranged",
+			"power": 0.7,
+			"inner": 0,
+			"hit": 78,
+			"crit_bonus": 0,
+			"mp": 10,
+			"cooldown": 3,
+			"speed": "mid",
+			"weapon": "bow",
+			"unlock": {
+				"cheng": 1
+			},
+			"effects": [
+				{
+					"status": "burn",
+					"chance": 40
+				}
+			],
+			"fire_cell": true,
+			"vfx": "vfx_fire_arrow",
+			"anim": "shoot"
+		}
+	]
+}

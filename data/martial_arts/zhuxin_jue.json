@@ -1,0 +1,25 @@
+{
+	"id": "zhuxin_jue",
+	"name": "燭心訣（殘篇）",
+	"category": "inner",
+	"tier": "superior",
+	"max_cheng": 10,
+	"cap_by_trait": {
+		"fengdeng_poison": 3
+	},
+	"passive": {
+		"mp_per_cheng": 6,
+		"by_cheng": {
+			"1": {
+				"mp_regen": 3
+			},
+			"2": {
+				"kill_heal_ratio": 0.05
+			},
+			"3": {
+				"inner_attack": 4
+			}
+		}
+	},
+	"skills": []
+}

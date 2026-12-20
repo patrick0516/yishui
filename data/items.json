@@ -1,0 +1,182 @@
+{
+	"_說明": "裝備、消耗品、劇情物（docs/design/09 第 5.2–5.4 節）。",
+	"old_ring_blade": {
+		"kind": "equipment",
+		"name": "舊環首橫刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 8,
+		"quality": "good"
+	},
+	"patched_robe": {
+		"kind": "equipment",
+		"name": "深青圓領袍（補過）",
+		"slot": "body",
+		"armor": 1,
+		"quality": "common"
+	},
+	"faded_headcloth": {
+		"kind": "equipment",
+		"name": "褪色素布幞頭",
+		"slot": "head",
+		"quality": "common"
+	},
+	"hemp_rope": {
+		"kind": "equipment",
+		"name": "舊麻繩",
+		"slot": "waist",
+		"quality": "common"
+	},
+	"straw_sandals": {
+		"kind": "equipment",
+		"name": "草鞋",
+		"slot": "feet",
+		"quality": "common"
+	},
+	"bamboo_pole": {
+		"kind": "equipment",
+		"name": "竹篙",
+		"slot": "weapon",
+		"type": "pole",
+		"attack": 5,
+		"quality": "common"
+	},
+	"pirate_saber": {
+		"kind": "equipment",
+		"name": "海寇彎刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 3,
+		"quality": "common",
+		"price": 150
+	},
+	"pirate_saber_fine": {
+		"kind": "equipment",
+		"name": "吳三的彎刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 8,
+		"quality": "good"
+	},
+	"fishing_fork": {
+		"kind": "equipment",
+		"name": "漁叉",
+		"slot": "weapon",
+		"type": "pole",
+		"attack": 4,
+		"quality": "common"
+	},
+	"pirate_bow": {
+		"kind": "equipment",
+		"name": "海寇短弓",
+		"slot": "weapon",
+		"type": "bow",
+		"attack": 4,
+		"quality": "common",
+		"price": 200
+	},
+	"zhusi_blade": {
+		"kind": "equipment",
+		"name": "燭司橫刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 10,
+		"quality": "good"
+	},
+	"zhusi_blade_plain": {
+		"kind": "equipment",
+		"name": "燭司橫刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 8,
+		"quality": "common"
+	},
+	"long_staff": {
+		"kind": "equipment",
+		"name": "長棍",
+		"slot": "weapon",
+		"type": "pole",
+		"attack": 6,
+		"quality": "common"
+	},
+	"fish_knife": {
+		"kind": "equipment",
+		"name": "魚刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 4,
+		"quality": "common"
+	},
+	"leather_vest": {
+		"kind": "equipment",
+		"name": "皮背心",
+		"slot": "body",
+		"armor": 3,
+		"quality": "common"
+	},
+	"cloth_shirt": {
+		"kind": "equipment",
+		"name": "布衣",
+		"slot": "body",
+		"armor": 2,
+		"quality": "common"
+	},
+	"shark_leather": {
+		"kind": "equipment",
+		"name": "鯊皮甲",
+		"slot": "body",
+		"armor": 5,
+		"quality": "good"
+	},
+	"zhusi_coat_armored": {
+		"kind": "equipment",
+		"name": "燭紋袍襲甲",
+		"slot": "body",
+		"armor": 6,
+		"quality": "good"
+	},
+	"zhusi_coat": {
+		"kind": "equipment",
+		"name": "燭紋袍",
+		"slot": "body",
+		"armor": 4,
+		"quality": "common"
+	},
+	"jinchuang_yao": {
+		"name": "金創藥",
+		"kind": "consumable",
+		"heal_ratio": 0.35,
+		"cure": [
+			"bleed"
+		],
+		"battle": true,
+		"recovery": "item",
+		"price": 120
+	},
+	"dried_fish": {
+		"name": "魚乾",
+		"kind": "consumable",
+		"heal": 20,
+		"battle": false
+	},
+	"broken_rope": {
+		"name": "斷繩（回燈結）",
+		"kind": "story"
+	},
+	"bamboo_whistle": {
+		"name": "竹哨",
+		"kind": "story"
+	},
+	"zhao_token": {
+		"name": "銅令牌（篆書「照」）",
+		"kind": "story"
+	},
+	"family_jade": {
+		"name": "家紋玉珮（燭火銜環）",
+		"kind": "story"
+	},
+	"shen_tag": {
+		"name": "沈鐸的銅腰牌",
+		"kind": "story"
+	}
+}

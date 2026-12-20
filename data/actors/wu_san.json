@@ -1,0 +1,34 @@
+{
+	"id": "wu_san",
+	"name": "吳三",
+	"class": "boss",
+	"level": 5,
+	"attrs": {
+		"bili": 16,
+		"gengu": 13,
+		"shenfa": 13,
+		"neixi": 7,
+		"wuxing": 8,
+		"fuyuan": 9
+	},
+	"equip": {
+		"weapon": "pirate_saber_fine",
+		"body": "shark_leather"
+	},
+	"arts": {
+		"fanjiang_dao": 4,
+		"haikou_zaxue": 4
+	},
+	"skills": [
+		"fanlang",
+		"luandao",
+		"fanjiang"
+	],
+	"ai": "hunter",
+	"hp_mult": 1.1,
+	"title": "翻江鷂",
+	"retreat": {
+		"hp_ratio": 0.5,
+		"event": "wusan_retreat"
+	}
+}

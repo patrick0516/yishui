@@ -1,0 +1,167 @@
+extends RefCounted
+## 新戰鬥規則（ADR 0017）：數值照 docs/design/09 第 1、3 節的例子對。
+
+
+func _near(a: float, b: float, tol: float = 0.05) -> bool:
+	return absf(a - b) <= tol
+
+
+func test_hero_lv1_derived_values() -> String:
+	var h := Fighter.from_actor("hero")
+	if h.max_hp() != 138:
+		return "裴燼 Lv1 氣血應為 138，得到 %d" % h.max_hp()
+	if h.max_mp() != 82:
+		return "裴燼 Lv1 內力應為 82（含燭心訣 2 成），得到 %d" % h.max_mp()
+	if not _near(h.speed(), 84):
+		return "裴燼速度應為 84，得到 %s" % h.speed()
+	if h.move_points() != 4:
+		return "裴燼移動應為 4"
+	if not _near(h.outer_attack("blade"), 32.8):
+		return "裴燼外功攻擊（刀）應為 32.8，得到 %s" % h.outer_attack("blade")
+	if int(h.stats["mp_regen"]) != 6:
+		return "裴燼每次輪到回內力應為 6（3 + 燭心訣 3）"
+	return ""
+
+
+func test_enemy_table_values() -> String:
+	var expect := {"pirate_blade": [55, 72, 3], "pirate_fork": [64, 68, 3], "wu_san": [187, 76, 4],
+		"zhu_liu": [82, 76, 4], "ma_ping": [113, 68, 3], "old_fisher": [168, 64, 3]}
+	for id: String in expect:
+		var f := Fighter.from_actor(id)
+		var e: Array = expect[id]
+		if f.max_hp() != e[0] or not _near(f.speed(), e[1]) or f.move_points() != e[2]:
+			return "%s 應為 氣血 %d、速度 %d、移動 %d，得到 %d、%s、%d" % [id, e[0], e[1], e[2], f.max_hp(), f.speed(), f.move_points()]
+	return ""
+
+
+## 設計書 3.5 的範例：裴燼 Lv1 用挑燈正面砍海寇刀手。
+func test_design_example_tiaodeng() -> String:
+	var h := Fighter.from_actor("hero")
+	var d := Fighter.from_actor("pirate_blade")
+	h.cell = Vector2i(2, 2)
+	d.cell = Vector2i(3, 2)
+	d.facing = Vector2i.LEFT
+	var board := CombatBoard.new()
+	board.load_from(DataLibrary.battle("xiaoqi_fight"))
+	var p := CombatFormulas.preview(h, d, "tiaodeng", h.cell, {"board": board, "fighters": [h, d], "enemy_dmg": 1.0})
+	if not _near(p["attack"], 29.84):
+		return "攻擊值應為 29.84，得到 %s" % p["attack"]
+	if not _near(p["defense"], 10.8):
+		return "防禦值應為 10.8，得到 %s" % p["defense"]
+	if not _near(p["damage"], 32.9, 0.1):
+		return "傷害應約 32.9，得到 %s" % p["damage"]
+	if not _near(p["hit"], 94.1, 0.1):
+		return "命中應約 94%%，得到 %s" % p["hit"]
+	if not _near(p["block"], 7.7) or not _near(p["crit"], 18.9):
+		return "格擋 7.7%%、暴擊 18.9%%，得到 %s、%s" % [p["block"], p["crit"]]
+	h.cell = Vector2i(4, 2)
+	var back := CombatFormulas.preview(h, d, "tiaodeng", h.cell, {"board": board, "fighters": [h, d], "enemy_dmg": 1.0})
+	if back["side"] != "back" or not _near(back["damage"], 42.7, 0.1):
+		return "背擊應約 42.7，得到 %s %s" % [back["side"], back["damage"]]
+	return ""
+
+
+## 速度 84 對 72：同一段時間動 7 次對 6 次。
+func test_timeline_seven_to_six() -> String:
+	var c := Combat.new()
+	c.setup({"terrain": ["....", "...."], "legend": {}, "units": []}, {}, {}, 1)
+	var h := Fighter.from_actor("hero")
+	var e := Fighter.from_actor("pirate_blade")
+	h.ct = 0
+	e.ct = 0
+	c.fighters = [h, e]
+	var count := {h: 0, e: 0}
+	for i in 13:
+		count[c.next_actor()] += 1
+	if count[h] != 7 or count[e] != 6:
+		return "13 次裡裴燼應動 7 次、刀手 6 次，得到 %d、%d" % [count[h], count[e]]
+	return ""
+
+
+func test_zone_of_control_stops_movement() -> String:
+	var c := Combat.new()
+	c.setup({"terrain": ["........", "........", "........"], "legend": {}, "units": [
+		{"actor": "hero", "team": "player", "cell": [0, 1]},
+		{"actor": "pirate_blade", "team": "enemy", "cell": [3, 1]}]}, {}, {}, 1)
+	var h := c.find("hero")
+	var reach := c.board.reachable(h, c.fighters)
+	if not reach.has(Vector2i(2, 1)):
+		return "應能走進刀手的控制區 (2,1)"
+	if reach.has(Vector2i(4, 1)) or reach.has(Vector2i(3, 0)) and int(reach[Vector2i(3, 0)]) < 4:
+		return "進入控制區後不能再走"
+	return ""
+
+
+func test_all_data_references_exist() -> String:
+	for id: String in ["harbor_raid", "xiaoqi_fight"]:
+		var b := DataLibrary.battle(id)
+		var units: Array = b["units"].duplicate()
+		for w: String in b.get("waves", {}):
+			units.append_array(b["waves"][w]["units"])
+		for u: Dictionary in units:
+			var a := DataLibrary.actor(u["actor"])
+			if a.is_empty():
+				return "%s 用到不存在的角色 %s" % [id, u["actor"]]
+			for s: String in a["skills"]:
+				if DataLibrary.skill(s).is_empty():
+					return "%s 的招式 %s 不存在" % [u["actor"], s]
+			if DataLibrary.ai_profile(a.get("ai", "reckless")).is_empty() and a["class"] != "player":
+				return "%s 的 AI 類型不存在" % u["actor"]
+			for slot: String in a.get("equip", {}):
+				if DataLibrary.item(a["equip"][slot]).is_empty():
+					return "%s 的裝備 %s 不存在" % [u["actor"], a["equip"][slot]]
+	return ""
+
+
+## 夜襲：裴燼第 2 次行動後挾持發生、剪燭解鎖，而且下一招只能剪燭打挾持的人。
+func test_hostage_trigger() -> String:
+	var c := Combat.new()
+	c.setup(DataLibrary.battle("harbor_raid"), {}, {}, 7)
+	var h := c.find("hero")
+	if not h.locked_skills.has("jianzhu"):
+		return "開戰時剪燭應該鎖住"
+	var ai := CombatAI.new(c)
+	var guard := 0
+	while h.actions < 2 and c.result == "" and guard < 100:
+		guard += 1
+		var f := c.next_actor()
+		if not c.begin_turn(f):
+			continue
+		c.end_turn(f, ai.play_greedy(f) if f.team == "player" else ai.play_enemy(f))
+	if h.locked_skills.has("jianzhu") or h.forced_skill != "jianzhu" or c.hostage.is_empty():
+		return "第 2 次行動後應解鎖剪燭並強制下一招"
+	for o: Dictionary in ai.options(h):
+		if o["skill"] != "jianzhu" or o["strike"]["targets"][0].id != c.hostage["taker"]:
+			return "挾持時只能用剪燭打挾持的人"
+	if ai.options(h).is_empty():
+		return "挾持的人應站在裴燼打得到的地方"
+	return ""
+
+
+func test_same_seed_same_result() -> String:
+	var a := Combat.new()
+	a.setup(DataLibrary.battle("harbor_raid"), {}, {}, 42)
+	var b := Combat.new()
+	b.setup(DataLibrary.battle("harbor_raid"), {}, {}, 42)
+	if a.run_auto() != b.run_auto() or a.total_actions != b.total_actions or a.events.size() != b.events.size():
+		return "同一個亂數種子應打出一樣的結果"
+	return ""
+
+
+## 夜襲的預設難度勝率要在設計書目標 90–97% 附近（這裡只跑 60 場，放寬到 80% 以上）。
+func test_harbor_raid_win_rate() -> String:
+	var sim: GDScript = load("res://tools/combat/simulate.gd")
+	var r: Dictionary = sim.run("harbor_raid", "normal", 60, 1000)
+	if r["win"] < 80.0:
+		return "夜襲預設難度勝率 %.1f%% 太低" % r["win"]
+	return ""
+
+
+## 動手那場的勝率還在等系統組調整（見 CHANGELOG），這裡只確認每場都打得完、不會卡住。
+func test_xiaoqi_fight_finishes() -> String:
+	for i in 10:
+		var c := Combat.new()
+		c.setup(DataLibrary.battle("xiaoqi_fight"), {"hero": {"level": 3, "arts": {"zhumen_dao": 2, "zhuxin_jue": 2}}}, {}, i)
+		if c.run_auto() == "timeout":
+			return "第 %d 場超過行動上限" % i
+	return ""

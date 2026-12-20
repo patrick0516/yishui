@@ -1,0 +1,41 @@
+{
+	"_說明": "戰鬥棋盤的地形（docs/design/09 第 3.3 節）。",
+	"dirt": {
+		"name": "沙土路",
+		"cost": 1
+	},
+	"stone": {
+		"name": "石板",
+		"cost": 1
+	},
+	"deck": {
+		"name": "船板",
+		"cost": 1
+	},
+	"shallow": {
+		"name": "淺水",
+		"cost": 2,
+		"evasion_add": -10,
+		"no_guard": true
+	},
+	"net_rack": {
+		"name": "漁網架",
+		"blocked": true
+	},
+	"basket_pile": {
+		"name": "魚簍堆",
+		"blocked": true
+	},
+	"lamp_post": {
+		"name": "燈柱",
+		"blocked": true
+	},
+	"tether_post": {
+		"name": "拴馬樁",
+		"blocked": true
+	},
+	"fallen_post": {
+		"name": "倒下的燈柱與木樁",
+		"blocked": true
+	}
+}

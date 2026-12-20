@@ -1,0 +1,37 @@
+{
+	"id": "fanjiang_dao",
+	"name": "翻江刀",
+	"category": "blade",
+	"tier": "advanced",
+	"max_cheng": 10,
+	"shared_skills": [
+		"fanlang",
+		"luandao"
+	],
+	"skills": [
+		{
+			"id": "fanjiang",
+			"name": "翻江斬",
+			"shape": "dash",
+			"power": 1.2,
+			"inner": 0.1,
+			"hit": 90,
+			"crit_bonus": 5,
+			"mp": 12,
+			"cooldown": 3,
+			"speed": "mid",
+			"weapon": "blade",
+			"unlock": {
+				"cheng": 3
+			},
+			"effects": [
+				{
+					"status": "knockback",
+					"chance": 60
+				}
+			],
+			"vfx": "vfx_fanjiang",
+			"anim": "dash_slash"
+		}
+	]
+}
