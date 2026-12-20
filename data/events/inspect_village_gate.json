@@ -1,0 +1,16 @@
+{
+	"id": "inspect_village_gate",
+	"trigger": {
+		"type": "inspect",
+		"object": "village_gate"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "木匾上寫著「白沙澳」。往西是去明州的官道。"
+		},
+		{
+			"end": true
+		}
+	]
+}

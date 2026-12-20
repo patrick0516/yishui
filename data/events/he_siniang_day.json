@@ -1,0 +1,26 @@
+{
+	"id": "he_siniang_day",
+	"trigger": {
+		"type": "talk",
+		"npc": "he_siniang"
+	},
+	"conditions": [
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "he_siniang",
+			"text": "外鄉人？先付錢。……沒錢？那看看就好。"
+		},
+		{
+			"say": "he_siniang",
+			"text": "那個鹽販啊，鹽不賣，倒跟我打聽誰家撈過人。"
+		},
+		{
+			"end": true
+		}
+	]
+}

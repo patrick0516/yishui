@@ -25,6 +25,14 @@ var day := 1
 ## 從戰鬥回城鎮時，主角和貓站回原位；NO_CELL 代表用場景預設位置。
 var town_player_cell := NO_CELL
 var town_cat_cell := NO_CELL
+## 城鎮裡現在看的是哪張地圖（data/maps 的 id）；空字串代表新局，由城鎮決定從哪裡開始（ADR 0016）。
+var town_area := ""
+## 主角本體在哪張地圖（附身的貓可以跑到別張地圖）。
+var hero_area := ""
+## 貓被附身後留在哪張地圖、哪一格；空字串代表照地圖資料的作息站位。
+var cat_area := ""
+## 附身還剩幾步（附身中換地圖要記得）。
+var possession_steps := 0
 ## 事件要求開的戰鬥 id，戰鬥場景讀完就清掉。
 var pending_battle := ""
 ## 剛打贏的戰鬥 id；回到城鎮時用來找「觸發：戰鬥勝利」的劇情，找過就清掉。
@@ -52,6 +60,10 @@ func to_dict() -> Dictionary:
 		"town_cat_cell": [town_cat_cell.x, town_cat_cell.y],
 		"pending_battle": pending_battle,
 		"last_battle_won": last_battle_won,
+		"town_area": town_area,
+		"hero_area": hero_area,
+		"cat_area": cat_area,
+		"possession_steps": possession_steps,
 	}
 
 
@@ -66,6 +78,10 @@ static func from_dict(data: Dictionary) -> RefCounted:
 	state.town_cat_cell = _cell(data.get("town_cat_cell", null))
 	state.pending_battle = str(data.get("pending_battle", ""))
 	state.last_battle_won = str(data.get("last_battle_won", ""))
+	state.town_area = str(data.get("town_area", ""))
+	state.hero_area = str(data.get("hero_area", ""))
+	state.cat_area = str(data.get("cat_area", ""))
+	state.possession_steps = int(data.get("possession_steps", 0))
 	return state
 
 

@@ -1,0 +1,16 @@
+{
+	"id": "inspect_rain_barrel",
+	"trigger": {
+		"type": "inspect",
+		"object": "rain_barrel"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "水裡有一隻貓，眼睛是黑褐色的。"
+		},
+		{
+			"end": true
+		}
+	]
+}

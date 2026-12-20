@@ -1,0 +1,26 @@
+{
+	"id": "knot_post",
+	"trigger": {
+		"type": "inspect",
+		"object": "knot_post"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "陳家後牆的木樁上，練滿了同一種繩結。"
+		},
+		{
+			"say": "narrator",
+			"text": "和你手裡那截斷繩的結，一模一樣。",
+			"conditions": [
+				{
+					"flag": "got_rope",
+					"equals": true
+				}
+			]
+		},
+		{
+			"end": true
+		}
+	]
+}

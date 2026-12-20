@@ -1,0 +1,16 @@
+{
+	"id": "inspect_clam_basket",
+	"trigger": {
+		"type": "inspect",
+		"object": "clam_basket"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "一筐蛤蜊，壓得竹筐都歪了。（村務「替王婆搬蛤蜊」還沒做。）"
+		},
+		{
+			"end": true
+		}
+	]
+}

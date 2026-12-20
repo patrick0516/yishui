@@ -1,0 +1,68 @@
+{
+	"id": "eat_porridge",
+	"trigger": {
+		"type": "inspect",
+		"object": "stove_zheng"
+	},
+	"conditions": [
+		{
+			"flag": "robe_on",
+			"equals": true
+		},
+		{
+			"flag": "woke_up",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "note",
+			"text": "主角坐在灶邊，阿蘭嫂盛粥，熱氣上升"
+		},
+		{
+			"say": "narrator",
+			"text": "粥裡放了一點魚乾，鹹得剛好。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "男人們出秋汛去了，還要三天才回。村裡就剩我們這些老的小的。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "我家小六在望潮石上看海，叫他別爬那麼高，他不聽。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "碼頭上陳老漢在補網。撈你上來那晚，他也在。去謝謝他。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "去吧，海生。"
+		},
+		{
+			"direct": "toast",
+			"text": "你在白沙澳叫「海生」",
+			"conditions": [
+				{
+					"flag": "named_haisheng",
+					"equals": false
+				}
+			]
+		},
+		{
+			"set_flag": "named_haisheng",
+			"value": true
+		},
+		{
+			"set_flag": "woke_up",
+			"value": true
+		},
+		{
+			"direct": "time",
+			"value": "day"
+		},
+		{
+			"end": true
+		}
+	]
+}

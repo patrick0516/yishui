@@ -1,0 +1,103 @@
+// 第三幕：狸奴之眼。漁港開場設計書 3.5。
+// 偷聽斗笠人是必經；偷聽完回到本體，時段轉黃昏（設計書 3.1 第 4、5 點）。
+
+# 事件 stranger_overheard
+觸發：對話 斗笠人
+條件：possessing = 是，overheard_stranger = 否，cat_high = 是
+優先：10
+
+旁白：院子裡蹲著一個戴斗笠的人，正對著一張紙條喃喃自語。他沒把一隻貓放在眼裡。
+斗笠人：……屍首沒撈到。上頭說了，活要見人，死要見屍。
+斗笠人：海寇那邊收了銀子，鬧一場就走。趁亂把漁村翻一遍，看那人是不是真沉了海。
+旁白：他收起紙條。紙角上壓著一方小印，像是某個衙門的私記。
+演出：插圖 act3_mirror 1
+旁白：衣領裡有東西閃了一下，是一面圓圓的小銅鏡。
+演出：收插圖
+演出：斗笠人起身，挑起擔子從後門離開；後門開關聲
+演出：離開 斗笠人
+設定 overheard_stranger = 是
+結束
+
+# 事件 stranger_cat_again
+觸發：對話 斗笠人
+條件：possessing = 是
+
+斗笠人：去去去，哪來的野貓。
+演出：他揮手，花奴往後跳一格
+旁白：（從高處的木箱上靠近，他才不會發現你。）
+結束
+
+# 事件 bed_blade
+觸發：調查 chen_bed_under
+條件：possessing = 是，saw_bed_blade = 否
+
+演出：插圖 act3_blade
+旁白：床板下塞著一個油布包，露出一截刀柄，柄尾是一個圓環。
+旁白：油布包旁邊壓著一枚銅腰牌，字被磨掉了，只剩一個火焰的刻紋。
+演出：收插圖
+設定 saw_bed_blade = 是
+結束
+
+# 事件 roof_lookout
+觸發：調查 netshed_roof
+條件：possessing = 是，saw_hidden_boats = 否
+
+演出：花奴站在網寮屋簷上，鏡頭往外海拉 4 秒
+演出：插圖 act3_roof_boats 2
+旁白：外島的礁石後面，藏著兩條小船。船頭沒有點燈。
+演出：收插圖
+設定 saw_hidden_boats = 是
+結束
+
+// 偷聽完第一次回到本體：反噬的閃回（第一次附身才有），然後天色轉黃昏。
+# 事件 dusk_begins
+觸發：回到本體
+條件：overheard_stranger = 是，lamp_called = 否
+優先：10
+
+演出：晃動 0.5 ｜ 若 backlash_memory_seen = 否
+演出：插圖 act3_interrogation 1.5 ｜ 若 backlash_memory_seen = 否
+表情：你＝痛苦
+？？？：最後一次。誰給你的信？ ｜ 若 backlash_memory_seen = 否
+旁白：那是你自己的聲音。 ｜ 若 backlash_memory_seen = 否
+演出：收插圖
+設定 backlash_memory_seen = 是
+演出：時段 黃昏
+旁白：日頭沉進海裡。碼頭那頭，婦人們提著燈往燈柱走。
+旁白：阿蘭嫂在燈柱下朝你招手。
+設定 lamp_called = 是
+結束
+
+# 事件 possession_backlash
+觸發：回到本體
+條件：backlash_memory_seen = 否
+
+演出：晃動 0.5
+演出：插圖 act3_interrogation 1.5
+表情：你＝痛苦
+？？？：最後一次。誰給你的信？
+旁白：那是你自己的聲音。
+演出：收插圖
+設定 backlash_memory_seen = 是
+結束
+
+# 事件 warn_lookout
+觸發：對話 小六
+條件：saw_hidden_boats = 是，warned_villagers = 否，raid_started = 否
+優先：15
+
+你：外島礁石後藏著兩條船，沒點燈。
+表情：小六＝害怕
+小六：沒點燈的船……我去跟我娘說！叫大家今晚躲祠堂！
+設定 warned_villagers = 是
+結束
+
+# 事件 warn_fisher_wife
+觸發：對話 阿蘭嫂
+條件：saw_hidden_boats = 是，warned_villagers = 否，raid_started = 否
+優先：25
+
+你：外島礁石後藏著兩條船，沒點燈。
+阿蘭嫂：沒點燈的船？……我去叫大家，今晚燈照掛，人躲祠堂。
+設定 warned_villagers = 是
+結束

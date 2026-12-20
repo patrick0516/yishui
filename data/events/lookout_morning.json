@@ -1,0 +1,22 @@
+{
+	"id": "lookout_morning",
+	"trigger": {
+		"type": "talk",
+		"npc": "lookout"
+	},
+	"conditions": [
+		{
+			"flag": "xiaoqi_resolved",
+			"equals": true
+		}
+	],
+	"steps": [
+		{
+			"say": "lookout",
+			"text": "下次回來，你一定要教我。"
+		},
+		{
+			"end": true
+		}
+	]
+}

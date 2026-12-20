@@ -1,0 +1,90 @@
+{
+	"id": "dusk_begins",
+	"trigger": {
+		"type": "return_body"
+	},
+	"priority": 10,
+	"conditions": [
+		{
+			"flag": "overheard_stranger",
+			"equals": true
+		},
+		{
+			"flag": "lamp_called",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "shake",
+			"seconds": 0.5,
+			"conditions": [
+				{
+					"flag": "backlash_memory_seen",
+					"equals": false
+				}
+			]
+		},
+		{
+			"direct": "cg",
+			"id": "act3_interrogation",
+			"seconds": 1.5,
+			"conditions": [
+				{
+					"flag": "backlash_memory_seen",
+					"equals": false
+				}
+			]
+		},
+		{
+			"expression": "hero",
+			"face": "痛苦"
+		},
+		{
+			"say": "unknown",
+			"text": "最後一次。誰給你的信？",
+			"conditions": [
+				{
+					"flag": "backlash_memory_seen",
+					"equals": false
+				}
+			]
+		},
+		{
+			"say": "narrator",
+			"text": "那是你自己的聲音。",
+			"conditions": [
+				{
+					"flag": "backlash_memory_seen",
+					"equals": false
+				}
+			]
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"set_flag": "backlash_memory_seen",
+			"value": true
+		},
+		{
+			"direct": "time",
+			"value": "dusk"
+		},
+		{
+			"say": "narrator",
+			"text": "日頭沉進海裡。碼頭那頭，婦人們提著燈往燈柱走。"
+		},
+		{
+			"say": "narrator",
+			"text": "阿蘭嫂在燈柱下朝你招手。"
+		},
+		{
+			"set_flag": "lamp_called",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

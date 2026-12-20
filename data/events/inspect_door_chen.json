@@ -1,0 +1,26 @@
+{
+	"id": "inspect_door_chen",
+	"trigger": {
+		"type": "inspect",
+		"object": "door_chen"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "陳老漢家的門關著，門口堆著破網，掛著一根拐杖。"
+		},
+		{
+			"say": "narrator",
+			"text": "牆角有個狗洞。",
+			"conditions": [
+				{
+					"flag": "possession_awakened",
+					"equals": true
+				}
+			]
+		},
+		{
+			"end": true
+		}
+	]
+}

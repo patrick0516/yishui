@@ -1,0 +1,16 @@
+{
+	"id": "inspect_mending_rack_cut",
+	"trigger": {
+		"type": "inspect",
+		"object": "mending_rack"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "網被砍斷了一半。"
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,30 @@
+{
+	"id": "fisher_wife_day",
+	"trigger": {
+		"type": "talk",
+		"npc": "fisher_wife"
+	},
+	"conditions": [
+		{
+			"flag": "woke_up",
+			"equals": true
+		},
+		{
+			"flag": "lamp_called",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "fisher_wife",
+			"text": "魚再不翻就臭了。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "我家那口子出秋汛，三天就回。三天。"
+		},
+		{
+			"end": true
+		}
+	]
+}

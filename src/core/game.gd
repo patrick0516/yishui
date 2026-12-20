@@ -45,6 +45,13 @@ func go_to(scene_path: String) -> void:
 	is_changing_scene = false
 
 
+## 畫面淡到某個不透明度（1 全黑、0 全亮），給同一個場景裡換地圖用（例如進門）。
+func fade_to(alpha: float, seconds := FADE_TIME) -> void:
+	var tween := create_tween()
+	tween.tween_property(_fade, "color:a", alpha, seconds)
+	await tween.finished
+
+
 func set_mood(mood_id: String) -> void:
 	var mood: Dictionary = MOODS.get(mood_id, MOODS["day"])
 	var material := _mood.material as ShaderMaterial

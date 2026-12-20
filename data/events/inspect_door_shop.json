@@ -1,0 +1,22 @@
+{
+	"id": "inspect_door_shop",
+	"trigger": {
+		"type": "inspect",
+		"object": "door_shop"
+	},
+	"conditions": [
+		{
+			"flag": "lamp_called",
+			"equals": true
+		}
+	],
+	"steps": [
+		{
+			"say": "he_siniang",
+			"text": "（門後）我不開！誰知道外頭是人是鬼！"
+		},
+		{
+			"end": true
+		}
+	]
+}

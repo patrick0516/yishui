@@ -1,0 +1,16 @@
+{
+	"id": "inspect_net_rack_3_again",
+	"trigger": {
+		"type": "inspect",
+		"object": "net_rack_3"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "網眼裡空空的。"
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,30 @@
+{
+	"id": "old_wang_day",
+	"trigger": {
+		"type": "talk",
+		"npc": "old_wang"
+	},
+	"conditions": [
+		{
+			"flag": "lamp_called",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "old_wang",
+			"text": "（哼著歌，挑著蛤蜊，沒抬頭）"
+		},
+		{
+			"say": "old_wang",
+			"text": "這兩天來了個生面孔鹽販，問東問西。"
+		},
+		{
+			"set_flag": "noticed_peddler_rumor",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

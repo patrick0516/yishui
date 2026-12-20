@@ -7,11 +7,32 @@
 	"priority": 10,
 	"conditions": [
 		{
+			"flag": "met_old_fisher",
+			"equals": true
+		},
+		{
+			"flag": "met_xiaoliu",
+			"equals": true
+		},
+		{
 			"flag": "possession_awakened",
 			"equals": false
 		}
 	],
 	"steps": [
+		{
+			"direct": "note",
+			"text": "花奴自己跑來蹭主角的腿"
+		},
+		{
+			"direct": "cg",
+			"id": "cat_closeup_1",
+			"seconds": 1.0
+		},
+		{
+			"direct": "cg",
+			"id": "cat_closeup_2"
+		},
 		{
 			"say": "cat",
 			"text": "喵。"
@@ -25,12 +46,22 @@
 			"text": "有個念頭從很深的地方浮上來：只要再往前一步，你就能住進那雙眼睛裡。"
 		},
 		{
+			"direct": "cg_off"
+		},
+		{
 			"say": "narrator",
-			"text": "（面對花奴按 Q 奪舍。附身最多走 20 步，用完會被彈回本體並受反噬；再按 Q 可以自己回來。）"
+			"text": "（面對花奴按 Q 奪舍。附身最多走 20 步，走滿會被彈回本體並受反噬；再按 Q 可以自己回來。花奴鑽得過你過不去的縫。）"
+		},
+		{
+			"say": "narrator",
+			"text": "（網寮東邊的籬笆有一道縫。）"
 		},
 		{
 			"set_flag": "possession_awakened",
 			"value": true
+		},
+		{
+			"end": true
 		}
 	]
 }

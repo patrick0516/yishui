@@ -13,6 +13,10 @@
 		{
 			"flag": "overheard_stranger",
 			"equals": false
+		},
+		{
+			"flag": "cat_high",
+			"equals": true
 		}
 	],
 	"steps": [
@@ -33,8 +37,31 @@
 			"text": "他收起紙條。紙角上壓著一方小印，像是某個衙門的私記。"
 		},
 		{
+			"direct": "cg",
+			"id": "act3_mirror",
+			"seconds": 1.0
+		},
+		{
+			"say": "narrator",
+			"text": "衣領裡有東西閃了一下，是一面圓圓的小銅鏡。"
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"direct": "note",
+			"text": "斗笠人起身，挑起擔子從後門離開；後門開關聲"
+		},
+		{
+			"direct": "leave",
+			"actor": "stranger"
+		},
+		{
 			"set_flag": "overheard_stranger",
 			"value": true
+		},
+		{
+			"end": true
 		}
 	]
 }

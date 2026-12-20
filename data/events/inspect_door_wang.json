@@ -1,0 +1,16 @@
+{
+	"id": "inspect_door_wang",
+	"trigger": {
+		"type": "inspect",
+		"object": "door_wang"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "門口掛著一串貝殼風鈴，風一吹就響。"
+		},
+		{
+			"end": true
+		}
+	]
+}

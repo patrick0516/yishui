@@ -1,0 +1,26 @@
+{
+	"id": "salt_peddler",
+	"trigger": {
+		"type": "talk",
+		"npc": "peddler"
+	},
+	"conditions": [
+		{
+			"flag": "overheard_stranger",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "note",
+			"text": "鹽販坐在擔子旁抽菸，斗笠很低；主角走近時他抬頭看了一眼主角的臉，又低下頭"
+		},
+		{
+			"say": "peddler",
+			"text": "鹽不賣。都被訂了。"
+		},
+		{
+			"end": true
+		}
+	]
+}

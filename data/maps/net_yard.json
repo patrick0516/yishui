@@ -1,0 +1,77 @@
+{
+	"_說明": "網寮後院（設計書 1.4），只有附身的花奴進得來。",
+	"id": "net_yard",
+	"name": "網寮後院",
+	"rows": [
+		"################",
+		"#######........#",
+		"#######..ooo.C.#",
+		"#######......C.#",
+		"#..............#",
+		"#.o.....@......C",
+		"#..............#",
+		"#..oo.......o..#",
+		"#......o.......#",
+		"#++#############"
+	],
+	"spawn": [14, 5],
+	"indoor": false,
+	"cat_only": true,
+	"doors": [],
+	"crawls": [
+		{
+			"cell": [15, 5],
+			"to": "harbor",
+			"at": [43, 6],
+			"facing": "right"
+		}
+	],
+	"buildings": [],
+	"objects": [
+		{
+			"id": "salt_crates",
+			"cells": [[9, 2], [10, 2], [11, 2]]
+		},
+		{
+			"id": "salt_basket",
+			"cells": [[2, 5]]
+		},
+		{
+			"id": "broken_boat",
+			"cells": [[3, 7], [4, 7]]
+		},
+		{
+			"id": "rain_barrel",
+			"cells": [[12, 7]]
+		},
+		{
+			"id": "dead_fire",
+			"cells": [[7, 8]]
+		},
+		{
+			"id": "yard_back_door",
+			"cells": [[1, 9], [2, 9]]
+		}
+	],
+	"high_cells": [
+		[13, 2],
+		[13, 3],
+		[9, 2],
+		[10, 2],
+		[11, 2]
+	],
+	"listen_spots": [
+		{"cells": [[9, 2], [10, 2], [11, 2]], "npc": "stranger"}
+	],
+	"lanterns": [],
+	"npcs": [
+		{
+			"id": "stranger",
+			"cell": [8, 5],
+			"times": ["dawn", "day"],
+			"conditions": [
+				{"flag": "overheard_stranger", "equals": false}
+			]
+		}
+	]
+}

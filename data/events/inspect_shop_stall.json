@@ -1,0 +1,16 @@
+{
+	"id": "inspect_shop_stall",
+	"trigger": {
+		"type": "inspect",
+		"object": "shop_stall"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "布棚下擺著鹽罐、草鞋、麻繩、燈油。何四娘的攤子。"
+		},
+		{
+			"end": true
+		}
+	]
+}

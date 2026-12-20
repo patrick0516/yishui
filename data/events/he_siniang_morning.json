@@ -1,0 +1,16 @@
+{
+	"id": "he_siniang_morning",
+	"trigger": {
+		"type": "talk",
+		"npc": "he_siniang"
+	},
+	"steps": [
+		{
+			"say": "he_siniang",
+			"text": "新到的鹽，便宜賣！"
+		},
+		{
+			"end": true
+		}
+	]
+}

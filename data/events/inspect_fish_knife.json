@@ -1,0 +1,16 @@
+{
+	"id": "inspect_fish_knife",
+	"trigger": {
+		"type": "inspect",
+		"object": "fish_knife"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "牆上掛著一把魚刀，刀背磨得發亮。"
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"id": "inspect_low_table",
+	"trigger": {
+		"type": "inspect",
+		"object": "low_table"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "桌上一把缺口的菜刀。"
+		},
+		{
+			"end": true
+		}
+	]
+}

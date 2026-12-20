@@ -1,0 +1,115 @@
+{
+	"id": "ending_fight",
+	"trigger": {
+		"type": "battle_won",
+		"battle": "xiaoqi_fight"
+	},
+	"steps": [
+		{
+			"direct": "note",
+			"text": "沈鐸被打暈倒地，褚六扶著他，馬平擋在前面不動"
+		},
+		{
+			"expression": "old_fisher",
+			"face": "嚴肅"
+		},
+		{
+			"say": "old_fisher",
+			"text": "你打了燭司的人……他醒過來，不出三天，緝拿的文書就會貼滿沿海。"
+		},
+		{
+			"expression": "lookout",
+			"face": "倔強"
+		},
+		{
+			"say": "lookout",
+			"text": "我認得走私船的路子！翁山那邊的船，我幫他們看過潮！"
+		},
+		{
+			"choice": [
+				{
+					"text": "拿走沈鐸的銅腰牌",
+					"goto": "take_tag"
+				},
+				{
+					"text": "不拿",
+					"goto": "leave_tag"
+				}
+			]
+		},
+		{
+			"label": "take_tag"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得「燭司銅腰牌」"
+		},
+		{
+			"set_flag": "took_shen_tag",
+			"value": true
+		},
+		{
+			"goto": "dawn"
+		},
+		{
+			"label": "leave_tag"
+		},
+		{
+			"goto": "dawn"
+		},
+		{
+			"label": "dawn"
+		},
+		{
+			"direct": "fade",
+			"seconds": 1.0
+		},
+		{
+			"direct": "note",
+			"text": "黎明前，鄭家；小六偷偷收拾包袱"
+		},
+		{
+			"direct": "note",
+			"text": "阿蘭嫂其實醒著。她沒有攔，從牆上取下鄭海的魚刀塞給小六"
+		},
+		{
+			"expression": "fisher_wife",
+			"face": "強忍"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "把他帶回來。"
+		},
+		{
+			"direct": "note",
+			"text": "阿蘭嫂走到碼頭盡頭，在撞倒後又扶起的燈柱上點起一盞引潮燈；走私船的綠燈離岸"
+		},
+		{
+			"direct": "cg",
+			"id": "end_fight_caves"
+		},
+		{
+			"direct": "note",
+			"text": "船經過翁山外島，一排海邊石窟；主角頭痛，閃回石窟裡一盞燈與女子聲音"
+		},
+		{
+			"say": "unknown",
+			"text": "活下去。"
+		},
+		{
+			"direct": "fade",
+			"seconds": 1.0
+		},
+		{
+			"direct": "card",
+			"text": "清晏二十一年秋。海生帶著小六，搭走私船往翁山去。"
+		},
+		{
+			"set_flag": "chapter_end",
+			"value": "fight"
+		},
+		{
+			"end": true
+		}
+	]
+}

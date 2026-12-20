@@ -1,0 +1,16 @@
+{
+	"id": "inspect_door_shrine",
+	"trigger": {
+		"type": "inspect",
+		"object": "door_shrine"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "祠堂供著海神和各家的祖牌，門前兩盞石燈。"
+		},
+		{
+			"end": true
+		}
+	]
+}

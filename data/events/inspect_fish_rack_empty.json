@@ -1,0 +1,16 @@
+{
+	"id": "inspect_fish_rack_empty",
+	"trigger": {
+		"type": "inspect",
+		"object": "fish_rack_zheng"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "魚乾收走了，架子空了。"
+		},
+		{
+			"end": true
+		}
+	]
+}

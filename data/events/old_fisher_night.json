@@ -1,0 +1,63 @@
+{
+	"id": "old_fisher_night",
+	"trigger": {
+		"type": "talk",
+		"npc": "old_fisher"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "saw_raider_token",
+			"equals": true
+		},
+		{
+			"flag": "showed_token_chen",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "note",
+			"text": "碼頭盡頭，陳老漢扶著倒下的燈柱在綁繩子"
+		},
+		{
+			"say": "hero",
+			"text": "這是從海寇身上撿的。"
+		},
+		{
+			"direct": "note",
+			"text": "陳老漢接過令牌，手停住"
+		},
+		{
+			"expression": "old_fisher",
+			"face": "震動"
+		},
+		{
+			"say": "old_fisher",
+			"text": "……這不是海寇自己的東西。"
+		},
+		{
+			"say": "narrator",
+			"text": "他把令牌還給你，沒有再看。"
+		},
+		{
+			"expression": "old_fisher",
+			"face": "嚴肅"
+		},
+		{
+			"say": "old_fisher",
+			"text": "明天一早會有官差來。官差問什麼，你掂量著答。"
+		},
+		{
+			"say": "old_fisher",
+			"text": "回去睡吧。"
+		},
+		{
+			"set_flag": "showed_token_chen",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

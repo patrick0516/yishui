@@ -1,0 +1,54 @@
+{
+	"id": "lookout_token",
+	"trigger": {
+		"type": "talk",
+		"npc": "lookout"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "bandaged",
+			"equals": true
+		},
+		{
+			"flag": "saw_raider_token",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"expression": "lookout",
+			"face": "崇拜"
+		},
+		{
+			"say": "lookout",
+			"text": "你……你那幾下，不像是打漁的人會的。"
+		},
+		{
+			"say": "lookout",
+			"text": "那些海寇身上帶著一面令牌，上頭刻的字我不認得。"
+		},
+		{
+			"direct": "cg",
+			"id": "act5_token"
+		},
+		{
+			"say": "narrator",
+			"text": "令牌上刻著一個篆字：照。"
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得「照字銅令牌」"
+		},
+		{
+			"set_flag": "saw_raider_token",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

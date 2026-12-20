@@ -1,0 +1,22 @@
+{
+	"id": "inspect_mending_rack",
+	"trigger": {
+		"type": "inspect",
+		"object": "mending_rack"
+	},
+	"conditions": [
+		{
+			"flag": "harbor_raid_won",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "補到一半的網，梭子還插在網眼裡。"
+		},
+		{
+			"end": true
+		}
+	]
+}

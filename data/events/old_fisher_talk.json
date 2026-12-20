@@ -6,22 +6,69 @@
 	},
 	"conditions": [
 		{
-			"flag": "raid_started",
+			"flag": "met_old_fisher",
 			"equals": false
 		}
 	],
 	"steps": [
 		{
+			"direct": "note",
+			"text": "陳老漢背對主角補網，不回頭"
+		},
+		{
+			"say": "old_fisher",
+			"text": "醒了。"
+		},
+		{
 			"say": "old_fisher",
 			"text": "撈你上來的時候，你手裡死死攥著一截斷繩。繩頭的結法，不是漁家打的。"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得「斷繩」"
+		},
+		{
+			"say": "narrator",
+			"text": "繩頭打著一種你叫不出名字、手卻記得的結。"
+		},
+		{
+			"direct": "note",
+			"text": "陳老漢忽然把網梭往主角臉上丟，主角頭也沒轉就接住（慢動作 0.4 秒）"
+		},
+		{
+			"direct": "shake",
+			"seconds": 0.2
+		},
+		{
+			"expression": "old_fisher",
+			"face": "嚴肅"
+		},
+		{
+			"say": "narrator",
+			"text": "……"
+		},
+		{
+			"say": "old_fisher",
+			"text": "手倒是快。"
+		},
+		{
+			"say": "narrator",
+			"text": "他看了你很久，又低頭補網。"
 		},
 		{
 			"say": "old_fisher",
 			"text": "這陣子海上不太平，賊船常在外島轉。你要是想起什麼，別在官差面前亂講。"
 		},
 		{
-			"set_flag": "heard_rope",
+			"set_flag": "met_old_fisher",
 			"value": true
+		},
+		{
+			"set_flag": "got_rope",
+			"value": true
+		},
+		{
+			"end": true
 		}
 	]
 }

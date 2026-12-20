@@ -4,10 +4,10 @@
 		"type": "talk",
 		"npc": "lookout"
 	},
-	"priority": 10,
+	"priority": 30,
 	"conditions": [
 		{
-			"flag": "woke_up",
+			"flag": "lamp_hung",
 			"equals": true
 		},
 		{
@@ -16,6 +16,10 @@
 		}
 	],
 	"steps": [
+		{
+			"expression": "lookout",
+			"face": "害怕"
+		},
 		{
 			"say": "lookout",
 			"text": "你、你看那邊！兩條小船靠岸了，船上的人拿著彎刀！"
@@ -40,7 +44,46 @@
 			"text": "來不及了，他們已經上碼頭了！"
 		},
 		{
+			"goto": "blade"
+		},
+		{
 			"label": "fight"
+		},
+		{
+			"goto": "blade"
+		},
+		{
+			"label": "blade"
+		},
+		{
+			"direct": "note",
+			"text": "陳老漢一拐一拐跑來，把油布包往主角懷裡丟"
+		},
+		{
+			"say": "old_fisher",
+			"text": "接著。別問。"
+		},
+		{
+			"direct": "note",
+			"text": "主角拆開油布，是一把環首橫刀；握刀那一刻站姿整個改變（換成持刀待機圖，配一聲刀出鞘）"
+		},
+		{
+			"say": "narrator",
+			"text": "刀一入手，你的肩沉了下來，腳自己站成了一個你不記得學過的架勢。"
+		},
+		{
+			"say": "hero",
+			"text": "（這把刀，剛才在床底見過。）",
+			"conditions": [
+				{
+					"flag": "saw_bed_blade",
+					"equals": true
+				}
+			]
+		},
+		{
+			"set_flag": "got_blade",
+			"value": true
 		},
 		{
 			"set_flag": "raid_started",

@@ -1,0 +1,16 @@
+{
+	"id": "inspect_chen_wine",
+	"trigger": {
+		"type": "inspect",
+		"object": "chen_wine"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "酒味很重。"
+		},
+		{
+			"end": true
+		}
+	]
+}

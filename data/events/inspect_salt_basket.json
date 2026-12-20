@@ -1,0 +1,16 @@
+{
+	"id": "inspect_salt_basket",
+	"trigger": {
+		"type": "inspect",
+		"object": "salt_basket"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "鹽只鋪了一層，底下是稻草。"
+		},
+		{
+			"end": true
+		}
+	]
+}

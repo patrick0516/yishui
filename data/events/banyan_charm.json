@@ -1,0 +1,38 @@
+{
+	"id": "banyan_charm",
+	"trigger": {
+		"type": "inspect",
+		"object": "banyan_roots"
+	},
+	"conditions": [
+		{
+			"flag": "possessing",
+			"equals": true
+		},
+		{
+			"flag": "got_charm",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "氣根後面塞著一個褪色的香囊。花奴把它叼了出來。"
+		},
+		{
+			"say": "narrator",
+			"text": "香囊裡有一張字條，歪歪扭扭寫著「平安」兩個字。"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得「褪色香囊」"
+		},
+		{
+			"set_flag": "got_charm",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

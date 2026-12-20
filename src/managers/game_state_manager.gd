@@ -32,7 +32,7 @@ func heal_hero() -> void:
 	data.hero_hp = data.hero_max_hp
 
 
-## 要進戰鬥前，記住城鎮裡主角和貓的位置，並記下要打哪一場。
+## 要進戰鬥前，記住城鎮裡主角和貓的位置，並記下要打哪一場（在哪張地圖由城鎮自己記在 town_area）。
 func request_battle(battle_id: String, player_cell: Vector2i, cat_cell: Vector2i) -> void:
 	data.town_player_cell = player_cell
 	data.town_cat_cell = cat_cell

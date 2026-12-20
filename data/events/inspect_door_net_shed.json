@@ -1,0 +1,16 @@
+{
+	"id": "inspect_door_net_shed",
+	"trigger": {
+		"type": "inspect",
+		"object": "door_net_shed"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "網寮裡掛滿漁網、浮標和魚簍。屋後用籬笆圍了個院子。"
+		},
+		{
+			"end": true
+		}
+	]
+}

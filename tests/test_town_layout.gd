@@ -1,44 +1,113 @@
 extends RefCounted
-## 小鎮擺設（樹、酒桶、曬魚架……）不能把路堵死：每個 NPC 都要站在空地上，主角走得到他身邊。
+## 地圖資料（data/maps，ADR 0016）照設計書拼得對：版面整齊、人站在空地上、走得到、物件面得到、門和貓洞接得起來。
 
-const Town := preload("res://scenes/town/town.gd")
-const NPC_CELLS := {
-	"old_fisher": Vector2i(21, 12),
-	"lookout": Vector2i(24, 19),
-	"xiaoqi": Vector2i(22, 14),
-	"cat": Vector2i(30, 10),
-}
-const STRANGER := Vector2i(37, 5)
+const Area := preload("res://src/town/area_data.gd")
+const AREAS := ["harbor", "house_zheng", "chen_house", "net_yard", "dream_market"]
+const DIRS := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 
-func test_every_npc_is_reachable_from_start() -> String:
-	var map = Town.build_map()
-	if map.is_blocked(Town.START_CELL):
-		return "主角起點被擋住了"
-	for npc_id: String in NPC_CELLS:
-		var cell: Vector2i = NPC_CELLS[npc_id]
-		if map.is_blocked(cell):
-			return "%s 站的格子被擋住了" % npc_id
-		if not map.can_reach_beside(Town.START_CELL, cell):
-			return "主角走不到 %s 旁邊" % npc_id
+func _reach(map: Variant, from: Vector2i, small: bool) -> Dictionary:
+	var reached := {from: true}
+	var queue: Array[Vector2i] = [from]
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_front()
+		for d: Vector2i in DIRS:
+			var next := cell + d
+			if not reached.has(next) and map.can_enter(next, small):
+				reached[next] = true
+				queue.append(next)
+	return reached
+
+
+func _beside(reached: Dictionary, cell: Vector2i) -> bool:
+	for d: Vector2i in DIRS:
+		if reached.has(cell + d):
+			return true
+	return false
+
+
+func test_rows_are_rectangular() -> String:
+	for id: String in AREAS:
+		var data := Area.load_area(id)
+		if data.is_empty():
+			return "讀不到地圖 %s" % id
+		var width := Area.size_of(data).x
+		for row: String in data["rows"]:
+			if row.length() != width:
+				return "%s 有一排寬 %d，應該是 %d" % [id, row.length(), width]
 	return ""
 
 
-func test_stranger_only_reachable_through_crawl() -> String:
-	var map = Town.build_map()
-	if map.can_reach_beside(Town.START_CELL, STRANGER):
-		return "主角不該走得進籬笆院子"
-	var reached: Dictionary = {}
-	var queue: Array[Vector2i] = [Town.CAT_START]
-	reached[Town.CAT_START] = true
-	while not queue.is_empty():
-		var cell: Vector2i = queue.pop_front()
-		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			var next := cell + d
-			if not reached.has(next) and map.can_enter(next, true):
-				reached[next] = true
-				queue.append(next)
-	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-		if reached.has(STRANGER + d):
-			return ""
-	return "貓鑽不進院子，聽不到斗笠人說話"
+func test_design_sizes() -> String:
+	var sizes := {"harbor": Vector2i(56, 34), "house_zheng": Vector2i(14, 9), "chen_house": Vector2i(10, 7), "net_yard": Vector2i(16, 10)}
+	for id: String in sizes:
+		if Area.size_of(Area.load_area(id)) != sizes[id]:
+			return "%s 應是 %s（設計書第 1 節）" % [id, sizes[id]]
+	return ""
+
+
+func test_people_reachable_and_objects_facable() -> String:
+	for id: String in ["harbor", "house_zheng"]:
+		var data := Area.load_area(id)
+		var map = Area.build_map(data)
+		var start := Area.cell(data["spawn"])
+		if map.is_blocked(start):
+			return "%s 的出生點被擋住" % id
+		var reached := _reach(map, start, false)
+		for npc: Dictionary in data["npcs"]:
+			var cell := Area.cell(npc["cell"])
+			if map.is_blocked(cell):
+				return "%s：%s 站的 %s 被擋住" % [id, npc["id"], cell]
+			if not _beside(reached, cell) and not npc["id"] in ["lookout"]:
+				return "%s：主角走不到 %s（%s）旁邊" % [id, npc["id"], cell]
+		for object: Dictionary in data["objects"]:
+			if object["id"] in ["banyan_roots", "kitten_nest"]:
+				continue  # 只有花奴到得了（設計書 1.1）
+			var ok := false
+			for c: Variant in object["cells"]:
+				if _beside(reached, Area.cell(c)) or reached.has(Area.cell(c)):
+					ok = true
+			if not ok:
+				return "%s：物件 %s 主角面不到" % [id, object["id"]]
+	return ""
+
+
+func test_lookout_rock_reachable() -> String:
+	var data := Area.load_area("harbor")
+	var reached := _reach(Area.build_map(data), Area.cell(data["spawn"]), false)
+	if not _beside(reached, Vector2i(45, 1)):
+		return "望潮石頂的小六走不到"
+	return ""
+
+
+func test_doors_connect_both_ways() -> String:
+	for id: String in AREAS:
+		var data := Area.load_area(id)
+		for link: Dictionary in data["doors"] + data["crawls"]:
+			var target := Area.load_area(link["to"])
+			if target.is_empty():
+				return "%s 的門通到不存在的地圖 %s" % [id, link["to"]]
+			var at := Area.cell(link["at"])
+			var map = Area.build_map(target)
+			if not map.can_enter(at, true):
+				return "%s 通到 %s 的 %s，那格站不了" % [id, link["to"], at]
+	return ""
+
+
+func test_cat_reaches_stranger_but_hero_does_not() -> String:
+	var harbor := Area.load_area("harbor")
+	var map = Area.build_map(harbor)
+	var hero := _reach(map, Area.cell(harbor["spawn"]), false)
+	if hero.has(Vector2i(42, 6)):
+		return "主角不該鑽得過網寮的籬笆縫"
+	var cat := _reach(map, Vector2i(37, 10), true)
+	if not cat.has(Vector2i(42, 6)) or not cat.has(Vector2i(29, 9)):
+		return "花奴到不了籬笆縫或陳家狗洞"
+	var yard := Area.load_area("net_yard")
+	var inside := _reach(Area.build_map(yard), Vector2i(14, 5), true)
+	if not inside.has(Vector2i(13, 3)) or not _beside(inside, Vector2i(8, 5)):
+		return "花奴在後院到不了木箱高處或斗笠人旁邊"
+	var chen := Area.load_area("chen_house")
+	if not _beside(_reach(Area.build_map(chen), Vector2i(8, 5), true), Vector2i(1, 4)):
+		return "花奴到不了陳家床底"
+	return ""

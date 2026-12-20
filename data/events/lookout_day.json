@@ -1,0 +1,30 @@
+{
+	"id": "lookout_day",
+	"trigger": {
+		"type": "talk",
+		"npc": "lookout"
+	},
+	"conditions": [
+		{
+			"flag": "met_xiaoliu",
+			"equals": true
+		},
+		{
+			"flag": "lamp_hung",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "lookout",
+			"text": "海鳥今天飛得好低。"
+		},
+		{
+			"say": "lookout",
+			"text": "我長大要跑船，跑到翁山再過去！"
+		},
+		{
+			"end": true
+		}
+	]
+}

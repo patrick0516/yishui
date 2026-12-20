@@ -1,0 +1,16 @@
+{
+	"id": "inspect_water_jar",
+	"trigger": {
+		"type": "inspect",
+		"object": "water_jar"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "水面映出你的臉。眼下有很深的影子。"
+		},
+		{
+			"end": true
+		}
+	]
+}

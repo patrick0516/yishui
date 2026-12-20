@@ -1,0 +1,16 @@
+{
+	"id": "inspect_dead_fire",
+	"trigger": {
+		"type": "inspect",
+		"object": "dead_fire"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "灰裡有燒剩的紙角。"
+		},
+		{
+			"end": true
+		}
+	]
+}

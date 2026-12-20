@@ -10,7 +10,7 @@ const DIRECTION_FIELDS := {
 	"black": ["seconds"], "fade": ["seconds"], "flash": ["seconds"], "shake": ["seconds"], "wait": ["seconds"],
 	"cg": ["id"], "cg_off": [], "card": ["text"], "toast": ["text"], "time": ["value"], "sound": ["id"],
 	"appear": ["actor", "cell"], "leave": ["actor"], "walk": ["actor", "cell"], "face": ["actor", "facing"],
-	"note": ["text"],
+	"area": ["area"], "heal": [], "note": ["text"],
 }
 
 
