@@ -4,7 +4,9 @@ extends CanvasLayer
 
 const Unit := preload("res://src/battle/battle_unit.gd")
 const Pal := preload("res://src/art/palette.gd")
-const Sprites := preload("res://src/art/sprite_painter.gd")
+const Art := preload("res://src/art/art_library.gd")
+const Screen := preload("res://src/core/screen.gd")
+const SIDE_WIDTH := 148  # 左右兩欄的寬度
 const LOG_LINES := 3
 
 var _order_rows: VBoxContainer
@@ -25,12 +27,12 @@ var _banner_sub: Label
 
 func _ready() -> void:
 	layer = 5
-	_title_panel = _panel(Vector2(0, 6), Vector2(0, 0))
+	_title_panel = _panel(Vector2(0, 12), Vector2(0, 0))
 	_title = Label.new()
 	_title.add_theme_color_override("font_color", Pal.GOLD)
 	_title_panel.add_child(_title)
 
-	var order_panel := _panel(Vector2(6, 36), Vector2(112, 0))
+	var order_panel := _panel(Vector2(12, 56), Vector2(SIDE_WIDTH, 0))
 	var order_box := VBoxContainer.new()
 	order_box.add_theme_constant_override("separation", 2)
 	order_panel.add_child(order_box)
@@ -42,13 +44,13 @@ func _ready() -> void:
 	_order_rows.add_theme_constant_override("separation", 1)
 	order_box.add_child(_order_rows)
 
-	var info_panel := _panel(Vector2(522, 36), Vector2(112, 0))
+	var info_panel := _panel(Vector2(Screen.SIZE.x - SIDE_WIDTH - 12, 56), Vector2(SIDE_WIDTH, 0))
 	var info := VBoxContainer.new()
 	info.add_theme_constant_override("separation", 3)
 	info_panel.add_child(info)
 	var frame := PanelContainer.new()
 	frame.theme_type_variation = &"PortraitFrame"
-	frame.custom_minimum_size = Vector2(56, 56)
+	frame.custom_minimum_size = Vector2(72, 72)
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	info.add_child(frame)
 	_portrait = TextureRect.new()
@@ -59,7 +61,7 @@ func _ready() -> void:
 	_name = Label.new()
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.add_child(_name)
-	_hp_bar = _bar(Vector2(100, 5))
+	_hp_bar = _bar(Vector2(SIDE_WIDTH - 16, 5))
 	info.add_child(_hp_bar)
 	_hp_text = Label.new()
 	_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -69,11 +71,11 @@ func _ready() -> void:
 	info.add_child(_stats)
 	_hint = Label.new()
 	_hint.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	_hint.custom_minimum_size = Vector2(100, 0)
+	_hint.custom_minimum_size = Vector2(SIDE_WIDTH - 16, 0)
 	_hint.add_theme_color_override("font_color", Pal.GOLD)
 	info.add_child(_hint)
 
-	var log_panel := _panel(Vector2(128, 296), Vector2(384, 0))
+	var log_panel := _panel(Vector2(roundf((Screen.SIZE.x - 480) / 2.0), Screen.SIZE.y - 76), Vector2(480, 0))
 	_log = Label.new()
 	_log.add_theme_color_override("font_color", Pal.PAPER_DARK)
 	log_panel.add_child(_log)
@@ -99,7 +101,7 @@ func _ready() -> void:
 func set_title(text: String) -> void:
 	_title.text = text
 	_title_panel.reset_size()
-	_title_panel.position.x = roundf((640 - _title_panel.size.x) / 2.0)
+	_title_panel.position.x = roundf((Screen.SIZE.x - _title_panel.size.x) / 2.0)
 	_title_panel.visible = not text.is_empty()
 
 
@@ -121,7 +123,7 @@ func show_units(order: Array, active: Unit, names: Callable) -> void:
 			color = Pal.GOLD
 		label.add_theme_color_override("font_color", color)
 		row.add_child(label)
-		var bar := _bar(Vector2(96, 3))
+		var bar := _bar(Vector2(SIDE_WIDTH - 24, 3))
 		bar.max_value = unit.max_hp
 		bar.value = unit.hp
 		bar.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -130,7 +132,7 @@ func show_units(order: Array, active: Unit, names: Callable) -> void:
 
 
 func show_active(unit: Unit, unit_name: String, hint: String) -> void:
-	_portrait.texture = Sprites.face(unit.id)
+	_portrait.texture = Art.portrait(unit.id)
 	_name.text = unit_name
 	_name.add_theme_color_override("font_color", Pal.GOLD if unit.team == Unit.Team.PLAYER else Color8(232, 150, 130))
 	_hp_bar.max_value = unit.max_hp
@@ -154,7 +156,7 @@ func show_banner(title: String, subtitle: String) -> void:
 	_banner.custom_minimum_size = Vector2(240, 0)
 	_banner.show()
 	_banner.reset_size()
-	_banner.position = ((Vector2(640, 360) - _banner.size) / 2.0).round() - Vector2(0, 20)
+	_banner.position = ((Screen.SIZE - _banner.size) / 2.0).round() - Vector2(0, 20)
 
 
 func hide_banner() -> void:

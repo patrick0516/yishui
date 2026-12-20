@@ -1,0 +1,105 @@
+extends RefCounted
+## 正式美術的入口（ADR 0010）：場景只跟這裡要「某角色某面向某一幀」「某區域背景」「某人頭像」。
+## 找得到正式圖（assets/sprites、assets/backgrounds、assets/portraits）就用正式圖；找不到就用程式畫的佔位圖，
+## 並告訴場景這張圖要畫多大，所以正式圖還沒來之前，畫面尺寸已經照正式規格排好。
+## 尺寸設定在 data/art/sprites.json，角色尺寸改成 64×96 時只改那個檔。
+
+const Sprites := preload("res://src/art/sprite_painter.gd")
+const CONFIG_PATH := "res://data/art/sprites.json"
+const ACTOR_DIR := "res://assets/sprites/actors"
+const BACKGROUND_DIR := "res://assets/backgrounds"
+const PORTRAIT_DIR := "res://assets/portraits"
+const ANIMALS := ["cat"]
+## 走路圖每一列的面向順序：下、左、右、上。
+const ROW_OF_FACING := {Vector2i.DOWN: 0, Vector2i.LEFT: 1, Vector2i.RIGHT: 2, Vector2i.UP: 3}
+const DEFAULT_CONFIG := {
+	"tile_size": 32, "actor_frame_size": [32, 48], "animal_frame_size": [32, 32], "sheet_columns": 4, "actors": {},
+}
+
+static var _config: Dictionary = {}
+static var _sheets: Dictionary = {}  # 角色 id -> Texture2D 或 null（找過沒有）
+
+
+static func config() -> Dictionary:
+	if _config.is_empty():
+		_config = DEFAULT_CONFIG.duplicate(true)
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONFIG_PATH))
+		if parsed is Dictionary:
+			_config.merge(parsed, true)
+		else:
+			push_error("讀不到美術尺寸設定：%s" % CONFIG_PATH)
+	return _config
+
+
+static func tile_size() -> int:
+	return int(config()["tile_size"])
+
+
+## 這個角色畫在畫面上的大小（像素）。
+static func actor_size(actor_id: String) -> Vector2i:
+	return frame_size_for(actor_id, config())
+
+
+static func frame_size_for(actor_id: String, cfg: Dictionary) -> Vector2i:
+	var own: Dictionary = cfg.get("actors", {}).get(actor_id, {})
+	var size: Variant = own.get("frame_size", cfg["animal_frame_size"] if ANIMALS.has(actor_id) else cfg["actor_frame_size"])
+	return Vector2i(int(size[0]), int(size[1]))
+
+
+## 角色某面向、某一幀的圖。frame 0 是站立，1 以後是走路。
+static func actor_frame(actor_id: String, facing: Vector2i, frame: int) -> Texture2D:
+	var sheet := _sheet(actor_id)
+	if sheet != null:
+		return atlas_frame(sheet, facing, frame, actor_size(actor_id), int(config()["sheet_columns"]))
+	if ANIMALS.has(actor_id):
+		return Sprites.cat(facing, frame)
+	return Sprites.person(actor_id, facing, frame)
+
+
+## 從一張走路圖切出一格。走路幀超過欄數就繞回第 1 欄。
+static func atlas_frame(sheet: Texture2D, facing: Vector2i, frame: int, size: Vector2i, columns: int) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = sheet
+	atlas.region = Rect2(frame_rect(facing, frame, size, columns))
+	return atlas
+
+
+static func frame_rect(facing: Vector2i, frame: int, size: Vector2i, columns: int) -> Rect2i:
+	var column := frame
+	if columns > 1 and frame >= columns:
+		column = 1 + (frame - 1) % (columns - 1)
+	var row: int = ROW_OF_FACING.get(facing, 0)
+	return Rect2i(Vector2i(column, row) * size, size)
+
+
+## 角色在格子裡的畫法：腳踩在格子底邊、左右置中。回傳相對格子左上角的矩形。
+static func actor_rect(actor_id: String, cell_size: int) -> Rect2:
+	var size := Vector2(actor_size(actor_id))
+	return Rect2(Vector2((cell_size - size.x) / 2.0, cell_size - size.y), size)
+
+
+## 區域背景，沒有正式圖回傳 null（場景自己畫佔位）。
+static func background(area_id: String) -> Texture2D:
+	return _load_if_exists(BACKGROUND_DIR.path_join(area_id + ".png"))
+
+
+## 頭像，沒有正式圖就用佔位頭像；旁白回傳 null。
+static func portrait(speaker_id: String) -> Texture2D:
+	var art := _load_if_exists(PORTRAIT_DIR.path_join(speaker_id + ".png"))
+	return art if art != null else Sprites.face(speaker_id)
+
+
+static func has_sheet(actor_id: String) -> bool:
+	return _sheet(actor_id) != null
+
+
+static func _sheet(actor_id: String) -> Texture2D:
+	if not _sheets.has(actor_id):
+		_sheets[actor_id] = _load_if_exists(ACTOR_DIR.path_join(actor_id + ".png"))
+	return _sheets[actor_id]
+
+
+static func _load_if_exists(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null

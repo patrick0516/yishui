@@ -12,7 +12,7 @@
 
 ```
 yishui/
-├── project.godot         # Godot 4.7 專案設定（640×360、Compatibility 渲染器）
+├── project.godot         # Godot 4.7 專案設定（960×540、每格 32 像素、Compatibility 渲染器）
 ├── CONTEXT.md            # 領域詞彙表
 ├── src/core/             # 遊戲狀態資料（GameStateData）與畫面用的全域單例 Game
 ├── src/managers/         # 管理者層 autoload：GameState、Story、Party、WorldClock、SaveSystem（ADR 0009）
@@ -26,6 +26,8 @@ yishui/
 ├── assets/fonts/         # 像素中文字型 Fusion Pixel（SIL OFL 1.1，授權檔在同目錄）
 ├── assets/ui/            # 介面框九宮格圖與主題 theme.tres
 ├── assets/shaders/       # 畫面氣氛（暗角與色調）
+├── assets/sprites/       # 正式角色走路圖放這裡（格式見該目錄 README.md，ADR 0010）
+├── data/art/             # 美術尺寸設定 sprites.json（角色 32×48，可改）
 ├── tools/art/            # 產生介面框圖的腳本
 ├── data/events/          # 劇情事件 JSON，一個事件一個檔
 ├── data/battles/         # 戰鬥設定 JSON：地圖大小、障礙、雙方角色、勝敗後的旗標（ADR 0007）
