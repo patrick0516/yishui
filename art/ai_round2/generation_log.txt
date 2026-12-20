@@ -971,3 +971,125 @@ prompt: Wide scenic view of an ancient Tang dynasty Chinese fishing harbor town 
 negative: (none; FLUX dev ignores negative at cfg 1.0)
 
 
+=== raw/po_h1_s4121.png
+date: 2026-12-21 05:56  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4121
+mode: img2img from sketches/po_h1.png (hand-made PIL shape guide), denoise 0.72
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly elegant Chinese game background art of Tang dynasty wooden halls by a harbor. Tang dynasty roofs: broad hipped and gabled roofs with gentle shallow curves, long straight main ridges, deep overhanging eaves supported by large dougong bracket sets, eave corners only slightly lifted, no sharply curled upturned corners, a chiwen owl-tail ornament rising at each end of the main ridge, dark grey clay tiles, simple and majestic. Golden dusk, warm red lantern glow under the eaves, teal and violet evening sky, misty karst mountains.
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_h1_s4122.png
+date: 2026-12-21 05:56  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4122
+mode: img2img from sketches/po_h1.png (hand-made PIL shape guide), denoise 0.72
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly elegant Chinese game background art of Tang dynasty wooden halls by a harbor. Tang dynasty roofs: broad hipped and gabled roofs with gentle shallow curves, long straight main ridges, deep overhanging eaves supported by large dougong bracket sets, eave corners only slightly lifted, no sharply curled upturned corners, a chiwen owl-tail ornament rising at each end of the main ridge, dark grey clay tiles, simple and majestic. Golden dusk, warm red lantern glow under the eaves, teal and violet evening sky, misty karst mountains.
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_h2_s4221.png
+date: 2026-12-21 05:57  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4221
+mode: img2img from sketches/po_h2.png (hand-made PIL shape guide), denoise 0.72
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly elegant Chinese game background art of Tang dynasty wooden halls by a harbor. Tang dynasty roofs: broad hipped and gabled roofs with gentle shallow curves, long straight main ridges, deep overhanging eaves supported by large dougong bracket sets, eave corners only slightly lifted, no sharply curled upturned corners, a chiwen owl-tail ornament rising at each end of the main ridge, dark grey clay tiles, simple and majestic. Soft early morning sea mist, pale golden sunlight, quiet harbor.
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_h2_s4222.png
+date: 2026-12-21 05:58  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4222
+mode: img2img from sketches/po_h2.png (hand-made PIL shape guide), denoise 0.72
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly elegant Chinese game background art of Tang dynasty wooden halls by a harbor. Tang dynasty roofs: broad hipped and gabled roofs with gentle shallow curves, long straight main ridges, deep overhanging eaves supported by large dougong bracket sets, eave corners only slightly lifted, no sharply curled upturned corners, a chiwen owl-tail ornament rising at each end of the main ridge, dark grey clay tiles, simple and majestic. Soft early morning sea mist, pale golden sunlight, quiet harbor.
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_h1b_s4131.png
+date: 2026-12-21 05:59  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4131
+mode: img2img from sketches/po_h1b.png (hand-made PIL shape guide), denoise 0.82
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly elegant Chinese game background art. Wooden halls in authentic Tang dynasty architecture like the Great East Hall of Foguang Temple and Toshodai-ji: wide low-pitched roofs, almost straight eaves with only a very gentle curve, deep overhanging eaves resting on big simple dougong brackets, a straight main ridge with a chiwen owl-tail ornament at each end, dark grey tiles, heavy and calm. No curled or hooked roof corners. Golden dusk, warm red lantern glow under the eaves, teal and violet evening sky.
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_h1b_s4132.png
+date: 2026-12-21 05:59  (48s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4132
+mode: img2img from sketches/po_h1b.png (hand-made PIL shape guide), denoise 0.82
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly elegant Chinese game background art. Wooden halls in authentic Tang dynasty architecture like the Great East Hall of Foguang Temple and Toshodai-ji: wide low-pitched roofs, almost straight eaves with only a very gentle curve, deep overhanging eaves resting on big simple dougong brackets, a straight main ridge with a chiwen owl-tail ornament at each end, dark grey tiles, heavy and calm. No curled or hooked roof corners. Golden dusk, warm red lantern glow under the eaves, teal and violet evening sky.
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_h1b_s4133.png
+date: 2026-12-21 06:00  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4133
+mode: img2img from sketches/po_h1b.png (hand-made PIL shape guide), denoise 0.82
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly elegant Chinese game background art. Wooden halls in authentic Tang dynasty architecture like the Great East Hall of Foguang Temple and Toshodai-ji: wide low-pitched roofs, almost straight eaves with only a very gentle curve, deep overhanging eaves resting on big simple dougong brackets, a straight main ridge with a chiwen owl-tail ornament at each end, dark grey tiles, heavy and calm. No curled or hooked roof corners. Golden dusk, warm red lantern glow under the eaves, teal and violet evening sky.
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_h2b_s4231.png
+date: 2026-12-21 06:01  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4231
+mode: img2img from sketches/po_h2b.png (hand-made PIL shape guide), denoise 0.82
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly elegant Chinese game background art. Wooden halls in authentic Tang dynasty architecture like the Great East Hall of Foguang Temple and Toshodai-ji: wide low-pitched roofs, almost straight eaves with only a very gentle curve, deep overhanging eaves resting on big simple dougong brackets, a straight main ridge with a chiwen owl-tail ornament at each end, dark grey tiles, heavy and calm. No curled or hooked roof corners. Soft early morning sea mist, pale golden sunlight.
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_h2b_s4232.png
+date: 2026-12-21 06:02  (48s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4232
+mode: img2img from sketches/po_h2b.png (hand-made PIL shape guide), denoise 0.82
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly elegant Chinese game background art. Wooden halls in authentic Tang dynasty architecture like the Great East Hall of Foguang Temple and Toshodai-ji: wide low-pitched roofs, almost straight eaves with only a very gentle curve, deep overhanging eaves resting on big simple dougong brackets, a straight main ridge with a chiwen owl-tail ornament at each end, dark grey tiles, heavy and calm. No curled or hooked roof corners. Soft early morning sea mist, pale golden sunlight.
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_h1s_s4141.png
+date: 2026-12-21 06:03  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4141
+mode: img2img from sketches/po_h1s.png (hand-made PIL shape guide), denoise 0.5
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Seamless painterly Chinese game background, Tang dynasty harbor town at golden dusk, soft continuous sky and mist, lanterns, calm water.
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_h2s_s4241.png
+date: 2026-12-21 06:04  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4241
+mode: img2img from sketches/po_h2s.png (hand-made PIL shape guide), denoise 0.5
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Seamless painterly Chinese game background, Tang dynasty harbor in soft morning sea mist, continuous pale golden sky, misty trees and mountains.
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+
+# ===================== 第三批（2026-12-21 稍晚）：像素主角重繪、動畫 spritesheet、漁港唐風屋頂 =====================
+# sprite_side_64x96_v2.png / hero_sheet_64x96.png / hero_sheet_64x96.json / hero_*_preview.gif / hero_sheet_preview.png
+#   ← sprite_build.py：不再用自動像素化（v1 臉、腰帶、刀柄都糊掉），改為依 body_01_side_stand 手工定義分層像素角色
+#     （幞頭圓頂＋巾子、側臉五官、圓領＋象牙內領、窄袖手按刀柄、蹀躞帶 4 片玉銙＋垂帶、環首橫刀＋小鐵護手＋鞘上兩道提梁、
+#      袍下襬鹽漬與磨損、靴），29 色。待機 4 格（呼吸、帶子飄動）、走路 8 格（接地/下沉/交錯/上揚 ×2，身體起伏 ±1px、
+#      下襬隨前腳張開）。全部格子共用同一套零件，設計一致。只畫朝右；朝左用 flip_h（說明在 json）。
+# harbor_01_dusk_v2.png    ← harbor_01_dusk.png → po_h1b_s4133（屋頂區先模糊 r=12、遮罩重繪 0.82，提示 TANG_ROOF2）→ po_h1s_s4141（遮罩邊縫修補 0.5）
+# harbor_02_morning_v2.png ← harbor_02_morning.png → po_h2_s4222（TANG_ROOF 0.72）→ po_h2b_s4231（左側兩棟再改 0.82）→ po_h2s_s4241（邊縫修補 0.5）
+#   TANG_ROOF2 以佛光寺東大殿、唐招提寺的屋頂形制為參考：坡度平緩、出簷深、斗栱大、正脊兩端鴟吻、不要翹起的捲角。
+#   只寫「Tang roof」FLUX 會一律畫成明清式高翹角（po_h1 第一輪的兩張都失敗，保留在 raw/）。
+# 已知問題：dusk_v2 天空右上仍有極淡的直線接縫；morning_v2 最左上那棟的翹角沒完全壓平；遠景小屋頂仍偏明清。
