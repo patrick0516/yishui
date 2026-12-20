@@ -14,13 +14,36 @@ extends RefCounted
 ##   【ask_identity】             （標籤）
 ##   設定 woke_up = 是 ／ 跳到 after ／ 開戰 harbor_raid ／ 結束
 ## 「//」開頭是註解。值寫「是／否」是真假，寫數字是數字，其他是文字；要文字「是」就加引號 "是"。
+##
+## 漁港開場設計書 3.10 加的寫法（ADR 0015）：
+##   觸發：調查 stove_zheng ／ 觸發：回到本體 ／ 觸發：戰鬥勝利 harbor_raid
+##   表情：阿蘭嫂＝笑            （之後這個人的立繪換成這張臉，到事件結束）
+##   演出：淡黑 0.5              （畫面演出；指令表見 DIRECTIONS，認不得的指令留作備註，轉換時列出來）
+##   阿蘭嫂：去吧。 ｜ 若 named_haisheng = 是   （任何一行步驟後面加「｜ 若 條件」，條件不成立就略過這行）
 
 const NARRATOR := "旁白"
 const EVENT_HEADER := "# 事件"
+## 觸發方式：劇本裡的字 -> JSON 的 trigger.type。後面要接什麼（區域、人物、物件、戰鬥）見 _header()。
+const TRIGGERS := {"進入": "enter_area", "對話": "talk", "調查": "inspect", "回到本體": "return_body", "戰鬥勝利": "battle_won"}
+## 演出指令：劇本裡的第一個詞 -> JSON 的 direct 種類。參數寫在後面，用空白隔開。
+##   黑畫面 [秒]、淡黑 [秒]、白閃、晃動 [秒]、等待 秒、插圖 <插圖id> [秒]、收插圖、字卡 <文字>、
+##   提示 <文字>、時段 <清晨|白天|黃昏|夜|第二天清晨>、音效 <音效id>、
+##   出現 <人物> x,y、離開 <人物>、走到 <人物> x,y、面向 <人物> <上|下|左|右>
+const DIRECTIONS := {
+	"黑畫面": "black", "淡黑": "fade", "白閃": "flash", "晃動": "shake", "等待": "wait",
+	"插圖": "cg", "收插圖": "cg_off", "字卡": "card", "提示": "toast", "時段": "time", "音效": "sound",
+	"出現": "appear", "離開": "leave", "走到": "walk", "面向": "face",
+}
+## 各指令沒寫秒數時用多久。
+const DEFAULT_SECONDS := {"black": 1.0, "fade": 0.5, "flash": 0.25, "shake": 0.4, "wait": 1.0}
+## 時段的中文名 -> 光影預設 id（data/art/lighting.json）。
+const TIMES := {"清晨": "dawn", "白天": "day", "黃昏": "dusk", "夜": "night", "深夜": "night", "第二天清晨": "dawn2"}
+const FACINGS := {"上": "up", "下": "down", "左": "left", "右": "right"}
 
 
 ## speakers 是 data/speakers.json 的內容（id -> 顯示名稱）。
-## 回傳 {"events": 事件陣列, "errors": 錯誤訊息陣列}。有錯時 events 仍會盡量給出能轉的部分。
+## 回傳 {"events": 事件陣列, "errors": 錯誤訊息陣列, "notes": 還沒變成指令的演出備註}。
+## 有錯時 events 仍會盡量給出能轉的部分。notes 不算錯，只是提醒哪些演出遊戲還不會做。
 static func parse(text: String, speakers: Dictionary, source := "劇本") -> Dictionary:
 	var names := {NARRATOR: "narrator"}
 	for id: String in speakers:
@@ -29,6 +52,7 @@ static func parse(text: String, speakers: Dictionary, source := "劇本") -> Dic
 			names[str(speakers[id])] = id
 	var events: Array = []
 	var errors: Array[String] = []
+	var notes: Array[String] = []
 	var event: Dictionary = {}
 	var in_choice := false
 	var lines := text.replace("\r\n", "\n").split("\n")
@@ -60,35 +84,148 @@ static func parse(text: String, speakers: Dictionary, source := "劇本") -> Dic
 			continue
 		if line.begins_with("【") and line.ends_with("】"):
 			steps.append({"label": line.substr(1, line.length() - 2).strip_edges()})
-		elif head.size() == 2 and head[0] == "選項":
+			continue
+		if head.size() == 2 and head[0] == "選項":
 			steps.append({"choice": []})
 			in_choice = true
-		elif line.begins_with("設定 ") or line.begins_with("設定　"):
-			var parts := _split_equals(line.substr(3))
-			if parts.size() != 2:
-				errors.append(where + "設定要寫成「設定 旗標 = 值」")
-			else:
-				steps.append({"set_flag": parts[0], "value": value_of(parts[1])})
-		elif line.begins_with("跳到 ") or line.begins_with("跳到　"):
-			steps.append({"goto": line.substr(3).strip_edges()})
-		elif line.begins_with("開戰 ") or line.begins_with("開戰　"):
-			steps.append({"start_battle": line.substr(3).strip_edges()})
-		elif line == "結束":
-			steps.append({"end": true})
-		elif head.size() == 2:
-			if not names.has(head[0]):
-				errors.append(where + "不認得說話者「%s」（要寫 data/speakers.json 裡的名字或 id，旁白寫「旁白」）" % head[0])
-			else:
-				steps.append({"say": names[head[0]], "text": head[1]})
-		else:
-			errors.append(where + "看不懂這行：%s" % line)
+			continue
+		var cut := _cut_condition(line)
+		line = cut[0]
+		var step := _step(line, names, where, errors, notes)
+		if step.is_empty():
+			continue
+		if not (cut[1] as String).is_empty():
+			step["conditions"] = _conditions(cut[1], where, errors)
+		steps.append(step)
 	for ev: Dictionary in events:
 		if (ev["steps"] as Array).is_empty():
 			errors.append("%s：事件 %s 沒有任何步驟" % [source, ev["id"]])
 		for step: Dictionary in ev["steps"]:
 			if step.has("choice") and (step["choice"] as Array).is_empty():
 				errors.append("%s：事件 %s 有「選項：」但下面沒有選項" % [source, ev["id"]])
-	return {"events": events, "errors": errors}
+	return {"events": events, "errors": errors, "notes": notes}
+
+
+## 一行步驟（標籤、選項以外）轉成一個步驟；看不懂就記錯誤、回傳空的。
+static func _step(line: String, names: Dictionary, where: String, errors: Array[String], notes: Array[String]) -> Dictionary:
+	var head := _split_colon(line)
+	if line.begins_with("設定 ") or line.begins_with("設定　"):
+		var parts := _split_equals(line.substr(3))
+		if parts.size() != 2:
+			errors.append(where + "設定要寫成「設定 旗標 = 值」")
+			return {}
+		return {"set_flag": parts[0], "value": value_of(parts[1])}
+	if line.begins_with("跳到 ") or line.begins_with("跳到　"):
+		return {"goto": line.substr(3).strip_edges()}
+	if line.begins_with("開戰 ") or line.begins_with("開戰　"):
+		return {"start_battle": line.substr(3).strip_edges()}
+	if line == "結束":
+		return {"end": true}
+	if (head.size() == 2 and head[0] == "表情") or line.begins_with("表情 ") or line.begins_with("表情　"):
+		var pair := _split_equals(head[1] if head.size() == 2 else line.substr(3))
+		if pair.size() != 2 or pair[1].is_empty():
+			errors.append(where + "表情要寫成「表情：人物＝表情」")
+			return {}
+		if not names.has(pair[0]):
+			errors.append(where + "不認得表情的人物「%s」" % pair[0])
+			return {}
+		return {"expression": names[pair[0]], "face": pair[1]}
+	if (head.size() == 2 and head[0] == "演出") or line.begins_with("演出 ") or line.begins_with("演出　"):
+		return _direction(head[1] if head.size() == 2 else line.substr(3).strip_edges(), names, where, errors, notes)
+	if head.size() == 2:
+		if not names.has(head[0]):
+			errors.append(where + "不認得說話者「%s」（要寫 data/speakers.json 裡的名字或 id，旁白寫「旁白」）" % head[0])
+			return {}
+		return {"say": names[head[0]], "text": head[1]}
+	errors.append(where + "看不懂這行：%s" % line)
+	return {}
+
+
+## 「演出：」後面的文字轉成演出步驟。第一個詞是 DIRECTIONS 裡的指令就照參數轉；
+## 不是的話整句當備註（遊戲跳過），也記進 notes，轉換工具會列出來提醒還沒做的演出。
+static func _direction(text: String, names: Dictionary, where: String, errors: Array[String], notes: Array[String]) -> Dictionary:
+	var words := text.replace("　", " ").split(" ", false)
+	if words.is_empty():
+		errors.append(where + "「演出：」後面要寫指令")
+		return {}
+	var kind: String = DIRECTIONS.get(words[0], "")
+	if kind.is_empty():
+		notes.append(where + text)
+		return {"direct": "note", "text": text}
+	var args := words.slice(1)
+	var step := {"direct": kind}
+	match kind:
+		"black", "fade", "flash", "shake", "wait":
+			var seconds := _seconds(args[0] if not args.is_empty() else "", DEFAULT_SECONDS[kind])
+			if seconds < 0.0:
+				errors.append(where + "「%s」後面的秒數要寫數字" % words[0])
+				return {}
+			step["seconds"] = seconds
+		"cg":
+			if args.is_empty():
+				errors.append(where + "插圖要寫插圖 id（assets/cg 裡的檔名）")
+				return {}
+			step["id"] = args[0]
+			if args.size() > 1:
+				step["seconds"] = maxf(0.0, _seconds(args[1], 0.0))
+		"card", "toast":
+			if args.is_empty():
+				errors.append(where + "「%s」後面要寫文字" % words[0])
+				return {}
+			step["text"] = " ".join(args)
+		"time":
+			var name := args[0] if not args.is_empty() else ""
+			if not TIMES.has(name) and not name in TIMES.values():
+				errors.append(where + "時段只能是 %s" % "、".join(TIMES.keys()))
+				return {}
+			step["value"] = TIMES.get(name, name)
+		"sound":
+			if args.is_empty():
+				errors.append(where + "音效要寫音效 id")
+				return {}
+			step["id"] = args[0]
+		"appear", "leave", "walk", "face":
+			if args.is_empty() or not names.has(args[0]):
+				errors.append(where + "「%s」後面要寫認得的人物" % words[0])
+				return {}
+			step["actor"] = names[args[0]]
+			if kind in ["appear", "walk"]:
+				var cell := _cell(args[1] if args.size() > 1 else "")
+				if cell.is_empty():
+					errors.append(where + "「%s」要寫格子座標，例如 12,5" % words[0])
+					return {}
+				step["cell"] = cell
+			elif kind == "face":
+				if args.size() < 2 or not FACINGS.has(args[1]):
+					errors.append(where + "面向要寫上、下、左或右")
+					return {}
+				step["facing"] = FACINGS[args[1]]
+	return step
+
+
+## 「0.5」「2秒」→ 秒數；空字串給預設值；看不懂回傳 -1。
+static func _seconds(text: String, fallback: float) -> float:
+	var t := text.strip_edges().trim_suffix("秒")
+	if t.is_empty():
+		return fallback
+	return t.to_float() if t.is_valid_float() else -1.0
+
+
+## 「12,5」或「(12,5)」→ [12, 5]；看不懂回傳空陣列。
+static func _cell(text: String) -> Array:
+	var parts := text.replace("（", "").replace("）", "").replace("(", "").replace(")", "").replace("，", ",").split(",")
+	if parts.size() != 2 or not parts[0].strip_edges().is_valid_int() or not parts[1].strip_edges().is_valid_int():
+		return []
+	return [parts[0].strip_edges().to_int(), parts[1].strip_edges().to_int()]
+
+
+## 行尾的「｜ 若 條件」切下來：回傳 [前面的文字, 條件文字（沒有就空字串）]。
+static func _cut_condition(line: String) -> Array:
+	for bar in ["｜", "|"]:
+		var at := line.rfind(bar)
+		if at > 0 and line.substr(at + 1).strip_edges().begins_with("若"):
+			return [line.substr(0, at).strip_edges(), line.substr(at + 1).strip_edges().substr(1)]
+	return [line, ""]
 
 
 ## 「是／否」→ 真假；數字 → 數字；加引號 → 文字；其他照原樣當文字。
@@ -110,52 +247,104 @@ static func format(event: Dictionary, speakers: Dictionary) -> String:
 	var out: PackedStringArray = []
 	out.append("%s %s" % [EVENT_HEADER, event["id"]])
 	var trigger: Dictionary = event["trigger"]
-	if trigger["type"] == "enter_area":
-		out.append("觸發：進入 %s" % trigger["area"])
-	else:
-		out.append("觸發：對話 %s" % _speaker_label(trigger["npc"], speakers))
+	match trigger["type"]:
+		"enter_area":
+			out.append("觸發：進入 %s" % trigger["area"])
+		"talk":
+			out.append("觸發：對話 %s" % _speaker_label(trigger["npc"], speakers))
+		"inspect":
+			out.append("觸發：調查 %s" % trigger["object"])
+		"battle_won":
+			out.append("觸發：戰鬥勝利 %s" % trigger["battle"])
+		"return_body":
+			out.append("觸發：回到本體")
 	if not (event.get("conditions", []) as Array).is_empty():
 		out.append("條件：%s" % _conditions_text(event["conditions"]))
 	if event.has("priority"):
 		out.append("優先：%s" % _value_text(event["priority"]))
 	out.append("")
 	for step: Dictionary in event["steps"]:
+		var line := ""
 		if step.has("say"):
-			out.append("%s：%s" % [_speaker_label(step["say"], speakers), step["text"]])
+			line = "%s：%s" % [_speaker_label(step["say"], speakers), step["text"]]
 		elif step.has("choice"):
 			out.append("選項：")
 			for option: Dictionary in step["choice"]:
-				var line := "- %s -> %s" % [option["text"], option["goto"]]
+				var option_line := "- %s -> %s" % [option["text"], option["goto"]]
 				if option.has("conditions"):
-					line += " ｜ 若 %s" % _conditions_text(option["conditions"])
-				out.append(line)
+					option_line += " ｜ 若 %s" % _conditions_text(option["conditions"])
+				out.append(option_line)
+			continue
 		elif step.has("label"):
 			out.append("")
 			out.append("【%s】" % step["label"])
+			continue
 		elif step.has("set_flag"):
-			out.append("設定 %s = %s" % [step["set_flag"], _value_text(step["value"])])
+			line = "設定 %s = %s" % [step["set_flag"], _value_text(step["value"])]
 		elif step.has("goto"):
-			out.append("跳到 %s" % step["goto"])
+			line = "跳到 %s" % step["goto"]
 		elif step.has("start_battle"):
-			out.append("開戰 %s" % step["start_battle"])
+			line = "開戰 %s" % step["start_battle"]
 		elif step.has("end"):
-			out.append("結束")
+			line = "結束"
+		elif step.has("expression"):
+			line = "表情：%s＝%s" % [_speaker_label(step["expression"], speakers), step["face"]]
+		elif step.has("direct"):
+			line = "演出：" + _direction_text(step, speakers)
+		if step.has("conditions"):
+			line += " ｜ 若 %s" % _conditions_text(step["conditions"])
+		out.append(line)
 	return "\n".join(out) + "\n"
+
+
+static func _direction_text(step: Dictionary, speakers: Dictionary) -> String:
+	var kind: String = step["direct"]
+	if kind == "note":
+		return step["text"]
+	var word: String = DIRECTIONS.find_key(kind)
+	match kind:
+		"black", "fade", "flash", "shake", "wait":
+			return "%s %s" % [word, _value_text(step["seconds"])]
+		"cg":
+			return "%s %s" % [word, step["id"]] + (" %s" % _value_text(step["seconds"]) if step.has("seconds") else "")
+		"card", "toast":
+			return "%s %s" % [word, step["text"]]
+		"time":
+			var name: Variant = TIMES.find_key(step["value"])
+			return "%s %s" % [word, name if name != null else step["value"]]
+		"sound":
+			return "%s %s" % [word, step["id"]]
+		"appear", "walk":
+			return "%s %s %d,%d" % [word, _speaker_label(step["actor"], speakers), step["cell"][0], step["cell"][1]]
+		"leave":
+			return "%s %s" % [word, _speaker_label(step["actor"], speakers)]
+		"face":
+			return "%s %s %s" % [word, _speaker_label(step["actor"], speakers), FACINGS.find_key(step["facing"])]
+	return word
 
 
 static func _header(event: Dictionary, key: String, rest: String, names: Dictionary, where: String, errors: Array[String]) -> bool:
 	match key:
 		"觸發":
-			var parts := rest.split(" ", false, 1)
-			if parts.size() != 2:
-				errors.append(where + "觸發要寫成「觸發：進入 區域id」或「觸發：對話 人物」")
-			elif parts[0] == "進入":
-				event["trigger"] = {"type": "enter_area", "area": parts[1].strip_edges()}
-			elif parts[0] == "對話":
-				var who := parts[1].strip_edges()
-				event["trigger"] = {"type": "talk", "npc": names.get(who, who)}
+			var parts := rest.strip_edges().replace("　", " ").split(" ", false, 1)
+			var kind: String = TRIGGERS.get(parts[0] if not parts.is_empty() else "", "")
+			if kind.is_empty():
+				errors.append(where + "觸發只能是 %s" % "、".join(TRIGGERS.keys()))
+			elif kind == "return_body":
+				event["trigger"] = {"type": kind}
+			elif parts.size() != 2:
+				errors.append(where + "「觸發：%s」後面要寫%s" % [parts[0], {"enter_area": "區域 id", "talk": "人物", "inspect": "物件 id", "battle_won": "戰鬥 id"}[kind]])
 			else:
-				errors.append(where + "觸發只能是「進入」或「對話」")
+				var target := parts[1].strip_edges()
+				match kind:
+					"enter_area":
+						event["trigger"] = {"type": kind, "area": target}
+					"talk":
+						event["trigger"] = {"type": kind, "npc": names.get(target, target)}
+					"inspect":
+						event["trigger"] = {"type": kind, "object": target}
+					"battle_won":
+						event["trigger"] = {"type": kind, "battle": target}
 			return true
 		"條件":
 			event["conditions"] = _conditions(rest, where, errors)

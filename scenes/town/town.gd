@@ -88,6 +88,8 @@ var _intro_playing := false
 var _hero_side := 1  # 主角最後朝左（-1）或朝右（1）；側面圖朝上、朝下時沿用
 var _cat_side := -1
 var _time := 0.0
+var _returning_from_cat := false  # 附身被強制甩回本體，那段旁白播完要接「回到本體」的劇情
+var _shake_left := 0.0  # 演出「晃動」還剩幾秒
 
 ## 畫面上的位置（畫素）。邏輯格子一變，這裡在 MOVE_TIME 內追上去。
 var _player_pos := Vector2.ZERO
@@ -124,10 +126,15 @@ func _ready() -> void:
 	_setup_camera()
 	_setup_lighting()
 	_dialogue.finished.connect(_on_dialogue_finished)
+	_dialogue.director = self
 	Game.set_mood("day")
 	_refresh()
 	await _play_intro()
-	_try_event("enter_area", AREA_ID)
+	var won := GameState.take_battle_won()
+	if not won.is_empty() and not Story.find_event("battle_won", won).is_empty():
+		_try_event("battle_won", won)
+	else:
+		_try_event("enter_area", AREA_ID)
 	_refresh()
 
 
@@ -162,7 +169,7 @@ func _setup_lighting() -> void:
 	_lighting = Lighting.new()
 	add_child(_lighting)
 	_lighting.setup(lanterns, sea_lanterns, windows, Vector2(MAP_SIZE * CELL_SIZE), SEA_TOP * CELL_SIZE, CELL_SIZE / 32.0)
-	_lighting.apply(LIGHTING_PRESET)
+	_lighting.apply(str(GameState.get_flag("time_of_day", LIGHTING_PRESET)))
 
 
 ## 鏡頭只在地圖範圍內移動，地圖邊緣不會露出黑邊。
@@ -181,6 +188,10 @@ func _setup_camera() -> void:
 func _update_camera() -> void:
 	var focus := _cat_pos if _possession.active else _player_pos
 	_camera.position = (focus + Vector2(CELL_SIZE, CELL_SIZE) / 2.0).round()
+	if _shake_left > 0.0:
+		_camera.offset = Vector2(randf_range(-6, 6), randf_range(-4, 4)).round()
+	else:
+		_camera.offset = Vector2.ZERO
 
 
 ## 地形：海、房子、網寮、籬笆、樹和擺設都擋路；碼頭可以走；籬笆縫只有貓過得去。
@@ -244,10 +255,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				_move(MOVES[action])
 			return
 	if event.is_action_pressed("ui_accept"):
-		var npc := _map.npc_at(_controlled_cell() + _facing)
+		var front := _controlled_cell() + _facing
+		var npc := _map.npc_at(front)
 		if not npc.is_empty():
 			_npc_facing[npc] = -_facing  # 被搭話的人轉過來面對你
 			_try_event("talk", npc)
+		elif not _map.object_at(front).is_empty():
+			_try_event("inspect", _map.object_at(front))
 	elif event.is_action_pressed("possess"):
 		if _possession.active:
 			_release()
@@ -257,6 +271,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_shake_left = maxf(0.0, _shake_left - delta)
 	if _is_moving():
 		_move_t = minf(1.0, _move_t + delta / MOVE_TIME)
 		var pos := _move_from.lerp(_move_to, _move_t)
@@ -309,6 +324,7 @@ func _move(direction: Vector2i) -> void:
 			_start_tween(from_cell, target)
 			if _possession.take_step(GameState.data):
 				_put_cat_back()
+				_returning_from_cat = true
 				_dialogue.play(OVERRUN_EVENT)
 	else:
 		var target := _player_cell + direction
@@ -336,6 +352,7 @@ func _release() -> void:
 	_possession.release(GameState.data)
 	_put_cat_back()
 	_refresh()
+	_try_event("return_body", "")
 
 
 ## 附身結束，貓留在原地；如果牠停在主角走不到的地方，就讓牠自己跑回老位置，之後還能再附身。
@@ -348,6 +365,35 @@ func _put_cat_back() -> void:
 	_cat_pos = _cell_pos(_cat_cell)
 	_map.place_npc(CAT_ID, _cat_cell)
 	Game.set_mood("day")
+
+
+## 劇本演出裡跟場景有關的部分（DialogueBox 交過來的，ADR 0015）。
+func perform_direction(step: Dictionary) -> void:
+	match step["direct"]:
+		"time":
+			if _lighting != null:
+				_lighting.apply(step["value"])
+			await get_tree().create_timer(0.3).timeout
+		"shake":
+			_shake_left = step["seconds"]
+			await get_tree().create_timer(step["seconds"]).timeout
+		"appear":
+			_map.place_npc(step["actor"], Vector2i(step["cell"][0], step["cell"][1]))
+		"leave":
+			var cell: Variant = _map.cell_of_npc(step["actor"])
+			if cell != null:
+				_map.remove_npc(cell)
+		"walk":
+			var cell: Variant = _map.cell_of_npc(step["actor"])
+			if cell != null:
+				_map.remove_npc(cell)
+			_map.place_npc(step["actor"], Vector2i(step["cell"][0], step["cell"][1]))
+			await get_tree().create_timer(MOVE_TIME * 2).timeout
+		"face":
+			_npc_facing[step["actor"]] = {"up": Vector2i.UP, "down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vector2i.RIGHT}[step["facing"]]
+		"sound":
+			pass  # 音效素材還沒進來（設計書第 6 節）；有了以後由 Game 播
+	_refresh()
 
 
 func _try_event(trigger_type: String, key: String) -> void:
@@ -371,6 +417,10 @@ func _on_dialogue_finished(battle_id: String) -> void:
 	_sync_conditional_npcs()
 	_hud.set_keys_visible(true)
 	_refresh()
+	if _returning_from_cat and battle_id.is_empty():
+		_returning_from_cat = false
+		_try_event("return_body", "")
+		return
 	if battle_id.is_empty():
 		return
 	GameState.request_battle(battle_id, _player_cell, _cat_cell)

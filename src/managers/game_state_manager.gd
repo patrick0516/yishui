@@ -48,6 +48,18 @@ func clear_pending_battle() -> void:
 	data.pending_battle = ""
 
 
+## 戰鬥打贏時記下來（ADR 0015）。
+func note_battle_won(battle_id: String) -> void:
+	data.last_battle_won = battle_id
+
+
+## 城鎮拿走「剛打贏哪一場」，拿了就清掉，劇情只跑一次。
+func take_battle_won() -> String:
+	var battle_id := data.last_battle_won
+	data.last_battle_won = ""
+	return battle_id
+
+
 ## 換成另一份狀態（讀檔、新局）。
 func replace(new_data: Data) -> void:
 	data = new_data

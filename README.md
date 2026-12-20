@@ -33,7 +33,7 @@
 
 接下來（照 [製作順序](docs/design/02%20製作順序.md)）：其他角色與漁港地圖的正式美術 → 招式化戰鬥 → 武學修練 → 江湖關係 → 節點大地圖與日曆 → 存檔。
 
-最新的內容在還沒合併的 PR 分支上：`main` ← `skeleton/first-playable`（#2）← `tang/01-three-layers`（#3）← … 一路疊上去，**最新的是最上層的 `tang/09-world-and-hero-anim`**。
+最新的內容在還沒合併的 PR 分支上：`main` ← `skeleton/first-playable`（#2）← `tang/01-three-layers`（#3）← … 一路疊上去，**最新的是最上層的 `tang/10-script-format`**。
 
 ## 在自己電腦上玩
 

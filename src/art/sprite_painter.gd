@@ -12,7 +12,7 @@ const LOOKS := {
 	"lookout": {"robe": Color8(90, 120, 140), "sash": Pal.INK, "hat": "bun"},
 	"stranger": {"robe": Color8(70, 62, 78), "sash": Pal.INK, "hat": "straw_dark"},
 	"xiaoqi": {"robe": Pal.CINNABAR, "sash": Pal.GOLD, "hat": "official"},
-	"xiaowei": {"robe": Color8(120, 60, 48), "sash": Pal.INK, "hat": "official"},
+	"zhu_liu": {"robe": Color8(120, 60, 48), "sash": Pal.INK, "hat": "official"},
 	"wokou_a": {"robe": Color8(96, 104, 112), "sash": Pal.CINNABAR, "hat": "topknot"},
 	"wokou_b": {"robe": Color8(110, 92, 80), "sash": Pal.CINNABAR, "hat": "topknot"},
 	"fisher_wife": {"robe": Color8(170, 110, 100), "sash": Pal.INK, "hat": "bun"},

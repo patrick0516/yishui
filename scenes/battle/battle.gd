@@ -55,6 +55,7 @@ var _flash: Dictionary = {}  # Unit -> 受傷閃紅剩幾秒
 var _alpha: Dictionary = {}  # Unit -> 透明度（倒下時淡出）
 var _popups: Array = []  # 飄出來的傷害數字
 var _shake := 0.0
+var _battle_id := ""
 var _time := 0.0
 
 @onready var _hud = $Hud
@@ -64,6 +65,7 @@ func _ready() -> void:
 	rng.randomize()
 	Game.set_mood("battle")
 	var battle_id := GameState.pending_battle_or(DEFAULT_BATTLE)
+	_battle_id = battle_id
 	var setup := Setup.load_battle(battle_id, GameState.data)
 	if not setup["errors"].is_empty():
 		for error: String in setup["errors"]:
@@ -255,6 +257,7 @@ func _finish(result: String) -> void:
 	var hero: Unit = _find_unit(Setup.HERO_ID)
 	if result == "victory":
 		_apply_flags(_on_victory)
+		GameState.note_battle_won(_battle_id)
 		if hero != null:
 			GameState.set_hero_hp(maxi(1, hero.hp))  # 主角倒下但隊伍打贏，留 1 點
 		_hud.show_banner("勝　利", "按 Enter 回漁港")

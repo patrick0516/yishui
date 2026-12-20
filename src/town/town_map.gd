@@ -6,6 +6,7 @@ var size: Vector2i
 var _blocked: Dictionary = {}  # Vector2i -> true
 var _npcs: Dictionary = {}  # Vector2i -> NPC id
 var _crawl: Dictionary = {}  # Vector2i -> true：籬笆縫、狗洞，只有小動物鑽得過
+var _objects: Dictionary = {}  # Vector2i -> 物件 id：面對它按確認鍵會「調查」（劇本「觸發：調查 物件id」）
 
 
 func _init(map_size: Vector2i) -> void:
@@ -40,6 +41,25 @@ func set_crawl(cell: Vector2i) -> void:
 
 func is_crawl(cell: Vector2i) -> bool:
 	return _crawl.has(cell)
+
+
+## 一個可調查的物件可以佔好幾格（例如兩格寬的灶），每格都登記同一個 id。物件不擋路，要擋就另外 block_rect。
+func place_object(object_id: String, rect: Rect2i) -> void:
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			_objects[Vector2i(x, y)] = object_id
+
+
+func object_at(cell: Vector2i) -> String:
+	return _objects.get(cell, "")
+
+
+## NPC 所在的格子；不在地圖上回傳 null。
+func cell_of_npc(npc_id: String) -> Variant:
+	for cell: Vector2i in _npcs:
+		if _npcs[cell] == npc_id:
+			return cell
+	return null
 
 
 func place_npc(npc_id: String, cell: Vector2i) -> void:

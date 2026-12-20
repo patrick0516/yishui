@@ -11,6 +11,7 @@ const BACKGROUND_DIR := "res://assets/backgrounds"
 const PORTRAIT_DIR := "res://assets/portraits"
 const BUST_DIR := "res://assets/busts"
 const CG_DIR := "res://assets/cg"
+const EXPRESSIONS_PATH := "res://data/art/expressions.json"
 const ANIMALS := ["cat"]
 ## 走路圖每一列的面向順序：下、左、右、上。
 const ROW_OF_FACING := {Vector2i.DOWN: 0, Vector2i.LEFT: 1, Vector2i.RIGHT: 2, Vector2i.UP: 3}
@@ -20,6 +21,7 @@ const DEFAULT_CONFIG := {
 
 static var _config: Dictionary = {}
 static var _sheets: Dictionary = {}  # 角色 id -> Texture2D 或 null（找過沒有）
+static var _expressions: Dictionary = {}  # 中文表情名 -> 檔名後綴（第一次用到才讀）
 static var _anims: Dictionary = {}  # 角色 id -> 動畫說明（hero.json 的內容）或空字典
 
 
@@ -93,8 +95,22 @@ static func portrait(speaker_id: String) -> Texture2D:
 
 
 ## 對話時顯示的半身立繪（大張），沒有回傳 null，對話框就改用小頭像。
-static func bust(speaker_id: String) -> Texture2D:
+static func bust(speaker_id: String, face := "") -> Texture2D:
+	if not face.is_empty():
+		var suffix := expression_suffix(face)
+		for name in [speaker_id + "_" + suffix, speaker_id + "_" + face]:
+			var art := _load_if_exists(BUST_DIR.path_join(name + ".png"))
+			if art != null:
+				return art
 	return _load_if_exists(BUST_DIR.path_join(speaker_id + ".png"))
+
+
+## 中文表情名（劇本寫的）-> 立繪檔名後綴；表上沒有的照原樣回傳。
+static func expression_suffix(face: String) -> String:
+	if _expressions.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(EXPRESSIONS_PATH)) if FileAccess.file_exists(EXPRESSIONS_PATH) else null
+		_expressions = parsed if parsed is Dictionary else {"_": ""}
+	return str(_expressions.get(face, face))
 
 
 ## 劇情插圖（CG），例如開場的漁港全景。
