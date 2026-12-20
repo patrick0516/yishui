@@ -1,0 +1,223 @@
+# 美術清單：漁港開場
+
+> 來源：《燈下歸》漁港開場設計書第 7 節（地圖場景組，2026-12-20）。這份是給桌機照著生圖的工作清單：**P0 先做**，每項保留用途、成品尺寸、張數或格數、提示詞要點、優先序和對應檔名。設計書的原文以設計書為準；這裡加上的只有「對應檔名」和交付方式。
+
+## 交付方式
+
+- 生好、修好的成品推到 `art/round2` 分支的 `art/delivery/` 底下，路徑照下表「對應檔名」（例如 `art/delivery/sprites/actors/fisher_wife.png`）。程式接進遊戲時放到 `assets/` 的同一個相對路徑。
+- 原始大圖、提示詞、種子照舊記在 `art/ai_round2/generation_log.txt`（或新開的同類紀錄）。每張成品都要查得到是哪個模型生的（FLUX.1 dev，非商用授權）。
+- 角色 id 和遊戲的 `data/speakers.json` 一致；新角色的 id 是這份清單新定的。
+
+## 共用規格（設計書 7.1）
+
+| 類別 | 成品尺寸 | 生圖尺寸（FLUX） | 規格 |
+| --- | --- | --- | --- |
+| 角色行走、戰鬥圖 | 每格 64×96，透明背景，腳底中心對齊格子底部中央 | 832×1216 定裝稿，一張畫正面、側面、背面 | 照定案混合流程：最近鄰縮到 64×96 → 限定全遊戲色盤（40 色）減色 → 手修輪廓、臉、手。頭身比約 1:4，頭約 22 像素高；外輪廓 1 像素深色線 |
+| 立繪 | 512×768，透明背景，半身 | 832×1216 | 不像素化，保留繪畫感；同一角色所有表情用同一張底圖改臉（用圖片編輯或局部重繪），不要每張重生 |
+| 對話頭像 | 128×128 | 從立繪裁切 | 沒有立繪的角色才另外生 |
+| 地面圖塊 | 每格 32×32，**四邊可無縫拼接**；每種地面至少 4 個變化格 | 1024×1024 一整張材質，再切 32 格 | FLUX 提示要寫 seamless tileable，生成後用「位移一半再修接縫」檢查；地面之間的交界（沙與水、泥與草）各做一組 16 格的轉角組（Godot terrain 用） |
+| 建築與大物件 | 依清單尺寸，**單獨去背**的 PNG | 1024×1024 單件、正面略俯視（3/4 視角）、純白背景 | 每件只畫一個物件；底部留一條 2 像素的地面接觸陰影；屋頂與牆分兩層輸出，方便主角走到屋後時屋頂變半透明 |
+| 遠景分層 | 每層 960×540，橫向可循環（左右兩端接得上） | 1344×768 再縮 | 依遠到近分 4 層：天空、遠海與外島、中景霧、近景前景；天空做 5 個時段版本，其他層用光影層換色，不重畫 |
+| 插圖（CG） | 960×540 | 1344×768 再縮 | 像素化程度比角色低一點（縮到 480×270 再整數倍放大回 960×540），保留氛圍 |
+| 道具圖示 | 32×32，透明背景 | 1024×1024 單件 | 縮圖後必須在 32×32 認得出來，形狀要大、要簡單 |
+
+**全遊戲色盤**：40 色，以墨青、霜白、褪金、海灰藍、漁網褐、燈火橙為骨幹，整體低彩度；敦煌壁畫的石青、石綠只當點綴。燭司公服的暗紅、海寇紅頭巾、引潮燈的橙是畫面上僅有的高彩度色，要留給它們。
+
+### 角色動畫圖的檔案格式
+
+沿用桌機 `sprite_build.py` 的格式（主角現在用的 `hero.png` + `hero.json`）：一張 PNG 放所有格，旁邊同名 `.json` 寫 `frame_width`、`frame_height`、`hframes`、`vframes`、`pivot`（腳底）和 `animations`。動畫名稱請用：
+
+| 動畫名稱 | 內容 |
+| --- | --- |
+| `idle_down`、`idle_up`、`idle_side` | 待機（呼吸）2 格；`side` 只畫朝右，朝左程式會翻轉 |
+| `walk_down`、`walk_up`、`walk_side` | 行走 4 格 |
+| `battle_idle`、`attack`、`hit`、`down` | 戰鬥：只畫朝右；待機 2、攻擊 4、受擊 2、倒地 3 |
+| 其他（例如 `hang_lamp`、`throw_shuttle`、`skill_jianzhu`） | 劇情與招式的特殊動作，名稱用英文小寫加底線，在 json 裡寫清楚格數與 fps |
+
+目前主角的 `idle`、`walk`（只有側面）程式也認得；做好四方向後換成上面的名稱即可。
+
+## 共用提示詞開頭（設計書 7.2）
+
+FLUX.1 dev 不吃負面提示詞，所以全部用正面寫法。每張圖都是「共用開頭 + 單件描述」。角色的單件描述以劇情組文件第 3 節的英文段為準，原文照貼；下面只補那份沒有的角色與物件。
+
+```
+[立繪] half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right,
+
+[角色定裝] full-body character design sheet for a 2D pixel art RPG, Tang dynasty inspired fictional wuxia setting, front view, side view and back view of the same character side by side, standing neutral pose, clear readable silhouette, flat colors with simple two-tone shading, thick clean outline, plain white background, feet visible,
+
+[地面圖塊] seamless tileable top-down texture for a 2D pixel art RPG, three-quarter overhead view, soft even daylight, muted low saturation colors, no objects, uniform detail across the whole image,
+
+[建築與物件] single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean outline, plain white background, centered, whole object visible,
+
+[遠景] wide 2D game background layer, Tang dynasty inspired Chinese coastal landscape, side view, soft atmospheric perspective, muted cool colors, painterly with simple shapes, empty foreground,
+
+[插圖] cinematic 2D game illustration, Tang dynasty inspired fictional wuxia world, painterly pixel-friendly shapes, strong single light source, muted colors with one warm accent of lantern light,
+
+[道具圖示] single game item icon, centered, bold simple shape, flat colors with one highlight, thick outline, plain white background,
+```
+
+## P0：先做（做完能截一張完整的白沙澳黃昏畫面）
+
+### 角色（設計書 7.3）
+
+行走 = 4 方向 × 4 格；待機 = 4 方向 × 2 格（呼吸）；戰鬥 = 只畫面向右的一套，向左用鏡像：待機 2、攻擊 4、受擊 2、倒地 3。每格 64×96（花奴 32×32、馬 96×96）。各角色的英文描述以 `docs/design/07 世界觀與劇情.md` 第 3 節為準，原文照貼。
+
+**角色一致性**：主角先出定裝圖給使用者挑，確認後用挑定的 15–30 張訓練主角 LoRA，再生行走與戰鬥的關鍵姿勢；其他角色先只靠「同一張定裝稿當參考圖」生各方向，不訓練 LoRA。
+
+| 角色 | 立繪 | 行走與待機 | 戰鬥與特殊動作 | 合計格數 | 提示詞要點（接共用開頭） | 對應檔名 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 裴燼（海生） | 1 底圖 + 5 表情 | 行走 16、待機 8；另一套「持刀待機」4 方向 × 2 | 戰鬥 11；招式「剪燭」6、「橫刀・斷浪」4；掛燈舉手 2、接網梭 2、單膝跪地（奪舍反噬）2 | 59 | 劇情組主角英文段；行走圖加 barefoot in straw sandals，戰鬥一之後版本加 a ring-pommel Tang sword at the left hip。像素重點：袖口淺色補丁、腰間麻繩 | `sprites/actors/hero.png（+ .json）；立繪 busts/hero_<表情>.png；頭像 portraits/hero.png` |
+| 阿蘭嫂 | 1 + 4 | 16 + 8 | 掛燈 2、被抓住 2、包紮（坐姿）2 | 30 | 劇情組英文段；像素重點：茜紅頭巾、白圍裙 | `sprites/actors/fisher_wife.png（+ .json）；立繪 busts/fisher_wife_<表情>.png；頭像 portraits/fisher_wife.png` |
+| 陳老漢 | 1 + 4 | 跛行 16（左腳拖地）+ 8 | 戰鬥 11、丟網梭 2、丟刀 2、補網（坐姿）2 | 41 | 劇情組英文段；像素重點：竹杖、背上斗笠、左小腿布條 | `sprites/actors/old_fisher.png（+ .json）；立繪 busts/old_fisher_<表情>.png；頭像 portraits/old_fisher.png` |
+| 小六 | 1 + 4 | 16 + 8 | 戰鬥 11、吹竹哨 2、跑步 4 方向 × 4（示警） | 53 | 劇情組英文段；像素重點：頭頂兩個小髻、脖子上竹哨 | `sprites/actors/lookout.png（+ .json）；立繪 busts/lookout_<表情>.png；頭像 portraits/lookout.png` |
+| 花奴 | 2 張特寫（見 7.7） | 貓行走 4 方向 × 4、待機坐姿 2、睡覺 2、跳躍 4 | 蹭腿 2、眼睛變色特寫 1 | 27（每格 32×32，貓不用 64×96） | 劇情組英文段；定裝稿改用 cat character sheet, front side and back views；像素重點：右耳缺角、黑尾尖 | `sprites/actors/cat.png（+ .json，每格 32×32）；特寫 cg/cat_closeup_1.png、cg/cat_closeup_2.png；頭像 portraits/cat.png` |
+
+### 地面圖塊（設計書 7.4，每格 32×32、四邊可無縫拼接）
+
+| 圖塊組 | 變化格 | 轉角組 | 提示詞要點 | 對應檔名 |
+| --- | --- | --- | --- | --- |
+| 白沙灘 | 6（含貝殼、海草、腳印各一） | 沙↔淺水 16、沙↔泥地 16 | pale white sand beach with tiny shells and scattered seaweed | `tiles/sand.png（變化格與轉角組放同一張，32 格對齊）` |
+| 淺水、深水 | 各 4，每格再做 4 幀水波動畫 | 淺↔深 16 | clear shallow sea water over sand, gentle ripples, grey-blue；deep grey-blue sea, soft wave pattern | `tiles/water_shallow.png、tiles/water_deep.png（各含 4 幀水波）` |
+| 泥土路 | 4 | 泥↔草 16 | packed brown earth path with small pebbles and wheel ruts | `tiles/dirt.png（變化格與轉角組放同一張，32 格對齊）` |
+| 石板路（村中心與碼頭） | 4 | 石板↔泥 16 | worn grey bluestone paving slabs with moss in the cracks | `tiles/stone_path.png（變化格與轉角組放同一張，32 格對齊）` |
+| 草地 | 6（含野花、短草、枯草） | — | short coastal grass with sparse wild flowers, muted green | `tiles/grass.png（變化格與轉角組放同一張，32 格對齊）` |
+
+### 建築與大物件（設計書 7.5，單獨去背）
+
+| 物件 | 成品尺寸（像素） | 張數 | 提示詞要點 | 對應檔名 |
+| --- | --- | --- | --- | --- |
+| 鄭家（阿蘭嫂家） | 256×224 | 1（屋頂、牆分層） | small three-bay fisherman house, low grey tile roof weighted with stones, plastered walls, wooden door, a bamboo rack of dried fish in front, an old oar leaning under the window | `buildings/zheng_house_roof.png、buildings/zheng_house_wall.png（屋頂、牆分兩層）` |
+| 網寮 | 288×224 | 1 | large open-front wooden net shed, fishing nets, floats and baskets hanging from beams, thatch and tile roof | `buildings/net_shed_roof.png、buildings/net_shed_wall.png（屋頂、牆分兩層）` |
+| 燈柱 | 64×192 | 3 狀態：空鉤、掛五盞燈、被撞倒 | tall black lacquered wooden pole with five iron hooks at the top, at the end of a stone pier | `buildings/lamp_pole_{empty,lit,fallen}.png` |
+| 引潮燈 | 32×48 | 2：亮、熄；另做 4 幀火焰晃動 | small round paper lantern with a bamboo frame, warm orange glow | `buildings/tide_lantern_{lit,off}.png、buildings/tide_lantern_flame.png（4 幀）` |
+| 大榕樹 | 128×160 | 1 | big banyan tree with hanging aerial roots, stone bench underneath | `buildings/banyan.png` |
+| 漁船 | 160×64 | 2（不同船身） | small wooden fishing boat with an eye painted on the bow, Tang era Chinese style | `buildings/fishing_boat_{a,b}.png` |
+
+### 遠景分層（設計書 7.7，960×540、可橫向循環）
+
+| 層 | 張數 | 提示詞要點 | 對應檔名 |
+| --- | --- | --- | --- |
+| 天空 | 5：清晨、白天、黃昏、夜、第二天清晨霧 | soft sky gradient over the sea at dawn / noon / sunset / night with stars / thick morning fog | `backgrounds/sky_{dawn,noon,dusk,night,fog}.png` |
+| 遠海與外島 | 1 | distant grey-blue sea with two small rocky islands on the horizon | `backgrounds/far_sea.png` |
+
+### 插圖（設計書 7.8，960×540）
+
+| 插圖 | 用在 | 提示詞要點（接插圖開頭） | 對應檔名 |
+| --- | --- | --- | --- |
+| 燈市一：孩子視角的燈海 | 序 | lantern festival street at night seen from a child’s eye level, crowds of legs, endless red and gold lanterns | `cg/prologue_1_lanterns.png` |
+| 燈市二：騎在大人肩上 | 序 | a child riding on a man’s shoulders seen from behind, only the man’s black futou hat and shoulders visible | `cg/prologue_2_shoulders.png` |
+| 燈市三：燈籠燒起來、父親回頭 | 序 | lanterns catching fire one by one, a man in the crowd turning back, his face lost in blinding light | `cg/prologue_3_fire.png` |
+| 燈市四：戴玉扳指的手 | 序 | close-up of a hand with a jade thumb ring resting on a child’s shoulder, firelight | `cg/prologue_4_hand.png` |
+| 醒來 | 第一幕 | a pale young man waking on a bamboo bed in a dim fisherman’s hut, morning light through a window crack | `cg/act1_wake.png` |
+| 掛燈的手 | 第四幕 | trembling hands lifting a paper lantern at dusk, the sea behind | `cg/act4_hang_lamp.png` |
+| 引潮燈落水 | 第四幕 | a lantern floating and burning on the dark sea, a fallen lantern pole | `cg/act4_lamp_sea.png` |
+| 家紋玉珮特寫 | 結尾 | white jade pendant carved with a candle flame holding a ring, one corner chipped | `cg/end_jade.png` |
+
+## P1
+
+### 角色（設計書 7.3）
+
+| 角色 | 立繪 | 行走與待機 | 戰鬥與特殊動作 | 合計格數 | 提示詞要點（接共用開頭） | 對應檔名 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 斗笠人（鹽販） | 1 + 1 | 挑擔行走 16、蹲坐 2 | 起身離開 3 | 21 | 劇情組英文段；像素重點：斗笠壓到鼻樑、扁擔兩頭鹽簍 | `sprites/actors/stranger.png（+ .json）；立繪 busts/stranger_<表情>.png；頭像 portraits/stranger.png` |
+| 沈鐸 | 1 + 4 | 行走 16 + 8；騎馬 4 方向 × 4（馬另畫，見下） | 戰鬥 11、招式「挑燈」4、被打暈倒地 3 | 46 | 劇情組英文段；像素重點：胸前暗紅燭紋、幞頭硬腳 | `sprites/actors/xiaoqi.png（+ .json）；立繪 busts/xiaoqi_<表情>.png；頭像 portraits/xiaoqi.png` |
+| 褚六 | 頭像 2 | 16 + 8；騎馬 16 | 戰鬥 11（長棍）、「掃堂」4 | 55 | young hot-tempered constable about twenty, plain black round-collar uniform with no emblem, black futou hat slightly crooked, holding a long wooden staff, impatient expression；像素重點：比沈鐸矮、長棍 | `sprites/actors/constable_chu.png（+ .json）；頭像 portraits/constable_chu.png` |
+| 馬平 | 頭像 1 | 16 + 8；騎馬 16 | 戰鬥 11、「守」2 | 53 | quiet steady constable around forty, plain black round-collar uniform, full beard, a straight Tang sword held low, calm unreadable face；像素重點：大鬍子、身材壯 | `sprites/actors/constable_ma.png（+ .json）；頭像 portraits/constable_ma.png` |
+| 吳三「翻江鷂」 | 1 + 1，頭像 2 | 16 + 8 | 戰鬥 11、「翻江」4、撤退跳船 3 | 42 | 劇情組英文段（鷹紋刺青在右臂）；像素重點：紅頭巾、單邊貝殼耳環 | `sprites/actors/wu_san.png（+ .json）；立繪 busts/wu_san_<表情>.png；頭像 portraits/wu_san.png` |
+| 刀手 | — | 16 + 8 | 戰鬥 11、抓人質 2 | 37 | lean sea pirate, bare chest under a torn short vest, red cloth headband, curved sabre, barefoot；做 2 種顏色變體區分甲乙丙 | `sprites/actors/pirate_blade.png（+ .json）` |
+| 叉手 | — | 16 + 8 | 戰鬥 11（長叉刺） | 35 | stocky sea pirate with a long fishing trident, red headband, rolled trousers, rope belt | `sprites/actors/pirate_trident.png（+ .json）` |
+| 弓手 | — | 16 + 8 | 戰鬥 11（拉弓射箭）、箭 1 | 36 | thin sea pirate with a short bow and a quiver on the back, red headband, salt-stained tunic | `sprites/actors/pirate_archer.png（+ .json）` |
+| 馬（三匹共用，換毛色） | — | 4 方向 × 4，每格 96×96 | 打響鼻 2 | 18 | small sturdy brown Chinese horse with a simple Tang saddle and bridle, side view；毛色變體：棕、黑、灰 | `sprites/actors/horse_{brown,black,grey}.png（+ .json，每格 96×96）` |
+
+### 地面圖塊（設計書 7.4，每格 32×32、四邊可無縫拼接）
+
+| 圖塊組 | 變化格 | 轉角組 | 提示詞要點 | 對應檔名 |
+| --- | --- | --- | --- | --- |
+| 碼頭石面 | 4，加邊緣 8（有繫船樁） | — | long harbor pier of large grey stone blocks, wet dark edges | `tiles/pier.png（變化格與轉角組放同一張，32 格對齊）` |
+| 礁石 | 4，邊緣 16 | — | dark wet coastal rocks with barnacles | `tiles/rock.png（變化格與轉角組放同一張，32 格對齊）` |
+| 室內木地板、夯土地 | 各 4 | — | dark old wooden floorboards；packed earth floor with straw | `tiles/floor.png（變化格與轉角組放同一張，32 格對齊）` |
+| 山坡（地圖北緣） | 4，邊緣 8 | — | grassy hill slope with exposed rock, overhead view | `tiles/hill.png（變化格與轉角組放同一張，32 格對齊）` |
+
+### 建築與大物件（設計書 7.5，單獨去背）
+
+| 物件 | 成品尺寸（像素） | 張數 | 提示詞要點 | 對應檔名 |
+| --- | --- | --- | --- | --- |
+| 何四娘雜貨鋪 | 224×192 | 1 | small shop house with a cloth awning stall in front, salt jars, straw sandals and rope, a faded blue cloth shop flag | `buildings/shop_roof.png、buildings/shop_wall.png（屋頂、牆分兩層）` |
+| 祠堂 | 224×224 | 1 | small brick shrine with upturned roof ridges and owl-tail ridge ends, two stone lanterns at the door | `buildings/shrine_roof.png、buildings/shrine_wall.png（屋頂、牆分兩層）` |
+| 陳老漢家 | 192×160 | 1 | lonely small hut, broken nets piled by the door, a bamboo cane hanging on the wall, a dog hole at the corner | `buildings/chen_hut_roof.png、buildings/chen_hut_wall.png（屋頂、牆分兩層）` |
+| 周嫂家 | 224×192 | 1 | ordinary fisher house with a laundry pole and children’s clothes | `buildings/zhou_house_roof.png、buildings/zhou_house_wall.png（屋頂、牆分兩層）` |
+| 王婆家 | 160×160 | 1 | tiny shabby hut with a seashell wind chime at the door | `buildings/wang_hut_roof.png、buildings/wang_hut_wall.png（屋頂、牆分兩層）` |
+| 村口牌樓 | 128×128 | 1 | simple village gate of two wooden posts and one crossbeam with a wooden plaque | `buildings/village_gate.png` |
+| 望潮石 | 160×160 | 1 | tall dark coastal rock with carved stone steps up the side and a flat top | `buildings/tide_rock.png` |
+| 古井 | 64×64 | 1 | old bluestone well with rope grooves on the rim and a wooden bucket | `buildings/well.png` |
+| 曬網架 | 96×96 | 2 | bamboo drying racks covered with brown fishing nets | `buildings/net_rack_{a,b}.png` |
+| 曬魚架 | 64×64 | 2：有魚、空 | small bamboo rack with rows of salted fish | `buildings/fish_rack_{full,empty}.png` |
+| 海寇船 | 128×64 | 2 | small dark raider boat without lanterns, patched sail | `buildings/pirate_boat_{a,b}.png` |
+| 走私船 | 192×96 | 1 | larger smuggler junk with a single green lantern at the stern | `buildings/smuggler_junk.png` |
+| 舢板 | 96×48 | 2：漏水、修好 | small sampan rowboat | `buildings/sampan_{leaky,fixed}.png` |
+| 外島小礁（遠景用，也可放地圖） | 96×64 | 1 | small rocky islet | `buildings/islet.png` |
+
+### 遠景分層（設計書 7.7，960×540、可橫向循環）
+
+| 層 | 張數 | 提示詞要點 | 對應檔名 |
+| --- | --- | --- | --- |
+| 中景霧 | 2：薄霧、濃霧 | low drifting sea mist, transparent wisps | `backgrounds/mist_{thin,thick}.png` |
+| 近景前景 | 2：竹葉框、漁網框 | out-of-focus bamboo leaves at the top corner；hanging fishing net edge | `backgrounds/fg_{bamboo,net}.png` |
+
+### 插圖（設計書 7.8，960×540）
+
+| 插圖 | 用在 | 提示詞要點（接插圖開頭） | 對應檔名 |
+| --- | --- | --- | --- |
+| 補丁特寫 | 第一幕 | close-up of a dark ink-green sleeve with coarse hemp stitches | `cg/act1_patch.png` |
+| 銅鏡反光 | 第三幕 | low cat’s-eye view of a man in a conical hat tucking a note into his collar, a small round bronze mirror glinting | `cg/act3_mirror.png` |
+| 床底的刀 | 第三幕 | dark view from under a bed, an oilcloth bundle with a ring-pommel sword hilt | `cg/act3_blade.png` |
+| 屋簷看船 | 第三幕 | view from a roof eave over the sea, two dark boats hidden behind an islet | `cg/act3_roof_boats.png` |
+| 暗室審問（閃回） | 第三幕 | dark interrogation room, a single oil lamp, red-black tint | `cg/act3_interrogation.png` |
+| 灶邊包紮 | 第五幕 | a woman bandaging a young man’s arm by a small stove fire, very dim | `cg/act5_bandage.png` |
+| 照字令牌特寫 | 第五幕 | bronze token engraved with one ancient seal-script character | `cg/act5_token.png` |
+| 夢二：水下 | 第五幕 | underwater blue light from the surface, bubbles, no faces | `cg/act5_underwater.png` |
+| 霧中騎馬 | 第六幕 | three riders emerging from thick morning fog on a beach road | `cg/act6_riders.png` |
+| 結尾：船隊回港 | 說實話 | fishing fleet returning at morning, a woman waving on a stone pier | `cg/end_truth_fleet.png` |
+| 結尾：夜裡小船 | 隱瞞 | small rowboat leaving at night, a lantern on the pier growing smaller | `cg/end_hide_boat.png` |
+| 結尾：石窟 | 動手 | a row of sea caves on an island at dawn, one faint lamp inside | `cg/end_fight_caves.png` |
+
+### 小物件（設計書 7.6，32×32 或 64×64，去背）
+
+P1，一共約 40 件，提示詞都用「建築與物件」開頭加一句描述即可：水缸、灶台（64×64）、竹床（64×64）、矮桌、牌位與小油燈、衣箱、牆上魚刀、補到一半的網、木板床、舊燭台、拐杖架、酒罈、木箱堆（印「鹽」字）、鹽簍、扁擔、破船、雨水桶、熄火的火堆、鹽販擔子、浮標堆、繫船石、魚簍、蛤蜊筐、蒲團、柴堆、晾衣竿、醃魚缸、石燈、桐油罐、竹哨（掉在地上版）、鏽魚叉、香囊、漂流瓶、貝殼、海草、鳥群（4 幀）、炊煙（4 幀）、燃燒中的燈落水（6 幀）。
+
+對應檔名：`props/<英文名>.png`（例如 `props/water_jar.png`、`props/stove.png`）；有動畫的（鳥群、炊煙、燈落水）做成一排格子並附同名 `.json`。
+
+### 道具圖示（設計書 7.9，32×32）
+
+P1，16 個：斷繩（回燈結）、魚乾、照字銅令牌、家紋玉珮、環首橫刀、鏽魚叉、金創藥、桐油、麻繩、燈油、草鞋、大郎的香囊、阿柚的畫、燭司銅腰牌、竹哨、文錢。
+
+對應檔名：`icons/<英文名>.png`（例如 `icons/jade_pendant.png`、`icons/token_zhao.png`）。
+
+## P2
+
+### 角色（設計書 7.3）
+
+| 角色 | 立繪 | 行走與待機 | 戰鬥與特殊動作 | 合計格數 | 提示詞要點（接共用開頭） | 對應檔名 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 何四娘 | 頭像 2 | 16 + 8 | 撥算盤 2 | 26 | slender shrewd shopkeeper woman in her mid-thirties, madder-red narrow-sleeve short jacket with a long dark grey skirt, hair in a high bun with a wooden hairpin, keys and an abacus pouch at the waist, sharp smile | `sprites/actors/he_siniang.png（+ .json）；頭像 portraits/he_siniang.png` |
+| 阿柚 | 頭像 1 | 16 + 8 | 踢毽子 4 | 28 | little girl about eight, two hair buns, apricot yellow short tunic, holding a feather shuttlecock, curious face；行走圖畫成 48×72 再置中放在 64×96 格裡 | `sprites/actors/ayou.png（+ .json）；頭像 portraits/ayou.png` |
+| 王婆 | 頭像 1 | 16 + 8 | 坐著挑蛤蜊 2、唱歌 2 | 28 | small old woman around seventy, grey-white jacket and skirt, a patched straw raincoat on the shoulders, a string of seashells on the wrist, cloudy eyes, gentle toothless smile | `sprites/actors/wang_po.png（+ .json）；頭像 portraits/wang_po.png` |
+| 周嫂 | 頭像 1 | 16 + 8 | 晾衣 2、掛燈 2 | 28 | brisk fisherwoman around thirty with a baby tied on her back, ochre jacket and skirt, sleeves rolled up, loud cheerful face | `sprites/actors/zhou_sao.png（+ .json）；頭像 portraits/zhou_sao.png` |
+| 夢中剪影 | — | — | 年輕陳秋的肩與幞頭後腦、父親回頭的背影、戴玉扳指的手：各 1 張，用在插圖 | 3 | 只畫剪影與局部，不畫臉 | `cg/silhouette_{shoulders,father,hand}.png` |
+
+### 建築與大物件（設計書 7.5，單獨去背）
+
+| 物件 | 成品尺寸（像素） | 張數 | 提示詞要點 | 對應檔名 |
+| --- | --- | --- | --- | --- |
+| 籬笆、竹柵 | 32×64 × 4 段 | 4 | bamboo fence segments with a small gap | `buildings/fence_{1,2,3,4}.png` |
+| 倒樹（後山小徑） | 96×64 | 1 | fallen pine tree across a path | `buildings/fallen_tree.png` |
+
+## 製作順序與份量（設計書 7.10）
+
+1. **P0 主角定裝圖**：先出 3–4 版給你挑（這是定案方案訂的第一個關卡）。
+2. **P0 其餘**：阿蘭嫂、陳老漢、小六、花奴的定裝與行走；白沙澳地面圖塊；鄭家、網寮、燈柱、燈、榕樹、漁船；天空與遠海；序的四張插圖、醒來、掛燈、燈落水、玉珮。做完可以截一張完整的白沙澳黃昏畫面。
+3. **P1**：其他角色、戰鬥動作、其餘建築與物件、霧與前景、其餘插圖、道具圖示。
+4. **P2**：村民、籬笆與倒樹、夢中剪影。
+
+粗估份量（以你的 RTX 5070 跑 FLUX 約 35 秒一張、每件平均挑 4 張中 1 張）：P0 約 60 件、生圖約 2.5 小時；全部約 150 件生圖、約 6 小時。真正花時間的是縮圖後的手修與補中間幀，這部分會比生圖久好幾倍。
+
