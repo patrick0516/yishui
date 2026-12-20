@@ -37,7 +37,7 @@
 | 隊伍 | `Party` | 主角與同伴；目前同伴記在旗標 `party_ally` |
 | 日曆 | `WorldClock` | 遊戲內第幾天；移動和休息花天數（還沒接上） |
 | 存檔 | `SaveSystem` | 把遊戲狀態寫進 `user://saves/`、讀回來 |
-| 畫面規格 | `Screen` | 內部畫布 960×540、每格 32 像素（ADR 0010） |
+| 畫面規格 | `Screen` | 內部畫布 960×540、每格 48 像素、角色 64×96（ADR 0010、0013） |
 | 美術入口 | `ArtLibrary` | 場景向它要角色走路圖、背景、頭像；有正式圖用正式圖，沒有就用佔位圖（ADR 0010） |
 | 走路圖 | sprite sheet | 一個角色一張 PNG：四列是下、左、右、上，每列是站立和走路幀 |
 | 劇本 | story script | `story/*.txt`，劇情的正本；用 `tools/story/story_to_json.gd` 轉成 `data/events/`（ADR 0011） |
@@ -47,3 +47,5 @@
 | 海寇 | `wokou_*` | 沿海劫掠的賊寇；程式 id 沿用舊名 |
 | 明州／餘杭／翁山 | — | 第一版結尾提到的地名（借唐代地名，分別約當寧波、杭州、舟山） |
 | 光影層 | `TownLighting` | 漁港的整體色調、燈籠與窗戶的光、近景霧、海鳥與火星（ADR 0012）；數值在 `data/art/lighting.json` |
+| 立繪 | bust | 對話時放在對話框左上方的大張半身像，`assets/busts/<角色 id>.png`（ADR 0013） |
+| 插圖 | CG | 整個畫面的劇情插圖，`assets/cg/`；開場的漁港全景是第一張 |

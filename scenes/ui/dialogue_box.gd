@@ -14,6 +14,8 @@ const CHARS_PER_SECOND := 36.0
 ## 對話框在畫面下方，左右各留 24 像素（960×540，ADR 0010）。
 const BOX_RECT := Rect2(24, Screen.SIZE.y - 148, Screen.SIZE.x - 48, 136)
 const PORTRAIT_SIZE := 104
+## 有半身立繪的人說話時，立繪放在對話框左上方（ADR 0013）。
+const BUST_SIZE := Vector2(240, 308)
 
 var _runner: Runner = Runner.new()
 var _choice_index := 0
@@ -24,6 +26,8 @@ var _root: Control
 var _panel: PanelContainer
 var _portrait_frame: PanelContainer
 var _portrait: TextureRect
+var _bust_frame: PanelContainer
+var _bust: TextureRect
 var _name_tag: PanelContainer
 var _speaker: Label
 var _text: Label
@@ -42,6 +46,15 @@ func _ready() -> void:
 	_panel.theme_type_variation = &"PaperPanel"
 	_panel.position = BOX_RECT.position
 	_panel.size = BOX_RECT.size
+	_bust_frame = PanelContainer.new()
+	_bust_frame.theme_type_variation = &"PortraitFrame"
+	_root.add_child(_bust_frame)
+	_bust = TextureRect.new()
+	_bust.custom_minimum_size = BUST_SIZE
+	_bust.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_bust.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bust_frame.add_child(_bust)
+	_bust_frame.hide()
 	_root.add_child(_panel)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -153,7 +166,13 @@ func _refresh() -> void:
 
 
 func _show_line(speaker_id: String, line: String) -> void:
-	var face: Texture2D = Art.portrait(speaker_id)
+	var bust: Texture2D = Art.bust(speaker_id)
+	_bust_frame.visible = bust != null
+	if bust != null:
+		_bust.texture = bust
+		_bust_frame.reset_size()
+		_bust_frame.position = Vector2(BOX_RECT.position.x + 8, BOX_RECT.position.y - _bust_frame.size.y + 12)
+	var face: Texture2D = null if bust != null else Art.portrait(speaker_id)
 	_portrait_frame.visible = face != null
 	_portrait.texture = face
 	var narrator := speaker_id == "narrator"
@@ -171,6 +190,7 @@ func _show_line(speaker_id: String, line: String) -> void:
 
 func _show_choices() -> void:
 	_portrait_frame.hide()
+	_bust_frame.hide()
 	_name_tag.hide()
 	_text.hide()
 	_clear_choices()

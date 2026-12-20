@@ -3,8 +3,8 @@ extends Node2D
 ## 方向鍵移動（按住會一直走），確認鍵（Enter／空白）和面前的 NPC 說話。
 ## 和花貓說過話後，面對牠按 Q 奪舍、改操控貓；附身中再按 Q 解除（規則見 ADR 0006）。
 ## 畫面目前是程式畫的佔位美術（ADR 0008）；邏輯仍以格子為準，畫面只是把格子補成平滑移動。
-## 960×540、每格 32 像素（ADR 0010）：地圖比畫面大，鏡頭跟著主角（或附身的貓）捲動。
-## 角色圖和背景向 ArtLibrary 要，正式圖放進 assets/ 就會換上；佔位圖是 16 像素畫的，放大兩倍畫。
+## 960×540、每格 48 像素（ADR 0010、0013）：地圖比畫面大，鏡頭跟著主角（或附身的貓）捲動。
+## 角色圖和背景向 ArtLibrary 要，正式圖放進 assets/ 就會換上；佔位圖是 16 像素畫的，放大三倍畫。
 
 const TownMap := preload("res://src/town/town_map.gd")
 const Possession := preload("res://src/town/possession.gd")
@@ -14,9 +14,15 @@ const Art := preload("res://src/art/art_library.gd")
 const Lighting := preload("res://scenes/town/town_lighting.gd")
 ## 漁港的光影預設（data/art/lighting.json）。第一版的故事發生在傍晚。
 const LIGHTING_PRESET := "dusk"
+const CgLayer := preload("res://scenes/ui/cg_layer.gd")
+## 第一次進漁港（還沒醒來）先播開場插圖。
+const INTRO_CG := "harbor_dusk"
+const INTRO_TITLE := "燈下歸"
+const INTRO_CAPTION := "東海　漁港　黃昏"
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const AREA_ID := "harbor"
-const CELL_SIZE := 32
+const Screen := preload("res://src/core/screen.gd")
+const CELL_SIZE := Screen.CELL
 ## 佔位美術（背景、海、燈籠）原本是照每格 16 像素畫的，畫的時候放大 PLACEHOLDER_SCALE 倍。
 const PLACEHOLDER_CELL := 16
 const PLACEHOLDER_SCALE := CELL_SIZE / PLACEHOLDER_CELL
@@ -77,6 +83,7 @@ var _background: Texture2D
 var _background_is_art := false  # true：正式背景圖，原尺寸畫；false：佔位圖，放大畫
 var _camera: Camera2D
 var _lighting: Lighting
+var _intro_playing := false
 var _time := 0.0
 
 ## 畫面上的位置（畫素）。邏輯格子一變，這裡在 MOVE_TIME 內追上去。
@@ -115,11 +122,27 @@ func _ready() -> void:
 	_setup_lighting()
 	_dialogue.finished.connect(_on_dialogue_finished)
 	Game.set_mood("day")
+	_refresh()
+	await _play_intro()
 	_try_event("enter_area", AREA_ID)
 	_refresh()
 
 
-## 光影層：燈籠位置、窗戶位置換算成 32 像素的世界座標。
+func _play_intro() -> void:
+	var texture := Art.cg(INTRO_CG)
+	if texture == null or GameState.get_flag("woke_up"):
+		return
+	_intro_playing = true
+	_hud.set_keys_visible(false)
+	var cg := CgLayer.new()
+	add_child(cg)
+	await cg.play(texture, INTRO_TITLE, INTRO_CAPTION)
+	cg.queue_free()
+	_intro_playing = false
+	_hud.set_keys_visible(true)
+
+
+## 光影層：燈籠位置、窗戶位置換算成世界座標。
 func _setup_lighting() -> void:
 	var lanterns: Array = []
 	var sea_lanterns: Array = []
@@ -135,7 +158,7 @@ func _setup_lighting() -> void:
 			windows.append(p * PLACEHOLDER_SCALE)
 	_lighting = Lighting.new()
 	add_child(_lighting)
-	_lighting.setup(lanterns, sea_lanterns, windows, Vector2(MAP_SIZE * CELL_SIZE), SEA_TOP * CELL_SIZE)
+	_lighting.setup(lanterns, sea_lanterns, windows, Vector2(MAP_SIZE * CELL_SIZE), SEA_TOP * CELL_SIZE, CELL_SIZE / 32.0)
 	_lighting.apply(LIGHTING_PRESET)
 
 
@@ -208,7 +231,7 @@ func _cells_in(rect: Rect2i) -> Array[Vector2i]:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _dialogue.is_playing() or Game.is_changing_scene:
+	if _intro_playing or _dialogue.is_playing() or Game.is_changing_scene:
 		return
 	for action: String in MOVES:
 		if event.is_action_pressed(action) and not event.is_echo():

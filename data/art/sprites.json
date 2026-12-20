@@ -1,10 +1,10 @@
 {
-	"_說明": "正式美術的尺寸設定（ADR 0010）。角色尺寸還沒最後定案（32×48 或 64×96），改這裡就好，不用改程式。",
-	"tile_size": 32,
-	"actor_frame_size": [32, 48],
-	"animal_frame_size": [32, 32],
+	"_說明": "正式美術的尺寸設定（ADR 0010）。角色 64×96（2026-12-21 第二輪美術後定案，ADR 0013）；要改尺寸改這裡就好，不用改程式。tile_size 要和 src/core/screen.gd 的 CELL 一樣。",
+	"tile_size": 48,
+	"actor_frame_size": [64, 96],
+	"animal_frame_size": [48, 48],
 	"sheet_columns": 4,
 	"actors": {
-		"cat": { "frame_size": [32, 32] }
+		"cat": { "frame_size": [48, 48] }
 	}
 }

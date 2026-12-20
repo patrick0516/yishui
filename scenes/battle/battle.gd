@@ -17,7 +17,7 @@ const Screen := preload("res://src/core/screen.gd")
 const BattlePainter := preload("res://src/art/battle_painter.gd")
 const DEFAULT_BATTLE := "harbor_raid"
 const TOWN_SCENE := "res://scenes/town/town.tscn"
-const CELL_SIZE := 32
+const CELL_SIZE := Screen.CELL
 ## 棋盤依大小在畫面上置中（_ready 算），但上緣至少留 GRID_TOP 給標題。
 const GRID_TOP := 56
 const ENEMY_DELAY := 0.35  # 敵方每個動作之間停多久（秒），讓玩家看得到
@@ -359,8 +359,8 @@ func _draw_unit(unit: Unit) -> void:
 	var foot := base + Vector2(CELL_SIZE / 2.0, CELL_SIZE - 5)
 	var ring := Pal.GOLD if unit.team == Unit.Team.PLAYER else Pal.CINNABAR
 	draw_set_transform(foot, 0.0, Vector2(1.0, 0.4))
-	draw_circle(Vector2.ZERO, 12.0, Color(0.1, 0.08, 0.06, 0.3 * alpha))
-	draw_arc(Vector2.ZERO, 12.0, 0.0, TAU, 24, Color(ring, 0.9 * alpha), 2.0)
+	draw_circle(Vector2.ZERO, CELL_SIZE * 0.38, Color(0.1, 0.08, 0.06, 0.3 * alpha))
+	draw_arc(Vector2.ZERO, CELL_SIZE * 0.38, 0.0, TAU, 24, Color(ring, 0.9 * alpha), 2.0)
 	draw_set_transform(Vector2.ZERO)
 	var facing: Vector2i = _facing[unit]
 	if facing.x == 0:
@@ -380,7 +380,7 @@ func _draw_unit(unit: Unit) -> void:
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * unit.hp / unit.max_hp, 3)), Color(ring, alpha))
 	# 輪到誰，頭上就有個上下跳的小箭頭
 	if _phase != Phase.OVER and _turn_index >= 0 and unit == _active():
-		var tip := base + Vector2(CELL_SIZE / 2.0, -24 + sin(_time * 6.0) * 2.0)
+		var tip := base + Vector2(CELL_SIZE / 2.0, Art.actor_rect(unit.id, CELL_SIZE).position.y - 4 + sin(_time * 6.0) * 2.0)
 		draw_colored_polygon(PackedVector2Array([tip + Vector2(-4, -5), tip + Vector2(4, -5), tip]), Pal.GOLD)
 
 
