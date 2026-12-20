@@ -1093,3 +1093,562 @@ negative: (none; FLUX dev ignores negative at cfg 1.0)
 #   TANG_ROOF2 以佛光寺東大殿、唐招提寺的屋頂形制為參考：坡度平緩、出簷深、斗栱大、正脊兩端鴟吻、不要翹起的捲角。
 #   只寫「Tang roof」FLUX 會一律畫成明清式高翹角（po_h1 第一輪的兩張都失敗，保留在 raw/）。
 # 已知問題：dusk_v2 天空右上仍有極淡的直線接縫；morning_v2 最左上那棟的翹角沒完全壓平；遠景小屋頂仍偏明清。
+=== raw/hero_sheet_cand_s5101.png
+date: 2026-12-21 06:23  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1216x832
+seed: 5101
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: full-body character design sheet for a 2D pixel art RPG, Tang dynasty inspired fictional wuxia setting, front view, side view and back view of the same character side by side, standing neutral pose, clear readable silhouette, flat colors with simple two-tone shading, thick clean outline, plain white background, feet visible, a lean tall man in his late twenties, pale face, faint shadows under the eyes, dark brown eyes with half-lowered eyelids, straight calm eyebrows, closed lips in a neutral line, black hair in a topknot wrapped with a faded dark blue cloth headwrap with two ties hanging at the back, wearing a deep ink-green Tang round-collar robe with subtle woven roundel pattern, side slits at the hem, sleeves and hem bleached by seawater and torn, mended with coarse light hemp stitches and a pale patch on the cuff, white inner collar visible, a plain hemp rope tied as belt, barefoot in straw sandals, upright posture, tired and cold yet dignified
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/hero_sheet_cand_s5102.png
+date: 2026-12-21 06:23  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1216x832
+seed: 5102
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: full-body character design sheet for a 2D pixel art RPG, Tang dynasty inspired fictional wuxia setting, front view, side view and back view of the same character side by side, standing neutral pose, clear readable silhouette, flat colors with simple two-tone shading, thick clean outline, plain white background, feet visible, a lean tall man in his late twenties, pale face, faint shadows under the eyes, dark brown eyes with half-lowered eyelids, straight calm eyebrows, closed lips in a neutral line, black hair in a topknot wrapped with a faded dark blue cloth headwrap with two ties hanging at the back, wearing a deep ink-green Tang round-collar robe with subtle woven roundel pattern, side slits at the hem, sleeves and hem bleached by seawater and torn, mended with coarse light hemp stitches and a pale patch on the cuff, white inner collar visible, a plain hemp rope tied as belt, barefoot in straw sandals, upright posture, tired and cold yet dignified
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/hero_sheet_cand_s5103.png
+date: 2026-12-21 06:24  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1216x832
+seed: 5103
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: full-body character design sheet for a 2D pixel art RPG, Tang dynasty inspired fictional wuxia setting, front view, side view and back view of the same character side by side, standing neutral pose, clear readable silhouette, flat colors with simple two-tone shading, thick clean outline, plain white background, feet visible, a lean tall man in his late twenties, pale face, faint shadows under the eyes, dark brown eyes with half-lowered eyelids, straight calm eyebrows, closed lips in a neutral line, black hair in a topknot wrapped with a faded dark blue cloth headwrap with two ties hanging at the back, wearing a deep ink-green Tang round-collar robe with subtle woven roundel pattern, side slits at the hem, sleeves and hem bleached by seawater and torn, mended with coarse light hemp stitches and a pale patch on the cuff, white inner collar visible, a plain hemp rope tied as belt, barefoot in straw sandals, upright posture, tired and cold yet dignified
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/hero_sheet_cand_s5104.png
+date: 2026-12-21 06:25  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1216x832
+seed: 5104
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: full-body character design sheet for a 2D pixel art RPG, Tang dynasty inspired fictional wuxia setting, front view, side view and back view of the same character side by side, standing neutral pose, clear readable silhouette, flat colors with simple two-tone shading, thick clean outline, plain white background, feet visible, a lean tall man in his late twenties, pale face, faint shadows under the eyes, dark brown eyes with half-lowered eyelids, straight calm eyebrows, closed lips in a neutral line, black hair in a topknot wrapped with a faded dark blue cloth headwrap with two ties hanging at the back, wearing a deep ink-green Tang round-collar robe with subtle woven roundel pattern, side slits at the hem, sleeves and hem bleached by seawater and torn, mended with coarse light hemp stitches and a pale patch on the cuff, white inner collar visible, a plain hemp rope tied as belt, barefoot in straw sandals, upright posture, tired and cold yet dignified
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== sheet/front_a_s6101.png
+date: 2026-12-21 06:37  (45s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (192, 0, 864, 1664) of sheet/base2x.png (PIL paint-over guide sheet/front_a_guide.png), denoise 0.62
+seed: 6101
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front view: futou, round collar, wear, jade plaque, back sword, straw sandals
+prompt: Front view of a lean young man standing upright, arms at his sides. On his head a plain dark grey cloth futou cap: a soft cloth cap wrapping the whole skull, with a smooth rounded raised knob on top, no hair bun visible. He wears a long deep teal robe with a ROUND CREW-NECK collar: a neat round collar band hugging the base of his neck, a thin white undershirt rim inside it, a small cloth knot fastening at his right shoulder, the chest is one smooth fabric panel with no lapels and no centre opening, faded fabric with pale salt stains and a few mended patches with coarse hemp stitches on the sleeves and hem. A hemp rope tied around the waist as a belt, a small old pale jade plaque hangs on a short leather strap at his left hip. A cloth-wrapped sword is carried on his back, a round iron ring pommel wrapped in old cloth peeks above his right shoulder, a cloth strap runs diagonally across his chest. White trousers, woven straw sandals with braided straw straps crossing over the instep and tied around the ankles. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/front_a_s6102.png
+date: 2026-12-21 06:37  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (192, 0, 864, 1664) of sheet/base2x.png (PIL paint-over guide sheet/front_a_guide.png), denoise 0.62
+seed: 6102
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front view: futou, round collar, wear, jade plaque, back sword, straw sandals
+prompt: Front view of a lean young man standing upright, arms at his sides. On his head a plain dark grey cloth futou cap: a soft cloth cap wrapping the whole skull, with a smooth rounded raised knob on top, no hair bun visible. He wears a long deep teal robe with a ROUND CREW-NECK collar: a neat round collar band hugging the base of his neck, a thin white undershirt rim inside it, a small cloth knot fastening at his right shoulder, the chest is one smooth fabric panel with no lapels and no centre opening, faded fabric with pale salt stains and a few mended patches with coarse hemp stitches on the sleeves and hem. A hemp rope tied around the waist as a belt, a small old pale jade plaque hangs on a short leather strap at his left hip. A cloth-wrapped sword is carried on his back, a round iron ring pommel wrapped in old cloth peeks above his right shoulder, a cloth strap runs diagonally across his chest. White trousers, woven straw sandals with braided straw straps crossing over the instep and tied around the ankles. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_cap_s6111.png
+date: 2026-12-21 06:39  (27s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (320, 0, 720, 400) (x2) of sheet/front_a_s6101.png (PIL paint-over guide sheet/f_cap_guide.png), denoise 0.58
+seed: 6111
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: beanie-like cap -> soft cloth futou
+prompt: Close-up of a young man's head wearing a plain dark grey soft cloth futou cap: the cloth wraps the whole skull with soft natural folds and creases, a smooth rounded raised knob on top of the head, the lower edge of the cloth sits neatly on the forehead, no hair bun, no brim, not a knitted beanie. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_cap_s6112.png
+date: 2026-12-21 06:40  (24s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (320, 0, 720, 400) (x2) of sheet/front_a_s6101.png (PIL paint-over guide sheet/f_cap_guide.png), denoise 0.58
+seed: 6112
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: beanie-like cap -> soft cloth futou
+prompt: Close-up of a young man's head wearing a plain dark grey soft cloth futou cap: the cloth wraps the whole skull with soft natural folds and creases, a smooth rounded raised knob on top of the head, the lower edge of the cloth sits neatly on the forehead, no hair bun, no brim, not a knitted beanie. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_cap_s6111.png
+date: 2026-12-21 06:40  (27s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (320, 0, 720, 400) (x2) of sheet/front_a_s6101.png (PIL paint-over guide sheet/f_cap_guide.png), denoise 0.58
+seed: 6111
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: beanie-like cap -> soft cloth futou
+prompt: Close-up of a young man's head wearing a plain dark grey soft cloth futou cap: the cloth wraps the whole skull with soft natural folds and creases, a smooth rounded raised knob on top of the head, the lower edge of the cloth sits neatly on the forehead, no hair bun, no brim, not a knitted beanie. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_cap_s6112.png
+date: 2026-12-21 06:41  (27s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (320, 0, 720, 400) (x2) of sheet/front_a_s6101.png (PIL paint-over guide sheet/f_cap_guide.png), denoise 0.58
+seed: 6112
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: beanie-like cap -> soft cloth futou
+prompt: Close-up of a young man's head wearing a plain dark grey soft cloth futou cap: the cloth wraps the whole skull with soft natural folds and creases, a smooth rounded raised knob on top of the head, the lower edge of the cloth sits neatly on the forehead, no hair bun, no brim, not a knitted beanie. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_cap_s6112.png
+date: 2026-12-21 06:41  (27s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (320, 0, 720, 400) (x2) of sheet/front_a_s6101.png (PIL paint-over guide sheet/f_cap_guide.png), denoise 0.58
+seed: 6112
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: beanie-like cap -> soft cloth futou
+prompt: Close-up of a young man's head wearing a plain dark grey soft cloth futou cap: the cloth wraps the whole skull with soft natural folds and creases, a smooth rounded raised knob on top of the head, the lower edge of the cloth sits neatly on the forehead, no hair bun, no brim, not a knitted beanie. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_cap_s6113.png
+date: 2026-12-21 06:42  (27s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (320, 0, 720, 400) (x2) of sheet/front_a_s6101.png (PIL paint-over guide sheet/f_cap_guide.png), denoise 0.58
+seed: 6113
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: beanie-like cap -> soft cloth futou
+prompt: Close-up of a young man's head wearing a plain dark grey soft cloth futou cap: the cloth wraps the whole skull with soft natural folds and creases, a smooth rounded raised knob on top of the head, the lower edge of the cloth sits neatly on the forehead, no hair bun, no brim, not a knitted beanie. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_cap_s6114.png
+date: 2026-12-21 06:42  (27s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (320, 0, 720, 400) (x2) of sheet/front_a_s6101.png (PIL paint-over guide sheet/f_cap_guide.png), denoise 0.58
+seed: 6114
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: beanie-like cap -> soft cloth futou
+prompt: Close-up of a young man's head wearing a plain dark grey soft cloth futou cap: the cloth wraps the whole skull with soft natural folds and creases, a smooth rounded raised knob on top of the head, the lower edge of the cloth sits neatly on the forehead, no hair bun, no brim, not a knitted beanie. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_neck_s6121.png
+date: 2026-12-21 06:43  (22s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (320, 304, 720, 624) (x2) of sheet/f_cap_best.png (PIL paint-over guide sheet/f_neck_guide.png), denoise 0.55
+seed: 6121
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: turtleneck + choker -> low round collar
+prompt: Chest and neck of a young man in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_neck_s6122.png
+date: 2026-12-21 06:43  (21s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (320, 304, 720, 624) (x2) of sheet/f_cap_best.png (PIL paint-over guide sheet/f_neck_guide.png), denoise 0.55
+seed: 6122
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: turtleneck + choker -> low round collar
+prompt: Chest and neck of a young man in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_neck_s6123.png
+date: 2026-12-21 06:43  (21s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (320, 304, 720, 624) (x2) of sheet/f_cap_best.png (PIL paint-over guide sheet/f_neck_guide.png), denoise 0.55
+seed: 6123
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: turtleneck + choker -> low round collar
+prompt: Chest and neck of a young man in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_strap_s6151.png
+date: 2026-12-21 06:44  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (304, 368, 624, 688) (x2) of sheet/f_neck_s6121.png (PIL paint-over guide sheet/f_strap_guide.png), denoise 0.45
+seed: 6151
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: reconnect sword carrying rope across the chest
+prompt: A twisted hemp rope strap running diagonally across the chest of a young man in a deep teal robe, from his shoulder down to his waist, carrying a sword on his back. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_strap_s6152.png
+date: 2026-12-21 06:44  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (304, 368, 624, 688) (x2) of sheet/f_neck_s6121.png (PIL paint-over guide sheet/f_strap_guide.png), denoise 0.45
+seed: 6152
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: reconnect sword carrying rope across the chest
+prompt: A twisted hemp rope strap running diagonally across the chest of a young man in a deep teal robe, from his shoulder down to his waist, carrying a sword on his back. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_feet_s6131.png
+date: 2026-12-21 06:45  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (272, 1440, 784, 1632) (x2) of sheet/f_neck_best.png (PIL paint-over guide sheet/f_feet_guide.png), denoise 0.6
+seed: 6131
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: slide sandals -> woven straw sandals
+prompt: Feet of a young man wearing traditional woven straw sandals (caoxie): a thick sole of braided rice straw, thin twisted straw cords run from the toe loop, cross in an X over the top of the foot through small side loops and wrap around the ankle, bare toes visible, white trousers above. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_feet_s6132.png
+date: 2026-12-21 06:45  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (272, 1440, 784, 1632) (x2) of sheet/f_neck_best.png (PIL paint-over guide sheet/f_feet_guide.png), denoise 0.6
+seed: 6132
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: slide sandals -> woven straw sandals
+prompt: Feet of a young man wearing traditional woven straw sandals (caoxie): a thick sole of braided rice straw, thin twisted straw cords run from the toe loop, cross in an X over the top of the foot through small side loops and wrap around the ankle, bare toes visible, white trousers above. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_feet_s6133.png
+date: 2026-12-21 06:45  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (272, 1440, 784, 1632) (x2) of sheet/f_neck_best.png (PIL paint-over guide sheet/f_feet_guide.png), denoise 0.6
+seed: 6133
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: slide sandals -> woven straw sandals
+prompt: Feet of a young man wearing traditional woven straw sandals (caoxie): a thick sole of braided rice straw, thin twisted straw cords run from the toe loop, cross in an X over the top of the foot through small side loops and wrap around the ankle, bare toes visible, white trousers above. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6141.png
+date: 2026-12-21 06:46  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.42
+seed: 6141
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6142.png
+date: 2026-12-21 06:46  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.42
+seed: 6142
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6143.png
+date: 2026-12-21 06:46  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.42
+seed: 6143
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6144.png
+date: 2026-12-21 06:47  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.5
+seed: 6144
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6145.png
+date: 2026-12-21 06:47  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.5
+seed: 6145
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6146.png
+date: 2026-12-21 06:48  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.5
+seed: 6146
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6147.png
+date: 2026-12-21 06:48  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.64
+seed: 6147
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6148.png
+date: 2026-12-21 06:48  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.64
+seed: 6148
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6149.png
+date: 2026-12-21 06:49  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.64
+seed: 6149
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6150.png
+date: 2026-12-21 06:49  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.64
+seed: 6150
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/dface_hr_s6161.png
+date: 2026-12-21 06:49  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (544, 64, 672, 192) (x4.75) of raw/hero_sheet_cand_s5104.png (PIL paint-over guide sheet/dface_hr_guide.png), denoise 0.38
+seed: 6161
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: hi-res re-render of candidate D's face, used as the face reference
+prompt: Close-up front view head and face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/dface_hr_s6162.png
+date: 2026-12-21 06:50  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (544, 64, 672, 192) (x4.75) of raw/hero_sheet_cand_s5104.png (PIL paint-over guide sheet/dface_hr_guide.png), denoise 0.38
+seed: 6162
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: hi-res re-render of candidate D's face, used as the face reference
+prompt: Close-up front view head and face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6171.png
+date: 2026-12-21 06:50  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.36
+seed: 6171
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6172.png
+date: 2026-12-21 06:51  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.36
+seed: 6172
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face_s6173.png
+date: 2026-12-21 06:51  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_feet_best.png (PIL paint-over guide sheet/f_face_guide.png), denoise 0.36
+seed: 6173
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: face replaced with candidate D (s5104) face, blended
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/f_face2_s6181.png
+date: 2026-12-21 06:52  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_face_s6173.png (PIL paint-over guide sheet/f_face2_guide.png), denoise 0.4
+seed: 6181
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: clean leftover brow tails / double jaw line after the face swap
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background Narrow tapered jaw with a soft shadow on the neck under the jaw.
+
+=== sheet/f_face2_s6182.png
+date: 2026-12-21 06:52  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_face_s6173.png (PIL paint-over guide sheet/f_face2_guide.png), denoise 0.4
+seed: 6182
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: clean leftover brow tails / double jaw line after the face swap
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background Narrow tapered jaw with a soft shadow on the neck under the jaw.
+
+=== sheet/f_face2_s6183.png
+date: 2026-12-21 06:52  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_face_s6173.png (PIL paint-over guide sheet/f_face2_guide.png), denoise 0.4
+seed: 6183
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: clean leftover brow tails / double jaw line after the face swap
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background Narrow tapered jaw with a soft shadow on the neck under the jaw.
+
+=== sheet/f_face2_s6184.png
+date: 2026-12-21 06:53  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_face_s6173.png (PIL paint-over guide sheet/f_face2_guide.png), denoise 0.42
+seed: 6184
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: clean leftover brow tails / double jaw line after the face swap
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background Narrow tapered jaw with a soft shadow on the neck under the jaw.
+
+=== sheet/f_face2_s6185.png
+date: 2026-12-21 06:53  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_face_s6173.png (PIL paint-over guide sheet/f_face2_guide.png), denoise 0.42
+seed: 6185
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: clean leftover brow tails / double jaw line after the face swap
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background Narrow tapered jaw with a soft shadow on the neck under the jaw.
+
+=== sheet/f_face2_s6186.png
+date: 2026-12-21 06:54  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (368, 176, 672, 480) (x2) of sheet/f_face_s6173.png (PIL paint-over guide sheet/f_face2_guide.png), denoise 0.42
+seed: 6186
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: front: clean leftover brow tails / double jaw line after the face swap
+prompt: Front view face of a lean young man in his late twenties: a narrow refined face with slightly hollow cheeks and a defined jaw, narrow almond-shaped dark eyes under half-lowered eyelids, straight thin dark eyebrows, a straight nose, closed lips in a neutral line, pale skin with faint shadows under the eyes, cold, calm, weary and dignified, adult, not a child, not angry. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background Narrow tapered jaw with a soft shadow on the neck under the jaw.
+
+=== sheet/s_up_s6201.png
+date: 2026-12-21 06:56  (36s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1056, 0, 1456, 560) (x2) of sheet/front_done.png (PIL paint-over guide sheet/s_up_guide.png), denoise 0.6
+seed: 6201
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: bun/ponytail -> cloth futou, cross -> round collar, lean face, sword pommel
+prompt: Strict side profile view of a lean young man in his late twenties facing right. On his head a plain dark grey soft cloth futou cap wrapping the whole skull with soft folds, a rounded raised knob on top, two short cloth tails hanging down behind his head, no hair bun, no ponytail, his ear visible. A narrow refined adult face in profile: straight nose, narrow half-lowered dark eye, straight thin eyebrow, slightly hollow cheek, defined jaw, closed lips, cold, calm and weary. He wears a deep teal robe with a LOW ROUND collar band circling the base of his neck with a thin white undershirt rim, no crossed lapels. The ring pommel of a cloth-wrapped sword carried on his back shows behind his neck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/s_up_s6202.png
+date: 2026-12-21 06:57  (33s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1056, 0, 1456, 560) (x2) of sheet/front_done.png (PIL paint-over guide sheet/s_up_guide.png), denoise 0.6
+seed: 6202
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: bun/ponytail -> cloth futou, cross -> round collar, lean face, sword pommel
+prompt: Strict side profile view of a lean young man in his late twenties facing right. On his head a plain dark grey soft cloth futou cap wrapping the whole skull with soft folds, a rounded raised knob on top, two short cloth tails hanging down behind his head, no hair bun, no ponytail, his ear visible. A narrow refined adult face in profile: straight nose, narrow half-lowered dark eye, straight thin eyebrow, slightly hollow cheek, defined jaw, closed lips, cold, calm and weary. He wears a deep teal robe with a LOW ROUND collar band circling the base of his neck with a thin white undershirt rim, no crossed lapels. The ring pommel of a cloth-wrapped sword carried on his back shows behind his neck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/s_up_s6203.png
+date: 2026-12-21 06:57  (33s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1056, 0, 1456, 560) (x2) of sheet/front_done.png (PIL paint-over guide sheet/s_up_guide.png), denoise 0.6
+seed: 6203
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: bun/ponytail -> cloth futou, cross -> round collar, lean face, sword pommel
+prompt: Strict side profile view of a lean young man in his late twenties facing right. On his head a plain dark grey soft cloth futou cap wrapping the whole skull with soft folds, a rounded raised knob on top, two short cloth tails hanging down behind his head, no hair bun, no ponytail, his ear visible. A narrow refined adult face in profile: straight nose, narrow half-lowered dark eye, straight thin eyebrow, slightly hollow cheek, defined jaw, closed lips, cold, calm and weary. He wears a deep teal robe with a LOW ROUND collar band circling the base of his neck with a thin white undershirt rim, no crossed lapels. The ring pommel of a cloth-wrapped sword carried on his back shows behind his neck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/s_up2_s6221.png
+date: 2026-12-21 06:58  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1136, 320, 1456, 640) (x2) of sheet/s_up_s6202.png (PIL paint-over guide sheet/s_up2_guide.png), denoise 0.5
+seed: 6221
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: remove leftover crossed-lapel triangle, close the round collar at the throat
+prompt: Side view of the neck and chest of a young man facing right, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/s_up2_s6222.png
+date: 2026-12-21 06:58  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1136, 320, 1456, 640) (x2) of sheet/s_up_s6202.png (PIL paint-over guide sheet/s_up2_guide.png), denoise 0.5
+seed: 6222
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: remove leftover crossed-lapel triangle, close the round collar at the throat
+prompt: Side view of the neck and chest of a young man facing right, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/s_up2_s6223.png
+date: 2026-12-21 06:59  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1136, 320, 1456, 640) (x2) of sheet/s_up_s6202.png (PIL paint-over guide sheet/s_up2_guide.png), denoise 0.45
+seed: 6223
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: remove leftover crossed-lapel strip, close the round collar at the throat
+prompt: Side view of the neck and chest of a young man facing right, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/s_up2_s6224.png
+date: 2026-12-21 06:59  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1136, 320, 1456, 640) (x2) of sheet/s_up_s6202.png (PIL paint-over guide sheet/s_up2_guide.png), denoise 0.45
+seed: 6224
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: remove leftover crossed-lapel strip, close the round collar at the throat
+prompt: Side view of the neck and chest of a young man facing right, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/s_up2_s6225.png
+date: 2026-12-21 07:00  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1136, 320, 1456, 640) (x2) of sheet/s_up_s6202.png (PIL paint-over guide sheet/s_up2_guide.png), denoise 0.58
+seed: 6225
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: remove leftover crossed-lapel strip, close the round collar at the throat
+prompt: Side view of the neck and chest of a young man facing right, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/s_up2_s6226.png
+date: 2026-12-21 07:00  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1136, 320, 1456, 640) (x2) of sheet/s_up_s6202.png (PIL paint-over guide sheet/s_up2_guide.png), denoise 0.58
+seed: 6226
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: remove leftover crossed-lapel strip, close the round collar at the throat
+prompt: Side view of the neck and chest of a young man facing right, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/s_up2_s6227.png
+date: 2026-12-21 07:00  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1136, 320, 1456, 640) (x2) of sheet/s_up_s6202.png (PIL paint-over guide sheet/s_up2_guide.png), denoise 0.58
+seed: 6227
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: remove leftover crossed-lapel strip, close the round collar at the throat
+prompt: Side view of the neck and chest of a young man facing right, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/s_low_s6211.png
+date: 2026-12-21 07:01  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1024, 640, 1504, 1632) (x1.5) of sheet/s_up_best.png (PIL paint-over guide sheet/s_low_guide.png), denoise 0.6
+seed: 6211
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: sword tail behind back, wear, straw sandals
+prompt: Side view of the lower body of a young man in a long faded deep teal robe with pale salt stains and a mended patch with coarse hemp stitches, white trousers, the lower end of a long sword wrapped in old cloth sticks out behind his back, a hemp rope belt with a hanging rope end, woven straw sandals with a braided straw sole and thin straw cords crossing over the foot and tied around the ankle. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/s_low_s6212.png
+date: 2026-12-21 07:02  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1024, 640, 1504, 1632) (x1.5) of sheet/s_up_best.png (PIL paint-over guide sheet/s_low_guide.png), denoise 0.6
+seed: 6212
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: sword tail behind back, wear, straw sandals
+prompt: Side view of the lower body of a young man in a long faded deep teal robe with pale salt stains and a mended patch with coarse hemp stitches, white trousers, the lower end of a long sword wrapped in old cloth sticks out behind his back, a hemp rope belt with a hanging rope end, woven straw sandals with a braided straw sole and thin straw cords crossing over the foot and tied around the ankle. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/s_low_s6213.png
+date: 2026-12-21 07:02  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1024, 640, 1504, 1632) (x1.5) of sheet/s_up_best.png (PIL paint-over guide sheet/s_low_guide.png), denoise 0.6
+seed: 6213
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: side: sword tail behind back, wear, straw sandals
+prompt: Side view of the lower body of a young man in a long faded deep teal robe with pale salt stains and a mended patch with coarse hemp stitches, white trousers, the lower end of a long sword wrapped in old cloth sticks out behind his back, a hemp rope belt with a hanging rope end, woven straw sandals with a braided straw sole and thin straw cords crossing over the foot and tied around the ankle. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/b_up_s6301.png
+date: 2026-12-21 07:04  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1696, 0, 2176, 560) (x2) of sheet/side_done.png (PIL paint-over guide sheet/b_up_guide.png), denoise 0.6
+seed: 6301
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: back: bun -> cloth futou with tails, standing collar -> low round collar
+prompt: Back view of a young man's head and shoulders. On his head a plain dark grey soft cloth futou cap wrapping the whole skull with soft folds, a rounded raised knob on top, the cloth is knotted at the back of the head and two short cloth tails hang down behind the neck, no hair bun, a little black hair visible at the nape. He wears a deep teal robe with a LOW ROUND collar band lying flat around the base of the neck, a thin white undershirt rim, no standing collar. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/b_up_s6302.png
+date: 2026-12-21 07:05  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1696, 0, 2176, 560) (x2) of sheet/side_done.png (PIL paint-over guide sheet/b_up_guide.png), denoise 0.6
+seed: 6302
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: back: bun -> cloth futou with tails, standing collar -> low round collar
+prompt: Back view of a young man's head and shoulders. On his head a plain dark grey soft cloth futou cap wrapping the whole skull with soft folds, a rounded raised knob on top, the cloth is knotted at the back of the head and two short cloth tails hang down behind the neck, no hair bun, a little black hair visible at the nape. He wears a deep teal robe with a LOW ROUND collar band lying flat around the base of the neck, a thin white undershirt rim, no standing collar. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/b_up_s6303.png
+date: 2026-12-21 07:05  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1696, 0, 2176, 560) (x2) of sheet/side_done.png (PIL paint-over guide sheet/b_up_guide.png), denoise 0.6
+seed: 6303
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: back: bun -> cloth futou with tails, standing collar -> low round collar
+prompt: Back view of a young man's head and shoulders. On his head a plain dark grey soft cloth futou cap wrapping the whole skull with soft folds, a rounded raised knob on top, the cloth is knotted at the back of the head and two short cloth tails hang down behind the neck, no hair bun, a little black hair visible at the nape. He wears a deep teal robe with a LOW ROUND collar band lying flat around the base of the neck, a thin white undershirt rim, no standing collar. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/b_feet_s6311.png
+date: 2026-12-21 07:06  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1696, 1440, 2176, 1632) (x2) of sheet/b_up_best.png (PIL paint-over guide sheet/b_feet_guide.png), denoise 0.6
+seed: 6311
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: back: flip-flops -> woven straw sandals
+prompt: Back view of the heels of a young man wearing woven straw sandals: braided rice straw soles, thin twisted straw cords wrapped around the ankles and tied at the back of the heel, white trousers above. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/b_feet_s6312.png
+date: 2026-12-21 07:06  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1696, 1440, 2176, 1632) (x2) of sheet/b_up_best.png (PIL paint-over guide sheet/b_feet_guide.png), denoise 0.6
+seed: 6312
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: back: flip-flops -> woven straw sandals
+prompt: Back view of the heels of a young man wearing woven straw sandals: braided rice straw soles, thin twisted straw cords wrapped around the ankles and tied at the back of the heel, white trousers above. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+
+################################################################################
+# ROUND 3 GATE — hero opening design sheet (sheet/hero_sheet_open_2x.png)
+# decision (coordinator, on the user's behalf): structure of candidate B (s5102) + face of candidate D (s5104),
+# round collar, plain cloth futou, hemp rope belt + old jade plaque, cloth-wrapped ring-pommel huandao on the back,
+# woven straw sandals. No LoRA. Method: base B upscaled x2 (Lanczos) -> region tiles (x2) masked inpaint with
+# PIL paint-over guides (detail.py + sheet_passes.py) -> hand-drawn cel-style props (sheet_finish.py).
+# chain of picks:
+#   front_a_s6101 -> f_cap_s6113 -> f_neck_s6121 -> f_strap_s6152 -> f_feet_s6132
+#   -> dface_hr_s6162 (D face re-rendered hi-res) pasted -> f_face_s6173 (+ PIL brow-tail clean-up) = front_done
+#   -> s_up_s6202 -> s_up2_s6227 -> s_low_s6211 (lower side; s6212 had rust blotches) -> b_up_s6301 -> b_feet_s6311
+#   -> sheet_finish.py (sword on back, side sword tail, patches, salt stains, toenail colour) = hero_sheet_open_2x.png
+# rejected: front_a_s6102 (crossed collar came back), f_face_s6141-6150 (blurry/feminine), f_face2_* (face widened),
+#   s_up2_s6221-6226 (fuzzy edge), b_up_s6302/6303 (helmet look, no tails)
+################################################################################
