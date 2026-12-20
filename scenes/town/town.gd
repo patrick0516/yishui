@@ -42,7 +42,7 @@ const PROPS := [
 ]
 ## 掛燈籠的位置（佔位美術的 16 像素座標），在屋簷兩角和碼頭口。
 const LANTERNS := [Vector2(52, 52), Vector2(156, 52), Vector2(228, 52), Vector2(316, 52), Vector2(350, 238), Vector2(417, 238)]
-## 只在某些旗標成立時才出現的 NPC。打退倭寇後錦衣衛小旗來查人，事情了結就離開。
+## 只在某些旗標成立時才出現的 NPC。打退海寇後燭司的火長來查人，事情了結就離開。
 const CONDITIONAL_NPCS := {
 	"xiaoqi": {
 		"cell": Vector2i(22, 14),
