@@ -37,10 +37,11 @@ yishui/
 ├── tests/                # 單元測試與最小測試執行器
 └── docs/
     ├── adr/              # 架構決策紀錄
-    └── game-design/      # 遊戲企劃文件（舊版，宋風／Unity，待更新）
+    ├── design/           # 現行設計：定案摘要、製作順序、美術方向、系統、劇情、名稱表
+    └── archive/          # 封存的舊企劃（宋風／Unity，已過時）
 ```
 
-引擎已確定使用 **Godot 4 + GDScript**（見 [ADR 0001](docs/adr/0001-godot-4-gdscript.md)）。`docs/game-design/` 裡寫 Unity 的部分是舊決定，尚未更新。
+引擎已確定使用 **Godot 4 + GDScript**（見 [ADR 0001](docs/adr/0001-godot-4-gdscript.md)）。舊企劃裡寫 Unity 的部分是舊決定，已封存在 `docs/archive/`。
 
 ## 執行
 
@@ -72,6 +73,6 @@ godot --headless --path . -s res://tests/run_tests.gd
 
 ## 遊戲企劃文件
 
-[`docs/game-design/`](docs/game-design/) 資料夾保存目前所有已討論與確認的遊戲企劃內容，包含遊戲願景、世界觀、故事與角色、朝堂勢力、核心玩法與玩家道路等主題頁，以及一份記錄各項決策時間點與原因的 `決策紀錄.md`。建議依照 [`00 專案狀態.md`](docs/game-design/00%20專案狀態.md) 列出的閱讀順序開始看。
+現行設計在 [`docs/design/`](docs/design/)：定案摘要、製作順序、主角與美術方向、系統與程式架構、劇情主線、名稱表，從 [README](docs/design/README.md) 開始看。2026-09 的宋風、Unity 版企劃已移到 [`docs/archive/`](docs/archive/)，只留著查歷史。
 
 這些文件會隨企劃討論持續更新，內容以「已確認」與「待決定」區分目前的確定程度。
