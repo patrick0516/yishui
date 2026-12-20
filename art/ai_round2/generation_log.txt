@@ -1,0 +1,973 @@
+﻿# ===================== 益水 第二輪美術：最終檔案與生成鏈（2026-12-21） =====================
+# 模型：flux1-dev-fp8.safetensors（FLUX.1 dev fp8，非商用授權），無 LoRA；ComfyUI 0.49.0 本機 127.0.0.1:8188；RTX 5070 12GB
+# 共通設定：euler / simple，28 steps，cfg 1.0，FluxGuidance 3.5；每張約 40–78 秒；記憶體 commit 峰值約 35GB / 66GB，未再不足
+#
+# 方法說明（重要）：FLUX 不認得「幞頭 / 圓領袍」，純文字提示一律畫成交領、髮髻或清式立領盤扣（見下方 test_* 紀錄）。
+# 最後採用「txt2img 出底圖 → 用 sketches/paintover.py 手繪修正形狀（圓領、黑紗包住髻、環首）→ 遮罩局部重繪（SetLatentNoiseMask，
+# 只貼回遮罩區）」。局部重繪提示刻意不寫 Tang/Chinese robe，只描述幾何（round crew-neck），否則會被拉回交領。
+#
+# 最終檔案                      ← 生成鏈（raw/ 內檔名，種子即檔名 _sNNNN）
+# portrait_01_cold.png          ← portrait_cold_s2101（txt2img）→ test_po4_60_s9029（paintover「cold」，denoise 0.60）
+#                                  → po_cold2_s2113（胸口補皺褶、去耳環，0.62）→ po_coldface_s2123（只重繪臉：冷淡、目光偏開，0.58）
+# portrait_02_melancholy.png    ← portrait_melancholy_s2201 → po_mel_s2212（paintover「mel」，0.62）→ po_mel2_s2221（清背景污漬，0.45）
+# portrait_03_resolve.png       ← po_cold2_s2113 → po_res_s2313（只重繪臉：直視、堅定，0.58）＊與 01 同構圖，作對話立繪差分
+# body_01_side_stand.png        ← body_side_s3202 → po_side_s3211（圓領，0.62）→ po_side3_s3233（黑紗幞頭、玉銙、環首，0.55）
+# body_02_side_walk.png         ← body_walk_s3304 → po_walk2_s3321（圓領低領口、環首、髻改黑紗，0.55）
+# body_03_front.png             ← body_front_s3101 → po_front2_s3123（圓領、髻、環首、護手改鐵色，0.62）
+# harbor_01_dusk.png            ← harbor_dusk2_s4112（txt2img）
+# harbor_02_morning.png         ← harbor_morning_s4201（txt2img）
+# sprite_side_32x48.png / sprite_side_64x96.png ← pixelize.py（來源 po_side3_s3233）：去背（邊界 flood fill＋腳下陰影）→ 以頭身軀幹中線置中、
+#                                  腳貼底列 → 每格面積平均 → 對比 +18% → 內描邊 → median cut 限色（32x48：13 色＋2 膚色＝15 色；64x96：26 色）無抖動
+# sprite_side_compare.png       ← 並排比較圖（原圖去背 / 32x48 x20 / 64x96 x10 含格線 / 1:1 與 2x 實際大小）
+# pixel_source_cutout.png       ← 去背後的原圖
+# overview.png                  ← 8 張成品總覽
+# 其餘 raw/test_* 為提示詞與方法測試（保留作紀錄）；sketches/ 為導引草圖與 paintover 遮罩
+# ====================================================================================================
+# 益水 第二輪美術 generation log（2026-12-21）
+# 測試紀錄：portrait_cold seed 2101 第一版提示詞（只寫 "black Tang futou cap" / "round-collared robe"）→ 仍出髮髻、交領、微笑，已捨棄。
+# 之後改成逐項描述外型（HEADWEAR / ROBE / BELT），以下為正式生成紀錄。
+
+=== raw/portrait_cold_s2101.png
+date: 2026-12-21 04:22  (57s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2101
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, lips closed, steady quiet gaze slightly past the viewer, guarded but not angry, a sense of hidden grief. Soft cool moonlight from the left, faint warm lantern glow from the right. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/portrait_cold_s2102.png
+date: 2026-12-21 04:23  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2102
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, lips closed, steady quiet gaze slightly past the viewer, guarded but not angry, a sense of hidden grief. Soft cool moonlight from the left, faint warm lantern glow from the right. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/portrait_cold_s2103.png
+date: 2026-12-21 04:23  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2103
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, lips closed, steady quiet gaze slightly past the viewer, guarded but not angry, a sense of hidden grief. Soft cool moonlight from the left, faint warm lantern glow from the right. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_a_s9001.png
+date: 2026-12-21 04:25  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9001
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front three-quarter view. A handsome young Tang dynasty nobleman in his twenties, dressed like the gentlemen in Tang dynasty tomb murals. He wears a black futou hat: a soft black silk hat with a tall smooth rounded crown that completely covers his hair, the hat is one single smooth black shape, two black silk tails hang from the back of the hat. His robe is a deep teal Tang round-neck robe styled like a Persian kaftan: the neckline is a perfect small circle close around his neck, a round collar like a crew-neck, there is no V-neck and no wrap. Brown leather belt with white jade plaques. Black eyes, refined noble face, cold reserved calm expression, unsmiling. Elegant refined Chinese historical game character illustration, delicate linework, soft painterly shading, muted jade and ink palette. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_a_s9002.png
+date: 2026-12-21 04:25  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9002
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front three-quarter view. A handsome young Tang dynasty nobleman in his twenties, dressed like the gentlemen in Tang dynasty tomb murals. He wears a black futou hat: a soft black silk hat with a tall smooth rounded crown that completely covers his hair, the hat is one single smooth black shape, two black silk tails hang from the back of the hat. His robe is a deep teal Tang round-neck robe styled like a Persian kaftan: the neckline is a perfect small circle close around his neck, a round collar like a crew-neck, there is no V-neck and no wrap. Brown leather belt with white jade plaques. Black eyes, refined noble face, cold reserved calm expression, unsmiling. Elegant refined Chinese historical game character illustration, delicate linework, soft painterly shading, muted jade and ink palette. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_b_s9003.png
+date: 2026-12-21 04:26  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9003
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait of a young man in Tang dynasty round-collar robe (yuanlingpao) and black futou headscarf, historically accurate Tang dynasty menswear as in the Tang tomb murals of Prince Zhanghuai. Round neck collar, the robe closes at the right shoulder with a small button, the chest is a smooth single panel. Black futou hat covers all hair with two hanging tails. Deep teal-green faded robe, leather belt with jade plaques. Handsome noble face, black eyes, cold quiet expression, slight melancholy, unsmiling. Elegant refined Chinese historical game character illustration, delicate linework, soft painterly shading, muted jade and ink palette. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_b_s9004.png
+date: 2026-12-21 04:27  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9004
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait of a young man in Tang dynasty round-collar robe (yuanlingpao) and black futou headscarf, historically accurate Tang dynasty menswear as in the Tang tomb murals of Prince Zhanghuai. Round neck collar, the robe closes at the right shoulder with a small button, the chest is a smooth single panel. Black futou hat covers all hair with two hanging tails. Deep teal-green faded robe, leather belt with jade plaques. Handsome noble face, black eyes, cold quiet expression, slight melancholy, unsmiling. Elegant refined Chinese historical game character illustration, delicate linework, soft painterly shading, muted jade and ink palette. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_c_s9005.png
+date: 2026-12-21 04:28  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9005
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait of a handsome young East Asian nobleman, 7th century. He wears a long deep teal silk caftan with a round crew neckline that is fastened on his right shoulder, a narrow white undershirt collar visible inside the round neckline, a brown leather belt with white jade plaques. On his head a black silk cloth cap that wraps the whole head tightly, its top rises into a smooth rounded knob, and two long black ribbons hang from the back of the cap down to his shoulders. Black eyes, cold calm reserved expression, unsmiling. Elegant refined Chinese historical game character illustration, delicate linework, soft painterly shading, muted jade and ink palette. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_c_s9006.png
+date: 2026-12-21 04:29  (48s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9006
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait of a handsome young East Asian nobleman, 7th century. He wears a long deep teal silk caftan with a round crew neckline that is fastened on his right shoulder, a narrow white undershirt collar visible inside the round neckline, a brown leather belt with white jade plaques. On his head a black silk cloth cap that wraps the whole head tightly, its top rises into a smooth rounded knob, and two long black ribbons hang from the back of the cap down to his shoulders. Black eyes, cold calm reserved expression, unsmiling. Elegant refined Chinese historical game character illustration, delicate linework, soft painterly shading, muted jade and ink palette. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_i2i_80_s9007.png
+date: 2026-12-21 04:30  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9007
+mode: img2img from sketches/bust.png (hand-made PIL shape guide), denoise 0.8
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_i2i_80_s9008.png
+date: 2026-12-21 04:31  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9008
+mode: img2img from sketches/bust.png (hand-made PIL shape guide), denoise 0.8
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_i2i_88_s9009.png
+date: 2026-12-21 04:31  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9009
+mode: img2img from sketches/bust.png (hand-made PIL shape guide), denoise 0.88
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_i2i_88_s9010.png
+date: 2026-12-21 04:32  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9010
+mode: img2img from sketches/bust.png (hand-made PIL shape guide), denoise 0.88
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_n82_s9011.png
+date: 2026-12-21 04:33  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9011
+mode: img2img from sketches/bust_n.png (hand-made PIL shape guide), denoise 0.82
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_n82_s9012.png
+date: 2026-12-21 04:34  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9012
+mode: img2img from sketches/bust_n.png (hand-made PIL shape guide), denoise 0.82
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_pass2_s9013.png
+date: 2026-12-21 04:34  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9013
+mode: img2img from raw/test_i2i_80_s9008.png (hand-made PIL shape guide), denoise 0.55
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face, richly detailed silk texture with fine embroidery-free weave, subtle wear, soft rim light. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_pass2_s9014.png
+date: 2026-12-21 04:35  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9014
+mode: img2img from raw/test_i2i_80_s9008.png (hand-made PIL shape guide), denoise 0.55
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face, richly detailed silk texture with fine embroidery-free weave, subtle wear, soft rim light. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_pass3_62_s9015.png
+date: 2026-12-21 04:36  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9015
+mode: img2img from raw/test_pass2_s9014.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. Semi-realistic Chinese fantasy game art, highly detailed digital painting, volumetric soft shading, realistic silk fabric folds and texture, detailed face with subtle skin shading, cinematic moody lighting, beautiful and elegant. Dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_pass3_62_s9016.png
+date: 2026-12-21 04:36  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9016
+mode: img2img from raw/test_pass2_s9014.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. Semi-realistic Chinese fantasy game art, highly detailed digital painting, volumetric soft shading, realistic silk fabric folds and texture, detailed face with subtle skin shading, cinematic moody lighting, beautiful and elegant. Dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_pass3_70_s9017.png
+date: 2026-12-21 04:37  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9017
+mode: img2img from raw/test_pass2_s9014.png (hand-made PIL shape guide), denoise 0.7
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. Semi-realistic Chinese fantasy game art, highly detailed digital painting, volumetric soft shading, realistic silk fabric folds and texture, detailed face with subtle skin shading, cinematic moody lighting, beautiful and elegant. Dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_pass3_70_s9018.png
+date: 2026-12-21 04:38  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9018
+mode: img2img from raw/test_pass2_s9014.png (hand-made PIL shape guide), denoise 0.7
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, front view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. Semi-realistic Chinese fantasy game art, highly detailed digital painting, volumetric soft shading, realistic silk fabric folds and texture, detailed face with subtle skin shading, cinematic moody lighting, beautiful and elegant. Dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po_cold_s9019.png
+date: 2026-12-21 04:39  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9019
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.8
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po_cold_s9020.png
+date: 2026-12-21 04:40  (48s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9020
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.8
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po_cold_s9021.png
+date: 2026-12-21 04:41  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9021
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.8
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po2_cold_s9022.png
+date: 2026-12-21 04:42  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9022
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.66
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po2_cold_s9023.png
+date: 2026-12-21 04:43  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9023
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.66
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po2_cold_s9024.png
+date: 2026-12-21 04:44  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9024
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.66
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po3_cold_s9025.png
+date: 2026-12-21 04:45  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9025
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.72
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po3_cold_s9026.png
+date: 2026-12-21 04:45  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9026
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.72
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po3_cold_s9027.png
+date: 2026-12-21 04:46  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9027
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.72
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: cold, calm and reserved, guarded but not angry. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple dark teal misty background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po4_60_s9028.png
+date: 2026-12-21 04:47  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9028
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.6
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly portrait of a handsome young man with a cold, calm, reserved expression. He wears a smooth deep teal silk robe with a ROUND CREW-NECK neckline: a neat circular collar band hugging the base of his neck, a thin ivory undershirt rim showing inside the round neckline, a small cloth knot on the right shoulder, the chest is one smooth fabric panel with soft folds and no lapels, faded and slightly worn. On his head a black silk cap with a smooth rounded black silk top, no visible hair on top. Elegant refined digital painting, soft painterly shading, muted jade palette, dark teal misty background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po4_60_s9029.png
+date: 2026-12-21 04:48  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9029
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.6
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly portrait of a handsome young man with a cold, calm, reserved expression. He wears a smooth deep teal silk robe with a ROUND CREW-NECK neckline: a neat circular collar band hugging the base of his neck, a thin ivory undershirt rim showing inside the round neckline, a small cloth knot on the right shoulder, the chest is one smooth fabric panel with soft folds and no lapels, faded and slightly worn. On his head a black silk cap with a smooth rounded black silk top, no visible hair on top. Elegant refined digital painting, soft painterly shading, muted jade palette, dark teal misty background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po4_68_s9030.png
+date: 2026-12-21 04:48  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9030
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.68
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly portrait of a handsome young man with a cold, calm, reserved expression. He wears a smooth deep teal silk robe with a ROUND CREW-NECK neckline: a neat circular collar band hugging the base of his neck, a thin ivory undershirt rim showing inside the round neckline, a small cloth knot on the right shoulder, the chest is one smooth fabric panel with soft folds and no lapels, faded and slightly worn. On his head a black silk cap with a smooth rounded black silk top, no visible hair on top. Elegant refined digital painting, soft painterly shading, muted jade palette, dark teal misty background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/test_po4_68_s9031.png
+date: 2026-12-21 04:49  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 9031
+mode: img2img from sketches/po_cold.png (hand-made PIL shape guide), denoise 0.68
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly portrait of a handsome young man with a cold, calm, reserved expression. He wears a smooth deep teal silk robe with a ROUND CREW-NECK neckline: a neat circular collar band hugging the base of his neck, a thin ivory undershirt rim showing inside the round neckline, a small cloth knot on the right shoulder, the chest is one smooth fabric panel with soft folds and no lapels, faded and slightly worn. On his head a black silk cap with a smooth rounded black silk top, no visible hair on top. Elegant refined digital painting, soft painterly shading, muted jade palette, dark teal misty background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/portrait_melancholy_s2201.png
+date: 2026-12-21 04:50  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: gentle melancholy, eyes lowered, looking down and aside as if remembering his lost family, soft sorrowful brows, calm mouth, quiet dignity, not angry. Overcast seaside light, a few loose strands of hair blown by sea wind. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple pale grey-blue background with faint sea mist, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_cold2_s2111.png
+date: 2026-12-21 04:50  (72s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2111
+mode: img2img from sketches/po_cold2.png (hand-made PIL shape guide), denoise 0.5
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly portrait of a handsome young man. Deep teal silk robe with a round crew-neck collar, the chest shows soft natural silk folds and creases, slightly faded and salt-stained fabric, subtle worn texture. Elegant refined digital painting, soft painterly shading, muted jade palette
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/portrait_melancholy_s2202.png
+date: 2026-12-21 04:51  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2202
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: gentle melancholy, eyes lowered, looking down and aside as if remembering his lost family, soft sorrowful brows, calm mouth, quiet dignity, not angry. Overcast seaside light, a few loose strands of hair blown by sea wind. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple pale grey-blue background with faint sea mist, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_cold2_s2112.png
+date: 2026-12-21 04:52  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2112
+mode: img2img from sketches/po_cold2.png (hand-made PIL shape guide), denoise 0.5
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly portrait of a handsome young man. Deep teal silk robe with a round crew-neck collar, the chest shows soft natural silk folds and creases, slightly faded and salt-stained fabric, subtle worn texture. Elegant refined digital painting, soft painterly shading, muted jade palette
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/portrait_melancholy_s2203.png
+date: 2026-12-21 04:52  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2203
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: gentle melancholy, eyes lowered, looking down and aside as if remembering his lost family, soft sorrowful brows, calm mouth, quiet dignity, not angry. Overcast seaside light, a few loose strands of hair blown by sea wind. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple pale grey-blue background with faint sea mist, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_cold2_s2113.png
+date: 2026-12-21 04:53  (63s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2113
+mode: img2img from sketches/po_cold2.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly portrait of a handsome young man. Deep teal silk robe with a round crew-neck collar, the chest shows soft natural silk folds and creases, slightly faded and salt-stained fabric, subtle worn texture. Elegant refined digital painting, soft painterly shading, muted jade palette
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/portrait_resolve_s2301.png
+date: 2026-12-21 04:54  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: quiet determination, looking directly at the viewer with clear focused dark eyes, the faintest hint of a restrained smile, composed and noble, not fierce. Warm golden dusk light on his face. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple warm ochre and teal gradient background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_cold2_s2114.png
+date: 2026-12-21 04:54  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2114
+mode: img2img from sketches/po_cold2.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Painterly portrait of a handsome young man. Deep teal silk robe with a round crew-neck collar, the chest shows soft natural silk folds and creases, slightly faded and salt-stained fabric, subtle worn texture. Elegant refined digital painting, soft painterly shading, muted jade palette
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/portrait_resolve_s2302.png
+date: 2026-12-21 04:55  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2302
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: quiet determination, looking directly at the viewer with clear focused dark eyes, the faintest hint of a restrained smile, composed and noble, not fierce. Warm golden dusk light on his face. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple warm ochre and teal gradient background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/portrait_resolve_s2303.png
+date: 2026-12-21 04:56  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2303
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Bust portrait, three-quarter view, chest up. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. Expression: quiet determination, looking directly at the viewer with clear focused dark eyes, the faintest hint of a restrained smile, composed and noble, not fierce. Warm golden dusk light on his face. Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Simple warm ochre and teal gradient background, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_mel_s2211.png
+date: 2026-12-21 04:56  (57s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2211
+mode: img2img from sketches/po_mel.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant illustration of a handsome young man with a gentle melancholy expression, eyes lowered. He wears a deep teal silk robe with a ROUND CREW-NECK neckline: a neat circular collar band hugging the base of his neck, a thin ivory undershirt rim showing inside the round neckline, a small cloth knot on the right shoulder, the chest is one smooth fabric panel with soft natural folds and no lapels, faded and slightly worn. On his head a black silk cap with a smooth rounded black silk top, no visible hair on top. Refined Chinese illustration, delicate linework, soft shading, muted jade palette, pale misty sea background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/harbor_dusk_s4101.png
+date: 2026-12-21 04:57  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4101
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Wide scenic view of a Tang dynasty Chinese fishing harbor town at golden dusk. Two-storey wooden timber-frame buildings with dark wooden pillars, lattice windows, curved grey tiled roofs with upturned eaves and dougong brackets line the waterfront. Rows of glowing red and amber paper lanterns hang from the eaves and from tall bamboo poles. Many Chinese junk sailing ships with brown battened fan-shaped sails are moored along long wooden piers, fishing nets drying on bamboo racks, small sampans on calm reflective water, misty green mountains behind. No street lamps, no electric lights, no western buildings, no modern objects. Beautiful cinematic lighting, warm lantern glow against a teal and violet evening sky, painterly elegant Chinese game background art, high detail, no text, no people in foreground
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_mel_s2212.png
+date: 2026-12-21 04:58  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2212
+mode: img2img from sketches/po_mel.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant illustration of a handsome young man with a gentle melancholy expression, eyes lowered. He wears a deep teal silk robe with a ROUND CREW-NECK neckline: a neat circular collar band hugging the base of his neck, a thin ivory undershirt rim showing inside the round neckline, a small cloth knot on the right shoulder, the chest is one smooth fabric panel with soft natural folds and no lapels, faded and slightly worn. On his head a black silk cap with a smooth rounded black silk top, no visible hair on top. Refined Chinese illustration, delicate linework, soft shading, muted jade palette, pale misty sea background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/harbor_dusk_s4102.png
+date: 2026-12-21 04:58  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4102
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Wide scenic view of a Tang dynasty Chinese fishing harbor town at golden dusk. Two-storey wooden timber-frame buildings with dark wooden pillars, lattice windows, curved grey tiled roofs with upturned eaves and dougong brackets line the waterfront. Rows of glowing red and amber paper lanterns hang from the eaves and from tall bamboo poles. Many Chinese junk sailing ships with brown battened fan-shaped sails are moored along long wooden piers, fishing nets drying on bamboo racks, small sampans on calm reflective water, misty green mountains behind. No street lamps, no electric lights, no western buildings, no modern objects. Beautiful cinematic lighting, warm lantern glow against a teal and violet evening sky, painterly elegant Chinese game background art, high detail, no text, no people in foreground
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_mel_s2213.png
+date: 2026-12-21 04:59  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2213
+mode: img2img from sketches/po_mel.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant illustration of a handsome young man with a gentle melancholy expression, eyes lowered. He wears a deep teal silk robe with a ROUND CREW-NECK neckline: a neat circular collar band hugging the base of his neck, a thin ivory undershirt rim showing inside the round neckline, a small cloth knot on the right shoulder, the chest is one smooth fabric panel with soft natural folds and no lapels, faded and slightly worn. On his head a black silk cap with a smooth rounded black silk top, no visible hair on top. Refined Chinese illustration, delicate linework, soft shading, muted jade palette, pale misty sea background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/harbor_dusk_s4103.png
+date: 2026-12-21 04:59  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4103
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Wide scenic view of a Tang dynasty Chinese fishing harbor town at golden dusk. Two-storey wooden timber-frame buildings with dark wooden pillars, lattice windows, curved grey tiled roofs with upturned eaves and dougong brackets line the waterfront. Rows of glowing red and amber paper lanterns hang from the eaves and from tall bamboo poles. Many Chinese junk sailing ships with brown battened fan-shaped sails are moored along long wooden piers, fishing nets drying on bamboo racks, small sampans on calm reflective water, misty green mountains behind. No street lamps, no electric lights, no western buildings, no modern objects. Beautiful cinematic lighting, warm lantern glow against a teal and violet evening sky, painterly elegant Chinese game background art, high detail, no text, no people in foreground
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_mel2_s2221.png
+date: 2026-12-21 05:00  (51s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2221
+mode: img2img from sketches/po_mel2.png (hand-made PIL shape guide), denoise 0.45
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Plain pale cream misty sky background behind a young man's shoulder, soft and clean, refined Chinese illustration
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/harbor_morning_s4201.png
+date: 2026-12-21 05:01  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Side-view panoramic game background of a Tang dynasty Chinese fishing port in soft early morning mist. Wooden stilt houses and warehouses with dark timber frames and curved grey tile roofs, a wooden harbor gate with a hanging plaque, unlit paper lanterns hanging under the eaves, a stone and timber quay. Many Chinese junks with tall battened sails crowd the harbor, some sails half-raised, gulls, distant islands. Shafts of pale golden sunlight through the sea mist, gentle reflections on the water. No street lamps, no electric lights, no western buildings. Painterly elegant Chinese game background art, refined, high detail, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_res_s2311.png
+date: 2026-12-21 05:01  (48s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2311
+mode: img2img from sketches/po_res.png (hand-made PIL shape guide), denoise 0.58
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Close-up of a handsome young East Asian man's face with black eyes, looking straight at the viewer with a clear, steady, determined gaze, the faintest restrained hint of a smile at one corner of the lips, composed and noble, quietly resolute, not fierce, not cheerful. Elegant refined digital painting, soft painterly shading
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/harbor_morning_s4202.png
+date: 2026-12-21 05:02  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4202
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Side-view panoramic game background of a Tang dynasty Chinese fishing port in soft early morning mist. Wooden stilt houses and warehouses with dark timber frames and curved grey tile roofs, a wooden harbor gate with a hanging plaque, unlit paper lanterns hanging under the eaves, a stone and timber quay. Many Chinese junks with tall battened sails crowd the harbor, some sails half-raised, gulls, distant islands. Shafts of pale golden sunlight through the sea mist, gentle reflections on the water. No street lamps, no electric lights, no western buildings. Painterly elegant Chinese game background art, refined, high detail, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_res_s2312.png
+date: 2026-12-21 05:03  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2312
+mode: img2img from sketches/po_res.png (hand-made PIL shape guide), denoise 0.58
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Close-up of a handsome young East Asian man's face with black eyes, looking straight at the viewer with a clear, steady, determined gaze, the faintest restrained hint of a smile at one corner of the lips, composed and noble, quietly resolute, not fierce, not cheerful. Elegant refined digital painting, soft painterly shading
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/harbor_morning_s4203.png
+date: 2026-12-21 05:03  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4203
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Side-view panoramic game background of a Tang dynasty Chinese fishing port in soft early morning mist. Wooden stilt houses and warehouses with dark timber frames and curved grey tile roofs, a wooden harbor gate with a hanging plaque, unlit paper lanterns hanging under the eaves, a stone and timber quay. Many Chinese junks with tall battened sails crowd the harbor, some sails half-raised, gulls, distant islands. Shafts of pale golden sunlight through the sea mist, gentle reflections on the water. No street lamps, no electric lights, no western buildings. Painterly elegant Chinese game background art, refined, high detail, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_res_s2313.png
+date: 2026-12-21 05:04  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2313
+mode: img2img from sketches/po_res.png (hand-made PIL shape guide), denoise 0.58
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Close-up of a handsome young East Asian man's face with black eyes, looking straight at the viewer with a clear, steady, determined gaze, the faintest restrained hint of a smile at one corner of the lips, composed and noble, quietly resolute, not fierce, not cheerful. Elegant refined digital painting, soft painterly shading
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/body_side_s3201.png
+date: 2026-12-21 05:05  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body character reference, strict side profile view, the man stands facing to the right, body turned ninety degrees, only one eye visible, arms relaxed. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. The robe falls to the ankles, black leather Tang boots. A Tang dynasty huandao sword hangs at his left hip: a long straight single-edged sword in a black lacquered scabbard, the hilt wrapped in dark cord and ending in a round iron ring pommel, clearly visible in profile. Calm reserved expression. Clean elegant Chinese historical game character concept art, delicate linework, soft painterly shading, muted jade and ink palette, accurate anatomy, whole figure visible from the top of the cap to the shoes with margin, single character, plain flat light grey background, no text, no shadow clutter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_res_s2314.png
+date: 2026-12-21 05:05  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2314
+mode: img2img from sketches/po_res.png (hand-made PIL shape guide), denoise 0.58
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Close-up of a handsome young East Asian man's face with black eyes, looking straight at the viewer with a clear, steady, determined gaze, the faintest restrained hint of a smile at one corner of the lips, composed and noble, quietly resolute, not fierce, not cheerful. Elegant refined digital painting, soft painterly shading
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/body_side_s3202.png
+date: 2026-12-21 05:06  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3202
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body character reference, strict side profile view, the man stands facing to the right, body turned ninety degrees, only one eye visible, arms relaxed. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. The robe falls to the ankles, black leather Tang boots. A Tang dynasty huandao sword hangs at his left hip: a long straight single-edged sword in a black lacquered scabbard, the hilt wrapped in dark cord and ending in a round iron ring pommel, clearly visible in profile. Calm reserved expression. Clean elegant Chinese historical game character concept art, delicate linework, soft painterly shading, muted jade and ink palette, accurate anatomy, whole figure visible from the top of the cap to the shoes with margin, single character, plain flat light grey background, no text, no shadow clutter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_coldface_s2121.png
+date: 2026-12-21 05:06  (63s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2121
+mode: img2img from sketches/po_res.png (hand-made PIL shape guide), denoise 0.58
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Close-up of a handsome young East Asian man's face with black eyes, cold and aloof, lips closed in a straight line, unsmiling, eyes glancing slightly to the side away from the viewer, guarded, weary and distant, a trace of hidden grief, calm, not angry. Elegant refined digital painting, soft painterly shading
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/body_side_s3203.png
+date: 2026-12-21 05:07  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3203
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body character reference, strict side profile view, the man stands facing to the right, body turned ninety degrees, only one eye visible, arms relaxed. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. The robe falls to the ankles, black leather Tang boots. A Tang dynasty huandao sword hangs at his left hip: a long straight single-edged sword in a black lacquered scabbard, the hilt wrapped in dark cord and ending in a round iron ring pommel, clearly visible in profile. Calm reserved expression. Clean elegant Chinese historical game character concept art, delicate linework, soft painterly shading, muted jade and ink palette, accurate anatomy, whole figure visible from the top of the cap to the shoes with margin, single character, plain flat light grey background, no text, no shadow clutter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_coldface_s2122.png
+date: 2026-12-21 05:08  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2122
+mode: img2img from sketches/po_res.png (hand-made PIL shape guide), denoise 0.58
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Close-up of a handsome young East Asian man's face with black eyes, cold and aloof, lips closed in a straight line, unsmiling, eyes glancing slightly to the side away from the viewer, guarded, weary and distant, a trace of hidden grief, calm, not angry. Elegant refined digital painting, soft painterly shading
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/body_side_s3204.png
+date: 2026-12-21 05:08  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3204
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body character reference, strict side profile view, the man stands facing to the right, body turned ninety degrees, only one eye visible, arms relaxed. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. The robe falls to the ankles, black leather Tang boots. A Tang dynasty huandao sword hangs at his left hip: a long straight single-edged sword in a black lacquered scabbard, the hilt wrapped in dark cord and ending in a round iron ring pommel, clearly visible in profile. Calm reserved expression. Clean elegant Chinese historical game character concept art, delicate linework, soft painterly shading, muted jade and ink palette, accurate anatomy, whole figure visible from the top of the cap to the shoes with margin, single character, plain flat light grey background, no text, no shadow clutter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_coldface_s2123.png
+date: 2026-12-21 05:09  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 2123
+mode: img2img from sketches/po_res.png (hand-made PIL shape guide), denoise 0.58
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Close-up of a handsome young East Asian man's face with black eyes, cold and aloof, lips closed in a straight line, unsmiling, eyes glancing slightly to the side away from the viewer, guarded, weary and distant, a trace of hidden grief, calm, not angry. Elegant refined digital painting, soft painterly shading
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/body_walk_s3301.png
+date: 2026-12-21 05:10  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body character reference, strict side profile view, the man walks to the right mid-stride, one leg stepping forward, arms swinging gently, only one eye visible. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. The robe falls to the ankles and sways with the step, black leather Tang boots. A Tang dynasty huandao sword hangs at his left hip: a long straight single-edged sword in a black lacquered scabbard, the hilt wrapped in dark cord and ending in a round iron ring pommel. Calm reserved expression. Clean elegant Chinese historical game character concept art, delicate linework, soft painterly shading, muted jade and ink palette, accurate anatomy, whole figure visible from the top of the cap to the shoes with margin, single character, plain flat light grey background, no text, no shadow clutter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/body_walk_s3302.png
+date: 2026-12-21 05:10  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3302
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body character reference, strict side profile view, the man walks to the right mid-stride, one leg stepping forward, arms swinging gently, only one eye visible. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. The robe falls to the ankles and sways with the step, black leather Tang boots. A Tang dynasty huandao sword hangs at his left hip: a long straight single-edged sword in a black lacquered scabbard, the hilt wrapped in dark cord and ending in a round iron ring pommel. Calm reserved expression. Clean elegant Chinese historical game character concept art, delicate linework, soft painterly shading, muted jade and ink palette, accurate anatomy, whole figure visible from the top of the cap to the shoes with margin, single character, plain flat light grey background, no text, no shadow clutter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_side_s3211.png
+date: 2026-12-21 05:11  (63s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3211
+mode: img2img from sketches/po_side.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body side view of a young man in a long deep teal silk robe with a ROUND CREW-NECK collar band around the base of his neck, thin ivory undershirt rim at the neck, smooth chest with no lapels. Black silk cap with a smooth rounded black silk top and two black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/body_walk_s3303.png
+date: 2026-12-21 05:12  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3303
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body character reference, strict side profile view, the man walks to the right mid-stride, one leg stepping forward, arms swinging gently, only one eye visible. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. The robe falls to the ankles and sways with the step, black leather Tang boots. A Tang dynasty huandao sword hangs at his left hip: a long straight single-edged sword in a black lacquered scabbard, the hilt wrapped in dark cord and ending in a round iron ring pommel. Calm reserved expression. Clean elegant Chinese historical game character concept art, delicate linework, soft painterly shading, muted jade and ink palette, accurate anatomy, whole figure visible from the top of the cap to the shoes with margin, single character, plain flat light grey background, no text, no shadow clutter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_side_s3212.png
+date: 2026-12-21 05:12  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3212
+mode: img2img from sketches/po_side.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body side view of a young man in a long deep teal silk robe with a ROUND CREW-NECK collar band around the base of his neck, thin ivory undershirt rim at the neck, smooth chest with no lapels. Black silk cap with a smooth rounded black silk top and two black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/body_walk_s3304.png
+date: 2026-12-21 05:13  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3304
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body character reference, strict side profile view, the man walks to the right mid-stride, one leg stepping forward, arms swinging gently, only one eye visible. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. The robe falls to the ankles and sways with the step, black leather Tang boots. A Tang dynasty huandao sword hangs at his left hip: a long straight single-edged sword in a black lacquered scabbard, the hilt wrapped in dark cord and ending in a round iron ring pommel. Calm reserved expression. Clean elegant Chinese historical game character concept art, delicate linework, soft painterly shading, muted jade and ink palette, accurate anatomy, whole figure visible from the top of the cap to the shoes with margin, single character, plain flat light grey background, no text, no shadow clutter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_side_s3213.png
+date: 2026-12-21 05:13  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3213
+mode: img2img from sketches/po_side.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body side view of a young man in a long deep teal silk robe with a ROUND CREW-NECK collar band around the base of his neck, thin ivory undershirt rim at the neck, smooth chest with no lapels. Black silk cap with a smooth rounded black silk top and two black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/body_front_s3101.png
+date: 2026-12-21 05:14  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3101
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body character reference, standing upright facing the viewer, front view, arms relaxed at his sides, feet slightly apart. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. The robe falls to the ankles, black leather Tang boots. A Tang dynasty huandao sword hangs at his left hip: a long straight single-edged sword in a black lacquered scabbard, the hilt wrapped in dark cord and ending in a round iron ring pommel. Calm reserved expression. Clean elegant Chinese historical game character concept art, delicate linework, soft painterly shading, muted jade and ink palette, accurate anatomy, whole figure visible from the top of the cap to the shoes with margin, single character, plain flat light grey background, no text, no shadow clutter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/body_front_s3102.png
+date: 2026-12-21 05:15  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3102
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body character reference, standing upright facing the viewer, front view, arms relaxed at his sides, feet slightly apart. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. The robe falls to the ankles, black leather Tang boots. A Tang dynasty huandao sword hangs at his left hip: a long straight single-edged sword in a black lacquered scabbard, the hilt wrapped in dark cord and ending in a round iron ring pommel. Calm reserved expression. Clean elegant Chinese historical game character concept art, delicate linework, soft painterly shading, muted jade and ink palette, accurate anatomy, whole figure visible from the top of the cap to the shoes with margin, single character, plain flat light grey background, no text, no shadow clutter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_side2_s3221.png
+date: 2026-12-21 05:15  (66s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3221
+mode: img2img from sketches/po_side2.png (hand-made PIL shape guide), denoise 0.5
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Side view of a young man. His head is wrapped in a smooth black silk cloth cap with soft folds, a rounded black silk top, two black ribbons hanging behind. Dark brown leather belt with small square white jade plaques. A straight sword hilt wrapped in dark cord ends in a round iron ring pommel. Deep teal silk robe. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/body_front_s3103.png
+date: 2026-12-21 05:16  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3103
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body character reference, standing upright facing the viewer, front view, arms relaxed at his sides, feet slightly apart. a handsome young Chinese man in his mid twenties, the last survivor of a fallen noble clan, dressed in Tang dynasty clothing. HEADWEAR: his hair is completely hidden under a black futou: a tight black silk cap wrapping the whole head, shaped like a smooth rounded black dome with a second rounded bump on top, two long narrow black ribbons tied at the back of the head hang down behind his neck to the shoulders; no topknot visible, no hairpin. ROBE: a deep teal-green Tang round-collar robe: the collar is a small ROUND ring hugging the base of the neck like a crew neck, fastened by a single knot at the right shoulder, the front of the chest is smooth with no crossed overlapping lapels, a narrow white inner collar line at the throat, narrow sleeves at the wrists. BELT: a dark brown leather diexie belt set with small square white jade plaques, with thin straps hanging from it. The robe is faded, salt-stained and slightly frayed at the hem from seawater. Black eyes, straight dark eyebrows, refined noble features, pale skin, clean-shaven, slightly gaunt cheeks, unsmiling. The robe falls to the ankles, black leather Tang boots. A Tang dynasty huandao sword hangs at his left hip: a long straight single-edged sword in a black lacquered scabbard, the hilt wrapped in dark cord and ending in a round iron ring pommel. Calm reserved expression. Clean elegant Chinese historical game character concept art, delicate linework, soft painterly shading, muted jade and ink palette, accurate anatomy, whole figure visible from the top of the cap to the shoes with margin, single character, plain flat light grey background, no text, no shadow clutter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_side2_s3222.png
+date: 2026-12-21 05:17  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3222
+mode: img2img from sketches/po_side2.png (hand-made PIL shape guide), denoise 0.5
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Side view of a young man. His head is wrapped in a smooth black silk cloth cap with soft folds, a rounded black silk top, two black ribbons hanging behind. Dark brown leather belt with small square white jade plaques. A straight sword hilt wrapped in dark cord ends in a round iron ring pommel. Deep teal silk robe. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_side3_s3231.png
+date: 2026-12-21 05:18  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3231
+mode: img2img from sketches/po_side2.png (hand-made PIL shape guide), denoise 0.55
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Side view of a young man. His head is wrapped in a smooth rounded black silk cloth cap (futou) with soft folds, a rounded black silk knob on top, two black ribbons hanging behind. Dark brown leather belt with small square white jade plaques. A straight sword hilt wrapped in dark cord ends in a round iron ring pommel. Deep teal silk robe. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_side3_s3232.png
+date: 2026-12-21 05:18  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3232
+mode: img2img from sketches/po_side2.png (hand-made PIL shape guide), denoise 0.55
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Side view of a young man. His head is wrapped in a smooth rounded black silk cloth cap (futou) with soft folds, a rounded black silk knob on top, two black ribbons hanging behind. Dark brown leather belt with small square white jade plaques. A straight sword hilt wrapped in dark cord ends in a round iron ring pommel. Deep teal silk robe. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_side3_s3233.png
+date: 2026-12-21 05:19  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3233
+mode: img2img from sketches/po_side2.png (hand-made PIL shape guide), denoise 0.55
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Side view of a young man. His head is wrapped in a smooth rounded black silk cloth cap (futou) with soft folds, a rounded black silk knob on top, two black ribbons hanging behind. Dark brown leather belt with small square white jade plaques. A straight sword hilt wrapped in dark cord ends in a round iron ring pommel. Deep teal silk robe. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_walk_s3311.png
+date: 2026-12-21 05:20  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3311
+mode: img2img from sketches/po_walk.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body of a young man in a long deep teal silk robe with a ROUND CREW-NECK collar band around the base of his neck, thin ivory undershirt rim at the neck, smooth chest with no lapels, soft folds. Black silk cap (futou) with a smooth rounded black silk knob on top, black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_walk_s3312.png
+date: 2026-12-21 05:21  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3312
+mode: img2img from sketches/po_walk.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body of a young man in a long deep teal silk robe with a ROUND CREW-NECK collar band around the base of his neck, thin ivory undershirt rim at the neck, smooth chest with no lapels, soft folds. Black silk cap (futou) with a smooth rounded black silk knob on top, black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_walk_s3313.png
+date: 2026-12-21 05:22  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3313
+mode: img2img from sketches/po_walk.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body of a young man in a long deep teal silk robe with a ROUND CREW-NECK collar band around the base of his neck, thin ivory undershirt rim at the neck, smooth chest with no lapels, soft folds. Black silk cap (futou) with a smooth rounded black silk knob on top, black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_front_s3111.png
+date: 2026-12-21 05:22  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3111
+mode: img2img from sketches/po_front.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body of a young man in a long deep teal silk robe with a ROUND CREW-NECK collar band around the base of his neck, thin ivory undershirt rim at the neck, smooth chest with no lapels, soft folds. Black silk cap (futou) with a smooth rounded black silk knob on top, black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_front_s3112.png
+date: 2026-12-21 05:23  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3112
+mode: img2img from sketches/po_front.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body of a young man in a long deep teal silk robe with a ROUND CREW-NECK collar band around the base of his neck, thin ivory undershirt rim at the neck, smooth chest with no lapels, soft folds. Black silk cap (futou) with a smooth rounded black silk knob on top, black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_front_s3113.png
+date: 2026-12-21 05:24  (36s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3113
+mode: img2img from sketches/po_front.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body of a young man in a long deep teal silk robe with a ROUND CREW-NECK collar band around the base of his neck, thin ivory undershirt rim at the neck, smooth chest with no lapels, soft folds. Black silk cap (futou) with a smooth rounded black silk knob on top, black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_walk2_s3321.png
+date: 2026-12-21 05:25  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3321
+mode: img2img from sketches/po_walk.png (hand-made PIL shape guide), denoise 0.55
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body of a young man in a long deep teal silk robe with a LOW ROUND collar: a flat round band lying low around the base of the neck like a crew-neck tunic, NOT a standing collar, the whole neck visible above it, thin ivory undershirt rim at the neck, smooth chest with no lapels, soft folds. Black silk cap (futou) with a smooth rounded black silk knob on top, black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_walk2_s3322.png
+date: 2026-12-21 05:25  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3322
+mode: img2img from sketches/po_walk.png (hand-made PIL shape guide), denoise 0.55
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body of a young man in a long deep teal silk robe with a LOW ROUND collar: a flat round band lying low around the base of the neck like a crew-neck tunic, NOT a standing collar, the whole neck visible above it, thin ivory undershirt rim at the neck, smooth chest with no lapels, soft folds. Black silk cap (futou) with a smooth rounded black silk knob on top, black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_walk2_s3323.png
+date: 2026-12-21 05:26  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3323
+mode: img2img from sketches/po_walk.png (hand-made PIL shape guide), denoise 0.55
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body of a young man in a long deep teal silk robe with a LOW ROUND collar: a flat round band lying low around the base of the neck like a crew-neck tunic, NOT a standing collar, the whole neck visible above it, thin ivory undershirt rim at the neck, smooth chest with no lapels, soft folds. Black silk cap (futou) with a smooth rounded black silk knob on top, black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_front2_s3121.png
+date: 2026-12-21 05:27  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3121
+mode: img2img from sketches/po_front.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body of a young man in a long deep teal silk robe with a ROUND CREW-NECK collar band around the base of his neck, thin ivory undershirt rim at the neck, smooth chest with no lapels, soft folds. Black silk cap (futou) with a smooth rounded black silk knob on top, black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_front2_s3122.png
+date: 2026-12-21 05:27  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3122
+mode: img2img from sketches/po_front.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body of a young man in a long deep teal silk robe with a ROUND CREW-NECK collar band around the base of his neck, thin ivory undershirt rim at the neck, smooth chest with no lapels, soft folds. Black silk cap (futou) with a smooth rounded black silk knob on top, black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/po_front2_s3123.png
+date: 2026-12-21 05:28  (36s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 3123
+mode: img2img from sketches/po_front.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Full body of a young man in a long deep teal silk robe with a ROUND CREW-NECK collar band around the base of his neck, thin ivory undershirt rim at the neck, smooth chest with no lapels, soft folds. Black silk cap (futou) with a smooth rounded black silk knob on top, black ribbons hanging behind. At his hip a straight single-edged sword in a black scabbard, the hilt ends in a round iron ring pommel, small plain iron guard. Clean elegant Chinese historical game character concept art, soft shading, plain light background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/harbor_dusk2_s4111.png
+date: 2026-12-21 05:29  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4111
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Wide scenic view of an ancient Tang dynasty Chinese fishing harbor town at golden dusk. Waterfront of two-storey wooden timber-frame halls with dark red pillars, lattice windows, broad gently curved grey tile roofs with deep overhanging eaves and heavy dougong bracket sets, restrained Tang dynasty architecture, no exaggerated upturned roof corners. Strings of glowing red and amber paper lanterns hang under the eaves and on bamboo poles along the wooden piers. A crowded harbor of many Chinese junks: wooden ships with high sterns and brown fan-shaped sails stiffened by many horizontal bamboo battens, some sails furled, small sampans, fishing nets drying on racks. No street lamps, no electric lights, no western ships, no modern objects. Beautiful cinematic lighting, warm lantern glow reflected on calm water against a teal and violet evening sky, misty mountains, painterly elegant Chinese game background art, high detail, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/harbor_dusk2_s4112.png
+date: 2026-12-21 05:29  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4112
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Wide scenic view of an ancient Tang dynasty Chinese fishing harbor town at golden dusk. Waterfront of two-storey wooden timber-frame halls with dark red pillars, lattice windows, broad gently curved grey tile roofs with deep overhanging eaves and heavy dougong bracket sets, restrained Tang dynasty architecture, no exaggerated upturned roof corners. Strings of glowing red and amber paper lanterns hang under the eaves and on bamboo poles along the wooden piers. A crowded harbor of many Chinese junks: wooden ships with high sterns and brown fan-shaped sails stiffened by many horizontal bamboo battens, some sails furled, small sampans, fishing nets drying on racks. No street lamps, no electric lights, no western ships, no modern objects. Beautiful cinematic lighting, warm lantern glow reflected on calm water against a teal and violet evening sky, misty mountains, painterly elegant Chinese game background art, high detail, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/harbor_dusk2_s4113.png
+date: 2026-12-21 05:30  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 4113
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Wide scenic view of an ancient Tang dynasty Chinese fishing harbor town at golden dusk. Waterfront of two-storey wooden timber-frame halls with dark red pillars, lattice windows, broad gently curved grey tile roofs with deep overhanging eaves and heavy dougong bracket sets, restrained Tang dynasty architecture, no exaggerated upturned roof corners. Strings of glowing red and amber paper lanterns hang under the eaves and on bamboo poles along the wooden piers. A crowded harbor of many Chinese junks: wooden ships with high sterns and brown fan-shaped sails stiffened by many horizontal bamboo battens, some sails furled, small sampans, fishing nets drying on racks. No street lamps, no electric lights, no western ships, no modern objects. Beautiful cinematic lighting, warm lantern glow reflected on calm water against a teal and violet evening sky, misty mountains, painterly elegant Chinese game background art, high detail, no text
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+
