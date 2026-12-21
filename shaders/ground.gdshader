@@ -310,3 +310,12 @@ void fragment() {
 	}
 	COLOR = vec4(c, 1.0);
 }
+
+// 地面不吃太陽方向光（整片加亮只會變灰，立體明暗交給房子物件的法線貼圖）；燈籠的點光照舊照亮地面。
+void light() {
+	if (LIGHT_IS_DIRECTIONAL) {
+		LIGHT = vec4(0.0);
+	} else {
+		LIGHT = vec4(LIGHT_COLOR.rgb * COLOR.rgb * LIGHT_ENERGY, LIGHT_COLOR.a);
+	}
+}

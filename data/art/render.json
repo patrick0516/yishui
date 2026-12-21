@@ -1,0 +1,20 @@
+{
+	"_說明": "畫面效果開關（CHANGELOG 0.33.0）。每項都可以關掉省效能；cost 是在雲端用軟體算圖量的相對開銷（每格多花的毫秒，只能比大小，不代表顯示卡上的數字），量法見 tools/bench/render_bench.gd。",
+	"normal_maps": true,
+	"sun_light": true,
+	"point_light_shading": true,
+	"contact_shadows": true,
+	"wall_ao": true,
+	"long_shadows": true,
+	"reflections": true,
+	"sun_glint": true,
+	"lut": true,
+	"bloom": true,
+	"depth_of_field": true,
+	"fog": true,
+	"aerial_perspective": true,
+	"light_rays": true,
+	"leaf_sway": true,
+	"particles": true,
+	"foreground": true
+}

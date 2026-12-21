@@ -235,6 +235,7 @@ func _setup_lighting() -> void:
 	var bird_line := float(_area.get("bird_line", -100))   # 海鳥飛過的高度（格）
 	_lighting = Lighting.new()
 	add_child(_lighting)
+	light_mask = 1 | Lighting.MASK_SUN   # 房子、物件、人吃太陽光；地面那層只吃燈籠（見 town_lighting.gd）
 	_lighting.setup(lanterns, sea_lanterns, windows, map_px, bird_line * CELL_SIZE, CELL_SIZE / 32.0)
 	_lighting.apply(time_of_day())
 	_lighting.set_fog_visible(not _area.get("indoor", false))

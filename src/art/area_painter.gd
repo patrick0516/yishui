@@ -906,6 +906,8 @@ static func draw_prop_shadow(canvas: CanvasItem, prop: Dictionary, cell: int, ar
 		place = Rect2(rect.get_center().x - size.x / 2.0, rect.end.y - size.y, size.x, size.y)
 	else:
 		return
+	if tex is CanvasTexture:
+		tex = (tex as CanvasTexture).diffuse_texture   # 影子不吃法線光照
 	var foot := Vector2(place.get_center().x, rect.end.y)
 	canvas.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-0.78 * length, -0.22 * length), foot))
 	canvas.draw_texture_rect(tex, Rect2(place.position - foot, place.size), false, color)

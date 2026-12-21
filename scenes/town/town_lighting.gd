@@ -8,6 +8,9 @@ extends Node2D
 
 const PRESETS_PATH := "res://data/art/lighting.json"
 const POST_SHADER := preload("res://shaders/scene_post.gdshader")
+const RenderSettings := preload("res://src/art/render_settings.gd")
+## 光照遮罩：1 是地面和一般東西，2 是有法線貼圖、要吃太陽光的房子物件人（城鎮本體 light_mask = 3）。
+const MASK_SUN := 2
 const Screen := preload("res://src/core/screen.gd")
 const FG_BRANCH := "res://assets/sprites/fg/fg_branch.png"
 const FG_REED := "res://assets/sprites/fg/fg_reed.png"
@@ -32,6 +35,7 @@ var _fg_root: Control
 var _fg_lag := Vector2.ZERO   # 前景跟鏡頭慢半拍，看起來比地面近（視差）
 var _view := Rect2()
 var _night := false
+var _sun: DirectionalLight2D
 
 
 static func load_presets() -> Dictionary:
@@ -58,6 +62,7 @@ func setup(lanterns: Array, sea_lanterns: Array, windows: Array, map_size: Vecto
 		_windows.append(_add_light(glow, p))
 	_add_fog()
 	_add_post()
+	_add_sun()
 
 
 ## 室內不要近景霧。
@@ -98,6 +103,12 @@ func apply(preset_id: String) -> void:
 	mat.set_shader_parameter("crush", float(post.get("crush", 1.0)))
 	mat.set_shader_parameter("bloom", float(post.get("bloom", 0.0)))
 	_night = preset_id == "night"
+	if _sun != null:
+		var sun: Dictionary = _preset.get("sun", {})
+		_sun.color = _color(sun.get("color", [1, 1, 1]))
+		_sun.energy = float(sun.get("energy", 0.0))
+		_sun.height = float(sun.get("height", 0.5))
+		_sun.visible = _sun.energy > 0.0
 
 
 func _process(delta: float) -> void:
@@ -211,11 +222,26 @@ func _draw() -> void:
 		draw_line(body, body + Vector2(7, -flap), ink, 2.0)
 
 
+## 太陽（樣板第四節：光永遠從左上來）：DirectionalLight2D 加法線貼圖，房子、大榕樹、擺件的左上面亮、右下面暗。
+## 只照遮罩 2（城鎮本體畫的房子物件人），不照地面（地面整片加亮只會變灰）。顏色、強度、高度照時段（lighting.json 的 sun）。
+func _add_sun() -> void:
+	if not RenderSettings.on("sun_light"):
+		return
+	_sun = DirectionalLight2D.new()
+	_sun.rotation_degrees = -45.0   # 光往右下照
+	_sun.blend_mode = Light2D.BLEND_MODE_ADD
+	_sun.range_item_cull_mask = MASK_SUN
+	_sun.max_distance = 100000.0
+	add_child(_sun)
+
+
 func _add_light(texture: Texture2D, pos: Vector2) -> PointLight2D:
 	var light := PointLight2D.new()
 	light.texture = texture
 	light.position = pos
 	light.blend_mode = Light2D.BLEND_MODE_ADD
+	light.height = 24.0   # 燈籠離地一點高，法線貼圖朝燈的那一面才會被照亮
+	light.range_item_cull_mask = 1 | MASK_SUN
 	add_child(light)
 	return light
 

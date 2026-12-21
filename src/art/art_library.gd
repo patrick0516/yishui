@@ -16,6 +16,7 @@ const ICON_DIR := "res://assets/icons/items"
 const UI_DIR := "res://assets/ui"
 const PROP_DIR := "res://assets/sprites/props"
 const BUILDING_DIR := "res://assets/sprites/buildings"
+const RenderSettings := preload("res://src/art/render_settings.gd")
 const VFX_DIR := "res://assets/vfx"
 const STATUS_ICON_DIR := "res://assets/icons/status"
 const VFX_PATH := "res://data/art/vfx.json"
@@ -306,7 +307,27 @@ static func ui_image(image_name: String) -> Texture2D:
 
 ## 小物件圖（assets/sprites/props/<名字>.png），例如翻魚乾用的魚。
 static func prop_image(image_name: String) -> Texture2D:
-	return _extra(PROP_DIR.path_join(image_name + ".png"))
+	return _lit(PROP_DIR.path_join(image_name + ".png"))
+
+
+## 有法線貼圖（同名加 _n.png）而且開了 normal_maps 時，包成 CanvasTexture，2D 光照就會照它算立體的明暗。
+static var _lit_cache: Dictionary = {}
+
+
+static func _lit(path: String) -> Texture2D:
+	var plain := _extra(path)
+	if plain == null or not RenderSettings.on("normal_maps"):
+		return plain
+	if not _lit_cache.has(path):
+		var normal := _load_if_exists(path.get_basename() + "_n.png")
+		if normal == null:
+			_lit_cache[path] = plain
+		else:
+			var wrapped := CanvasTexture.new()
+			wrapped.diffuse_texture = plain
+			wrapped.normal_texture = normal
+			_lit_cache[path] = wrapped
+	return _lit_cache[path]
 
 
 ## 水面動畫（assets/tiles/<名字>_frames.png）：每一列是一格動畫、每一欄是一種變化格，都是 32×32；沒有回傳 null。
@@ -366,7 +387,7 @@ static func _extra(path: String) -> Texture2D:
 
 ## 建築單張圖（assets/sprites/buildings/<建築id>.png）：寬度對齊建築佔的格子，底邊對齊，屋頂可以高出去。
 static func building_image(building_id: String) -> Texture2D:
-	return _extra(BUILDING_DIR.path_join(building_id + ".png"))
+	return _lit(BUILDING_DIR.path_join(building_id + ".png"))
 
 
 ## 斜俯視分層的房子（CHANGELOG 0.32.0，美術規格見 docs/art/房子分層規格.md）：
