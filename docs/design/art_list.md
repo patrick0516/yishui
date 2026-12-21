@@ -159,9 +159,31 @@ FLUX.1 dev 不吃負面提示詞，所以全部用正面寫法。每張圖都是
 
 注意：如果做了整張地圖背景 `backgrounds/harbor.png`，背景裡不要畫毽子、小貓和舢板，這三樣會照劇情另外畫上去。
 
+### 第三批接好的（PR #24）：戰鬥介面底圖、看海遠景分層、地面圖塊
+
+| 用在哪 | 路徑 | 尺寸 |
+| --- | --- | --- |
+| 戰鬥面板底框 | `ui/battle_panel.png` | 九宮格，四邊 12 像素不拉伸（建議 48×48） |
+| 戰鬥時間軸底框 | `ui/battle_timeline.png` | 九宮格，四邊 12 像素（畫面上拉成 560×44） |
+| 時間軸小頭像 | `ui/faces/<人物id>.png` | 32×32；9 人：hero、old_fisher、pirate_blade、pirate_fork、pirate_bow、wu_san、xiaoqi、zhu_liu、ma_ping |
+| 頭像框 | `ui/battle_face_player.png`、`battle_face_enemy.png`、`battle_face_boss.png` | 36×36（我方墨青、敵方朱、首領暗金） |
+| 招式圖示 | `icons/skills/<招式id>.png` | 32×32；20 個：tiaodeng、jianzhu、jinyu、yandeng、zhumie、fanjiang、dianzhang、hengsao、chenggao、saotang、xunye、jiebu、zhaodan、fanlang、luandao、chayu、tuocha、fangjian、huojian、unarmed |
+| 行動圖示 | `icons/actions/<item / guard / meditate / wait>.png` | 24×24 |
+| 傷害數字 | `ui/digits.png` | 每字 12×16，一排 12 字 `0123456789+-暴擋閃失`（缺的字留空），三列：白、暗金、霜藍 → 整張 144×48 |
+| 暴擊數字 | `ui/digits_crit.png` | 每字 16×20，同樣 12 字 × 3 列 → 192×60 |
+| 開戰標題 | `ui/battle_title_harbor_raid.png`「白沙澳夜襲」、`ui/battle_title_xiaoqi_fight.png`「刀指燭司」 | 480×96，書法字、墨痕底 |
+| 勝敗字 | `ui/battle_victory.png`「勝」、`ui/battle_defeat.png`「敗」 | 192×192，配墨點濺開 |
+| 看海：天空 | `backgrounds/layers/sky_dawn.png`、`sky_day.png`、`sky_dusk.png`、`sky_night.png`、`sky_dawn2.png` | 960×540，左右接得上 |
+| 看海：遠海與外島 | `backgrounds/layers/far.png` | 960×540，上半透明（露出天空） |
+| 看海：海霧 | `backgrounds/layers/mist.png`（薄霧）、`mist_thick.png`（第二天清晨濃霧） | 960×540，透明底 |
+| 看海：近景前景 | `backgrounds/layers/near.png` | 960×540，透明底（竹葉框或漁網框） |
+| 地面圖塊 | `tiles/<名字>.png` | 一排 32×32 的變化格，每種至少 4 格（寬 128）、四邊無縫：grass、path、sand、dock_stone、water_shallow、water_deep、rock、hill、earth_wall；室內 floor_wood、wall_inner |
+
+地面交界的轉角組（每種交界 16 格）程式還沒接，圖塊之間會看得到格子邊。
+
 ### 還沒有接口的
 
-戰鬥介面的唐風底圖（09 第 6.5 節的時間軸、角色面板、招式圖示、傷害數字字型、開戰標題、勝敗字）、天空與遠景分層、地面圖塊拼接。放圖進去還不會出現。
+地面交界轉角組、戰鬥格子覆蓋與游標的圖（09 第 6.5 節的格子覆蓋、游標、路徑箭頭、面向箭頭、腳下圈、小血條）、招式預覽卡、氣條的燭火動畫。
 
 ## P0：先做（做完能截一張完整的白沙澳黃昏畫面）
 
