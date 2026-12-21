@@ -30,8 +30,8 @@ def head_box(im, fg):
     return top, fh, cx, cy
 
 
-def run(cid, seed):
-    src = os.path.join(D, "raw", f"u_{cid}_s{seed}.png")
+def run(cid, seed, prefix="u_"):
+    src = os.path.join(D, "raw", f"{prefix}{cid}_s{seed}.png")
     im = Image.open(src).convert("RGB")
     bg = bg_mask(im); fg = ~bg
     top, fh, cx, cy = head_box(im, fg)
@@ -55,5 +55,8 @@ def run(cid, seed):
 
 if __name__ == "__main__":
     picks = json.load(open(os.path.join(D, "picks.json"), encoding="utf-8"))
-    for cid in sys.argv[1:]:
-        run(cid, picks.get("u_" + cid, 7401)); print("ok", cid)
+    for arg in sys.argv[1:]:        # "lookout" (raw u_lookout) or "u2_old_fisher" / "n_zhu_liu" (other jobs)
+        prefix, cid = ("u_", arg)
+        for p in ("u2_", "n_"):
+            if arg.startswith(p): prefix, cid = p, arg[len(p):]
+        run(cid, picks.get(prefix + cid, {"u_": 7401, "u2_": 7411, "n_": 7421}[prefix]), prefix); print("ok", cid)

@@ -3151,3 +3151,653 @@ sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
 prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, small wooden ancestral tablet shelf on the wall with one wooden tablet and a tiny oil lamp
 negative: (none; FLUX dev ignores negative at cfg 1.0)
 
+=== raw/t_floor_wood_s7501.png
+date: 2026-12-21 17:39  (114s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7501
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: seamless tileable top-down texture for a 2D pixel art RPG, three-quarter overhead view, soft even daylight, muted low saturation colors, no objects, uniform detail across the whole image, flat painted game texture, dark old wooden floorboards, worn planks running horizontally
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_stove_zheng_s7201.png
+date: 2026-12-21 17:39  (117s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1152x896
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, clay kitchen stove with an iron wok, firewood under it, a small chimney
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/t_wall_inner_s7501.png
+date: 2026-12-21 17:40  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7501
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: seamless tileable top-down texture for a 2D pixel art RPG, three-quarter overhead view, soft even daylight, muted low saturation colors, no objects, uniform detail across the whole image, flat painted game texture, interior plastered wall, pale dusty plaster with faint stains and a dark wooden skirting
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_water_jar_s7201.png
+date: 2026-12-21 17:41  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, big brown glazed clay water jar with a wooden lid and a gourd ladle
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_low_table_s7201.png
+date: 2026-12-21 17:41  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1152x896
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, low square wooden table with two bowls and chopsticks
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_half_net_s7201.png
+date: 2026-12-21 17:42  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, a half-mended fishing net bundle with a wooden shuttle on top
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_clothes_chest_s7201.png
+date: 2026-12-21 17:43  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, small old wooden clothes chest with brass fittings
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_fish_knife_s7201.png
+date: 2026-12-21 17:43  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, a fish knife hanging on a wooden peg on the wall
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_chen_bed_s7201.png
+date: 2026-12-21 17:44  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, old bare wooden plank bed with a thin worn mat and a ragged blanket
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_chen_candlestick_s7201.png
+date: 2026-12-21 17:45  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, old tarnished iron candlestick with a short half-burnt candle
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_zheng_s7111.png
+date: 2026-12-21 17:45  (57s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1088
+seed: 7111
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, a modest three-bay fisherman's house, plain dark grey semicircular tile roof, white plastered walls between dark timber columns, a tall plain wooden double door in the middle bay, two small square lattice windows
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_chen_crutches_s7201.png
+date: 2026-12-21 17:46  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, wooden rack holding two bamboo walking canes
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_zheng_s7112.png
+date: 2026-12-21 17:47  (81s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1088
+seed: 7112
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, a modest three-bay fisherman's house, plain dark grey semicircular tile roof, white plastered walls between dark timber columns, a tall plain wooden double door in the middle bay, two small square lattice windows
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_chen_wine_s7201.png
+date: 2026-12-21 17:47  (81s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, small brown clay wine jar sealed with cloth and string
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_shop_s7111.png
+date: 2026-12-21 17:48  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 960x1088
+seed: 7111
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, a small village shop house, plain grey tile roof, timber front with tall open wooden shutters showing a counter inside, a short cloth awning over the counter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_salt_crates_s7201.png
+date: 2026-12-21 17:49  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, stack of three wooden crates stamped with a red chinese character for salt
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_shop_s7112.png
+date: 2026-12-21 17:49  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 960x1088
+seed: 7112
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, a small village shop house, plain grey tile roof, timber front with tall open wooden shutters showing a counter inside, a short cloth awning over the counter
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_salt_basket_s7201.png
+date: 2026-12-21 17:50  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, woven bamboo basket filled with coarse white sea salt
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_shrine_s7111.png
+date: 2026-12-21 17:50  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 960x1088
+seed: 7111
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, a small ancestral shrine of grey brick on a low stone platform with three steps, dark grey tile roof with owl-tail ridge ends, a tall dark red lacquered double door, two small stone lanterns at the door
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_broken_boat_s7201.png
+date: 2026-12-21 17:51  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, broken old wooden boat lying on its side, missing planks
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_shrine_s7112.png
+date: 2026-12-21 17:52  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 960x1088
+seed: 7112
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, a small ancestral shrine of grey brick on a low stone platform with three steps, dark grey tile roof with owl-tail ridge ends, a tall dark red lacquered double door, two small stone lanterns at the door
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_rain_barrel_s7201.png
+date: 2026-12-21 17:52  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, old wooden rain barrel with iron hoops, water inside
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_chen_s7111.png
+date: 2026-12-21 17:53  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1024
+seed: 7111
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, a lonely old fisherman's hut, thick patched grey thatch roof with a straight ridge, weathered dark wooden plank walls, one tall narrow wooden door, a small dog hole low at the right corner of the wall
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_dead_fire_s7201.png
+date: 2026-12-21 17:54  (72s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, burnt out campfire, black charcoal and ash in a ring of stones
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_chen_s7112.png
+date: 2026-12-21 17:54  (72s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1024
+seed: 7112
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, a lonely old fisherman's hut, thick patched grey thatch roof with a straight ridge, weathered dark wooden plank walls, one tall narrow wooden door, a small dog hole low at the right corner of the wall
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_fish_flip_fresh_s7201.png
+date: 2026-12-21 17:55  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 768x1344
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, a whole salted fish hanging head up, silvery white belly side, on a string
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_net_shed_s7111.png
+date: 2026-12-21 17:56  (84s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1152x1024
+seed: 7111
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, a large open-front fishing net shed, thick thatch roof on heavy timber posts, a wide tall dark open front, fishing nets and cork floats hanging from the beams inside
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p_fish_flip_dried_s7201.png
+date: 2026-12-21 17:56  (81s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 768x1344
+seed: 7201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, a whole dried fish hanging head up, golden brown sun-dried side, on a string
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_net_shed_s7112.png
+date: 2026-12-21 17:57  (84s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1152x1024
+seed: 7112
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, a large open-front fishing net shed, thick thatch roof on heavy timber posts, a wide tall dark open front, fishing nets and cork floats hanging from the beams inside
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_lamp_pole_empty_s7301.png
+date: 2026-12-21 17:58  (84s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 768x1344
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, tall black lacquered wooden pole with five empty iron hooks at the top on a crossbar, standing on a stone base at the end of a stone pier
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_zhou_s7111.png
+date: 2026-12-21 17:58  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 960x1088
+seed: 7111
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, an ordinary fisher family house, plain grey tile roof, plastered walls with timber columns, a tall wooden double door
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_lamp_pole_lit_s7301.png
+date: 2026-12-21 17:59  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 768x1344
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, tall black lacquered wooden pole with five glowing round paper lanterns hanging from iron hooks at the top, on a stone base
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_zhou_s7112.png
+date: 2026-12-21 17:59  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 960x1088
+seed: 7112
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, an ordinary fisher family house, plain grey tile roof, plastered walls with timber columns, a tall wooden double door
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_lamp_pole_fallen_s7301.png
+date: 2026-12-21 18:00  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, tall black lacquered wooden lantern pole knocked over and lying broken on the ground, iron hooks, torn paper lanterns
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_wang_s7111.png
+date: 2026-12-21 18:01  (72s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1088
+seed: 7111
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, a tiny shabby old hut, sagging grey thatch roof with a straight ridge, mud and wattle walls, a narrow tall wooden door, a seashell wind chime at the door
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_tide_lantern_lit_s7301.png
+date: 2026-12-21 18:01  (72s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, small round paper lantern with a bamboo frame hanging from a short handle, warm orange glow
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/b2_wang_s7112.png
+date: 2026-12-21 18:02  (72s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1088
+seed: 7112
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated building for a 2D pixel art RPG, front elevation seen from slightly above, the building fills the whole image width, Tang dynasty Chinese architecture: a straight horizontal roof ridge with small owl-tail chiwei ornaments at both ends, a gently sloping roof with straight level eaves and no upturned corners, thick round timber columns, the entrance doorway is tall and wide, its height about half of the whole building height, simple flat colors with cel shading, clean dark outline, muted low saturation colors, soft daylight from the upper left, plain white background, nothing around the building, no props, no people, a tiny shabby old hut, sagging grey thatch roof with a straight ridge, mud and wattle walls, a narrow tall wooden door, a seashell wind chime at the door
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_tide_lantern_off_s7301.png
+date: 2026-12-21 18:03  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 896x1152
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, small round paper lantern with a bamboo frame hanging from a short handle, unlit, pale paper
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/u2_old_fisher_s7411.png
+date: 2026-12-21 18:03  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7411
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a lean weathered old fisherman around sixty, slightly hunched, clean-shaven chin with only very short grey-white stubble, no long beard, deep wrinkles, an old scar cutting through his left eyebrow, sharp watchful eyes under heavy brows, grey cloth tied around his head, wearing a worn grey-brown short jacket and coarse hemp trousers, leaning on a smooth bamboo pole like a cane, a stern guarded expression
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_banyan_s7301.png
+date: 2026-12-21 18:04  (81s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1152
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, big old banyan tree with hanging aerial roots and a wide dark green canopy, a stone bench underneath
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/u2_old_fisher_s7412.png
+date: 2026-12-21 18:05  (81s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7412
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a lean weathered old fisherman around sixty, slightly hunched, clean-shaven chin with only very short grey-white stubble, no long beard, deep wrinkles, an old scar cutting through his left eyebrow, sharp watchful eyes under heavy brows, grey cloth tied around his head, wearing a worn grey-brown short jacket and coarse hemp trousers, leaning on a smooth bamboo pole like a cane, a stern guarded expression
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_fishing_boat_a_s7301.png
+date: 2026-12-21 18:05  (69s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x640
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, small wooden Chinese fishing boat with an eye painted on the bow, furled mat sail, side view
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/u2_stranger_s7411.png
+date: 2026-12-21 18:06  (69s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7411
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, an unremarkable middle-aged man, a wide bamboo conical hat pulled low so its brim hides his eyes and comes down to the bridge of his nose, only his thin moustache, mouth and chin visible, a short straw rain cape over a plain grey-blue tunic, suspiciously clean pale hands, a small round bronze mirror glinting at his collar, a faint polite smile
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_fishing_boat_b_s7301.png
+date: 2026-12-21 18:06  (72s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x640
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, small wooden Chinese fishing boat with a painted eye on the bow, a woven bamboo cabin roof, side view
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/u2_stranger_s7412.png
+date: 2026-12-21 18:07  (72s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7412
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, an unremarkable middle-aged man, a wide bamboo conical hat pulled low so its brim hides his eyes and comes down to the bridge of his nose, only his thin moustache, mouth and chin visible, a short straw rain cape over a plain grey-blue tunic, suspiciously clean pale hands, a small round bronze mirror glinting at his collar, a faint polite smile
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_village_gate_s7301.png
+date: 2026-12-21 18:08  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, simple village gate of two wooden posts and one crossbeam with a blank wooden plaque
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p2_net_rack_s7211.png
+date: 2026-12-21 18:08  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7211
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, a simple bamboo frame with a brown-green fishing net draped over the top bar, the net hangs in sagging curves and its diamond mesh holes are clearly visible, a few round cork floats tied along the edge of the net
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_tide_rock_s7301.png
+date: 2026-12-21 18:09  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, tall dark coastal rock with carved stone steps up the side and a flat top
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p2_net_rack_s7212.png
+date: 2026-12-21 18:09  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7212
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, a simple bamboo frame with a brown-green fishing net draped over the top bar, the net hangs in sagging curves and its diamond mesh holes are clearly visible, a few round cork floats tied along the edge of the net
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_pirate_boat_a_s7301.png
+date: 2026-12-21 18:10  (72s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x640
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, small dark raider boat without lanterns, patched dark sail, side view
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/u3_stranger_s7431.png
+date: 2026-12-21 18:11  (60s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7431
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a mysterious man whose eyes cannot be seen: a very wide bamboo conical hat tilted forward and pulled down low over his face, the hat brim covers his eyes and the top of his nose, his upper face in deep shadow, only a thin moustache, a closed mouth and a narrow chin visible below the brim, a short straw rain cape over a plain grey-blue tunic, pale clean hands, a small round bronze mirror glinting at his collar
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_pirate_boat_b_s7301.png
+date: 2026-12-21 18:11  (69s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x640
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, small dark low raider rowing boat with oars and a torn patched sail, side view
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/u3_stranger_s7432.png
+date: 2026-12-21 18:12  (69s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7432
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a mysterious man whose eyes cannot be seen: a very wide bamboo conical hat tilted forward and pulled down low over his face, the hat brim covers his eyes and the top of his nose, his upper face in deep shadow, only a thin moustache, a closed mouth and a narrow chin visible below the brim, a short straw rain cape over a plain grey-blue tunic, pale clean hands, a small round bronze mirror glinting at his collar
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_smuggler_junk_s7301.png
+date: 2026-12-21 18:12  (72s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x704
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, larger smuggler junk ship with battened sails and a single green lantern at the stern, side view
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p2_basket_pile_s7211.png
+date: 2026-12-21 18:13  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7211
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, a small pile of three woven bamboo fish baskets stacked together
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_islet_s7301.png
+date: 2026-12-21 18:14  (72s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1152x768
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, small rocky islet in the sea with a few shrubs
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p2_tether_post_s7211.png
+date: 2026-12-21 18:14  (69s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7211
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, a short thick wooden mooring post with a coil of rope around it
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_fallen_tree_s7301.png
+date: 2026-12-21 18:15  (81s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x896
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, fallen pine tree lying across a path
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/p2_fallen_post_s7211.png
+date: 2026-12-21 18:16  (81s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7211
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, a fallen wooden lantern pole lying on the ground horizontally, broken paper lantern beside it
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/g_fence_s7301.png
+date: 2026-12-21 18:16  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 768x1344
+seed: 7301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single isolated object for a 2D pixel art RPG, Tang dynasty inspired Chinese coastal fishing village, three-quarter overhead view from the front, soft daylight from the upper left, muted low saturation colors, clean dark outline, flat colors with simple cel shading, crisp game asset, plain white background, centered, whole object visible, nothing else in the image, short bamboo fence segment, vertical bamboo poles tied with rope
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/n_zhu_liu_s7421.png
+date: 2026-12-21 18:17  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7421
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a young hot-tempered constable about twenty, plain black round-collar uniform with no emblem, black futou hat slightly crooked, holding a long wooden staff, impatient expression
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/n_ma_ping_s7421.png
+date: 2026-12-21 18:17  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7421
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a quiet steady constable around forty, plain black round-collar uniform, full short grey-black beard that leaves the cheeks visible, a straight Tang sword held low, calm unreadable face
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/n_he_siniang_s7421.png
+date: 2026-12-21 18:18  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7421
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a slender shrewd shopkeeper woman in her mid-thirties, madder-red narrow-sleeve short jacket with a long dark grey skirt, hair in a high bun with a wooden hairpin, keys and an abacus pouch at the waist, sharp smile
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/n_a_you_s7421.png
+date: 2026-12-21 18:19  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7421
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a little girl about eight, two hair buns, apricot yellow short tunic, holding a feather shuttlecock, curious face
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/u4_stranger_s7441.png
+date: 2026-12-21 18:20  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7441
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a middle-aged man with his head bowed down, looking at the ground, so the wide brim of his bamboo conical hat hides his eyes and nose, only his thin moustache and chin visible under the brim, a short straw rain cape over a plain grey-blue tunic, pale clean hands folded, a small round bronze mirror glinting at his collar, secretive mood
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+

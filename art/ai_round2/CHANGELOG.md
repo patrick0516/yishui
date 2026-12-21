@@ -1,6 +1,33 @@
 # art/ai_round2 CHANGELOG（美術決策與待辦，給程式組看）
 
 
+
+## 2026-12-21 第三輪・第 6 批：照 PR #30 回饋重做 7 棟房子＋全部物件＋網架＋戰鬥障礙物
+
+**對應程式組「第三輪第 1 批放進遊戲後」的表**
+| 問題 | 這批怎麼處理 |
+| --- | --- |
+| 房子和人比例不對、門比人矮 | 遊戲把房子縮到占地寬，所以不能整張放大；改成「屋簷以下的牆面單獨拉高」（`scene_finish.py` 的 `WALL_STRETCH` 1.6，商店 2.2、陳家 2.0、網寮 2.2、周家 1.4），每棟門高約為人（96px 格裡約 86px）的 1.3 倍。比對圖 `art/ai_round2/preview/buildings_scale.png`。若程式之後願意讓房子超出占地往上畫，也可以改回原比例再整體放大。 |
+| 房子筆觸細碎、沒有深色外框 | 外圈 1px 墨色描邊＋最外一圈像素壓暗（`inner_rim`），色盤同人物。試過再減色（中位切割＋眾數濾波）反而髒，沒採用。 |
+| 房子底下沒有接地陰影 | 牆腳 4 列柔和陰影，畫在 wall 圖裡（整張圖也有）。 |
+| 屋頂是明清燕尾翹簷 | FLUX 重生（`scene_gen2.py` 的 `b2_`）：平屋脊、兩端鴟尾、厚柱、門高約房高一半。FLUX 還是會把簷角往上捲一點，已挑捲得最少的；網寮是草頂。 |
+| 網架像晾布 | 重生後 FLUX 仍畫成布，所以把布的部分換成看得穿的菱形網眼（褐綠網線、網眼透明），網下緣綁軟木浮子（`meshify`）。 |
+| 祠堂底座碎石陰影 | 新祠堂連石台與台階一起保留，地上的沙地與陰影清掉。 |
+| 陳老漢長白鬍子 | 重生為短白鬍（`u2_old_fisher` 7412）。FLUX 一直不肯畫「只有鬍渣」，這張是最短的。 |
+| 斗笠沒壓到鼻樑 | 兩輪 FLUX 都不肯把臉遮住，還在試「低頭讓帽沿遮住眼睛」的版本（`u4_stranger`），下一批交。 |
+| 地面、樹、石頭 | 地面第 2、4 批已交；樹 `sprites/props/tree.png` 這批換成 FLUX 版；石頭在 `tiles/rock.png`。 |
+| 戰鬥地圖物件 | 新增 `sprites/props/battle_net_rack.png`、`battle_basket_pile.png`、`battle_tether_post.png`、`battle_fallen_post.png`、`battle_lamp_post.png`，以及船板 `tiles/deck.png`。`battle_board_painter.gd` 目前是程式畫，需要程式加個讀圖的掛勾（建議同 `prop_image` 底部置中）。 |
+
+**交付**
+- `sprites/buildings/<id>.png` ×7、`buildings/<名>_roof.png`／`_wall.png` ×7（屋簷切線改成自動偵測）。
+- `sprites/props/<物件 id>.png`：地圖上全部 46 個物件都有圖了（含 tree、salt_crates、broken_boat、chen_* 室內物件、翻魚乾 32×64 兩張）。燈柱類改成照高度縮（約 150px），不再被寬度撐到快 300px。
+- `buildings/<名>.png` 場景大件：燈柱三態、引潮燈兩態、榕樹、漁船兩艘、村口牌坊、潮汐岩、海寇船兩艘、走私大船、小島、倒樹、網架、魚架、舢舨等。
+- `tiles/dock_stone.png` 調柔（石面只用三個中間色）。
+- `busts/old_fisher.png`、`portraits/old_fisher.png` 換新。
+
+**Godot 實測**：港口四處截圖 `art/ai_round2/preview/harbor_b6_*.png`；測試 111 項仍只有 hero.json 排法那 1 項（第 1 批說明過）。
+**已知**：fish_rack_empty 的 FLUX 圖還是掛著魚；海寇船 b 的帆有一角斷開；村口牌坊中間是一塊白布匾。
+
 ## 2026-12-21 第三輪・第 5 批：戰鬥與選單介面皮膚
 
 **交付（路徑同 `assets/`）**

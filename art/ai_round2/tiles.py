@@ -27,6 +27,7 @@ def load_texture(name, seed=None, scale=4):
     """FLUX 1024 texture -> 256 px working texture (4 src px per game px), lightly sharpened.
     Prefers the edge-to-edge retry raw/t2_<name>_s*.png when it exists (no crop needed)."""
     import glob
+    if name == "deck": name = "floor_wood"
     retry = sorted(glob.glob(os.path.join(D, "raw", f"t2_{name}_s*.png"))) if name in USE_T2 else []
     files = retry or sorted(glob.glob(os.path.join(D, "raw", f"t_{name}_s*.png")))
     f = [x for x in files if seed and str(seed) in x] or files
@@ -150,8 +151,8 @@ def slabs(tex, tones, rng, n=4, courses=False):
         surf = normalize_cells([surf, tex.resize((T, T), Image.BOX)])[0]           # same brightness in every variant
         if courses:   # FLUX's rammed-earth image has patches bigger than a tile: use its colour, noise for the grain
             surf = Image.new("RGB", (T, T), ts[3])
-        surf = mottle(surf, 26 if courses else 22, rng.randrange(1 << 30))
-        c = quant(surf.convert("RGB"), ts[2:]); px = c.load()               # surface: middle / light tones only
+        surf = mottle(surf, 26 if courses else 12, rng.randrange(1 << 30))
+        c = quant(surf.convert("RGB"), ts[2:5]); px = c.load()              # surface: three middle tones only
         joints = ({0: (0, 16), 16: (8, 24)} if i % 2 == 0 else {0: (4, 20), 16: (12, 28)}) if not courses else {0: (), 16: ()}
         for row, xs in joints.items():
             for x in range(T):
@@ -310,7 +311,7 @@ def ripple_frames(tile, n=4, amp=1):
 
 
 # FLUX's centre crops of sand / shallow water are almost white: move the median to a readable game colour first
-TARGET = {"floor_wood": (124, 88, 62), "wall_inner": (226, 212, 184), "sand": (222, 200, 156), "water_shallow": (122, 178, 178)}
+TARGET = {"deck": (150, 118, 84), "floor_wood": (124, 88, 62), "wall_inner": (226, 212, 184), "sand": (222, 200, 156), "water_shallow": (122, 178, 178)}
 USE_T2 = set()   # the t2_ retries (grass, path) came out photographic and too coarse; kept the t_ originals
 STRETCH = {"path": 1.6, "hill": 1.25, "rock": 0.9, "earth_wall": 1.4, "floor_wood": 1.3, "wall_inner": 1.6}
 MOTTLE = {"wall_inner": 10, "rock": 8, "grass": 18, "sand": 18, "water_shallow": 16, "water_deep": 12, "path": 14}
@@ -332,6 +333,7 @@ SPEC = {
     "earth_wall": (7501, False, None),
     "floor_wood": (7501, False, None),
     "wall_inner": (7501, False, None),
+    "deck": (7501, False, None),          # boat deck boards: floor_wood's FLUX wood, lighter weathered colour
 }
 
 
@@ -346,7 +348,7 @@ def build(name):
     load_texture_cached = tex0
     tex = mottle(stretch(load_texture_cached, STRETCH.get(name, 2.2)), MOTTLE.get(name, 14), rng.randrange(1 << 30))
     tones = ramp_palette(tex)
-    if name == "floor_wood":
+    if name in ("floor_wood", "deck"):
         cells = planks(tex, tones, rng)
     elif name in SLABS:
         cells = slabs(tex, tones, rng, courses=name in COURSES)

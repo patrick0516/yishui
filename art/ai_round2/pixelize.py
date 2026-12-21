@@ -135,9 +135,30 @@ def outline(im, col=P["ink"]):
     o.alpha_composite(im); return o
 
 
-def pixelize(src, target_w, target_h=None, do_outline=True, crop=True, pad=1, sharpen=True, ground=True, rel=0.0):
+def simplify(im, colors):
+    """fewer, larger colour areas (like the hand-placed character sprites): adaptive palette + mode filter"""
+    a = im.getchannel("A")
+    rgb = im.convert("RGB").quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+    rgb = rgb.filter(ImageFilter.ModeFilter(3))
+    rgb.putalpha(a); return rgb
+
+
+def inner_rim(im, k=0.62):
+    """darken the outermost opaque pixel ring so the silhouette reads as a dark outline (as on the characters)"""
+    a = im.getchannel("A"); inner = a.point(lambda v: 255 if v > 0 else 0).filter(ImageFilter.MinFilter(3))
+    ring = ImageChops.subtract(a.point(lambda v: 255 if v > 0 else 0), inner).load()
+    px = im.load(); w, h = im.size
+    for y in range(h):
+        for x in range(w):
+            if ring[x, y]:
+                r, g, b, al = px[x, y]; px[x, y] = (int(r * k), int(g * k), int(b * k), al)
+    return im
+
+
+def pixelize(src, target_w, target_h=None, do_outline=True, crop=True, pad=1, sharpen=True, ground=True, rel=0.0,
+             colors=0, shadow_rows=2, rim=False, strip=True):
     im = white_key(Image.open(src)) if isinstance(src, str) else src
-    if ground: im = strip_ground(im)
+    if ground and strip: im = strip_ground(im)
     if crop:
         bb = im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
         im = im.crop(bb)
@@ -148,10 +169,12 @@ def pixelize(src, target_w, target_h=None, do_outline=True, crop=True, pad=1, sh
     small = rgb.resize((tw, th), Image.BOX)
     a = drop_specks(im.getchannel("A").resize((tw, th), Image.BOX).point(lambda v: 255 if v > 110 else 0), rel=rel)
     small.putalpha(a)
+    if colors: small = simplify(small, colors)
     small = snap(small)
+    if rim: small = inner_rim(small)
     out = Image.new("RGBA", (tw + 2 * pad, th + 2 * pad), (0, 0, 0, 0)); out.alpha_composite(small, (pad, pad))
     out = outline(out) if do_outline else out
-    return contact_shadow(out) if ground else out
+    return contact_shadow(out, shadow_rows, 110 if shadow_rows > 2 else 90) if ground else out
 
 
 if __name__ == "__main__":
