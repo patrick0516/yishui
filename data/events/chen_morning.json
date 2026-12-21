@@ -35,6 +35,129 @@
 			"direct": "cg_off"
 		},
 		{
+			"direct": "walk",
+			"actor": "old_wang",
+			"cell": [
+				3,
+				19
+			]
+		},
+		{
+			"direct": "ride",
+			"actor": "xiaoqi"
+		},
+		{
+			"direct": "ride",
+			"actor": "zhu_liu"
+		},
+		{
+			"direct": "ride",
+			"actor": "ma_ping"
+		},
+		{
+			"direct": "appear",
+			"actor": "xiaoqi",
+			"cell": [
+				2,
+				16
+			]
+		},
+		{
+			"direct": "appear",
+			"actor": "zhu_liu",
+			"cell": [
+				1,
+				17
+			]
+		},
+		{
+			"direct": "appear",
+			"actor": "ma_ping",
+			"cell": [
+				0,
+				17
+			]
+		},
+		{
+			"direct": "camera",
+			"mode": "pan",
+			"seconds": 0.8,
+			"cell": [
+				-14,
+				-9
+			]
+		},
+		{
+			"direct": "walk",
+			"actor": "xiaoqi",
+			"cell": [
+				55,
+				16
+			]
+		},
+		{
+			"direct": "walk",
+			"actor": "zhu_liu",
+			"cell": [
+				56,
+				17
+			]
+		},
+		{
+			"direct": "walk",
+			"actor": "ma_ping",
+			"cell": [
+				55,
+				17
+			]
+		},
+		{
+			"direct": "camera",
+			"mode": "pan",
+			"seconds": 5.2,
+			"cell": [
+				47,
+				0
+			]
+		},
+		{
+			"direct": "wait",
+			"seconds": 0.6
+		},
+		{
+			"direct": "dismount",
+			"actor": "xiaoqi",
+			"horse": [
+				53,
+				15
+			]
+		},
+		{
+			"direct": "dismount",
+			"actor": "zhu_liu",
+			"horse": [
+				57,
+				18
+			]
+		},
+		{
+			"direct": "dismount",
+			"actor": "ma_ping",
+			"horse": [
+				53,
+				18
+			]
+		},
+		{
+			"direct": "wait",
+			"seconds": 0.8
+		},
+		{
+			"direct": "camera",
+			"mode": "reset",
+			"seconds": 1.0
+		},
+		{
 			"say": "old_fisher",
 			"text": "碼頭那邊來了個穿燭司公服的官差，說是燭司的人，要查擋海寇的人。你自己掂量著怎麼答。"
 		},

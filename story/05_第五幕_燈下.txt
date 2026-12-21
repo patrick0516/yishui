@@ -107,6 +107,7 @@
 
 演出：淡黑 0.6
 演出：插圖 prologue_1_lanterns 0.4
+演出：插圖 silhouette_father 0.5
 演出：插圖 act5_underwater
 ？？？：活下去。
 演出：白閃 0.6

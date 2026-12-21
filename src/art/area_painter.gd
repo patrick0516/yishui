@@ -628,6 +628,38 @@ static func _water_depth(data: Dictionary, here: Vector2i) -> float:
 	return 6.0
 
 
+## 會動的水面：四周八格都是海的格子（靠岸的格子有沙灘交界，不動），照深淺分成淺水、深水兩組。
+## 回傳 {圖塊名字: [格子, ...]}；那種水沒有動畫圖（<名字>_frames.png）就不列。
+static func water_frame_cells(data: Dictionary) -> Dictionary:
+	var table: Dictionary = _tile_table().get("outdoor", {})
+	var out := {}
+	var size := Area.size_of(data)
+	for y in size.y:
+		for x in size.x:
+			var here := Vector2i(x, y)
+			if Area.char_at(data, here) != "~":
+				continue
+			# 四周八格都要是海、而且深淺跟自己同一種：深淺交界和靠岸的交界有柔邊，蓋上整格會變成一格一格的方塊
+			var deep := _water_depth(data, here) >= 3.0 and table.has("~deep")
+			var open := true
+			for dy in [-1, 0, 1]:
+				for dx in [-1, 0, 1]:
+					var n := here + Vector2i(dx, dy)
+					if n.x < 0 or n.y < 0 or n.x >= size.x or n.y >= size.y:
+						continue
+					if Area.char_at(data, n) != "~" or (_water_depth(data, n) >= 3.0 and table.has("~deep")) != deep:
+						open = false
+			if not open:
+				continue
+			var tile_name := String(table["~deep"] if deep else table.get("~", ""))
+			if tile_name.is_empty() or Art.tile_frames(tile_name) == null:
+				continue
+			if not out.has(tile_name):
+				out[tile_name] = []
+			out[tile_name].append(here)
+	return out
+
+
 ## 地圖上要和人物一起排序的東西：房子、樹、物件。回傳 [{kind, id, rect（像素）, sort_y}]。
 static func props(data: Dictionary, cell: int) -> Array:
 	var list: Array = []
@@ -655,8 +687,12 @@ static func props(data: Dictionary, cell: int) -> Array:
 		var rect := Rect2(top_left * cell, (bottom_right - top_left + Vector2.ONE) * cell)
 		# on_roof：在屋頂上的東西（毽子）要畫在房子後面，排序往下推三格
 		var sort_y := rect.end.y - 1 + (cell * 3 if object.get("on_roof", false) else 0)
+		# behind：畫在所有人和房子後面（海上的外島、遠處的船），不跟人一起排前後
+		if object.get("behind", false):
+			sort_y = -100000.0 + rect.end.y
 		var prop := {"kind": "object", "id": object["id"], "rect": rect, "sort_y": sort_y}
-		for key: String in ["when", "art_variants"]:
+		# art：這個物件用哪張圖（好幾個物件共用一張、或圖名跟物件 id 不同時）；bob：浮在水上跟著浪上下
+		for key: String in ["when", "art_variants", "art", "bob"]:
 			if object.has(key):
 				prop[key] = object[key]
 		list.append(prop)
@@ -707,11 +743,25 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: flo
 				canvas.draw_texture_rect(tex, place, false)
 			return
 	else:
-		var tex := Art.prop_image(art_name if art_name != "" else String(prop["id"]))
+		var image_name := art_name if art_name != "" else String(prop.get("art", prop["id"]))
+		var tex := Art.prop_image(image_name)
 		if tex != null:
-			var size := Vector2(tex.get_size())
-			_contact_shadow(canvas, rect.get_center().x - size.x * 0.42, rect.get_center().x + size.x * 0.42, rect.end.y, 2.0)
-			canvas.draw_texture_rect(tex, Rect2(rect.get_center().x - size.x / 2.0, rect.end.y - size.y, size.x, size.y), false)
+			var anim := Art.prop_anim(image_name)
+			var size := Vector2(tex.get_size()) if anim.is_empty() else Vector2(anim["frame"])
+			var lift := 0.0
+			if prop.get("bob", false):
+				lift = roundf(sin(time * 1.4 + rect.position.x * 0.05) * 1.5)
+			else:
+				_contact_shadow(canvas, rect.get_center().x - size.x * 0.42, rect.get_center().x + size.x * 0.42, rect.end.y, 2.0)
+			var place := Rect2(rect.get_center().x - size.x / 2.0, rect.end.y - size.y + lift, size.x, size.y)
+			if anim.is_empty():
+				canvas.draw_texture_rect(tex, place, false)
+			else:
+				var frames: Array = anim["frames"]
+				var index := int(frames[int(floorf(time * float(anim["fps"]))) % frames.size()])
+				var columns: int = anim["columns"]
+				var frame: Vector2i = anim["frame"]
+				canvas.draw_texture_rect_region(tex, place, Rect2(Vector2(index % columns, index / columns) * Vector2(frame), Vector2(frame)))
 			return
 	match prop["kind"]:
 		"building":

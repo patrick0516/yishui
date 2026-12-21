@@ -224,6 +224,9 @@ static func anim_name(info: Dictionary, moving: bool, pose := "", facing := Vect
 		if animations.has(pose + ("_walk" if moving else "_idle")):
 			return pose + ("_walk" if moving else "_idle")
 	var base := "walk" if moving else "idle"
+	# 騎馬圖（<id>_ride.json）沒有 walk／idle，用 ride（跑）和 ride_idle（停著）
+	if not animations.has("idle") and animations.has("ride_idle"):
+		base = "ride" if moving else "ride_idle"
 	if facing.y > 0 and animations.has(base + "_down"):
 		return base + "_down"
 	if facing.y < 0 and animations.has(base + "_up"):
@@ -299,6 +302,30 @@ static func ui_image(image_name: String) -> Texture2D:
 ## 小物件圖（assets/sprites/props/<名字>.png），例如翻魚乾用的魚。
 static func prop_image(image_name: String) -> Texture2D:
 	return _extra(PROP_DIR.path_join(image_name + ".png"))
+
+
+## 水面動畫（assets/tiles/<名字>_frames.png）：每一列是一格動畫、每一欄是一種變化格，都是 32×32；沒有回傳 null。
+static func tile_frames(tile_name: String) -> Texture2D:
+	return _extra("res://assets/tiles".path_join(tile_name + "_frames.png"))
+
+
+static var _prop_anims: Dictionary = {}
+
+
+## 會動的物件（assets/sprites/props/<名字>.json，例如引潮燈的火焰）：回傳 {"frame": 格子大小, "columns", "frames", "fps"}；
+## 沒有 json 或格式不對回傳空的，照一張靜態圖畫。json 照角色動畫的寫法，取第一段動畫。
+static func prop_anim(image_name: String) -> Dictionary:
+	if not _prop_anims.has(image_name):
+		var info: Dictionary = {}
+		var path := PROP_DIR.path_join(image_name + ".json")
+		if FileAccess.file_exists(path):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if parsed is Dictionary and (parsed as Dictionary).has("animations") and not (parsed["animations"] as Dictionary).is_empty():
+				var first: Dictionary = (parsed["animations"] as Dictionary).values()[0]
+				info = {"frame": Vector2i(int(parsed.get("frame_width", 32)), int(parsed.get("frame_height", 32))),
+					"columns": maxi(1, int(parsed.get("hframes", 1))), "frames": first.get("frames", [0]), "fps": float(first.get("fps", 6))}
+		_prop_anims[image_name] = info
+	return _prop_anims[image_name]
 
 
 ## 選單、商店、小遊戲共用的底框：有 assets/ui/panel_menu.png 就照九宮格畫上去並回傳 true；

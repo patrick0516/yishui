@@ -14,6 +14,7 @@ const DIRECTION_FIELDS := {
 	"area": ["area"], "heal": [], "note": ["text"],
 	"camera": ["mode", "seconds"], "slowmo": ["seconds", "scale"], "act": ["actor", "action"], "vista": ["id", "seconds"],
 	"shop": ["id"], "minigame": ["id"], "seaview": ["seconds"],
+	"ride": ["actor"], "dismount": ["actor"],
 }
 
 

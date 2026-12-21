@@ -31,12 +31,14 @@ const TRIGGERS := {"進入": "enter_area", "對話": "talk", "調查": "inspect"
 ##   出現 <人物> x,y、離開 <人物>、走到 <人物> x,y、面向 <人物> <上|下|左|右>、換場 <地圖id> [x,y]、回復、
 ##   鏡頭 <推近|拉遠|平移|回來> [人物|x,y|插圖|dx,dy] [秒]、慢動作 秒 [倍率]、動作 <人物> <動作> [對象人物]、
 ##   遠景 <插圖id> [秒] [沒有圖時顯示的字]、音效 <音效id> [字幕]（音效素材進來前，字幕當替代）
-##   看海 [秒]（整個畫面換成天空、遠海、外島、海霧分層慢慢飄的海景，時段跟著現在）
+##   看海 [秒] [漁網]（整個畫面換成天空、遠海、外島、海霧分層慢慢飄的海景，時段跟著現在；寫「漁網」近景換成掛著漁網的那張）
+##   騎馬 <人物>、下馬 <人物> [馬拴在哪格 x,y]（騎在馬上時「走到」用騎馬的圖、跑得比較快、不等他到就接下一行）
 const DIRECTIONS := {
 	"黑畫面": "black", "淡黑": "fade", "白閃": "flash", "晃動": "shake", "等待": "wait",
 	"插圖": "cg", "收插圖": "cg_off", "字卡": "card", "提示": "toast", "時段": "time", "音效": "sound",
 	"出現": "appear", "離開": "leave", "走到": "walk", "面向": "face", "換場": "area", "回復": "heal",
 	"鏡頭": "camera", "慢動作": "slowmo", "動作": "act", "遠景": "vista", "商店": "shop", "小遊戲": "minigame", "看海": "seaview",
+	"騎馬": "ride", "下馬": "dismount",
 }
 ## 鏡頭的動作。
 const CAMERA_MODES := {"推近": "push", "拉遠": "pull", "平移": "pan", "回來": "reset", "全景": "overview"}
@@ -255,6 +257,22 @@ static func _direction(text: String, names: Dictionary, where: String, errors: A
 				errors.append(where + "「%s」後面的秒數要寫數字" % words[0])
 				return {}
 			step["seconds"] = seconds
+			if kind == "seaview" and args.size() > 1:
+				if args[1] != "漁網":
+					errors.append(where + "看海後面只能接秒數和「漁網」")
+					return {}
+				step["foreground"] = "net"
+		"ride", "dismount":
+			if args.is_empty() or not names.has(args[0]):
+				errors.append(where + "「%s」後面要寫認得的人物" % words[0])
+				return {}
+			step["actor"] = names[args[0]]
+			if kind == "dismount" and args.size() > 1:
+				var at := _cell(args[1])
+				if at.is_empty():
+					errors.append(where + "下馬後面的馬要寫格子座標，例如 12,5")
+					return {}
+				step["horse"] = at
 		"cg":
 			if args.is_empty():
 				errors.append(where + "插圖要寫插圖 id（assets/cg 裡的檔名）")
@@ -475,8 +493,14 @@ static func _direction_text(step: Dictionary, speakers: Dictionary) -> String:
 		return step["text"]
 	var word: String = DIRECTIONS.find_key(kind)
 	match kind:
-		"black", "fade", "flash", "shake", "wait", "seaview":
+		"black", "fade", "flash", "shake", "wait":
 			return "%s %s" % [word, _value_text(step["seconds"])]
+		"seaview":
+			return "%s %s" % [word, _value_text(step["seconds"])] + (" 漁網" if step.get("foreground", "") == "net" else "")
+		"ride":
+			return "%s %s" % [word, _speaker_label(step["actor"], speakers)]
+		"dismount":
+			return "%s %s" % [word, _speaker_label(step["actor"], speakers)] + (" %d,%d" % [step["horse"][0], step["horse"][1]] if step.has("horse") else "")
 		"cg":
 			return "%s %s" % [word, step["id"]] + (" %s" % _value_text(step["seconds"]) if step.has("seconds") else "")
 		"card", "toast":

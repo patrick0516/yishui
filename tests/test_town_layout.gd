@@ -63,6 +63,8 @@ func test_people_reachable_and_objects_facable() -> String:
 		for object: Dictionary in data["objects"]:
 			if object["id"] in ["banyan_roots", "kitten_nest"]:
 				continue  # 只有花奴到得了（設計書 1.1）
+			if object.get("scenery", false):
+				continue  # 海上的船、外島：只是畫面，不能調查
 			var ok := false
 			for c: Variant in object["cells"]:
 				if _beside(reached, Area.cell(c)) or reached.has(Area.cell(c)):

@@ -5,6 +5,9 @@ extends RefCounted
 ##   . 泥土石板　, 沙灘　" 草地　= 碼頭棧橋（可以走）
 ##   o 可調查的物件、+ 門、E 出口（擋路；有登記成門的 + 才走得進去）
 ##   ! 隱藏要素（可以走，除非物件寫 solid）　C 只有附身的貓走得過　@ 人物站位（地上照可以走）
+## 物件（objects）可以寫：solid 擋路、hidden 隱藏要素、when 劇情條件成立才出現、art_variants 照條件換圖、
+## art 用哪張圖（assets/sprites/props/<art>.png，不寫就用 id）、bob 浮在水上跟著浪起伏、behind 畫在所有人後面（外島、遠處的船）、
+## scenery 只是畫面（不擋路、不能調查、不登記成物件）。
 
 const TownMap := preload("res://src/town/town_map.gd")
 const DIR := "res://data/maps"
@@ -59,6 +62,8 @@ static func build_map(data: Dictionary) -> TownMap:
 			elif mark == "C":
 				map.set_crawl(here)
 	for object: Dictionary in data.get("objects", []):
+		if object.get("scenery", false):
+			continue  # 只是畫面（海上的船、外島、牌坊），不擋路也不能調查
 		for c: Variant in object["cells"]:
 			map.place_object(object["id"], Rect2i(cell(c), Vector2i.ONE))
 			if object.get("solid", false):

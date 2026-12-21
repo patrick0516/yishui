@@ -27,7 +27,8 @@
 		},
 		{
 			"direct": "seaview",
-			"seconds": 4.0
+			"seconds": 4.0,
+			"foreground": "net"
 		},
 		{
 			"say": "narrator",

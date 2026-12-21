@@ -134,6 +134,13 @@ func _setup_backdrop(data: Dictionary) -> void:
 		_map_ground = ImageTexture.create_from_image(AreaPainter.ground_image(area, CELL))
 	var board_rect := Rect2(map_origin * CELL, Vector2(combat.board.size) * CELL)
 	for prop: Dictionary in AreaPainter.props(area, CELL):
+		# 跟城鎮一樣照劇情條件：還沒出現的船、還沒倒的燈柱不畫；換樣子的物件先挑好圖
+		if prop.has("when") and not Story.conditions_hold(prop["when"]):
+			continue
+		for v: Dictionary in prop.get("art_variants", []):
+			if Story.conditions_hold(v.get("when", [])):
+				prop["art"] = v["art"]
+				break
 		if not (prop["rect"] as Rect2).intersects(board_rect):
 			_map_props.append(prop)
 	_map_props.sort_custom(func(a, b): return a["sort_y"] < b["sort_y"])

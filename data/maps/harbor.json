@@ -14,8 +14,8 @@
 		"\"\"\"\"\"\"##########\"\"\"\"\"\"\"\"\"\"...\"\"########\"\"\"\"\"##############,,,~~~~~~~~~~",
 		"\"\"\"\"\"\"##########\"\"\"\"\"\"\"\"\"\"...\"\"###+###C\"\"\"\"\"#######++#####,,,~~~~~~~~~~",
 		"\"\"\"\"\"\"##########\"\"\"\"\"\"\"\"\"\"...\"\"\"\"\".\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\".\"\"\"\"\",,,,~~~~~~~~~~",
-		"\"\"\"\"\"\"##########\"\"\"\"\"T\"\"\"\"...\"\"\"\"\".\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\".\"\"\"\"\",,,,~~~~~~~~~~",
-		"\"\"\"\"\"\"####++####\"\"\"\"TT\"\"\"\"...\"\"\"\"\".\"\"\"\"\"\"\"\"T\"\"\"\"\"\"@..\"\"\"\",,,,~~~~~~~~~~",
+		"\"\"\"\"\"\"##########\"\"\"\"\"\"\"\"\"\"...\"\"\"\"\".\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\".\"\"\"\"\",,,,~~~~~~~~~~",
+		"\"\"\"\"\"\"####++####\"\"\"\"\"\"\"\"\"\"...\"\"\"\"\".\"\"\"\"\"\"\"\"T\"\"\"\"\"\"@..\"\"\"\",,,,~~~~~~~~~~",
 		"\"\"\"\"\"\"..............!....................\"\"\"\"\"\"\"\"\"\"..\"\"\"\",,,,~~~~~~~~~~",
 		"\"\"\"\"\"\"\"\"\"\".@o\"\"\"\"\"\"\"\"\"\"\"\"\"o..@\"\"\"\".\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"..\"\"\"\",,,,~~~~~~~~~~",
 		"\"\"o\"\"\"\"\"\"\"..\"\"\"\"\"\"\"\"\"\"\"\"\"\"...\"\"o\"\"o\"\"o\"\"\"\"\"\"\"\"\"\"\"\"\"..\"\"o\",,,,~~~~~~~~o~",
@@ -110,19 +110,42 @@
 		},
 		{
 			"id": "net_rack_1",
-			"cells": [[31, 15]]
+			"cells": [[31, 15]],
+			"art": "net_rack_a"
 		},
 		{
 			"id": "net_rack_2",
-			"cells": [[34, 15]]
+			"cells": [[34, 15]],
+			"art": "net_rack_b"
 		},
 		{
 			"id": "net_rack_3",
-			"cells": [[37, 15]]
+			"cells": [[37, 15]],
+			"art": "net_rack_a"
 		},
 		{
 			"id": "fish_rack_zheng",
-			"cells": [[16, 27], [17, 27]]
+			"cells": [[16, 27], [17, 27]],
+			"art_variants": [
+				{
+					"when": [
+						{
+							"flag": "time_of_day",
+							"equals": "dusk"
+						}
+					],
+					"art": "fish_rack_empty"
+				},
+				{
+					"when": [
+						{
+							"flag": "time_of_day",
+							"equals": "night"
+						}
+					],
+					"art": "fish_rack_empty"
+				}
+			]
 		},
 		{
 			"id": "oar_zheng",
@@ -161,7 +184,37 @@
 		},
 		{
 			"id": "lamp_post",
-			"cells": [[69, 15]]
+			"cells": [[69, 15]],
+			"art": "lamp_pole_empty",
+			"_說明": "燈柱（設計書 1.1）：白天空鉤；黃昏掛完燈、夜襲前亮著；夜襲打完那一夜被撞倒；第二天清晨已經扶起來（空鉤）",
+			"art_variants": [
+				{
+					"when": [
+						{
+							"flag": "harbor_raid_won",
+							"equals": true
+						},
+						{
+							"flag": "time_of_day",
+							"equals": "night"
+						}
+					],
+					"art": "lamp_pole_fallen"
+				},
+				{
+					"when": [
+						{
+							"flag": "lamp_hung",
+							"equals": true
+						},
+						{
+							"flag": "raid_started",
+							"equals": false
+						}
+					],
+					"art": "lamp_pole_lit"
+				}
+			]
 		},
 		{
 			"id": "lookout_top",
@@ -172,12 +225,137 @@
 			"cells": [[41, 25]]
 		},
 		{
+			"id": "banyan",
+			"cells": [[20, 12], [21, 12]],
+			"art": "banyan",
+			"solid": true,
+			"_說明": "村中心的大榕樹（設計書 1.1 h），氣根底下是支線 S1 的香囊"
+		},
+		{
+			"id": "gate_arch",
+			"cells": [[1, 16], [2, 16], [1, 17], [2, 17]],
+			"art": "village_gate",
+			"_說明": "村口牌坊，只是畫面；出村的觸發格是 village_gate",
+			"scenery": true
+		},
+		{
+			"id": "islet",
+			"cells": [[68, 5], [69, 5]],
+			"art": "islet",
+			"behind": true,
+			"_說明": "外海的小礁（設計書 1.1 l，從望潮石看得到）",
+			"scenery": true
+		},
+		{
+			"id": "pirate_boats_hidden_a",
+			"cells": [[68, 4], [69, 4]],
+			"art": "pirate_boat_a",
+			"behind": true,
+			"bob": true,
+			"when": [
+				{
+					"flag": "overheard_stranger",
+					"equals": true
+				},
+				{
+					"flag": "raid_started",
+					"equals": false
+				}
+			],
+			"_說明": "第三幕起藏在外島礁石後面的兩條海寇船（不點燈），夜襲開始就開過來",
+			"scenery": true
+		},
+		{
+			"id": "pirate_boats_hidden_b",
+			"cells": [[66, 4], [67, 4]],
+			"art": "pirate_boat_b",
+			"behind": true,
+			"bob": true,
+			"when": [
+				{
+					"flag": "overheard_stranger",
+					"equals": true
+				},
+				{
+					"flag": "raid_started",
+					"equals": false
+				}
+			],
+			"scenery": true
+		},
+		{
+			"id": "pirate_boat_landed",
+			"cells": [[64, 21], [67, 21]],
+			"art": "pirate_boat_b",
+			"bob": true,
+			"when": [
+				{
+					"flag": "raid_started",
+					"equals": true
+				},
+				{
+					"flag": "harbor_raid_won",
+					"equals": false
+				}
+			],
+			"_說明": "夜襲時靠岸的海寇船，戰鬥一的棋盤右邊看得到",
+			"scenery": true
+		},
+		{
+			"id": "fishing_boat_a",
+			"cells": [[62, 19], [66, 19]],
+			"art": "fishing_boat_a",
+			"bob": true,
+			"_說明": "秋汛時留在港裡的兩條漁船",
+			"scenery": true
+		},
+		{
+			"id": "fishing_boat_b",
+			"cells": [[62, 13], [66, 13]],
+			"art": "fishing_boat_b",
+			"bob": true,
+			"scenery": true
+		},
+		{
+			"id": "sea_lantern",
+			"cells": [[66, 14]],
+			"art": "tide_lantern_flame",
+			"bob": true,
+			"when": [
+				{
+					"flag": "harbor_raid_won",
+					"equals": true
+				},
+				{
+					"flag": "time_of_day",
+					"equals": "night"
+				}
+			],
+			"_說明": "吳三的船撞倒燈柱時掉進海裡的引潮燈，在水面上燒了一整夜（設計書 3.6）",
+			"scenery": true
+		},
+		{
+			"id": "smuggler_junk",
+			"cells": [[64, 23], [68, 23]],
+			"art": "smuggler_junk",
+			"bob": true,
+			"when": [
+				{
+					"flag": "dream_two_seen",
+					"equals": true
+				}
+			],
+			"_說明": "第二天清晨泊在外面的走私船（船尾一盞綠燈），「動手」結尾小六帶主角搭它去翁山",
+			"scenery": true
+		},
+		{
 			"id": "village_gate",
 			"cells": [[0, 16], [0, 17]]
 		},
 		{
 			"id": "back_path",
-			"cells": [[26, 3], [27, 3]]
+			"cells": [[26, 3], [27, 3]],
+			"art": "fallen_tree"
 		},
 		{
 			"id": "door_shop",
@@ -268,7 +446,28 @@
 			"_說明": "支線 S2：祠堂石燈"
 		}
 	],
-	"lanterns": [[67, 15], [68, 15], [69, 14], [61, 24], [23, 23], [10, 24]],
+	"lanterns": [
+		[67, 15],
+		[68, 15],
+		[69, 14],
+		[61, 24],
+		[23, 23],
+		[10, 24],
+		{
+			"cell": [66, 14],
+			"glow_only": true,
+			"when": [
+				{
+					"flag": "harbor_raid_won",
+					"equals": true
+				},
+				{
+					"flag": "time_of_day",
+					"equals": "night"
+				}
+			]
+		}
+	],
 	"npcs": [
 		{
 			"id": "fisher_wife",

@@ -21,15 +21,23 @@ const SEA := {
 	"dawn2": [Color8(148, 152, 156), Color8(96, 106, 116)],
 }
 
+## 遠海、霧、近景只有一張圖（白天畫的），換時段時照這個顏色調暗、調暖（天空每個時段有自己的圖，不調）。
+const LAYER_TINT := {
+	"dawn": Color(0.92, 0.88, 0.94), "day": Color(1, 1, 1), "dusk": Color(1.0, 0.74, 0.6),
+	"night": Color(0.34, 0.4, 0.62), "dawn2": Color(0.82, 0.84, 0.88),
+}
+
 var time_id := "day"
+var foreground := ""  # "net"：近景換成掛著漁網的那張（near_net.png）
 var _t := 0.0
 var _alpha := 0.0
 var _canvas := Control.new()
 
 
 ## 播 seconds 秒（前後各淡入淡出 0.5 秒），播完自己消失。
-func play(seconds: float, time_of_day: String) -> void:
+func play(seconds: float, time_of_day: String, near := "") -> void:
 	layer = 15
+	foreground = near
 	time_id = time_of_day if SKY.has(time_of_day) else "day"
 	_canvas.size = Vector2(Screen.SIZE)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -49,22 +57,23 @@ func _process(delta: float) -> void:
 
 
 ## 某一層有沒有正式圖（給測試和美術清單用）。
-static func layer_names(time_of_day: String) -> Array:
-	return ["sky_" + time_of_day, "far", "mist_thick" if time_of_day == "dawn2" else "mist", "near"]
+static func layer_names(time_of_day: String, near := "") -> Array:
+	var front := "near_net" if near == "net" and Art.layer("near_net") != null else "near"
+	return ["sky_" + time_of_day, "far", "mist_thick" if time_of_day == "dawn2" else "mist", front]
 
 
 func _draw_view() -> void:
 	var a := _alpha
 	# 先鋪一層不透明的天色和海色當底，正式圖有透明的地方才不會透出後面的城鎮
 	_base(a)
-	var names := layer_names(time_id)
+	var names := layer_names(time_id, foreground)
 	var keys := ["sky", "far", "mist", "near"]
 	for i in names.size():
 		var tex := Art.layer(names[i])
 		if tex == null and i == 0:
 			tex = Art.layer("sky_day")
 		if tex != null:
-			_tile(tex, SPEEDS[keys[i]], a)
+			_tile(tex, SPEEDS[keys[i]], a, Color.WHITE if i == 0 else LAYER_TINT.get(time_id, Color.WHITE))
 		else:
 			_fallback(keys[i], a)
 
@@ -80,11 +89,11 @@ func _base(a: float) -> void:
 
 
 ## 一層圖左右接著鋪滿畫面，往左飄。
-func _tile(tex: Texture2D, speed: float, a: float) -> void:
+func _tile(tex: Texture2D, speed: float, a: float, tint := Color.WHITE) -> void:
 	var w := float(Screen.SIZE.x)
 	var x := -fposmod(_t * speed, w)
 	for k in 2:
-		_canvas.draw_texture_rect(tex, Rect2(x + k * w, 0, w, Screen.SIZE.y), false, Color(1, 1, 1, a))
+		_canvas.draw_texture_rect(tex, Rect2(x + k * w, 0, w, Screen.SIZE.y), false, Color(tint, a))
 
 
 func _fallback(key: String, a: float) -> void:

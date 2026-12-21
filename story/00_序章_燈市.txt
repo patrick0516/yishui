@@ -16,6 +16,8 @@
 // 原演出：遠處騷動聲、人群尖叫；畫面上方的燈籠一盞一盞燒起來
 演出：音效 crowd_scream 遠處騷動、人群尖叫
 演出：遠景 prologue_lanterns_burn 3 畫面上方的燈籠，一盞一盞燒起來
+// 人群裡一個男人的背影回頭，臉被燈光吞掉（父親的剪影）
+演出：插圖 silhouette_father 1.2
 演出：插圖 prologue_3_fire
 旁白：遠處有人喊：燭司拿人。
 演出：插圖 prologue_4_hand

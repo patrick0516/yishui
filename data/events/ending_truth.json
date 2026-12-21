@@ -44,6 +44,15 @@
 			"text": "布包裡是一塊白玉珮，刻著一團燭火，火下銜著一只環。你不知道那是什麼，手指卻發冷。"
 		},
 		{
+			"direct": "cg",
+			"id": "silhouette_hand",
+			"seconds": 0.5
+		},
+		{
+			"direct": "cg",
+			"id": "end_jade"
+		},
+		{
 			"direct": "toast",
 			"text": "獲得「家紋玉珮」"
 		},

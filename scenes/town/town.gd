@@ -43,6 +43,11 @@ var _player_cell := Vector2i.ZERO
 var _cat_cell := Vector2i.ZERO
 var _facing := Vector2i.DOWN
 var _npc_facing: Dictionary = {}  # NPC id -> 面向
+var _slides: Dictionary = {}  # 演出「走到」時人正在路上：id -> {from, to（像素）, t0, seconds}
+var _riding: Dictionary = {}  # 演出「騎馬」：騎在馬上的人 id -> true（畫 <id>_ride 的動畫圖）
+var _horses: Array = []  # 演出「下馬」後拴在一旁的馬：[{id（馬的動畫圖）, cell, side}]；換地圖、換時段就清掉
+var _water: Dictionary = {}  # 會動的水面：圖塊名字 -> [格子]（AreaPainter.water_frame_cells）
+var _lit_lanterns: Array = []  # 現在亮著的燈籠（_active_lanterns 的結果），換時段時比對要不要重建光影層
 var _npc_overrides: Dictionary = {}  # 演出搬動過的人：id -> 格子，或 null（離開）；換地圖、換時段就清掉
 var _ground: Texture2D
 var _ground_is_art := false
@@ -113,6 +118,8 @@ func _enter(area_id: String, cell: Vector2i, facing := Vector2i.ZERO) -> void:
 	state.town_area = area_id
 	_map = Area.build_map(_area)
 	_npc_overrides.clear()
+	_clear_stage_riders()
+	_water = Painter.water_frame_cells(_area)
 	_barks.clear()
 	var start := cell if cell != state.NO_CELL else Area.cell(_area.get("spawn", [1, 1]))
 	if _possession.active:
@@ -203,8 +210,9 @@ func _setup_lighting() -> void:
 		_lighting.queue_free()
 	var lanterns: Array = []
 	var sea_lanterns: Array = []
-	for c: Variant in _area.get("lanterns", []):
-		var cell := Area.cell(c)
+	_lit_lanterns = _active_lanterns()
+	for entry: Dictionary in _lit_lanterns:
+		var cell: Vector2i = entry["cell"]
 		var world := Vector2(cell * CELL_SIZE) + Vector2(CELL_SIZE / 2.0, CELL_SIZE * 0.3)
 		lanterns.append(world)
 		if Area.char_at(_area, cell + Vector2i.DOWN) in "~=":
@@ -517,7 +525,10 @@ func perform_direction(step: Dictionary) -> void:
 	match step["direct"]:
 		"time":
 			_npc_overrides.clear()
+			_clear_stage_riders()
 			GameState.data.cat_area = ""
+			if _active_lanterns() != _lit_lanterns:
+				_setup_lighting()   # 換時段後要亮的燈不一樣（例如落海的引潮燈只在那一夜）
 			_lighting.apply(step["value"])
 			_update_sound(String(step["value"]))
 			_place_npcs()
@@ -532,10 +543,22 @@ func perform_direction(step: Dictionary) -> void:
 				_player_pos = _cell_pos(target)
 				GameState.data.town_player_cell = target
 			else:
+				var from: Variant = _actor_pixel(step["actor"])
 				_npc_overrides[step["actor"]] = target
 				_place_npcs()
+				if step["direct"] == "walk" and from != null:
+					_start_slide(step["actor"], from, _cell_pos(target))
 			if step["direct"] == "walk":
-				await get_tree().create_timer(MOVE_TIME * 2).timeout
+				# 騎馬的人一起出發：不等他走到，下一行馬上接著跑（通常是下一個騎手和鏡頭平移）
+				await get_tree().create_timer(0.15 if _riding.has(step["actor"]) else MOVE_TIME * 2).timeout
+		"ride":
+			_riding[step["actor"]] = true
+		"dismount":
+			_riding.erase(step["actor"])
+			var cell: Variant = _map.cell_of_npc(step["actor"])
+			if cell is Vector2i:
+				var at: Vector2i = Area.cell(step["horse"]) if step.has("horse") else (cell as Vector2i) + Vector2i.LEFT
+				_horses.append({"id": _horse_of(step["actor"]), "cell": at, "side": 1 if _facing_of(step["actor"]).x >= 0 else -1})
 		"leave":
 			_npc_overrides[step["actor"]] = null
 			_place_npcs()
@@ -571,7 +594,7 @@ func perform_direction(step: Dictionary) -> void:
 		"seaview":
 			var view := SeaView.new()
 			add_child(view)
-			await view.play(float(step["seconds"]), time_of_day())
+			await view.play(float(step["seconds"]), time_of_day(), String(step.get("foreground", "")))
 		"minigame":
 			var game := FishFlip.new()
 			add_child(game)
@@ -667,7 +690,55 @@ func _actor_pixel(actor_id: String) -> Variant:
 	if actor_id == CAT_ID and _possession.active:
 		return _cat_pos
 	var cell: Variant = _map.cell_of_npc(actor_id)
-	return _cell_pos(cell) if cell is Vector2i else null
+	return _npc_pos(actor_id, cell) if cell is Vector2i else null
+
+
+## 人在畫面上的位置：正在「走到」的路上就照時間內插，不然就是站的那格。
+func _npc_pos(npc_id: String, cell: Vector2i) -> Vector2:
+	if not _slides.has(npc_id):
+		return _cell_pos(cell)
+	var slide: Dictionary = _slides[npc_id]
+	var k := clampf((_time - float(slide["t0"])) / float(slide["seconds"]), 0.0, 1.0)
+	if k >= 1.0:
+		_slides.erase(npc_id)
+		return _cell_pos(cell)
+	return (slide["from"] as Vector2).lerp(slide["to"], k)
+
+
+## 騎馬的每格比走路快（設計書 3.8：從霧裡騎馬進村）。
+const RIDE_TIME := 0.1
+
+
+func _start_slide(npc_id: String, from: Vector2, to: Vector2) -> void:
+	var cells := from.distance_to(to) / CELL_SIZE
+	if cells < 0.5:
+		return
+	_slides[npc_id] = {"from": from, "to": to, "t0": _time, "seconds": cells * (RIDE_TIME if _riding.has(npc_id) else MOVE_TIME)}
+	if absf(to.x - from.x) >= absf(to.y - from.y):
+		_npc_facing[npc_id] = Vector2i(signi(int(signf(to.x - from.x))), 0)
+	else:
+		_npc_facing[npc_id] = Vector2i(0, signi(int(signf(to.y - from.y))))
+
+
+func _clear_stage_riders() -> void:
+	_slides.clear()
+	_riding.clear()
+	_horses.clear()
+
+
+## 騎馬圖是哪匹馬：看 <id>_ride.json 的來源寫「on horse_xxx.png」；找不到用棕馬。
+func _horse_of(actor_id: String) -> String:
+	var source := String(Art.anim_info(actor_id + "_ride").get("_source", ""))
+	var re := RegEx.create_from_string("(horse_[a-z]+)\\.png")
+	var found := re.search(source)
+	return found.get_string(1) if found != null else "horse_brown"
+
+
+## 有自己格子大小的動畫圖（騎馬 96×128、馬 96×96）畫在一格上的位置：腳底對齊格子底邊、左右置中。
+func _sheet_rect(sheet_id: String) -> Rect2:
+	var info := Art.anim_info(sheet_id)
+	var size := Vector2(float(info.get("frame_width", 64)), float(info.get("frame_height", 96)))
+	return Rect2(Vector2((CELL_SIZE - size.x) / 2.0, CELL_SIZE - size.y), size)
 
 
 func _facing_of(actor_id: String) -> Vector2i:
@@ -749,6 +820,7 @@ func _draw() -> void:
 	if _area.get("cutscene", false):
 		return
 	draw_texture(_ground, Vector2.ZERO)
+	_draw_water_frames()
 	if not _ground_is_art:
 		_draw_waves()
 	# 房子、樹、物件和人一起照腳的位置由上往下畫，站在下面的擋住上面的
@@ -763,8 +835,12 @@ func _draw() -> void:
 	var npcs: Dictionary = _map.npc_cells()
 	for cell: Vector2i in npcs:
 		var npc_id: String = npcs[cell]
-		var pos := _cell_pos(cell)
-		items.append({"actor": {"id": npc_id, "pos": pos, "facing": _npc_facing.get(npc_id, Vector2i.DOWN), "frame": 0}, "y": pos.y + CELL_SIZE})
+		var pos := _npc_pos(npc_id, cell)
+		var frame := 1 if _slides.has(npc_id) else 0
+		items.append({"actor": {"id": npc_id, "pos": pos, "facing": _npc_facing.get(npc_id, Vector2i.DOWN), "frame": frame}, "y": pos.y + CELL_SIZE})
+	for horse: Dictionary in _horses:
+		var hpos := _cell_pos(horse["cell"])
+		items.append({"horse": horse, "pos": hpos, "y": hpos.y + CELL_SIZE - 1})
 	var walking_frame := 1 + _step_count % 2 if _is_moving() else 0
 	if _possession.active:
 		if _hero_here():
@@ -780,6 +856,8 @@ func _draw() -> void:
 	for item: Dictionary in items:
 		if item.has("prop"):
 			Painter.draw_prop(self, item["prop"], CELL_SIZE, _time, _prop_art(item["prop"]), _roof_alpha(item["prop"], focus))
+		elif item.has("horse"):
+			_draw_horse(item["horse"], item["pos"])
 		else:
 			_draw_actor(item["actor"])
 	_draw_lanterns()
@@ -787,6 +865,31 @@ func _draw() -> void:
 	_draw_stage_marks()
 	_draw_barks()
 	_draw_name_tag()
+
+
+## 水面動畫：每 0.55 秒換一格、前後兩格交叉淡化，只畫鏡頭看得到的格子。
+const WATER_FRAME_TIME := 0.55
+
+
+func _draw_water_frames() -> void:
+	if _water.is_empty():
+		return
+	var view := Rect2(_camera.get_screen_center_position() - Screen.SIZE / 2.0 / _cam_zoom, Screen.SIZE / _cam_zoom).grow(CELL_SIZE)
+	var step := _time / WATER_FRAME_TIME
+	for tile_name: String in _water:
+		var tex := Art.tile_frames(tile_name)
+		var columns := maxi(1, int(tex.get_width() / 32))
+		var rows := maxi(1, int(tex.get_height() / 32))
+		var f0 := int(floorf(step)) % rows
+		var f1 := (f0 + 1) % rows
+		var blend := step - floorf(step)
+		for cell: Vector2i in _water[tile_name]:
+			var dest := Rect2(Vector2(cell * CELL_SIZE), Vector2(CELL_SIZE, CELL_SIZE))
+			if not view.intersects(dest):
+				continue
+			var v := (cell.x * 7 + cell.y * 13) % columns
+			draw_texture_rect_region(tex, dest, Rect2(v * 32, f0 * 32, 32, 32))
+			draw_texture_rect_region(tex, dest, Rect2(v * 32, f1 * 32, 32, 32), Color(1, 1, 1, blend))
 
 
 ## 海面上一道道浪光，只畫鏡頭看得到的格子。
@@ -812,7 +915,33 @@ func _draw_shadow(pos: Vector2) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+## 下馬後拴在旁邊的馬：站著的動畫（甩頭、踏步）。
+func _draw_horse(horse: Dictionary, pos: Vector2) -> void:
+	var horse_id: String = horse["id"]
+	if not Art.has_anim(horse_id):
+		return
+	_draw_shadow(pos)
+	var rect := _sheet_rect(horse_id)
+	rect.position = (pos + rect.position).round()
+	Drawer.draw(self, horse_id, rect, Vector2i(horse["side"], 0), horse["side"], 0, false, _time + float(horse["cell"].x), Color.WHITE)
+
+
+## 騎在馬上的人：畫 <id>_ride 的動畫圖（沒有圖就照舊畫人）。
+func _draw_rider(actor: Dictionary) -> bool:
+	var ride_id := String(actor["id"]) + "_ride"
+	if not _riding.has(actor["id"]) or not Art.has_anim(ride_id):
+		return false
+	var rect := _sheet_rect(ride_id)
+	rect.position = (Vector2(actor["pos"]) + rect.position).round()
+	var facing: Vector2i = actor["facing"]
+	var side: int = facing.x if facing.x != 0 else 1
+	Drawer.draw(self, ride_id, rect, facing, side, actor["frame"], actor["frame"] > 0, _time, _stage.tint(actor["id"], _time))
+	return true
+
+
 func _draw_actor(actor: Dictionary) -> void:
+	if _draw_rider(actor):
+		return
 	var pos: Vector2 = actor["pos"]
 	var bob := 0.0
 	if actor["frame"] == 0 and actor["id"] != CAT_ID and not Art.has_anim(actor["id"]):
@@ -870,7 +999,7 @@ func _prop_art(prop: Dictionary) -> String:
 	for v: Dictionary in prop.get("art_variants", []):
 		if Story.conditions_hold(v.get("when", [])):
 			return v["art"]
-	return ""
+	return String(prop.get("art", ""))
 
 
 ## 扛蛤蜊筐的替代畫法（主角動畫圖還沒有 carry 動作時）：肩上一個竹筐，走路時跟著晃。
@@ -948,10 +1077,37 @@ func _draw_barks() -> void:
 
 
 ## 地圖資料裡的燈籠：燈柱、碼頭、屋簷。黃昏以後光影層會讓它們亮起來。
+## 地圖資料的燈籠（光影層的暖光位置）：[x, y] 是一直都在的燈籠；{"cell", "when", "glow_only"} 是照劇情才亮的光，
+## glow_only 表示燈籠本身由物件的圖畫（例如落海的引潮燈），這裡只給光。回傳 [{cell, glow_only}]。
+func _active_lanterns() -> Array:
+	var out: Array = []
+	for c: Variant in _area.get("lanterns", []):
+		if c is Dictionary:
+			if Story.conditions_hold(c.get("when", [])):
+				out.append({"cell": Area.cell(c["cell"]), "glow_only": bool(c.get("glow_only", false))})
+		else:
+			out.append({"cell": Area.cell(c), "glow_only": false})
+	return out
+
+
+## 燈柱有正式圖時（燈柱圖自己畫了掛著的燈），燈柱附近的佔位燈籠不再另外畫。
+func _lamp_pole_cell() -> Variant:
+	if Art.prop_image("lamp_pole_empty") == null:
+		return null
+	var info := Area.object_info(_area, "lamp_post")
+	if info.is_empty():
+		return null
+	return Area.cell(info["cells"][0])
+
+
 func _draw_lanterns() -> void:
-	var lanterns: Array = _area.get("lanterns", [])
-	for i in lanterns.size():
-		var p := Vector2(Area.cell(lanterns[i]) * CELL_SIZE) + Vector2(CELL_SIZE / 2.0, CELL_SIZE * 0.3)
+	var pole: Variant = _lamp_pole_cell()
+	for i in _lit_lanterns.size():
+		var entry: Dictionary = _lit_lanterns[i]
+		var cell: Vector2i = entry["cell"]
+		if entry["glow_only"] or (pole != null and (cell - (pole as Vector2i)).length() <= 2.5):
+			continue
+		var p := Vector2(cell * CELL_SIZE) + Vector2(CELL_SIZE / 2.0, CELL_SIZE * 0.3)
 		var flicker := 0.85 + 0.15 * sin(_time * 7.0 + i * 1.7)
 		draw_circle(p + Vector2(0, 6), 18.0, Color(1.0, 0.6, 0.3, 0.06 * flicker))
 		draw_line(p + Vector2(0, -6), p, Pal.INK, 1.0)

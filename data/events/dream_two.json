@@ -26,6 +26,11 @@
 		},
 		{
 			"direct": "cg",
+			"id": "silhouette_father",
+			"seconds": 0.5
+		},
+		{
+			"direct": "cg",
 			"id": "act5_underwater"
 		},
 		{

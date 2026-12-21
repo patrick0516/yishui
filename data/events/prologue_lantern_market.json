@@ -56,6 +56,11 @@
 		},
 		{
 			"direct": "cg",
+			"id": "silhouette_father",
+			"seconds": 1.2
+		},
+		{
+			"direct": "cg",
 			"id": "prologue_3_fire"
 		},
 		{
