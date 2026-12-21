@@ -1,18 +1,14 @@
 # art/ai_round2 CHANGELOG（美術決策與待辦，給程式組看）
 
-
-
-
-
 ## 2026-12-21 第三輪・第 4 批：戰鬥特效 28 條＋狀態圖示 8 個＋地磚補完
 
 **交付**
-- ：一排動畫格（格數、格子大小照美術清單）：vfx_arrow vfx_block vfx_chayu vfx_crit vfx_dianzhang vfx_fanjiang_dash vfx_fanjiang_hit vfx_fanlang vfx_fire_arrow vfx_fire_tile vfx_heal vfx_hengsao vfx_hit vfx_jianzhu_cut vfx_jiebu vfx_jinyu_aura vfx_jinyu_hit vfx_knockback vfx_luandao vfx_retreat vfx_tiaodeng vfx_tuocha vfx_weapon_break vfx_xunye vfx_yandeng vfx_zhaodan vfx_zhumie_flame vfx_zhumie_slash。
-- （16×16、墨色描邊）：bleed、broken_weapon、burn、exposed、guard、slow、stun、yandeng。
-- （木板 8px 一條、錯開接縫、木紋、釘頭）、（灰泥牆）。
-- 地面交界組重做：上一版交界太規則，遊戲測試  判定「草和泥路的交界還是一條直線」。改成兩層雜訊（幾 px 的起伏＋小凸塊），雜訊在格子邊界歸零，所以相鄰交界格一定接得上；再清掉孤立的小點。現在 111 項只剩 hero.json 排法那一項（見第 1 批）。
+- `vfx/<id>.png`：一排動畫格（格數、格子大小照美術清單）：vfx_arrow vfx_block vfx_chayu vfx_crit vfx_dianzhang vfx_fanjiang_dash vfx_fanjiang_hit vfx_fanlang vfx_fire_arrow vfx_fire_tile vfx_heal vfx_hengsao vfx_hit vfx_jianzhu_cut vfx_jiebu vfx_jinyu_aura vfx_jinyu_hit vfx_knockback vfx_luandao vfx_retreat vfx_tiaodeng vfx_tuocha vfx_weapon_break vfx_xunye vfx_yandeng vfx_zhaodan vfx_zhumie_flame vfx_zhumie_slash。
+- `icons/status/<id>.png`（16×16、墨色描邊）：bleed、broken_weapon、burn、exposed、guard、slow、stun、yandeng。
+- `tiles/floor_wood.png`（木板 8px 一條、錯開接縫、木紋、釘頭）、`tiles/wall_inner.png`（灰泥牆）。
+- 地面交界組重做：上一版交界太規則，遊戲測試 `test_blend_hides_grid_seam` 判定「草和泥路的交界還是一條直線」。改成兩層雜訊（幾 px 的起伏＋小凸塊），雜訊在格子邊界歸零，所以相鄰交界格一定接得上；再清掉孤立的小點。現在 111 項只剩 hero.json 排法那一項（見第 1 批）。
 
-**做法**：特效用程式畫（，4 倍超取樣再縮、限定特效色盤），因為特效要逐格連貫、對齊格子中心，AI 生圖做不到逐格一致。
+**做法**：特效用程式畫（`vfx.py`，4 倍超取樣再縮、限定特效色盤），因為特效要逐格連貫、對齊格子中心，AI 生圖做不到逐格一致。
 **已知**：特效偏乾淨的向量感，沒有像素抖色；之後若要更「手繪」，可以再加一層顆粒與殘影。
 
 ## 2026-12-21 第三輪・第 3 批：看海遠景分層 9 張
