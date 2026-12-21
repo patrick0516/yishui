@@ -25,8 +25,18 @@ const DOCK_STONE := Color8(150, 148, 138)
 const DOCK_STONE_DARK := Color8(118, 116, 108)
 
 
-## 地面圖：每格 cell 像素。
+## 地面圖：每格 cell 像素。同一張地圖、同樣大小只算一次（交界要逐像素算，第一次比較慢），之後直接拿快取。
+static var _ground_cache: Dictionary = {}
+
+
 static func ground_image(data: Dictionary, cell: int) -> Image:
+	var key := hash([data.get("rows", []), data.get("buildings", []), data.get("indoor", false), cell])
+	if not _ground_cache.has(key):
+		_ground_cache[key] = _make_ground(data, cell)
+	return _ground_cache[key]
+
+
+static func _make_ground(data: Dictionary, cell: int) -> Image:
 	var size := Area.size_of(data)
 	var image := Image.create(size.x * cell, size.y * cell, false, Image.FORMAT_RGBA8)
 	var indoor: bool = data.get("indoor", false)
@@ -105,6 +115,7 @@ static func _blend(image: Image, data: Dictionary, covered: Dictionary, cell: in
 			keys[here] = key
 			prio[here] = order.find(key)
 	var source: Image = image.duplicate()
+	_prepare_noise(image.get_width(), image.get_height())
 	var half := cell / 2
 	for cy in size.y + 1:
 		for cx in size.x + 1:
@@ -134,6 +145,20 @@ static func _blend(image: Image, data: Dictionary, covered: Dictionary, cell: in
 						continue   # 不參加的地面，或更上層的地面，不動
 					var mine := int(ranks[q]) == rank
 					var q_origin := corner * cell - Vector2i(half, half) + Vector2i((q % 2) * half, (q / 2) * half)
+					if art.is_empty():
+						# 內插值在這一角四個頂點之間，離交界夠遠的一角整塊不會變，直接跳過
+						var u0 := (q % 2) * 0.5
+						var v0 := (q / 2) * 0.5
+						var lo := 1.0
+						var hi := 0.0
+						for corner_uv: Vector2 in [Vector2(u0, v0), Vector2(u0 + 0.5, v0), Vector2(u0, v0 + 0.5), Vector2(u0 + 0.5, v0 + 0.5)]:
+							var b := blend_value(bits, corner_uv.x, corner_uv.y)
+							lo = minf(lo, b)
+							hi = maxf(hi, b)
+						if mine and lo - BLEND_NOISE >= BLEND_EDGE + 0.07:
+							continue
+						if not mine and hi + BLEND_NOISE < BLEND_EDGE - 0.07:
+							continue
 					for py in half:
 						for px in half:
 							var at := q_origin + Vector2i(px, py)
@@ -166,7 +191,7 @@ static func _blend(image: Image, data: Dictionary, covered: Dictionary, cell: in
 ## 交會點四周的四格（左上、右上、左下、右下），順序對應交界組的位元 1、2、4、8。
 const CORNER_CELLS := [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const BLEND_EDGE := 0.36    # 小於 0.5：上層地面會往下層多蓋幾個像素；只有一角是上層時，那一角會被削圓
-const BLEND_NOISE := 0.15
+const BLEND_NOISE := 0.13
 
 
 ## 這格參加交界時算哪一種地面（圖塊名）；不參加回傳空字串。
@@ -206,19 +231,45 @@ static func blend_value(bits: int, u: float, v: float) -> float:
 	return lerpf(lerpf(nw, ne, u), lerpf(sw, se, u), v)
 
 
-## 平滑的雜訊（-1 到 1），用絕對像素座標，相鄰兩個交界格接得起來。
+## 平滑的雜訊（約 -1 到 1），用絕對像素座標，相鄰兩個交界格接得起來。
+## 大波紋 14 像素一格、加一點 3 像素的細碎：大波紋的坡度比交界本身緩，邊只會彎、不會在草地裡圍出一小圈。
+## 格點的亂數在 _blend 開頭先算好放進 _lattice（逐像素算雜湊太慢）。
+const NOISE_SCALES := [14, 3]
+const NOISE_WEIGHTS := [0.8, 0.2]
+static var _lattice: Array = []   # 每個尺度一個 [寬, PackedFloat32Array]
+
+
+static func _prepare_noise(width: int, height: int) -> void:
+	_lattice = []
+	for k in NOISE_SCALES.size():
+		var scale: int = NOISE_SCALES[k]
+		var w := width / scale + 3
+		var h := height / scale + 3
+		var values := PackedFloat32Array()
+		values.resize(w * h)
+		for y in h:
+			for x in w:
+				values[y * w + x] = _hash01(x + k * 7919, y + k * 104729)
+		_lattice.append([w, values])
+
+
 static func _noise(at: Vector2i) -> float:
-	var gx := at.x / 9.0
-	var gy := at.y / 9.0
-	var ix := floori(gx)
-	var iy := floori(gy)
-	var fx := smoothstep(0.0, 1.0, gx - ix)
-	var fy := smoothstep(0.0, 1.0, gy - iy)
-	var a := _hash01(ix, iy)
-	var b := _hash01(ix + 1, iy)
-	var c := _hash01(ix, iy + 1)
-	var d := _hash01(ix + 1, iy + 1)
-	return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fy) * 2.0 - 1.0
+	var total := 0.0
+	for k in NOISE_SCALES.size():
+		var scale: float = NOISE_SCALES[k]
+		var w: int = _lattice[k][0]
+		var values: PackedFloat32Array = _lattice[k][1]
+		var gx := maxf(at.x, 0) / scale
+		var gy := maxf(at.y, 0) / scale
+		var ix := int(gx)
+		var iy := int(gy)
+		var fx := smoothstep(0.0, 1.0, gx - ix)
+		var fy := smoothstep(0.0, 1.0, gy - iy)
+		var i := iy * w + ix
+		var top := lerpf(values[i], values[i + 1], fx)
+		var bottom := lerpf(values[i + w], values[i + w + 1], fx)
+		total += (lerpf(top, bottom, fy) * 2.0 - 1.0) * float(NOISE_WEIGHTS[k])
+	return total
 
 
 static func _hash01(x: int, y: int) -> float:

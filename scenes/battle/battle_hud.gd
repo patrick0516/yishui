@@ -42,6 +42,16 @@ func _ready() -> void:
 	add_child(_portrait)
 
 
+var _time := 0.0
+
+
+## 氣滿時燭火要動，所以只在那時每幀重畫。
+func _process(delta: float) -> void:
+	_time += delta
+	if active != null and active.team == "player" and active.qi >= 100:
+		_canvas.queue_redraw()
+
+
 func refresh() -> void:
 	_portrait.visible = active != null
 	if active != null:
@@ -150,7 +160,7 @@ func _draw_active() -> void:
 	_bar(Vector2(r.position.x + 8, y), "氣血", active.hp, active.max_hp(), Pal.CINNABAR)
 	_bar(Vector2(r.position.x + 8, y + 36), "內力", active.mp, active.max_mp(), Color8(70, 120, 170))
 	if active.team == "player":
-		_bar(Vector2(r.position.x + 8, y + 72), "氣", active.qi, 100, Pal.GOLD)
+		_qi_bar(Vector2(r.position.x + 8, y + 72), active.qi)
 	var sts: Array = []
 	for st: String in active.statuses:
 		sts.append(DataLibrary.status(st).get("name", st))
@@ -170,6 +180,40 @@ func _bar(pos: Vector2, label: String, value: int, max_value: int, color: Color)
 	_canvas.draw_rect(b, Color(0.2, 0.15, 0.12))
 	_canvas.draw_rect(Rect2(b.position, Vector2(b.size.x * clampf(float(value) / maxf(1, max_value), 0, 1), b.size.y)), color)
 	_text(pos + Vector2(34, 30), "%d / %d" % [value, max_value], 11, Pal.PAPER_DARK)
+
+
+## 氣條（09 第 6.5 節，120×12）：assets/ui/battle/qi_empty.png 是空的樣子、qi_full.png 是滿的樣子（照比例切），
+## 滿 100 時在右端點起燭火 qi_candle.png（一排 6 幀，一秒 8 幀）。沒有圖就畫色塊，滿了畫一朵會晃的小火。
+func _qi_bar(pos: Vector2, value: int) -> void:
+	_text(pos + Vector2(0, 14), "氣", 13, Pal.PAPER_DARK)
+	var b := Rect2(pos + Vector2(34, 3), Vector2(120, 12))
+	var ratio := clampf(value / 100.0, 0.0, 1.0)
+	var empty := Art.ui_image("battle/qi_empty")
+	var full := Art.ui_image("battle/qi_full")
+	if empty != null:
+		_canvas.draw_texture_rect(empty, b, false)
+	else:
+		_canvas.draw_rect(b, Color(0.2, 0.15, 0.12))
+	if ratio > 0.0:
+		var filled := Rect2(b.position, Vector2(b.size.x * ratio, b.size.y))
+		if full != null:
+			_canvas.draw_texture_rect_region(full, filled, Rect2(0, 0, full.get_width() * ratio, full.get_height()))
+		else:
+			_canvas.draw_rect(filled, Pal.GOLD)
+	if value >= 100:
+		var candle := Art.ui_image("battle/qi_candle")
+		var tip := Vector2(b.end.x - 6, b.position.y)
+		if candle != null:
+			var w := candle.get_width() / 6.0
+			var frame := int(_time * 8.0) % 6
+			_canvas.draw_texture_rect_region(candle, Rect2(tip - Vector2(w / 2.0, candle.get_height()), Vector2(w, candle.get_height())),
+				Rect2(frame * w, 0, w, candle.get_height()))
+		else:
+			var sway := sin(_time * 9.0) * 1.5
+			var h := 11.0 + sin(_time * 13.0) * 1.5
+			_canvas.draw_colored_polygon(PackedVector2Array([tip + Vector2(-4, 0), tip + Vector2(sway, -h), tip + Vector2(4, 0)]), Color(0.95, 0.55, 0.15))
+			_canvas.draw_colored_polygon(PackedVector2Array([tip + Vector2(-2, 0), tip + Vector2(sway * 0.6, -h * 0.6), tip + Vector2(2, 0)]), Color(1.0, 0.9, 0.55))
+	_text(pos + Vector2(34, 30), "%d / 100" % value, 11, Pal.PAPER_DARK)
 
 
 ## 滑鼠在選單的第幾列；不在選單上回傳 -1（和 _draw_menu 用同一套位置）。
