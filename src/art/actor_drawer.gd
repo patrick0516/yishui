@@ -16,9 +16,13 @@ static func draw(canvas: CanvasItem, actor_id: String, rect: Rect2, facing: Vect
 		canvas.draw_texture_rect(Art.actor_frame(actor_id, facing, frame), rect, false, modulate)
 		return
 	var texture := Art.anim_frame(actor_id, moving, time, pose, facing, pose_time)
-	if side >= 0 or Art.anim_is_frontal(Art.anim_name(Art.anim_info(actor_id), moving, pose, facing)):
-		canvas.draw_texture_rect(texture, rect, false, modulate)
+	var info := Art.anim_info(actor_id)
+	var anim := Art.anim_name(info, moving, pose, facing)
+	var place := Art.anim_place(info, anim, rect)   # 有自己格子大小的動作（躺平倒地）腳底對齊、往兩邊伸
+	if side >= 0 or Art.anim_is_frontal(anim):
+		canvas.draw_texture_rect(texture, place, false, modulate)
 		return
-	canvas.draw_set_transform(canvas_offset + Vector2(rect.end.x, rect.position.y), 0.0, Vector2(-1, 1))
-	canvas.draw_texture_rect(texture, Rect2(Vector2.ZERO, rect.size), false, modulate)
+	# 朝左：以腳底那條直線為軸左右翻
+	canvas.draw_set_transform(canvas_offset + Vector2(2.0 * Art.anim_pivot_x(info, rect), 0.0), 0.0, Vector2(-1, 1))
+	canvas.draw_texture_rect(texture, place, false, modulate)
 	canvas.draw_set_transform(canvas_offset)

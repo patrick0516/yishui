@@ -81,7 +81,11 @@ func hide_banner() -> void:
 	refresh()
 
 
-## 劇情或教學的提示框，出現在棋盤上方中間。
+## 棋盤上每個人身體佔的畫面範圍（battle.gd 每幀更新），提示框要避開。
+var unit_rects: Array = []
+
+
+## 劇情或教學的提示框：平常在棋盤上方中間，會蓋到人時改放到下方（記錄框上面）。
 func show_story(lines: Array) -> void:
 	_story_lines = lines.duplicate()
 	refresh()
@@ -376,10 +380,28 @@ func _draw_log() -> void:
 
 func _draw_story() -> void:
 	var w := 560.0
-	var r := Rect2((Screen.SIZE.x - w) / 2.0, 60, w, 16 + _story_lines.size() * 24)
+	var r := story_rect(_story_lines.size(), w, unit_rects)
 	_panel(r)
 	for i in _story_lines.size():
 		_text(Vector2(r.position.x + 14, r.position.y + 28 + i * 24), _story_lines[i], 16, Pal.PAPER, w - 28)
+
+
+## 提示框放哪：先試上方（y 60），再試下方（記錄框上面），挑蓋到最少人的那個，一樣多就放上方。
+static func story_rect(line_count: int, width: float, avoid: Array) -> Rect2:
+	var h := 16.0 + line_count * 24.0
+	var x := (Screen.SIZE.x - width) / 2.0
+	var tries := [Rect2(x, 60, width, h), Rect2(x, Screen.SIZE.y - 76 - h, width, h)]
+	var best: Rect2 = tries[0]
+	var best_hits := 1 << 20
+	for r: Rect2 in tries:
+		var hits := 0
+		for a: Rect2 in avoid:
+			if r.intersects(a):
+				hits += 1
+		if hits < best_hits:
+			best = r
+			best_hits = hits
+	return best
 
 
 func _draw_banner() -> void:

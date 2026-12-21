@@ -864,6 +864,7 @@ func _leave() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_update_unit_rects()
 	_shake = maxf(0.0, _shake - delta)
 	for id: String in _flash.keys():
 		_flash[id] -= delta
@@ -1186,6 +1187,20 @@ static func art_variant(actor_id: String, fighter_id: String) -> String:
 	elif last >= 97 and last <= 122:    # a-z
 		order = last - 97
 	return alt if order >= 0 and order % 2 == 1 else actor_id
+
+
+## 每個看得到的人身體佔的畫面範圍，給提示框避開；位置變了才請 HUD 重畫。
+func _update_unit_rects() -> void:
+	if combat == null:
+		return
+	var rects: Array = []
+	for f: Fighter in combat.fighters:
+		if _alpha.get(f.id, 0.0) > 0.0 and _pos.has(f.id):
+			var base: Vector2 = _pos[f.id]
+			rects.append(Rect2(base + Vector2((CELL - ACTOR_SIZE.x) / 2.0 + 8, CELL - ACTOR_SIZE.y - FOOT_LIFT), ACTOR_SIZE - Vector2(16, 0)))
+	if rects != hud.unit_rects:
+		hud.unit_rects = rects
+		hud.refresh()
 
 
 func _fighter_at(c: Vector2i) -> Fighter:
