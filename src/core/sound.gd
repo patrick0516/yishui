@@ -57,6 +57,8 @@ func play_ambience(id: String, fade := 1.5) -> void:
 
 ## 播一個音效。pitch_jitter 讓連續播的同一個音不會聽起來一模一樣；min_gap 秒內重複的跳過。
 func sfx(id: String, pitch_jitter := 0.06, min_gap := 0.0) -> void:
+	if _voices.is_empty():  # 還沒進場景樹（例如測試裡）
+		return
 	var entry := _entry("sfx", id)
 	if entry.is_empty():
 		return
@@ -114,6 +116,8 @@ func _stream(entry: Dictionary) -> AudioStream:
 
 
 func _crossfade(players: Array[AudioStreamPlayer], kind: String, id: String, fade: float, is_music: bool) -> void:
+	if players.is_empty():
+		return
 	var on := _music_on if is_music else _ambience_on
 	var old := players[on]
 	var incoming := players[1 - on]

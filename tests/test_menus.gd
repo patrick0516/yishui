@@ -110,3 +110,24 @@ func test_people_cards_have_bios_and_portraits() -> String:
 			problem = "人物頁第一列要是海生"
 		menu.free()
 		return problem)
+
+
+## 聲音頁：三列（音樂、環境音、音效），Enter 進入調整，左右改一格，結束後值留著。
+func test_sound_tab_adjusts_volume() -> String:
+	var menu := GameMenu.new()
+	menu.open(GameMenu.TOWN_TABS, "sound")
+	var problem := ""
+	if menu.rows.size() != 3 or menu.rows[0]["bus"] != "Music":
+		problem = "聲音頁要有音樂、環境音、音效三列：%s" % [menu.rows]
+	else:
+		var before := Sound.level("Music")
+		menu.activate()
+		if not menu.editing:
+			problem = "Enter 之後要進入調整"
+		menu.change_volume(-1 if before > 0 else 1)
+		var after := Sound.level("Music")
+		Sound.set_level("Music", before)
+		if problem.is_empty() and absi(after - before) != 1:
+			problem = "左右鍵要改一格：%d → %d" % [before, after]
+	menu.free()
+	return problem

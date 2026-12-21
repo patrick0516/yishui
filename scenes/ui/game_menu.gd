@@ -10,9 +10,15 @@ const Pal := preload("res://src/art/palette.gd")
 const Screen := preload("res://src/core/screen.gd")
 const Art := preload("res://src/art/art_library.gd")
 const TITLE_SCENE := "res://scenes/title/title.tscn"
-const TOWN_TABS := ["bag", "people", "save", "load", "difficulty", "title"]
-const BATTLE_TABS := ["difficulty", "load", "title"]
-const TAB_NAMES := {"bag": "背包", "people": "人物", "save": "存檔", "load": "讀檔", "difficulty": "難度", "title": "回標題"}
+const TOWN_TABS := ["bag", "people", "save", "load", "difficulty", "sound", "title"]
+const BATTLE_TABS := ["difficulty", "sound", "load", "title"]
+const TAB_NAMES := {"bag": "背包", "people": "人物", "save": "存檔", "load": "讀檔", "difficulty": "難度", "sound": "聲音", "title": "回標題"}
+const SOUND_ROWS := [
+	{"bus": "Music", "name": "音樂", "desc": "村子、戰鬥和標題畫面的曲子。"},
+	{"bus": "Ambience", "name": "環境音", "desc": "海浪、海鷗、夜裡的風和蟲鳴。"},
+	{"bus": "SFX", "name": "音效", "desc": "打字、揮刀、命中、開門這些短的聲音。"},
+]
+const TIME_NAMES := {"dawn": "清晨", "day": "白天", "dusk": "黃昏", "night": "夜裡", "dawn2": "第二天清晨"}
 const KIND_NAMES := {"consumable": "藥物", "equipment": "兵器", "story": "劇情", "collection": "收藏", "gift": "禮物", "material": "雜物"}
 const DIFFICULTIES := [
 	{"id": "easy", "name": "江湖新秀", "desc": "敵人下手輕一些（傷害 ×0.85），也不會刻意繞到你背後。想看故事就選這個。"},
@@ -32,6 +38,7 @@ var rows: Array = []        # 這一頁的列：{text, right, enabled, action, .
 var detail := ""            # 右邊或下面的說明
 var message := ""
 var confirming := ""        # 等第二次 Enter 確認的動作（覆蓋存檔、回標題）
+var editing := false        # 聲音頁：正在用左右鍵調這一列的音量
 var _canvas := Control.new()
 
 
@@ -66,9 +73,12 @@ func _build() -> void:
 			_build_slots(false)
 		"difficulty":
 			_build_difficulty()
+		"sound":
+			for r: Dictionary in SOUND_ROWS:
+				rows.append({"text": r["name"], "right": "", "enabled": true, "action": "volume", "bus": r["bus"], "desc": r["desc"]})
 		"title":
-			rows.append({"text": "回到標題畫面", "right": "", "enabled": true, "action": "title"})
-			detail = "沒存檔的進度會不見。按兩下 Enter 確定。"
+			rows.append({"text": "回到標題畫面", "right": "", "enabled": true, "action": "title",
+				"desc": "回到標題畫面。上次存檔之後的進度會不見，按兩下 Enter 確定。"})
 	index = clampi(index, 0, maxi(0, rows.size() - 1))
 	if current_tab() != "bag" and not rows.is_empty() and not rows[index]["enabled"]:
 		for i in rows.size():
@@ -151,7 +161,7 @@ func _build_slots(saving: bool) -> void:
 		if info.get("exists", false):
 			right = "%s　%s　第 %d 級" % [info["place"], info["time"], info["level"]]
 		rows.append({"text": text, "right": right, "enabled": saving or info.get("exists", false),
-			"action": "save" if saving else "load", "slot": slot,
+			"action": "save" if saving else "load", "slot": slot, "info": info,
 			"desc": ("存於 %s　%s　%d 文" % [String(info["saved_at"]).replace("T", " "), info["difficulty"], info["money"]]) if info.get("exists", false) else ""})
 
 
@@ -183,6 +193,16 @@ func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	get_viewport().set_input_as_handled()
+	if editing:
+		if event.is_action_pressed("ui_left"):
+			change_volume(-1)
+		elif event.is_action_pressed("ui_right"):
+			change_volume(1)
+		elif event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
+			editing = false
+			message = ""
+			_canvas.queue_redraw()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		close()
 	elif event.is_action_pressed("ui_left"):
@@ -198,6 +218,15 @@ func _input(event: InputEvent) -> void:
 
 
 func _click(pos: Vector2) -> void:
+	if current_tab() == "sound":
+		for i in rows.size():
+			var bar := _volume_bar_rect(i)
+			if bar.grow(4).has_point(pos):
+				_select(i)
+				Sound.set_level(String(rows[i]["bus"]), roundi((pos.x - bar.position.x) / bar.size.x * 10.0))
+				Sound.sfx("ui_move", 0.0)
+				_canvas.queue_redraw()
+				return
 	for i in tabs.size():
 		if _tab_rect(i).has_point(pos):
 			switch_tab(i)
@@ -218,12 +247,17 @@ func switch_tab(i: int) -> void:
 	index = 0
 	message = ""
 	confirming = ""
+	editing = false
+	Sound.sfx("ui_move", 0.02)
 	_build()
 
 
 func _select(i: int) -> void:
+	if i != index:
+		Sound.sfx("ui_move", 0.02)
 	index = i
 	confirming = ""
+	editing = false
 	_update_detail()
 	_canvas.queue_redraw()
 
@@ -235,7 +269,11 @@ func activate() -> void:
 	var row: Dictionary = rows[index]
 	if not row["enabled"]:
 		return
+	Sound.sfx("ui_confirm", 0.0)
 	match row["action"]:
+		"volume":
+			editing = not editing
+			message = "←→ 調大小，Enter 或 Esc 結束。" if editing else ""
 		"use":
 			message = use_item(row["item"])
 			_build()
@@ -286,8 +324,19 @@ static func use_item(item_id: String) -> String:
 
 
 func close() -> void:
+	Sound.sfx("ui_cancel", 0.0)
 	closed.emit()
 	queue_free()
+
+
+## 聲音頁調音量：一格是 10%。
+func change_volume(step: int) -> void:
+	if rows.is_empty() or not rows[index].has("bus"):
+		return
+	var bus := String(rows[index]["bus"])
+	Sound.set_level(bus, Sound.level(bus) + step)
+	Sound.sfx("ui_move", 0.0)
+	_canvas.queue_redraw()
 
 
 func _end() -> void:
@@ -311,10 +360,95 @@ func _tab_rect(i: int) -> Rect2:
 
 
 func _row_rect(i: int) -> Rect2:
-	var width := PANEL.size.x - 48
-	if current_tab() == "people":
-		width = PEOPLE_LIST_W  # 右邊留給人物卡
+	var width := PEOPLE_LIST_W  # 右邊留給說明卡
 	return Rect2(PANEL.position.x + 24, PANEL.position.y + 64 + i * ROW_H, width, ROW_H - 4)
+
+
+func _card_rect() -> Rect2:
+	return Rect2(PANEL.position.x + 24 + PEOPLE_LIST_W + 16, PANEL.position.y + 64, PANEL.size.x - 48 - PEOPLE_LIST_W - 16, 268)
+
+
+func _card_frame() -> Rect2:
+	var card := _card_rect()
+	_canvas.draw_rect(card, Color(Pal.INK.lightened(0.06), 0.9))
+	_canvas.draw_rect(card, Color(Pal.GOLD, 0.35), false, 1.0)
+	_canvas.draw_rect(card.grow(-4), Color(Pal.GOLD, 0.12), false, 1.0)
+	return card
+
+
+## 背包、存讀檔、難度、聲音、回標題各頁右邊的說明卡，質感比照人物卡。
+func _draw_info_card(font: Font, row: Dictionary) -> void:
+	var card := _card_frame()
+	var x := card.position.x + 14
+	var y := card.position.y + 32
+	var width := card.size.x - 28
+	match current_tab():
+		"bag":
+			var icon_rect := Rect2(Vector2(x, card.position.y + 14), Vector2(64, 64))
+			_canvas.draw_rect(icon_rect, Color(Pal.INK, 0.8))
+			_canvas.draw_rect(icon_rect.grow(2), Color(Pal.GOLD, 0.5), false, 1.0)
+			var icon: Texture2D = Art.item_icon(String(row.get("item", "")))
+			if icon != null:
+				_canvas.draw_texture_rect(icon, icon_rect.grow(-8), false)
+			else:
+				# 沒有圖示：寫物品名稱的第一個字
+				var first := String(row["text"]).left(1)
+				_canvas.draw_string(font, icon_rect.position + Vector2(18, 44), first, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Pal.PAPER_DARK)
+			_canvas.draw_string(font, Vector2(icon_rect.end.x + 14, icon_rect.position.y + 24), String(row["text"]), HORIZONTAL_ALIGNMENT_LEFT, width - 90, 18, Pal.GOLD)
+			_canvas.draw_string(font, Vector2(icon_rect.end.x + 14, icon_rect.position.y + 50), "%s　%s" % [row.get("kind", ""), row["right"]],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.PAPER_DARK)
+			_canvas.draw_multiline_string(font, Vector2(x, icon_rect.end.y + 30), String(row.get("desc", "")), HORIZONTAL_ALIGNMENT_LEFT, width, 14, 6, Pal.PAPER)
+			if row["enabled"]:
+				_canvas.draw_string(font, Vector2(x, card.end.y - 16), "Enter 使用", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.GOLD)
+		"save", "load":
+			_canvas.draw_string(font, Vector2(x, y), String(row["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Pal.GOLD)
+			var info: Dictionary = row.get("info", {})
+			if not info.get("exists", false):
+				_canvas.draw_string(font, Vector2(x, y + 40), "空的存檔欄。", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Pal.PAPER_DARK)
+			else:
+				var lines := [
+					["地點", String(info.get("place", ""))],
+					["時段", String(TIME_NAMES.get(String(info.get("time", "")), info.get("time", "")))],
+					["等級", "第 %d 級" % int(info.get("level", 1))],
+					["身上", "%d 文" % int(info.get("money", 0))],
+					["難度", String(info.get("difficulty", ""))],
+					["存於", String(info.get("saved_at", "")).replace("T", " ")],
+				]
+				for k in lines.size():
+					_canvas.draw_string(font, Vector2(x, y + 36 + k * 28), lines[k][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.PAPER_DARK)
+					_canvas.draw_string(font, Vector2(x + 52, y + 36 + k * 28), lines[k][1], HORIZONTAL_ALIGNMENT_LEFT, width - 52, 15, Pal.PAPER)
+			if current_tab() == "save" and row["enabled"]:
+				_canvas.draw_string(font, Vector2(x, card.end.y - 16), "Enter 存到這一格", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.GOLD)
+		"difficulty":
+			_canvas.draw_string(font, Vector2(x, y), String(row["text"]).substr(2), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Pal.GOLD)
+			var now := String(GameState.get_flag("difficulty", "normal")) == String(row.get("id", ""))
+			_canvas.draw_string(font, Vector2(x, y + 28), "目前的難度" if now else "Enter 改成這個難度", HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
+				Pal.PAPER_DARK if now else Pal.GOLD)
+			_canvas.draw_multiline_string(font, Vector2(x, y + 64), String(row.get("desc", "")), HORIZONTAL_ALIGNMENT_LEFT, width, 15, 7, Pal.PAPER)
+		"sound":
+			_canvas.draw_string(font, Vector2(x, y), String(row["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Pal.GOLD)
+			_canvas.draw_string(font, Vector2(x, y + 28), "目前 %d／10" % Sound.level(String(row["bus"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.PAPER_DARK)
+			_canvas.draw_multiline_string(font, Vector2(x, y + 64), String(row.get("desc", "")), HORIZONTAL_ALIGNMENT_LEFT, width, 15, 4, Pal.PAPER)
+			var hint := "←→ 調大小，Enter 結束" if editing else "Enter 開始調整，或直接點右邊的刻度"
+			_canvas.draw_string(font, Vector2(x, card.end.y - 16), hint, HORIZONTAL_ALIGNMENT_LEFT, width, 13, Pal.GOLD)
+		"title":
+			_canvas.draw_string(font, Vector2(x, y), "回到標題畫面", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Pal.GOLD)
+			_canvas.draw_multiline_string(font, Vector2(x, y + 40), String(row.get("desc", "")), HORIZONTAL_ALIGNMENT_LEFT, width, 15, 5, Pal.PAPER)
+
+
+func _volume_bar_rect(i: int) -> Rect2:
+	var r := _row_rect(i)
+	return Rect2(r.end.x - 10 - 200, r.position.y + 8, 200, 10)
+
+
+## 聲音頁每一列右邊的十格音量刻度；正在調的那一列刻度比較亮。
+func _draw_volume_bar(i: int) -> void:
+	var bar := _volume_bar_rect(i)
+	var lv := Sound.level(String(rows[i]["bus"]))
+	var lit := Pal.GOLD if (editing and i == index) else Pal.GOLD.darkened(0.2)
+	for k in 10:
+		var tick := Rect2(bar.position + Vector2(k * 20, 0), Vector2(16, bar.size.y))
+		_canvas.draw_rect(tick, lit if k < lv else Color(Pal.PAPER_DARK, 0.25))
 
 
 ## 人物頁右邊的人物卡：頭像、名字、好感階段（六格刻度）、一兩句介紹、標籤。
@@ -322,9 +456,7 @@ func _draw_person_card(font: Font, row: Dictionary) -> void:
 	var actor := String(row.get("actor", ""))
 	if actor.is_empty():
 		return
-	var card := Rect2(PANEL.position.x + 24 + PEOPLE_LIST_W + 16, PANEL.position.y + 64, PANEL.size.x - 48 - PEOPLE_LIST_W - 16, 268)
-	_canvas.draw_rect(card, Color(Pal.INK.lightened(0.06), 0.9))
-	_canvas.draw_rect(card, Color(Pal.GOLD, 0.35), false, 1.0)
+	var card := _card_frame()
 	var face := Rect2(card.position + Vector2(12, 12), Vector2(96, 96))
 	var tex: Texture2D = row.get("portrait")
 	_canvas.draw_rect(face.grow(2), Color(Pal.GOLD, 0.5), false, 1.0)
@@ -399,11 +531,20 @@ func _draw_menu() -> void:
 		var right_w := font.get_string_size(String(row["right"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		_canvas.draw_string(font, Vector2(r.end.x - 10 - right_w, r.position.y + 19), String(row["right"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
 			Pal.PAPER_DARK)
-	if current_tab() == "people" and not rows.is_empty():
-		_draw_person_card(font, rows[index])
+	if not rows.is_empty():
+		if current_tab() == "people":
+			_draw_person_card(font, rows[index])
+		else:
+			_draw_info_card(font, rows[index])
+	if current_tab() == "sound":
+		for i in rows.size():
+			_draw_volume_bar(i)
+	elif rows.is_empty() and not detail.is_empty():
+		_canvas.draw_string(font, PANEL.position + Vector2(36, 90), detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Pal.PAPER_DARK)
 	var box := Rect2(PANEL.position.x + 24, PANEL.end.y - 76, PANEL.size.x - 48, 52)
 	_canvas.draw_line(box.position, box.position + Vector2(box.size.x, 0), Color(Pal.GOLD, 0.35), 1.0)
-	_canvas.draw_multiline_string(font, box.position + Vector2(4, 22), detail, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 8, 14, 2, Pal.PAPER_DARK)
+	if current_tab() == "people":
+		_canvas.draw_multiline_string(font, box.position + Vector2(4, 22), detail, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 8, 14, 2, Pal.PAPER_DARK)
 	if not message.is_empty():
 		_canvas.draw_string(font, Vector2(PANEL.position.x + 28, PANEL.end.y - 12), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.GOLD)
 	_canvas.draw_string(font, Vector2(PANEL.end.x - 300, PANEL.end.y + 20), "←→ 換頁　↑↓ 選　Enter 確定　Esc 關閉",
