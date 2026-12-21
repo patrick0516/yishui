@@ -402,6 +402,10 @@ func _on_down(t: Fighter, by: Fighter) -> void:
 	_check_end()
 
 
+func in_phase2(id: String) -> bool:
+	return _phase2_done.has(id)
+
+
 func _check_phase2(t: Fighter) -> void:
 	var p2: Dictionary = t.actor.get("phase2", {})
 	if p2.is_empty() or _phase2_done.has(t.id) or t.hp_ratio() >= float(p2["hp_ratio"]):

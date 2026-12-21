@@ -50,8 +50,9 @@
 		"w_risk": 0.5,
 		"target": "focus",
 		"focus": "hero",
-		"focus_bonus": 10,
-		"slow_focus_bonus": 8
+		"focus_bonus": 5,
+		"slow_focus_bonus": 4,
+		"focus_after_phase2": true
 	},
 	"guard": {
 		"name": "護衛",

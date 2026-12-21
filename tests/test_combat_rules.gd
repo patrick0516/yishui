@@ -157,11 +157,15 @@ func test_harbor_raid_win_rate() -> String:
 	return ""
 
 
-## 動手那場的勝率還在等系統組調整（見 CHANGELOG），這裡只確認每場都打得完、不會卡住。
+## 動手那場（重調後預設約 74%）：每場都打得完，60 場勝率放寬到 55% 以上。
 func test_xiaoqi_fight_finishes() -> String:
 	for i in 10:
 		var c := Combat.new()
 		c.setup(DataLibrary.battle("xiaoqi_fight"), {"hero": {"level": 3, "arts": {"zhumen_dao": 2, "zhuxin_jue": 2}}}, {}, i)
 		if c.run_auto() == "timeout":
 			return "第 %d 場超過行動上限" % i
+	var sim: GDScript = load("res://tools/combat/simulate.gd")
+	var r: Dictionary = sim.run("xiaoqi_fight", "normal", 60, 2000)
+	if r["win"] < 55.0:
+		return "動手預設難度勝率 %.1f%% 太低" % r["win"]
 	return ""

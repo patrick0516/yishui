@@ -5,7 +5,7 @@
 	"tier": "advanced",
 	"max_cheng": 10,
 	"passive": {
-		"flank_bonus": 1.2
+		"flank_bonus": 1.1
 	},
 	"skills": [
 		{

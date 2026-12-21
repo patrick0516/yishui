@@ -110,6 +110,13 @@ func play_enemy(f: Fighter) -> float:
 	var ai_bal: Dictionary = bal["ai"]
 	var w_pos := float(prof.get("w_pos", 1.0)) * float(bal["difficulty"][combat.difficulty]["ai_position"])
 	var threat := _threat_fn(f) if float(prof.get("w_risk", 0)) > 0 else Callable()
+	# 沈鐸這類「進第二階段才集中打」的統領：第一階段打最近的人，沒有集中加成（設計書 4.7）
+	if prof.get("focus_after_phase2", false) and not combat.in_phase2(f.id):
+		prof = prof.duplicate()
+		prof.erase("focus")
+		prof.erase("focus_bonus")
+		prof.erase("slow_focus_bonus")
+		prof["target"] = "nearest"
 	var leash := _leash(f, prof)
 	var focus := _focus_target(f, prof)
 	var best: Dictionary = {}

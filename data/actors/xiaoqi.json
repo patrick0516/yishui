@@ -24,7 +24,7 @@
 		"zhaodan"
 	],
 	"ai": "commander",
-	"hp_mult": 1.2,
+	"hp_mult": 1.0,
 	"phase2": {
 		"hp_ratio": 0.5,
 		"line": "這刀路……你到底是誰？",
