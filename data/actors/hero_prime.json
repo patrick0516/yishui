@@ -1,0 +1,38 @@
+{
+	"id": "hero_prime",
+	"name": "裴照",
+	"class": "player",
+	"level": 20,
+	"attrs": {
+		"bili": 42,
+		"gengu": 32,
+		"shenfa": 38,
+		"neixi": 30,
+		"wuxing": 30,
+		"fuyuan": 20
+	},
+	"equip": {
+		"weapon": "zhusi_shi_blade",
+		"body": "zhusi_shi_robe"
+	},
+	"arts": {
+		"zhumen_dao_full": 10,
+		"zhuxin_jue_full": 10,
+		"yishui_sha": 10
+	},
+	"skills": [
+		"tiaodeng_lian",
+		"jianzhu_sanshi",
+		"zhuzhao",
+		"wudeng",
+		"duanjiang",
+		"wandeng",
+		"yishui_han",
+		"yishui_yiqu"
+	],
+	"traits": [
+		"tianxia_diyi"
+	],
+	"display_name": "裴照",
+	"_說明": "序章全盛期的裴照（燭司使、易水樓主）。血量和外功攻擊約是白沙澳開場（hero.json 一級）的三倍；青雀號被封燈一步步封成白沙澳的招式表。"
+}

@@ -1,0 +1,26 @@
+{
+	"id": "wei_guard_blade",
+	"name": "護院（刀）",
+	"class": "minion",
+	"level": 5,
+	"attrs": {
+		"bili": 13,
+		"gengu": 11,
+		"shenfa": 12,
+		"neixi": 5,
+		"wuxing": 6,
+		"fuyuan": 6
+	},
+	"equip": {
+		"weapon": "huyuan_dao",
+		"body": "cloth_shirt"
+	},
+	"arts": {
+		"xuzhang_zaxue": 2
+	},
+	"skills": [
+		"pidao"
+	],
+	"ai": "reckless",
+	"hp_mult": 0.5
+}

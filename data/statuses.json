@@ -67,5 +67,34 @@
 			"evasion_add": 30,
 			"immune_back": true
 		}
+	},
+	"fear": {
+		"name": "畏懼",
+		"icon": "st_fear",
+		"duration": -1,
+		"mods": {
+			"accuracy_add": -15
+		},
+		"skip_chance": {
+			"minion": 20
+		},
+		"_說明": "序章：被天下第一嚇住。命中 -15；小兵每次輪到有兩成機率嚇得不敢出手。整場有效。倒下一半以後的潰逃規則在特質 tianxia_diyi。"
+	},
+	"wudeng": {
+		"name": "無燈",
+		"icon": "st_yandeng",
+		"until": "next_turn",
+		"mods": {
+			"untargetable": true,
+			"evasion_add": 40,
+			"immune_back": true
+		},
+		"_說明": "序章：燈一暗，人已經在背後；到下次輪到前敵人選不到他。"
+	},
+	"wudeng_crit": {
+		"name": "無燈・後手",
+		"icon": "st_yandeng",
+		"duration": -1,
+		"_說明": "無燈之後的下一刀必定暴擊，出手後解除。"
 	}
 }

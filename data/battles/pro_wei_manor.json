@@ -1,0 +1,207 @@
+{
+	"_說明": "序章戰鬥一　韋宅護院（教學，以一敵多）。序章測試關卡（prologue/martial）：地圖還沒做，棋盤是暫時的；台詞等使用者審過劇情再接。",
+	"id": "pro_wei_manor",
+	"title": "長寧坊　韋宅",
+	"music": "battle",
+	"lighting": "night",
+	"sim_greedy": "multi",
+	"terrain": [
+		"....P....P..",
+		"............",
+		"...F........",
+		"............",
+		"............",
+		"........F...",
+		"............",
+		"....P....P.."
+	],
+	"legend": {
+		".": "stone",
+		"P": "pillar",
+		"F": "brazier"
+	},
+	"units": [
+		{
+			"actor": "hero_prime",
+			"id": "hero",
+			"team": "player",
+			"cell": [
+				5,
+				4
+			],
+			"facing": "right"
+		},
+		{
+			"actor": "zhusi_xiaowei",
+			"id": "xiaowei_a",
+			"team": "player",
+			"cell": [
+				0,
+				3
+			],
+			"facing": "right"
+		},
+		{
+			"actor": "zhusi_xiaowei",
+			"id": "xiaowei_b",
+			"team": "player",
+			"cell": [
+				0,
+				5
+			],
+			"facing": "right"
+		},
+		{
+			"actor": "wei_guard_blade",
+			"id": "guard_1",
+			"team": "enemy",
+			"cell": [
+				3,
+				4
+			],
+			"facing": "right"
+		},
+		{
+			"actor": "wei_guard_blade",
+			"id": "guard_2",
+			"team": "enemy",
+			"cell": [
+				7,
+				4
+			],
+			"facing": "left"
+		},
+		{
+			"actor": "wei_guard_staff",
+			"id": "guard_3",
+			"team": "enemy",
+			"cell": [
+				5,
+				2
+			],
+			"facing": "down"
+		},
+		{
+			"actor": "wei_guard_staff",
+			"id": "guard_4",
+			"team": "enemy",
+			"cell": [
+				5,
+				6
+			],
+			"facing": "up"
+		},
+		{
+			"actor": "wei_guard_blade",
+			"id": "guard_5",
+			"team": "enemy",
+			"cell": [
+				4,
+				3
+			],
+			"facing": "right"
+		},
+		{
+			"actor": "wei_guard_blade",
+			"id": "guard_6",
+			"team": "enemy",
+			"cell": [
+				6,
+				5
+			],
+			"facing": "left"
+		}
+	],
+	"start_qi": {
+		"hero": 100
+	},
+	"triggers": [
+		{
+			"when": {
+				"defeated_all": [
+					"guard_1",
+					"guard_2",
+					"guard_3",
+					"guard_4",
+					"guard_5",
+					"guard_6"
+				]
+			},
+			"do": [
+				{
+					"spawn_wave": "wave2"
+				},
+				{
+					"event": "wave2"
+				}
+			]
+		}
+	],
+	"waves": {
+		"wave2": {
+			"units": [
+				{
+					"actor": "wei_crossbow",
+					"id": "bow_1",
+					"team": "enemy",
+					"cell": [
+						11,
+						1
+					],
+					"facing": "left"
+				},
+				{
+					"actor": "wei_crossbow",
+					"id": "bow_2",
+					"team": "enemy",
+					"cell": [
+						11,
+						6
+					],
+					"facing": "left"
+				},
+				{
+					"actor": "wei_crossbow",
+					"id": "bow_3",
+					"team": "enemy",
+					"cell": [
+						10,
+						0
+					],
+					"facing": "down"
+				},
+				{
+					"actor": "wei_crossbow",
+					"id": "bow_4",
+					"team": "enemy",
+					"cell": [
+						10,
+						7
+					],
+					"facing": "up"
+				}
+			]
+		}
+	},
+	"victory": {},
+	"defeat": {
+		"down": "hero"
+	},
+	"on_victory": {
+		"wei_manor_cleared": true
+	},
+	"on_defeat": {},
+	"texts": {
+		"intro": "肅清韋宅護院",
+		"tutorial": [
+			"六個人把你圍在院子中間。「橫刀・斷江」：身邊兩圈全中，全部擊退。",
+			"絕招已經集滿：「萬燈俱滅」。"
+		],
+		"wave2": [
+			"屋簷下四個人端起了弩。「無燈」繞到背後，「剪燭・三式」削斷弩弦。"
+		],
+		"rout": [
+			"使君用不著我們。"
+		]
+	}
+}

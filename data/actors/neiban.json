@@ -1,0 +1,27 @@
+{
+	"id": "neiban",
+	"name": "燭司內班",
+	"class": "normal",
+	"level": 10,
+	"attrs": {
+		"bili": 14,
+		"gengu": 14,
+		"shenfa": 16,
+		"neixi": 14,
+		"wuxing": 12,
+		"fuyuan": 8
+	},
+	"equip": {
+		"weapon": "zhusi_blade_plain",
+		"body": "zhusi_coat"
+	},
+	"arts": {
+		"xuzhang_zaxue": 4
+	},
+	"skills": [
+		"fuchen",
+		"pidao"
+	],
+	"ai": "reckless",
+	"hp_mult": 0.8
+}

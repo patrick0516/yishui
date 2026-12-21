@@ -1,0 +1,49 @@
+{
+	"_說明": "易水殺招：戴上易水樓面具時才用的兩招殺人術。青雀號封燈第二步整套封掉，白沙澳完全沒有，留給之後的章節找回來。",
+	"id": "yishui_sha",
+	"name": "易水殺招",
+	"category": "blade",
+	"tier": "juexue",
+	"max_cheng": 10,
+	"skills": [
+		{
+			"id": "yishui_han",
+			"name": "易水・寒",
+			"sealed_to": "",
+			"shape": "single",
+			"power": 1.2,
+			"inner": 0.5,
+			"hit": 95,
+			"crit_bonus": 10,
+			"mp": 16,
+			"cooldown": 2,
+			"speed": "mid",
+			"weapon": "blade",
+			"execute": {
+				"hp_ratio_max": 0.5,
+				"not_class": [
+					"boss"
+				]
+			},
+			"vfx": "vfx_crit",
+			"anim": "slash_heavy"
+		},
+		{
+			"id": "yishui_yiqu",
+			"name": "易水・一去",
+			"sealed_to": "",
+			"shape": "pierce",
+			"reach": 5,
+			"power": 1.1,
+			"inner": 0.3,
+			"hit": 95,
+			"crit_bonus": 20,
+			"mp": 18,
+			"cooldown": 3,
+			"speed": "mid",
+			"weapon": "blade",
+			"vfx": "vfx_fanjiang_dash",
+			"anim": "dash"
+		}
+	]
+}

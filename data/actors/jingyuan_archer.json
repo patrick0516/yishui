@@ -1,0 +1,26 @@
+{
+	"id": "jingyuan_archer",
+	"name": "鏡院弓手",
+	"class": "normal",
+	"level": 12,
+	"attrs": {
+		"bili": 14,
+		"gengu": 13,
+		"shenfa": 18,
+		"neixi": 10,
+		"wuxing": 14,
+		"fuyuan": 10
+	},
+	"equip": {
+		"weapon": "jingyuan_bow",
+		"body": "cloth_shirt"
+	},
+	"arts": {
+		"xuzhang_zaxue": 5
+	},
+	"skills": [
+		"jingshe"
+	],
+	"ai": "skirmisher",
+	"hp_mult": 0.8
+}

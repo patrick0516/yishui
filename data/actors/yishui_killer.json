@@ -1,0 +1,27 @@
+{
+	"id": "yishui_killer",
+	"name": "易水樓殺手",
+	"class": "elite",
+	"level": 12,
+	"attrs": {
+		"bili": 12,
+		"gengu": 15,
+		"shenfa": 22,
+		"neixi": 12,
+		"wuxing": 14,
+		"fuyuan": 12
+	},
+	"equip": {
+		"weapon": "yishui_duandao",
+		"body": "leather_vest"
+	},
+	"arts": {
+		"xuzhang_zaxue": 4
+	},
+	"skills": [
+		"pidao",
+		"yingsha"
+	],
+	"ai": "hunter",
+	"hp_mult": 0.9
+}

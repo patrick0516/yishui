@@ -39,6 +39,8 @@ var actions: int = 0
 var retreated: bool = false
 var locked_skills: Dictionary = {}
 var forced_skill: String = ""
+var seal_level: int = 0               # 封燈封掉了幾步（序章青雀號），每一步攻擊打折
+var mp_cap_cut: float = 0.0           # 封燈砍掉的內力上限比例
 var flags: Dictionary = {}
 
 
@@ -121,6 +123,8 @@ func recompute() -> void:
 	s["resist"] = minf(a["gengu"] * bal["resist"]["gengu"] + a["neixi"] * bal["resist"]["neixi"], bal["resist"]["max"])
 	s["mp_regen"] = roundi(a["neixi"] * bal["mp_regen"]["neixi"]) + _passive_sum("mp_regen")
 	s["kill_heal_ratio"] = _passive_sum("kill_heal_ratio")
+	s["kill_mp"] = _passive_sum("kill_mp")
+	s["fear_aura"] = _passive_sum("fear_aura")
 	for t: String in traits:
 		var td: Dictionary = DataLibrary.trait_data(t)
 		s["crit"] += float(td.get("crit_add", 0))
@@ -156,7 +160,23 @@ func max_hp() -> int:
 
 
 func max_mp() -> int:
-	return int(stats["mp"])
+	return roundi(float(stats["mp"]) * maxf(0.0, 1.0 - mp_cap_cut))
+
+
+## 攻擊打折：封燈每封一步扣一次（data/balance.json 的 fengdeng.attack_cut_per_seal），再乘狀態的 attack_mult。
+func attack_mult() -> float:
+	var cut := float(DataLibrary.balance().get("fengdeng", {}).get("attack_cut_per_seal", 0.0))
+	return maxf(0.2, 1.0 - cut * seal_level) * float(_status_mod("attack_mult", 1.0))
+
+
+## 狀態給的命中加減（畏懼 -15）。
+func accuracy_bonus() -> float:
+	return float(_status_mod("accuracy_add", 0.0))
+
+
+## 敵人選不到他（無燈）。
+func untargetable() -> bool:
+	return bool(_status_mod("untargetable", false))
 
 
 func hp_ratio() -> float:

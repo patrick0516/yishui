@@ -1,0 +1,168 @@
+{
+	"_說明": "燭門刀法（全本）：序章全盛期的裴照（docs/design/13 序章武學）。每一招在青雀號被封燈封掉後，剩下的就是 zhumen_dao.json 的同名殘招（挑燈・連→挑燈、剪燭・三式→剪燭、燭照→殘燭、無燈→掩燈、橫刀・斷江→橫刀・斷浪、萬燈俱滅→燭滅）。",
+	"id": "zhumen_dao_full",
+	"name": "燭門刀法（全本）",
+	"category": "blade",
+	"tier": "juexue",
+	"max_cheng": 10,
+	"cheng_attr_bonus": {
+		"2": {
+			"bili": 1
+		},
+		"3": {
+			"shenfa": 1
+		},
+		"6": {
+			"bili": 2
+		},
+		"9": {
+			"shenfa": 2
+		}
+	},
+	"skills": [
+		{
+			"id": "tiaodeng_lian",
+			"name": "挑燈・連",
+			"sealed_to": "tiaodeng",
+			"shape": "single",
+			"hits": 2,
+			"power": 0.9,
+			"inner": 0.2,
+			"hit": 95,
+			"crit_bonus": 10,
+			"mp": 0,
+			"cooldown": 0,
+			"speed": "mid",
+			"weapon": "blade",
+			"effects": [
+				{
+					"status": "bleed",
+					"chance": 100,
+					"when": "back"
+				},
+				{
+					"status": "exposed",
+					"chance": 100,
+					"when": "back"
+				}
+			],
+			"vfx": "vfx_tiaodeng",
+			"anim": "slash"
+		},
+		{
+			"id": "jianzhu_sanshi",
+			"name": "剪燭・三式",
+			"sealed_to": "jianzhu",
+			"shape": "row3",
+			"power": 0.8,
+			"inner": 0.2,
+			"hit": 98,
+			"crit_bonus": 0,
+			"mp": 12,
+			"cooldown": 2,
+			"speed": "mid",
+			"weapon": "blade",
+			"effects": [
+				{
+					"status": "broken_weapon",
+					"chance": 70,
+					"chance_vs": {
+						"elite": 40,
+						"boss": 40
+					},
+					"back_bonus": 20,
+					"then": "stun"
+				}
+			],
+			"vfx": "vfx_jianzhu_cut",
+			"anim": "jianzhu"
+		},
+		{
+			"id": "zhuzhao",
+			"name": "燭照",
+			"sealed_to": "jinyu",
+			"shape": "single",
+			"power": 1.6,
+			"inner": 0.3,
+			"hit": "sure",
+			"crit_bonus": 30,
+			"mp": 12,
+			"cooldown": 2,
+			"speed": "mid",
+			"weapon": "blade",
+			"kill_mp": 12,
+			"vfx": "vfx_jinyu_hit",
+			"anim": "slash_heavy"
+		},
+		{
+			"id": "wudeng",
+			"name": "無燈",
+			"sealed_to": "yandeng",
+			"shape": "self",
+			"power": 0,
+			"inner": 0,
+			"hit": 0,
+			"crit_bonus": 0,
+			"mp": 10,
+			"cooldown": 3,
+			"speed": "fast",
+			"weapon": "blade",
+			"blink": 4,
+			"self_statuses": [
+				"wudeng",
+				"wudeng_crit"
+			],
+			"vfx": "vfx_yandeng",
+			"anim": "dodge"
+		},
+		{
+			"id": "duanjiang",
+			"name": "橫刀・斷江",
+			"sealed_to": "duanlang",
+			"shape": "around24",
+			"power": 0.8,
+			"inner": 0.3,
+			"hit": 95,
+			"crit_bonus": 0,
+			"mp": 18,
+			"cooldown": 3,
+			"speed": "slow",
+			"weapon": "blade",
+			"effects": [
+				{
+					"status": "knockback",
+					"chance": 100
+				},
+				{
+					"status": "fear",
+					"chance": 100
+				}
+			],
+			"vfx": "vfx_hengsao",
+			"anim": "duanlang"
+		},
+		{
+			"id": "wandeng",
+			"name": "萬燈俱滅",
+			"sealed_to": "zhumie",
+			"shape": "area5",
+			"reach": 3,
+			"power": 1.5,
+			"inner": 0.4,
+			"hit": "sure",
+			"crit_bonus": 0,
+			"mp": 25,
+			"cooldown": 0,
+			"speed": "slow",
+			"weapon": "blade",
+			"ultimate": true,
+			"qi": 100,
+			"bonus_vs_status": {
+				"bleed": 1.3
+			},
+			"vfx": "vfx_zhumie_slash",
+			"anim": "zhumie",
+			"cutin": "vfx_wandeng_cutin"
+		}
+	]
+}

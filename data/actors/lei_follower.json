@@ -1,0 +1,27 @@
+{
+	"id": "lei_follower",
+	"name": "雷七的跟班",
+	"class": "normal",
+	"level": 7,
+	"attrs": {
+		"bili": 14,
+		"gengu": 13,
+		"shenfa": 13,
+		"neixi": 6,
+		"wuxing": 7,
+		"fuyuan": 7
+	},
+	"equip": {
+		"weapon": "huyuan_dao",
+		"body": "leather_vest"
+	},
+	"arts": {
+		"xuzhang_zaxue": 3
+	},
+	"skills": [
+		"pidao",
+		"kaishan"
+	],
+	"ai": "reckless",
+	"hp_mult": 0.8
+}

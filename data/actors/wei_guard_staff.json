@@ -1,0 +1,26 @@
+{
+	"id": "wei_guard_staff",
+	"name": "護院（棍）",
+	"class": "minion",
+	"level": 5,
+	"attrs": {
+		"bili": 12,
+		"gengu": 13,
+		"shenfa": 11,
+		"neixi": 5,
+		"wuxing": 6,
+		"fuyuan": 6
+	},
+	"equip": {
+		"weapon": "long_staff",
+		"body": "cloth_shirt"
+	},
+	"arts": {
+		"xuzhang_zaxue": 2
+	},
+	"skills": [
+		"saogun"
+	],
+	"ai": "grappler",
+	"hp_mult": 0.5
+}

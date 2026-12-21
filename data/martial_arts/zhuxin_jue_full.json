@@ -1,0 +1,20 @@
+{
+	"_說明": "燭心訣（全本）：序章全盛期的內功。開戰時全體敵人畏懼（fear_aura），擊殺回內力（kill_mp）。青雀號封燈最後一步換回 zhuxin_jue.json 的殘篇（卡在三成以內）。",
+	"id": "zhuxin_jue_full",
+	"name": "燭心訣（全本）",
+	"category": "inner",
+	"tier": "juexue",
+	"max_cheng": 10,
+	"sealed_to": "zhuxin_jue",
+	"passive": {
+		"mp_per_cheng": 8,
+		"by_cheng": {
+			"1": {"mp_regen": 4},
+			"2": {"kill_heal_ratio": 0.03},
+			"3": {"inner_attack": 6},
+			"6": {"mp_regen": 4, "kill_mp": 6},
+			"10": {"fear_aura": 1, "inner_attack": 10}
+		}
+	},
+	"skills": []
+}

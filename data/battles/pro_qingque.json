@@ -1,0 +1,338 @@
+{
+	"_說明": "序章戰鬥三　青雀號（打不贏）。封燈從裴照第 2 次行動起每次行動封一招（喝了半壺 wine_half 就每兩次）。撐到第 12 次行動或打完三波算撐過；倒下也一樣接令符那一段過場，不會遊戲結束（no_game_over）。序章測試關卡（prologue/martial）：地圖還沒做，棋盤是暫時的；台詞等使用者審過劇情再接。",
+	"id": "pro_qingque",
+	"title": "明州外海　青雀號",
+	"music": "night_raid",
+	"lighting": "night",
+	"sim_greedy": "multi",
+	"no_game_over": true,
+	"no_rout": true,
+	"terrain": [
+		"~~BBBBBBBB~~",
+		"~BBBBBBBBBB~",
+		"BBBBBBBBBBBB",
+		"BBBBBBMBBBBB",
+		"BBBBBBBBBBBB",
+		"BBBCBBBBCBBB",
+		"~BBBBBBBBBB~",
+		"~~BBBBBBBB~~"
+	],
+	"legend": {
+		"B": "deck",
+		"~": "shallow",
+		"M": {
+			"tile": "mast",
+			"light_radius": 3
+		},
+		"C": "cargo"
+	},
+	"units": [
+		{
+			"actor": "hero_prime",
+			"id": "hero",
+			"team": "player",
+			"cell": [
+				3,
+				4
+			],
+			"facing": "right"
+		},
+		{
+			"actor": "hanya",
+			"id": "hanya",
+			"team": "player",
+			"cell": [
+				2,
+				3
+			],
+			"facing": "right",
+			"if_flag": "hanya_along"
+		},
+		{
+			"actor": "neiban",
+			"id": "neiban_1",
+			"team": "enemy",
+			"cell": [
+				7,
+				2
+			],
+			"facing": "left"
+		},
+		{
+			"actor": "neiban",
+			"id": "neiban_2",
+			"team": "enemy",
+			"cell": [
+				7,
+				5
+			],
+			"facing": "left"
+		},
+		{
+			"actor": "neiban",
+			"id": "neiban_3",
+			"team": "enemy",
+			"cell": [
+				9,
+				4
+			],
+			"facing": "left"
+		},
+		{
+			"actor": "neiban",
+			"id": "neiban_4",
+			"team": "enemy",
+			"cell": [
+				5,
+				1
+			],
+			"facing": "down"
+		}
+	],
+	"ambush": {
+		"unless_flag": "preempt"
+	},
+	"fengdeng": {
+		"actor": "hero",
+		"start": 2,
+		"every": 1,
+		"every_if_flag": {
+			"wine_half": 2
+		},
+		"steps": [
+			{
+				"replace": {
+					"wandeng": "zhumie"
+				},
+				"qi_cut": 0.5,
+				"line": "萬燈俱滅 → 燭滅"
+			},
+			{
+				"remove": [
+					"yishui_han",
+					"yishui_yiqu"
+				],
+				"line": "易水・寒、易水・一去：封住"
+			},
+			{
+				"replace": {
+					"wudeng": "yandeng"
+				},
+				"line": "無燈 → 掩燈"
+			},
+			{
+				"replace": {
+					"duanjiang": "duanlang"
+				},
+				"line": "橫刀・斷江 → 橫刀・斷浪"
+			},
+			{
+				"replace": {
+					"jianzhu_sanshi": "jianzhu"
+				},
+				"line": "剪燭・三式 → 剪燭"
+			},
+			{
+				"replace": {
+					"zhuzhao": "jinyu"
+				},
+				"line": "燭照 → 殘燭"
+			},
+			{
+				"replace": {
+					"tiaodeng_lian": "tiaodeng"
+				},
+				"arts": {
+					"remove": [
+						"zhumen_dao_full",
+						"zhuxin_jue_full",
+						"yishui_sha"
+					],
+					"set": {
+						"zhumen_dao": 1,
+						"zhuxin_jue": 2
+					}
+				},
+				"line": "燭心訣（全本）→ 殘篇、挑燈・連 → 挑燈"
+			}
+		]
+	},
+	"triggers": [
+		{
+			"when": {
+				"actor_actions": [
+					"hero",
+					5
+				]
+			},
+			"do": [
+				{
+					"spawn_wave": "wave2"
+				},
+				{
+					"event": "wave2"
+				}
+			]
+		},
+		{
+			"when": {
+				"defeated_all": [
+					"neiban_1",
+					"neiban_2",
+					"neiban_3",
+					"neiban_4"
+				]
+			},
+			"do": [
+				{
+					"spawn_wave": "wave2"
+				}
+			]
+		},
+		{
+			"when": {
+				"actor_actions": [
+					"hero",
+					8
+				]
+			},
+			"do": [
+				{
+					"spawn_wave": "wave3"
+				},
+				{
+					"event": "wave3"
+				}
+			]
+		},
+		{
+			"when": {
+				"defeated_all": [
+					"qingfu",
+					"killer_1",
+					"killer_2"
+				],
+				"after_wave": "wave2"
+			},
+			"do": [
+				{
+					"spawn_wave": "wave3"
+				}
+			]
+		}
+	],
+	"waves": {
+		"wave2": {
+			"units": [
+				{
+					"actor": "qingfu",
+					"id": "qingfu",
+					"team": "enemy",
+					"cell": [
+						10,
+						3
+					],
+					"facing": "left"
+				},
+				{
+					"actor": "yishui_killer",
+					"id": "killer_1",
+					"team": "enemy",
+					"cell": [
+						10,
+						1
+					],
+					"facing": "left"
+				},
+				{
+					"actor": "yishui_killer",
+					"id": "killer_2",
+					"team": "enemy",
+					"cell": [
+						10,
+						6
+					],
+					"facing": "left"
+				}
+			]
+		},
+		"wave3": {
+			"units": [
+				{
+					"actor": "jingyuan_archer",
+					"id": "archer_1",
+					"team": "enemy",
+					"cell": [
+						11,
+						2
+					],
+					"facing": "left"
+				},
+				{
+					"actor": "jingyuan_archer",
+					"id": "archer_2",
+					"team": "enemy",
+					"cell": [
+						11,
+						5
+					],
+					"facing": "left"
+				},
+				{
+					"actor": "jingyuan_archer",
+					"id": "archer_3",
+					"team": "enemy",
+					"cell": [
+						8,
+						0
+					],
+					"facing": "down"
+				},
+				{
+					"actor": "neiban",
+					"id": "neiban_5",
+					"team": "enemy",
+					"cell": [
+						9,
+						7
+					],
+					"facing": "up"
+				},
+				{
+					"actor": "neiban",
+					"id": "neiban_6",
+					"team": "enemy",
+					"cell": [
+						6,
+						7
+					],
+					"facing": "up"
+				}
+			]
+		}
+	},
+	"victory": {
+		"survive_actions": [
+			"hero",
+			12
+		]
+	},
+	"defeat": {
+		"down": "hero"
+	},
+	"on_victory": {
+		"qingque_done": true
+	},
+	"on_defeat": {
+		"qingque_done": true
+	},
+	"texts": {
+		"intro": "……",
+		"wave2": [
+			"青蚨：樓主教過我們，殺人之前別說話。"
+		],
+		"wave3": [
+			"鏡院的弓手從桅杆後面站了出來。"
+		]
+	}
+}

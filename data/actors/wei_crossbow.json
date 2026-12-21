@@ -1,0 +1,26 @@
+{
+	"id": "wei_crossbow",
+	"name": "護院弩手",
+	"class": "minion",
+	"level": 5,
+	"attrs": {
+		"bili": 10,
+		"gengu": 9,
+		"shenfa": 14,
+		"neixi": 5,
+		"wuxing": 8,
+		"fuyuan": 6
+	},
+	"equip": {
+		"weapon": "wei_crossbow",
+		"body": "cloth_shirt"
+	},
+	"arts": {
+		"xuzhang_zaxue": 2
+	},
+	"skills": [
+		"nushe"
+	],
+	"ai": "skirmisher",
+	"hp_mult": 0.45
+}

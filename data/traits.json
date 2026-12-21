@@ -38,5 +38,14 @@
 		"name": "無言",
 		"desc": "狀態抗性 +5%。",
 		"resist_add": 5
+	},
+	"tianxia_diyi": {
+		"name": "天下第一",
+		"desc": "敵人倒下或逃走一半以後，還畏懼著的小兵每次輪到有兩成五機率轉身逃走，一般敵人一成。",
+		"rout_after": 0.5,
+		"flee_chance": {
+			"minion": 25,
+			"normal": 10
+		}
 	}
 }

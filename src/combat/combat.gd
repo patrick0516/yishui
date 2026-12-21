@@ -17,6 +17,8 @@ var _fired_triggers: Dictionary = {}
 var _spawned_waves: Dictionary = {}
 var _phase2_done: Dictionary = {}
 var _bal: Dictionary = {}
+var _seal_steps_done: int = 0           # 封燈（序章青雀號）已經封了幾步
+var _enemies_seen: int = 0              # 上過場的敵人數（給「天下第一」潰逃算比例）
 
 
 ## party：角色 id → 覆寫（level、arts、items…）；沒寫的照 data/actors。
@@ -29,7 +31,8 @@ func setup(battle_data: Dictionary, party: Dictionary = {}, story_flags: Diction
 	board.load_from(battle)
 	fighters.clear()
 	for u: Dictionary in battle.get("units", []):
-		_add_unit(u, party, 4)
+		if _unit_allowed(u):
+			_add_unit(u, party, 4)
 	var items: Dictionary = battle.get("items", {})
 	for f: Fighter in fighters:
 		if items.has(f.actor_id) and not party.get(f.actor_id, {}).has("items"):
@@ -37,7 +40,19 @@ func setup(battle_data: Dictionary, party: Dictionary = {}, story_flags: Diction
 		var locked: Array = battle.get("locked_skills", {}).get(f.actor_id, [])
 		for s: String in locked:
 			f.locked_skills[s] = true
+	# 開戰時絕招已經集滿（序章韋宅教學）
+	var start_qi: Dictionary = battle.get("start_qi", {})
+	for id: String in start_qi:
+		var who := find(id)
+		if who:
+			who.qi = int(start_qi[id])
+	# 被偷襲：沒有先發制人時，敵人先手
+	var ambush: Dictionary = battle.get("ambush", {})
+	if not ambush.is_empty() and not flags.get(String(ambush.get("unless_flag", "")), false):
+		for f: Fighter in living("enemy"):
+			f.ct += float(_bal["action_gate"])
 	_emit({"type": "start", "battle": battle.get("id", "")})
+	_fear_aura(living("enemy"))
 
 
 func _add_unit(u: Dictionary, party: Dictionary, start_mult: int) -> Fighter:
@@ -49,6 +64,8 @@ func _add_unit(u: Dictionary, party: Dictionary, start_mult: int) -> Fighter:
 	f.team = u.get("team", f.team)
 	f.cell = board.nearest_free(Vector2i(u["cell"][0], u["cell"][1]), fighters)
 	f.facing = _facing_from(u.get("facing", "left" if f.team == "enemy" else "right"))
+	if f.team == "enemy":
+		_enemies_seen += 1
 	if items_over != null:
 		f.items = (items_over as Dictionary).duplicate()
 	if over.has("hp"):
@@ -67,6 +84,27 @@ static func _facing_from(name_: String) -> Vector2i:
 		"up": return Vector2i.UP
 		"down": return Vector2i.DOWN
 	return Vector2i.RIGHT
+
+
+## 單位的 if_flag／unless_flag（skip_if_flag 是舊寫法，等於 unless_flag）：照劇情旗標決定這個人上不上場。
+func _unit_allowed(u: Dictionary) -> bool:
+	if u.has("if_flag") and not flags.get(String(u["if_flag"]), false):
+		return false
+	for key in ["unless_flag", "skip_if_flag"]:
+		if u.has(key) and flags.get(String(u[key]), false):
+			return false
+	return true
+
+
+## 燭心訣（全本）十成：開戰（和每一波援兵上場）時，敵人全體畏懼。
+func _fear_aura(targets: Array) -> void:
+	for p: Fighter in living("player"):
+		if float(p.stats.get("fear_aura", 0.0)) <= 0.0:
+			continue
+		for t: Fighter in targets:
+			if t.team != p.team and not t.has_status("fear"):
+				_apply_status(t, "fear", p)
+		return
 
 
 func _emit(e: Dictionary) -> void:
@@ -183,6 +221,19 @@ func begin_turn(f: Fighter) -> bool:
 	f.mp = mini(f.max_mp(), f.mp + int(f.stats["mp_regen"]))
 	_gain_qi(f, int(_bal["qi"]["turn"]))
 	_tick_fires(f)
+	_seal_step(f)
+	# 畏懼：小兵可能嚇得這一回合不敢出手；倒下一半以後有機率轉身逃走（「天下第一」）
+	if f.team == "enemy" and f.has_status("fear"):
+		if _rout_active(f) and rng.randf() * 100.0 < _rout_chance(f):
+			f.retreated = true
+			_emit({"type": "flee", "actor": f.id})
+			_check_end()
+			return false
+		var skip: Dictionary = DataLibrary.status("fear").get("skip_chance", {})
+		if rng.randf() * 100.0 < float(skip.get(f.klass, 0)):
+			_emit({"type": "cower", "actor": f.id})
+			f.ct += float(_bal["recovery"]["wait"])
+			return false
 	# 撤退（吳三）
 	var retreat: Dictionary = f.actor.get("retreat", {})
 	if not retreat.is_empty() and f.hp_ratio() <= float(retreat["hp_ratio"]):
@@ -247,7 +298,7 @@ func face_nearest_foe(f: Fighter) -> void:
 func attack(f: Fighter, skill_id: String, strike: Dictionary) -> float:
 	var sk: Dictionary = Fighter.skill_data(skill_id)
 	var forced := f.forced_skill != "" and skill_id == f.forced_skill
-	if sk.get("shape", "") == "dash":
+	if sk.get("shape", "") in ["dash", "pierce"]:
 		move_to(f, strike["land"])
 	face(f, strike["dir"] if strike["dir"] != Vector2i.ZERO else CombatBoard.step_toward(f.cell, strike["targets"][0].cell))
 	f.mp = maxi(0, f.mp - int(sk.get("mp", 0)))
@@ -256,9 +307,15 @@ func attack(f: Fighter, skill_id: String, strike: Dictionary) -> float:
 		f.qi = 0
 	_emit({"type": "skill", "actor": f.id, "skill": skill_id, "targets": strike["targets"].map(func(t): return t.id),
 		"ultimate": sk.get("ultimate", false)})
+	var from_cell := f.cell
+	if sk.get("shape", "") == "pierce":
+		from_cell = strike["land"] - strike["dir"] * (strike["targets"].size() + 1)   # 一路從正面砍過去
 	for t: Fighter in strike["targets"]:
-		if t.alive():
-			_hit(f, t, skill_id, f.cell, forced)
+		for i in int(sk.get("hits", 1)):
+			if t.alive():
+				_hit(f, t, skill_id, from_cell, forced)
+	if f.statuses.has("wudeng_crit"):
+		f.statuses.erase("wudeng_crit")
 	if sk.get("pull", 0) and strike["targets"].size() == 1 and strike["targets"][0].alive():
 		_pull(f, strike["targets"][0])
 	if sk.get("fire_cell", false):
@@ -278,12 +335,22 @@ func _hit(f: Fighter, t: Fighter, skill_id: String, from_cell: Vector2i, forced:
 	if r["result"] == "miss":
 		_emit({"type": "miss", "actor": f.id, "target": t.id, "skill": skill_id})
 		return
+	# 斃命（易水・寒）：不是首領、血量已在一半以下的，一刀斃命
+	var ex: Dictionary = sk.get("execute", {})
+	if not ex.is_empty() and t.hp_ratio() <= float(ex.get("hp_ratio_max", 0.0)) and not (ex.get("not_class", []) as Array).has(t.klass):
+		r["damage"] = maxi(int(r["damage"]), t.hp)
+		r["result"] = "execute"
+	# 會認輸的對手（雷七）：這一刀不會砍死，留一口氣讓玩家選收手或殺
+	if t.actor.has("yield_at") and t.hp - int(r["damage"]) <= 0:
+		r["damage"] = maxi(0, t.hp - 1)
 	t.hp -= int(r["damage"])
 	_emit({"type": "damage", "actor": f.id, "target": t.id, "skill": skill_id, "amount": r["damage"],
 		"result": r["result"], "side": p["side"], "flanked": p["flanked"]})
 	_gain_qi(f, int(_bal["qi"]["hit"]))
 	_gain_qi(t, int(_bal["qi"]["hurt"]))
 	if t.hp <= 0:
+		if int(sk.get("kill_mp", 0)) > 0 and f.alive():
+			f.mp = mini(f.max_mp(), f.mp + int(sk["kill_mp"]))
 		_on_down(t, f)
 		return
 	for e: Dictionary in sk.get("effects", []):
@@ -296,8 +363,12 @@ func _hit(f: Fighter, t: Fighter, skill_id: String, from_cell: Vector2i, forced:
 		if rng.randf() * 100.0 < chance:
 			if st == "knockback":
 				_knockback(f, t, from_cell, int(r["damage"]))
+				if not t.alive():
+					return
 			else:
 				_apply_status(t, st, f)
+				if e.has("then"):
+					_apply_status(t, String(e["then"]), f)   # 剪燭・三式：兵器被削斷的這回合不能出手
 	if forced:
 		_apply_status(t, "stun", f)
 	_check_phase2(t)
@@ -377,6 +448,8 @@ func self_skill(f: Fighter, skill_id: String, dest: Vector2i) -> float:
 		move_to(f, dest)
 	if sk.has("self_status"):
 		_apply_status(f, sk["self_status"], f)
+	for st: String in sk.get("self_statuses", []):
+		_apply_status(f, st, f)
 	return float(_bal["recovery"][sk.get("speed", "mid")])
 
 
@@ -397,6 +470,9 @@ func _on_down(t: Fighter, by: Fighter) -> void:
 		if heal > 0:
 			by.hp = mini(by.max_hp(), by.hp + heal)
 			_emit({"type": "heal", "actor": by.id, "amount": heal})
+		var mp_back := int(by.stats.get("kill_mp", 0.0))
+		if mp_back > 0:
+			by.mp = mini(by.max_mp(), by.mp + mp_back)
 	if t.flags.get("holding_hostage", false):
 		_free_hostage()
 	_check_end()
@@ -427,12 +503,18 @@ func _check_triggers(acted: Fighter) -> void:
 		if w.has("actor_actions"):
 			var who := find(String(w["actor_actions"][0]))
 			ok = who != null and who == acted and who.actions >= int(w["actor_actions"][1])
+		elif w.has("hp_below"):
+			var who2 := find(String(w["hp_below"][0]))
+			ok = who2 != null and who2.hp_ratio() <= float(w["hp_below"][1])
 		elif w.has("defeated_all"):
 			ok = true
 			for id: String in w["defeated_all"]:
 				var u := find(id)
 				if u != null and u.alive():
 					ok = false
+		# after_wave：那一波還沒上場就不算（defeated_all 裡還沒上場的人會被當成已經倒下）
+		if ok and w.has("after_wave") and not _spawned_waves.has(String(w["after_wave"])):
+			ok = false
 		if ok:
 			_fired_triggers[i] = true
 			for step: Dictionary in list[i]["do"]:
@@ -515,11 +597,15 @@ func _spawn_wave(id: String) -> void:
 	for l: Dictionary in w.get("light", []):
 		board.lights.append({"cell": Vector2i(l["cell"][0], l["cell"][1]), "radius": int(l["radius"])})
 	var spawned: Array = []
+	var new_units: Array = []
 	for u: Dictionary in w.get("units", []):
-		if u.has("skip_if_flag") and flags.get(u["skip_if_flag"], false):
+		if not _unit_allowed(u):
 			continue
-		spawned.append(_add_unit(u, {}, int(_bal.get("wave_start_ct_speed_mult", 2))).id)
+		var nf := _add_unit(u, {}, int(_bal.get("wave_start_ct_speed_mult", 2)))
+		spawned.append(nf.id)
+		new_units.append(nf)
 	_emit({"type": "wave", "wave": id, "units": spawned})
+	_fear_aura(new_units)
 
 
 func _check_end() -> void:
@@ -539,10 +625,104 @@ func _check_end() -> void:
 		var u := find(v["down"])
 		if u != null and u.hp <= 0:
 			result = "victory"
+	# 打到剩一成血就停（雷七：跳出「收手」）
+	if result == "" and v.has("hp_below"):
+		var u := find(String(v["hp_below"][0]))
+		if u != null and u.hp_ratio() <= float(v["hp_below"][1]):
+			result = "victory"
+			if u.hp > 0:
+				_emit({"type": "spare", "actor": u.id})
+	# 撐過幾次行動（青雀號）
+	if result == "" and v.has("survive_actions"):
+		var u := find(String(v["survive_actions"][0]))
+		if u != null and u.alive() and u.actions >= int(v["survive_actions"][1]):
+			result = "victory"
 	if result == "" and living("enemy").is_empty() and _all_waves_spawned():
 		result = "victory"
 	if result != "":
 		_emit({"type": "end", "result": result})
+
+
+# ---------------------------------------------------------------- 序章：畏懼潰逃、封燈
+
+## 「天下第一」：對手身上有 rout 的特質，而且上過場的敵人已經倒下或逃走一半以上。
+func _rout_active(f: Fighter) -> bool:
+	if battle.get("no_rout", false) or _enemies_seen <= 0:
+		return false
+	var has_renown := false
+	for p: Fighter in living("player"):
+		for t: String in p.traits:
+			if DataLibrary.trait_data(t).has("rout_after"):
+				has_renown = true
+	if not has_renown:
+		return false
+	var gone := 0
+	for o: Fighter in fighters:
+		if o.team == "enemy" and not o.alive():
+			gone += 1
+	return float(gone) / float(_enemies_seen) >= _rout_rule().get("rout_after", 0.5)
+
+
+func _rout_chance(f: Fighter) -> float:
+	var rule := _rout_rule()
+	return float(rule.get("flee_chance", {}).get(f.klass, 0))
+
+
+func _rout_rule() -> Dictionary:
+	for p: Fighter in living("player"):
+		for t: String in p.traits:
+			var td: Dictionary = DataLibrary.trait_data(t)
+			if td.has("rout_after"):
+				return td
+	return {}
+
+
+## 封燈（battle 的 fengdeng）：從 start 次行動起，每 every 次行動封一步。喝了半壺（every_if_flag）就隔久一點。
+## 每一步：replace 把招式換成殘招、remove 整招拿掉、qi_cut 砍氣條、arts 換武學；內力上限、攻擊跟著往下掉。
+func _seal_step(f: Fighter) -> void:
+	var fd: Dictionary = battle.get("fengdeng", {})
+	if fd.is_empty() or f.id != String(fd.get("actor", "hero")):
+		return
+	var steps: Array = fd.get("steps", [])
+	if _seal_steps_done >= steps.size():
+		return
+	var every := int(fd.get("every", 1))
+	var alt: Dictionary = fd.get("every_if_flag", {})
+	for flag: String in alt:
+		if flags.get(flag, false):
+			every = int(alt[flag])
+	var start := int(fd.get("start", 2))
+	if f.actions < start or (f.actions - start) % every != 0:
+		return
+	var step: Dictionary = steps[_seal_steps_done]
+	_seal_steps_done += 1
+	var before: Array = f.skills.duplicate()
+	var rep: Dictionary = step.get("replace", {})
+	for i in f.skills.size():
+		if rep.has(f.skills[i]):
+			f.cooldowns.erase(f.skills[i])
+			f.skills[i] = rep[f.skills[i]]
+	for s: String in step.get("remove", []):
+		f.skills.erase(s)
+		f.cooldowns.erase(s)
+	if step.has("qi_cut"):
+		f.qi = roundi(f.qi * (1.0 - float(step["qi_cut"])))
+	var arts: Dictionary = step.get("arts", {})
+	for a: String in arts.get("remove", []):
+		f.arts.erase(a)
+	for a: String in arts.get("set", {}):
+		f.arts[a] = int(arts["set"][a])
+	f.seal_level += 1
+	f.mp_cap_cut = minf(0.9, f.mp_cap_cut + float(_bal.get("fengdeng", {}).get("mp_cap_cut_per_seal", 0.0)))
+	f.recompute()
+	f.hp = mini(f.hp, f.max_hp())
+	f.mp = mini(f.mp, f.max_mp())
+	_emit({"type": "seal", "actor": f.id, "step": _seal_steps_done, "before": before, "after": f.skills.duplicate(),
+		"line": String(step.get("line", ""))})
+
+
+func seal_steps_done() -> int:
+	return _seal_steps_done
 
 
 func _all_waves_spawned() -> bool:

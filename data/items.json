@@ -234,5 +234,69 @@
 		"name": "白沙澳漁歌",
 		"kind": "collection",
 		"desc": "潮來潮去　不問來客／燈滅燈明　總有人歸"
+	},
+	"zhusi_shi_blade": {
+		"kind": "equipment",
+		"name": "燭司使環首橫刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 24,
+		"quality": "rare",
+		"_說明": "序章全盛期的刀；青雀號上丟進海裡。"
+	},
+	"zhusi_shi_robe": {
+		"kind": "equipment",
+		"name": "玄色圍領袍（燭司使）",
+		"slot": "body",
+		"armor": 8,
+		"quality": "rare"
+	},
+	"huyuan_dao": {
+		"kind": "equipment",
+		"name": "護院腰刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 5,
+		"quality": "common"
+	},
+	"wei_crossbow": {
+		"kind": "equipment",
+		"name": "護院手弩",
+		"slot": "weapon",
+		"type": "bow",
+		"attack": 7,
+		"quality": "common"
+	},
+	"lei_dadao": {
+		"kind": "equipment",
+		"name": "雷七的九環大刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 14,
+		"quality": "good"
+	},
+	"yishui_duandao": {
+		"kind": "equipment",
+		"name": "易水樓短刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 11,
+		"quality": "good"
+	},
+	"jingyuan_bow": {
+		"kind": "equipment",
+		"name": "鏡院角弓",
+		"slot": "weapon",
+		"type": "bow",
+		"attack": 9,
+		"quality": "good"
+	},
+	"qingfu_blade": {
+		"kind": "equipment",
+		"name": "青蚨的雙刃",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 14,
+		"quality": "rare"
 	}
 }

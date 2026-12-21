@@ -312,7 +312,10 @@ func greedy_choice(f: Fighter) -> Dictionary:
 	var ck: Array = []
 	for o: Dictionary in opts:
 		var k: Array
-		if not o["kills"].is_empty():
+		if combat.battle.get("sim_greedy", "") == "multi":
+			# 序章用：一招能倒幾個優先，再看總傷害（全盛期的範圍招才會被選到）
+			k = [0 if not o["kills"].is_empty() else 1, -o["kills"].size(), -o["total"], int(o["steps"])]
+		elif not o["kills"].is_empty():
 			k = [0, o["kills"].min(), -o["total"], int(o["steps"])]
 		else:
 			k = [1, o["min_hp"], -o["total"], int(o["steps"])]

@@ -18,7 +18,7 @@ static func preview(att: Fighter, def: Fighter, skill_id: String, from_cell: Vec
 
 	var a_outer := att.outer_attack(weapon_kind)
 	var a_inner := float(att.stats["inner_attack"])
-	var attack := a_outer * (1.0 - inner) + a_inner * inner
+	var attack := (a_outer * (1.0 - inner) + a_inner * inner) * att.attack_mult()
 	var defense := def.outer_defense() * (1.0 - inner) + float(def.stats["inner_defense"]) * inner
 
 	var side := CombatBoard.side_of(from_cell, def)
@@ -53,7 +53,7 @@ static func preview(att: Fighter, def: Fighter, skill_id: String, from_cell: Vec
 		eva += float(bal["hit"]["shallow_evasion"])
 	var hit := 100.0
 	if not (sk.get("hit") is String and sk["hit"] == "sure"):
-		var acc := float(att.stats["accuracy"]) + cheng
+		var acc := float(att.stats["accuracy"]) + cheng + att.accuracy_bonus()
 		hit = float(sk.get("hit", 90)) + float(bal["hit"]["k"]) * (acc - eva)
 		if board and sk.get("shape", "") == "ranged" and not board.lit(def.cell):
 			hit -= float(bal["hit"]["dark_ranged_penalty"])
@@ -65,6 +65,8 @@ static func preview(att: Fighter, def: Fighter, skill_id: String, from_cell: Vec
 		block = (float(def.stats["block"]) + def.status_block_bonus() + def.trait_value("block_add", trait_ctx)) \
 			* float(facing["block"])
 	var crit := float(att.stats["crit"]) + float(sk.get("crit_bonus", 0))
+	if att.has_status("wudeng_crit") and skill_id != "unarmed":
+		crit = 100.0   # 無燈之後的下一刀必定暴擊
 	return {
 		"damage": dmg, "hit": hit, "block": clampf(block, 0.0, 100.0), "crit": clampf(crit, 0.0, 100.0),
 		"side": side, "flanked": flanked, "attack": attack, "defense": defense,

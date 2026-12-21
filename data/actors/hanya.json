@@ -1,0 +1,26 @@
+{
+	"id": "hanya",
+	"name": "寒鴉",
+	"class": "normal",
+	"level": 14,
+	"attrs": {
+		"bili": 20,
+		"gengu": 16,
+		"shenfa": 24,
+		"neixi": 12,
+		"wuxing": 14,
+		"fuyuan": 12
+	},
+	"equip": {
+		"weapon": "yishui_duandao",
+		"body": "leather_vest"
+	},
+	"arts": {
+		"xuzhang_zaxue": 6
+	},
+	"skills": [
+		"pidao",
+		"yingsha"
+	],
+	"ai": "reckless"
+}

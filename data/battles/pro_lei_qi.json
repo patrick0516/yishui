@@ -1,0 +1,110 @@
+{
+	"_說明": "序章戰鬥二　官道驛站，雷七與三個跟班。雷七打到一成血以下就停（跳出「收手」）。序章測試關卡（prologue/martial）：地圖還沒做，棋盤是暫時的；台詞等使用者審過劇情再接。",
+	"id": "pro_lei_qi",
+	"title": "官道驛站",
+	"music": "battle",
+	"lighting": "dusk",
+	"sim_greedy": "multi",
+	"terrain": [
+		"..T.......T.",
+		"............",
+		"............",
+		"....W.......",
+		"............",
+		"............",
+		"............",
+		"..T.......T."
+	],
+	"legend": {
+		".": "dirt",
+		"T": "tether_post",
+		"W": "well_stone"
+	},
+	"units": [
+		{
+			"actor": "hero_prime",
+			"id": "hero",
+			"team": "player",
+			"cell": [
+				2,
+				4
+			],
+			"facing": "right"
+		},
+		{
+			"actor": "leiqi",
+			"id": "leiqi",
+			"team": "enemy",
+			"cell": [
+				9,
+				4
+			],
+			"facing": "left"
+		},
+		{
+			"actor": "lei_follower",
+			"id": "follower_a",
+			"team": "enemy",
+			"cell": [
+				7,
+				2
+			],
+			"facing": "left"
+		},
+		{
+			"actor": "lei_follower",
+			"id": "follower_b",
+			"team": "enemy",
+			"cell": [
+				7,
+				6
+			],
+			"facing": "left"
+		},
+		{
+			"actor": "lei_follower",
+			"id": "follower_c",
+			"team": "enemy",
+			"cell": [
+				10,
+				5
+			],
+			"facing": "left"
+		}
+	],
+	"triggers": [
+		{
+			"when": {
+				"hp_below": [
+					"leiqi",
+					0.1
+				]
+			},
+			"do": [
+				{
+					"event": "spare_choice"
+				}
+			]
+		}
+	],
+	"victory": {
+		"hp_below": [
+			"leiqi",
+			0.1
+		]
+	},
+	"defeat": {
+		"down": "hero"
+	},
+	"on_victory": {
+		"lei7_beaten": true
+	},
+	"on_defeat": {},
+	"texts": {
+		"intro": "雷七挑戰易水樓主",
+		"spare_choice": [
+			"雷七單膝跪地，刀撐著地。",
+			"收手，還是殺？"
+		]
+	}
+}

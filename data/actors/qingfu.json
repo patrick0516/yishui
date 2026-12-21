@@ -1,0 +1,29 @@
+{
+	"id": "qingfu",
+	"name": "青蚨",
+	"class": "boss",
+	"level": 16,
+	"attrs": {
+		"bili": 20,
+		"gengu": 26,
+		"shenfa": 22,
+		"neixi": 22,
+		"wuxing": 22,
+		"fuyuan": 16
+	},
+	"equip": {
+		"weapon": "qingfu_blade",
+		"body": "shark_leather"
+	},
+	"arts": {
+		"xuzhang_zaxue": 5
+	},
+	"skills": [
+		"duanshui",
+		"yingsha",
+		"pidao"
+	],
+	"ai": "hunter",
+	"hp_mult": 1.4,
+	"title": "易水樓叛徒"
+}

@@ -112,6 +112,30 @@
 			"anim": "dodge"
 		},
 		{
+			"id": "duanlang",
+			"name": "橫刀・斷浪",
+			"shape": "around8",
+			"power": 0.75,
+			"inner": 0.2,
+			"hit": 90,
+			"crit_bonus": 0,
+			"mp": 14,
+			"cooldown": 3,
+			"speed": "slow",
+			"weapon": "blade",
+			"unlock": {
+				"cheng": 2
+			},
+			"effects": [
+				{
+					"status": "knockback",
+					"chance": 40
+				}
+			],
+			"vfx": "vfx_hengsao",
+			"anim": "duanlang"
+		},
+		{
 			"id": "zhumie",
 			"name": "燭滅",
 			"shape": "row3",

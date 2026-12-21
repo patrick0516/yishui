@@ -1,0 +1,181 @@
+{
+	"_說明": "序章敵人的雜學（護院、雷七一夥、燭司內班、易水樓叛徒、鏡院）。名稱暫定。",
+	"id": "xuzhang_zaxue",
+	"name": "京畿雜學",
+	"category": "mixed",
+	"tier": "common",
+	"max_cheng": 10,
+	"skills": [
+		{
+			"id": "pidao",
+			"name": "劈刀",
+			"shape": "single",
+			"power": 1.0,
+			"inner": 0.1,
+			"hit": 90,
+			"crit_bonus": 0,
+			"mp": 0,
+			"cooldown": 0,
+			"speed": "mid",
+			"weapon": "blade",
+			"vfx": "vfx_xunye",
+			"anim": "slash"
+		},
+		{
+			"id": "saogun",
+			"name": "掃棍",
+			"shape": "around8",
+			"power": 0.7,
+			"inner": 0.1,
+			"hit": 88,
+			"crit_bonus": 0,
+			"mp": 6,
+			"cooldown": 2,
+			"speed": "mid",
+			"weapon": "pole",
+			"effects": [
+				{
+					"status": "knockback",
+					"chance": 30
+				}
+			],
+			"vfx": "vfx_hengsao",
+			"anim": "sweep"
+		},
+		{
+			"id": "nushe",
+			"name": "弩射",
+			"shape": "ranged",
+			"power": 0.95,
+			"inner": 0.0,
+			"hit": 90,
+			"crit_bonus": 5,
+			"mp": 0,
+			"cooldown": 0,
+			"speed": "mid",
+			"weapon": "bow",
+			"vfx": "vfx_arrow",
+			"anim": "shoot"
+		},
+		{
+			"id": "kaishan",
+			"name": "開山刀",
+			"shape": "row3",
+			"power": 1.1,
+			"inner": 0.2,
+			"hit": 88,
+			"crit_bonus": 5,
+			"mp": 10,
+			"cooldown": 2,
+			"speed": "slow",
+			"weapon": "blade",
+			"effects": [
+				{
+					"status": "bleed",
+					"chance": 30
+				}
+			],
+			"vfx": "vfx_luandao",
+			"anim": "slash_heavy"
+		},
+		{
+			"id": "leiting",
+			"name": "雷霆一刀",
+			"shape": "single",
+			"power": 1.6,
+			"inner": 0.2,
+			"hit": 85,
+			"crit_bonus": 15,
+			"mp": 14,
+			"cooldown": 3,
+			"speed": "slow",
+			"weapon": "blade",
+			"vfx": "vfx_fanjiang_hit",
+			"anim": "slash_heavy"
+		},
+		{
+			"id": "fuchen",
+			"name": "拂塵",
+			"shape": "single",
+			"power": 0.9,
+			"inner": 0.4,
+			"hit": 92,
+			"crit_bonus": 0,
+			"mp": 0,
+			"cooldown": 0,
+			"speed": "fast",
+			"weapon": "blade",
+			"effects": [
+				{
+					"status": "slow",
+					"chance": 30
+				}
+			],
+			"vfx": "vfx_jiebu",
+			"anim": "slash"
+		},
+		{
+			"id": "yingsha",
+			"name": "影殺",
+			"shape": "dash",
+			"power": 1.1,
+			"inner": 0.2,
+			"hit": 92,
+			"crit_bonus": 15,
+			"mp": 10,
+			"cooldown": 2,
+			"speed": "mid",
+			"weapon": "blade",
+			"effects": [
+				{
+					"status": "exposed",
+					"chance": 50
+				}
+			],
+			"vfx": "vfx_fanjiang_dash",
+			"anim": "dash"
+		},
+		{
+			"id": "jingshe",
+			"name": "鏡射",
+			"shape": "ranged",
+			"power": 1.0,
+			"inner": 0.1,
+			"hit": 92,
+			"crit_bonus": 5,
+			"mp": 0,
+			"cooldown": 0,
+			"speed": "mid",
+			"weapon": "bow",
+			"effects": [
+				{
+					"status": "exposed",
+					"chance": 35
+				}
+			],
+			"vfx": "vfx_arrow",
+			"anim": "shoot"
+		},
+		{
+			"id": "duanshui",
+			"name": "斷水",
+			"shape": "single",
+			"power": 1.3,
+			"inner": 0.3,
+			"hit": 95,
+			"crit_bonus": 10,
+			"mp": 12,
+			"cooldown": 2,
+			"speed": "mid",
+			"weapon": "blade",
+			"effects": [
+				{
+					"status": "bleed",
+					"chance": 60
+				}
+			],
+			"vfx": "vfx_zhaodan",
+			"anim": "slash_heavy"
+		}
+	]
+}

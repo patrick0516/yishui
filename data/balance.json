@@ -199,5 +199,10 @@
 			"flank": 5,
 			"shallow": -4
 		}
+	},
+	"fengdeng": {
+		"_說明": "封燈（序章青雀號）：每封一步，攻擊打折、內力上限砍一格。",
+		"attack_cut_per_seal": 0.07,
+		"mp_cap_cut_per_seal": 0.08
 	}
 }

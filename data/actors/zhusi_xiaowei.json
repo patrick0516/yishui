@@ -1,0 +1,26 @@
+{
+	"id": "zhusi_xiaowei",
+	"name": "燭司校尉",
+	"class": "normal",
+	"level": 8,
+	"attrs": {
+		"bili": 16,
+		"gengu": 15,
+		"shenfa": 14,
+		"neixi": 8,
+		"wuxing": 9,
+		"fuyuan": 8
+	},
+	"equip": {
+		"weapon": "zhusi_blade_plain",
+		"body": "zhusi_coat"
+	},
+	"arts": {
+		"zhuwei_dao": 3
+	},
+	"skills": [
+		"xunye",
+		"jiebu"
+	],
+	"ai": "reckless"
+}

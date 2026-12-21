@@ -1,0 +1,31 @@
+{
+	"id": "leiqi",
+	"name": "雷七",
+	"class": "boss",
+	"level": 10,
+	"attrs": {
+		"bili": 22,
+		"gengu": 20,
+		"shenfa": 14,
+		"neixi": 10,
+		"wuxing": 10,
+		"fuyuan": 10
+	},
+	"equip": {
+		"weapon": "lei_dadao",
+		"body": "leather_vest"
+	},
+	"arts": {
+		"xuzhang_zaxue": 5
+	},
+	"skills": [
+		"pidao",
+		"kaishan",
+		"leiting"
+	],
+	"ai": "hunter",
+	"hp_mult": 1.2,
+	"title": "開山雷",
+	"yield_at": 0.1,
+	"_說明": "雷七：江湖刀客，『開山雷』。打到一成血以下就停，跳出收手或殺（yield_at：這之前的一刀不會砍死他）。"
+}

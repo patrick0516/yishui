@@ -37,5 +37,25 @@
 	"fallen_post": {
 		"name": "倒下的燈柱與木樁",
 		"blocked": true
+	},
+	"brazier": {
+		"name": "火盆",
+		"blocked": true
+	},
+	"pillar": {
+		"name": "廊柱",
+		"blocked": true
+	},
+	"mast": {
+		"name": "桅杆",
+		"blocked": true
+	},
+	"cargo": {
+		"name": "貨箱",
+		"blocked": true
+	},
+	"well_stone": {
+		"name": "井欄",
+		"blocked": true
 	}
 }

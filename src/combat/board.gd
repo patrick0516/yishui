@@ -160,7 +160,7 @@ func strikes(f: Fighter, cell: Vector2i, skill_id: String, fighters: Array) -> A
 		if not o.alive() or o == f:
 			continue
 		occupied[o.cell] = true
-		if o.team != f.team:
+		if o.team != f.team and not o.untargetable():
 			at[o.cell] = o
 	var out: Array = []
 	match shape:
@@ -198,6 +198,48 @@ func strikes(f: Fighter, cell: Vector2i, skill_id: String, fighters: Array) -> A
 						hit.append(at[c])
 			if not hit.is_empty():
 				out.append({"targets": hit, "dir": Vector2i.ZERO, "land": cell, "aim": cell})
+		"around24":
+			# 身邊兩圈（5×5 去掉自己）
+			var hit2: Array = []
+			for dx in range(-2, 3):
+				for dy in range(-2, 3):
+					var c := cell + Vector2i(dx, dy)
+					if c != cell and at.has(c):
+						hit2.append(at[c])
+			if not hit2.is_empty():
+				out.append({"targets": hit2, "dir": Vector2i.ZERO, "land": cell, "aim": cell})
+		"area5":
+			# 指定一格（曼哈頓距離 reach 以內），打它周圍 5×5
+			var reach := int(sk.get("reach", 3))
+			for ax in range(-reach, reach + 1):
+				for ay in range(-reach, reach + 1):
+					var aim := cell + Vector2i(ax, ay)
+					if absi(ax) + absi(ay) > reach or not in_bounds(aim):
+						continue
+					var hit5: Array = []
+					for dx in range(-2, 3):
+						for dy in range(-2, 3):
+							if at.has(aim + Vector2i(dx, dy)):
+								hit5.append(at[aim + Vector2i(dx, dy)])
+					if not hit5.is_empty():
+						out.append({"targets": hit5, "dir": step_toward(cell, aim) if aim != cell else Vector2i.ZERO, "land": cell, "aim": aim})
+		"pierce":
+			# 直線衝過去，路上的敵人全中，停在最後一個人背後那格（要空著）
+			var reach_p := int(sk.get("reach", 5))
+			for d in DIRS:
+				var hitp: Array = []
+				for k in range(1, reach_p + 1):
+					var c: Vector2i = cell + d * k
+					if not in_bounds(c) or blocked(c):
+						break
+					if at.has(c):
+						hitp.append(at[c])
+						continue
+					if occupied.has(c):
+						break
+					if not hitp.is_empty():
+						out.append({"targets": hitp.duplicate(), "dir": d, "land": c, "aim": c - d})
+						break
 		"ranged":
 			for c: Vector2i in at:
 				var dd := manhattan(c, cell)
@@ -238,6 +280,23 @@ func skill_area(cell: Vector2i, skill_id: String) -> Array:
 					if blocked(c):
 						break
 					out.append(c)
+		"around24":
+			for dx in range(-2, 3):
+				for dy in range(-2, 3):
+					if dx != 0 or dy != 0:
+						out.append(cell + Vector2i(dx, dy))
+		"area5":
+			var r := int(Fighter.skill_data(skill_id).get("reach", 3)) + 2
+			for dx in range(-r, r + 1):
+				for dy in range(-r, r + 1):
+					if (dx != 0 or dy != 0) and absi(dx) + absi(dy) <= r + 2:
+						out.append(cell + Vector2i(dx, dy))
+		"pierce":
+			for d in DIRS:
+				for k in range(1, int(Fighter.skill_data(skill_id).get("reach", 5)) + 1):
+					if blocked(cell + d * k):
+						break
+					out.append(cell + d * k)
 		"row3", "around8":
 			for dx in [-1, 0, 1]:
 				for dy in [-1, 0, 1]:
