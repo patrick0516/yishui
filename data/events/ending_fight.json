@@ -39,6 +39,31 @@
 			"text": "我認得走私船的路子！翁山那邊的船，我幫他們看過潮！"
 		},
 		{
+			"change": "favor",
+			"actor": "xiaoqi",
+			"amount": -30
+		},
+		{
+			"change": "tag",
+			"actor": "xiaoqi",
+			"text": "結仇"
+		},
+		{
+			"change": "add",
+			"flag": "rep_zhusi",
+			"amount": -200
+		},
+		{
+			"change": "favor",
+			"actor": "lookout",
+			"amount": 10
+		},
+		{
+			"change": "add",
+			"flag": "xinmo",
+			"amount": 10
+		},
+		{
 			"choice": [
 				{
 					"text": "拿走沈鐸的銅腰牌",
@@ -56,6 +81,21 @@
 		{
 			"direct": "toast",
 			"text": "獲得「燭司銅腰牌」"
+		},
+		{
+			"change": "item",
+			"item": "shen_tag",
+			"amount": 1
+		},
+		{
+			"change": "add",
+			"flag": "xinmo",
+			"amount": 5
+		},
+		{
+			"change": "favor",
+			"actor": "xiaoqi",
+			"amount": -10
 		},
 		{
 			"set_flag": "took_shen_tag",
@@ -96,6 +136,26 @@
 		{
 			"say": "fisher_wife",
 			"text": "把他帶回來。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "（把大郎的香囊塞進小六懷裡）你哥哥的平安，你也帶著。",
+			"conditions": [
+				{
+					"flag": "charm_given",
+					"equals": true
+				}
+			]
+		},
+		{
+			"direct": "toast",
+			"text": "花奴跳上了走私船",
+			"conditions": [
+				{
+					"flag": "fed_kittens",
+					"equals": true
+				}
+			]
 		},
 		{
 			"direct": "vista",

@@ -35,6 +35,11 @@
 			"text": "獲得「斷繩」"
 		},
 		{
+			"change": "item",
+			"item": "broken_rope",
+			"amount": 1
+		},
+		{
 			"say": "narrator",
 			"text": "繩頭打著一種你叫不出名字、手卻記得的結。"
 		},

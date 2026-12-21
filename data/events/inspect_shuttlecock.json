@@ -1,0 +1,16 @@
+{
+	"id": "inspect_shuttlecock",
+	"trigger": {
+		"type": "inspect",
+		"object": "shuttlecock"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "屋簷上好像卡著什麼。"
+		},
+		{
+			"end": true
+		}
+	]
+}

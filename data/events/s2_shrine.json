@@ -1,0 +1,40 @@
+{
+	"id": "s2_shrine",
+	"trigger": {
+		"type": "inspect",
+		"object": "shrine_lamp"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "s2_started",
+			"equals": true
+		},
+		{
+			"flag": "s2_shrine",
+			"equals": false
+		},
+		{
+			"flag": "possessing",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "sound",
+			"id": "whistle_long_short",
+			"caption": "竹哨：一長一短"
+		},
+		{
+			"say": "narrator",
+			"text": "石燈裡積著昨夜的蠟淚。哨聲在祠堂牆上撞了一下。"
+		},
+		{
+			"set_flag": "s2_shrine",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

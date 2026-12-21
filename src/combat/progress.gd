@@ -46,6 +46,18 @@ static func overrides(party: Dictionary, extra_traits: Array = []) -> Dictionary
 	return out
 
 
+## 戰鬥以外拿到的經驗（村務、小支線），照同一張升級表。回傳新的紀錄。
+static func add_exp(party: Dictionary, actor_id: String, amount: int) -> Dictionary:
+	var out := party.duplicate(true)
+	var r: Dictionary = record_for(out, actor_id).duplicate(true)
+	r["exp"] = int(r["exp"]) + amount
+	while int(r["exp"]) >= exp_to_next(int(r["level"])):
+		r["exp"] = int(r["exp"]) - exp_to_next(int(r["level"]))
+		r["level"] = int(r["level"]) + 1
+	out[actor_id] = r
+	return out
+
+
 ## 一場打完後更新紀錄，回傳 {party, lines}；lines 是要顯示給玩家看的句子。
 static func apply(combat: Combat, party: Dictionary) -> Dictionary:
 	var prog: Dictionary = DataLibrary.progression()

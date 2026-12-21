@@ -4,7 +4,8 @@ extends RefCounted
 
 ## 觸發種類 -> 要配的欄位（空字串代表不用配：回到本體只有一種）。
 const TRIGGER_KEYS := {"enter_area": "area", "talk": "npc", "inspect": "object", "battle_won": "battle", "return_body": ""}
-const STEP_ACTIONS := ["say", "choice", "set_flag", "goto", "label", "start_battle", "end", "expression", "direct"]
+const STEP_ACTIONS := ["say", "choice", "set_flag", "goto", "label", "start_battle", "end", "expression", "direct", "change"]
+const CHANGE_FIELDS := {"item": ["item", "amount"], "money": ["amount"], "favor": ["actor", "amount"], "tag": ["actor", "text"], "exp": ["amount"], "add": ["flag", "amount"]}
 ## 演出種類 -> 一定要有的欄位（ADR 0015）。note 是還沒變成指令的演出備註，遊戲跳過。
 const DIRECTION_FIELDS := {
 	"black": ["seconds"], "fade": ["seconds"], "flash": ["seconds"], "shake": ["seconds"], "wait": ["seconds"],
@@ -12,6 +13,7 @@ const DIRECTION_FIELDS := {
 	"appear": ["actor", "cell"], "leave": ["actor"], "walk": ["actor", "cell"], "face": ["actor", "facing"],
 	"area": ["area"], "heal": [], "note": ["text"],
 	"camera": ["mode", "seconds"], "slowmo": ["seconds", "scale"], "act": ["actor", "action"], "vista": ["id", "seconds"],
+	"shop": ["id"], "minigame": ["id"],
 }
 
 
@@ -77,6 +79,13 @@ static func validate(event: Variant) -> PackedStringArray:
 							errors.append(where + "演出 %s 缺少 %s" % [kind, field])
 					if step.has("cell") and not (step["cell"] is Array and (step["cell"] as Array).size() == 2):
 						errors.append(where + "cell 要是 [x, y]")
+			"change":
+				if not CHANGE_FIELDS.has(step["change"]):
+					errors.append(where + "change 只能是 %s" % ", ".join(CHANGE_FIELDS.keys()))
+				else:
+					for field: String in CHANGE_FIELDS[step["change"]]:
+						if not step.has(field):
+							errors.append(where + "變化 %s 缺少 %s" % [step["change"], field])
 			"say":
 				if not step["say"] is String or not step.get("text") is String:
 					errors.append(where + "say 要有說話者 id 和 text")
@@ -128,5 +137,6 @@ static func _check_conditions(conditions: Variant, prefix: String, errors: Packe
 		errors.append(prefix + "conditions 必須是陣列")
 		return
 	for condition: Variant in conditions:
-		if not condition is Dictionary or not condition.get("flag") is String or not condition.has("equals"):
-			errors.append(prefix + "每個條件都要有 flag（文字）和 equals")
+		if not condition is Dictionary or not condition.get("flag") is String \
+				or not (condition.has("equals") or (condition.get("op") in ["!=", ">=", "<=", ">", "<"] and condition.has("value"))):
+			errors.append(prefix + "每個條件都要有 flag（文字）和 equals，或 op 與 value")

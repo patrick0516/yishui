@@ -4,6 +4,7 @@
 		"type": "talk",
 		"npc": "zhou_sao"
 	},
+	"priority": 1,
 	"conditions": [
 		{
 			"flag": "lamp_called",

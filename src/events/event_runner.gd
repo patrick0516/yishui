@@ -104,6 +104,9 @@ func _run_automatic_steps() -> void:
 		if step.has("set_flag"):
 			_state.set_flag(step["set_flag"], step["value"])
 			_index += 1
+		elif step.has("change"):
+			StateChanges.apply(step, _state)
+			_index += 1
 		elif step.has("goto"):
 			_index = _labels[step["goto"]]
 		elif step.has("label"):

@@ -29,6 +29,11 @@
 			"text": "沒點燈的船？……我去叫大家，今晚燈照掛，人躲祠堂。"
 		},
 		{
+			"change": "favor",
+			"actor": "fisher_wife",
+			"amount": 5
+		},
+		{
 			"set_flag": "warned_villagers",
 			"value": true
 		},

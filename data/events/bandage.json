@@ -77,6 +77,17 @@
 			"label": "answer"
 		},
 		{
+			"say": "fisher_wife",
+			"text": "……這香囊。收著吧。",
+			"conditions": [
+				{
+					"flag": "item_faded_charm",
+					"op": ">=",
+					"value": 1
+				}
+			]
+		},
+		{
 			"expression": "fisher_wife",
 			"face": "強忍"
 		},

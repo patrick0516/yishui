@@ -10,6 +10,11 @@
 			"text": "你喝了幾口井水。"
 		},
 		{
+			"change": "add",
+			"flag": "well_count",
+			"amount": 1
+		},
+		{
 			"direct": "heal"
 		},
 		{

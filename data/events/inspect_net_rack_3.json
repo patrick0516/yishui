@@ -20,6 +20,10 @@
 			"text": "獲得 3 文"
 		},
 		{
+			"change": "money",
+			"amount": 3
+		},
+		{
 			"set_flag": "got_net_coins",
 			"value": true
 		},

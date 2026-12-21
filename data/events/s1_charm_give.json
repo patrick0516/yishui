@@ -1,0 +1,97 @@
+{
+	"id": "s1_charm_give",
+	"trigger": {
+		"type": "talk",
+		"npc": "fisher_wife"
+	},
+	"priority": 12,
+	"conditions": [
+		{
+			"flag": "item_faded_charm",
+			"op": ">=",
+			"value": 1
+		},
+		{
+			"flag": "charm_given",
+			"equals": false
+		},
+		{
+			"flag": "charm_kept",
+			"equals": false
+		},
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "你摸到懷裡的香囊。"
+		},
+		{
+			"choice": [
+				{
+					"text": "交給阿蘭嫂",
+					"goto": "give"
+				},
+				{
+					"text": "先收著",
+					"goto": "keep"
+				}
+			]
+		},
+		{
+			"label": "give"
+		},
+		{
+			"direct": "act",
+			"actor": "fisher_wife",
+			"action": "catch"
+		},
+		{
+			"say": "narrator",
+			"text": "她看了很久。"
+		},
+		{
+			"expression": "fisher_wife",
+			"face": "強忍"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "他小時候說要替我求平安……我以為他忘了。"
+		},
+		{
+			"change": "item",
+			"item": "faded_charm",
+			"amount": -1
+		},
+		{
+			"change": "tag",
+			"actor": "fisher_wife",
+			"text": "託付"
+		},
+		{
+			"change": "favor",
+			"actor": "fisher_wife",
+			"amount": 5
+		},
+		{
+			"set_flag": "charm_given",
+			"value": true
+		},
+		{
+			"end": true
+		},
+		{
+			"label": "keep"
+		},
+		{
+			"set_flag": "charm_kept",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

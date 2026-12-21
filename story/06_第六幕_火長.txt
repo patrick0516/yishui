@@ -46,6 +46,8 @@
 褚六：火長！
 馬平：是。
 設定 xiaoqi_resolved = 是
+好感 沈鐸 +10
+標籤 沈鐸 疑你是燭司使
 設定 branch = truth
 設定 party_ally = xiaoqi
 旁白：沈鐸成為你的同伴。
@@ -64,9 +66,11 @@
 表情：沈鐸＝殺氣
 沈鐸：收了銀子？……這事比海寇登岸大多了。多謝。
 旁白：沈鐸按著刀，往網寮那頭去了。
+標籤 沈鐸 欠你一次
 設定 told_xiaoqi_stranger = 是
 
 【hide_quiet】
+標籤 沈鐸 記下你的臉
 設定 xiaoqi_resolved = 是
 設定 branch = hide
 設定 party_ally = old_fisher

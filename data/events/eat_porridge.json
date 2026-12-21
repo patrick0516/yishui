@@ -56,6 +56,17 @@
 			]
 		},
 		{
+			"change": "favor",
+			"actor": "fisher_wife",
+			"amount": 5,
+			"conditions": [
+				{
+					"flag": "named_haisheng",
+					"equals": false
+				}
+			]
+		},
+		{
 			"set_flag": "named_haisheng",
 			"value": true
 		},

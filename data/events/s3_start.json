@@ -1,0 +1,43 @@
+{
+	"id": "s3_start",
+	"trigger": {
+		"type": "talk",
+		"npc": "a_you"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "possession_awakened",
+			"equals": true
+		},
+		{
+			"flag": "s3_started",
+			"equals": false
+		},
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "a_you",
+			"text": "嗚……我的毽子！"
+		},
+		{
+			"say": "narrator",
+			"text": "阿柚指著周嫂家的屋頂。雞毛毽子卡在屋簷上。"
+		},
+		{
+			"say": "a_you",
+			"text": "太高了，大人也構不到。花奴應該上得去吧？"
+		},
+		{
+			"set_flag": "s3_started",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

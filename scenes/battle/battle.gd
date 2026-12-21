@@ -87,6 +87,7 @@ func _ready() -> void:
 	retry_count = int(GameState.get_flag("battle_retry_" + battle_id, 0))
 	combat.setup(data, CombatProgress.overrides(party_record, extra), GameState.data.flags, seed_value,
 		String(GameState.get_flag("difficulty", "normal")))
+	_bring_bag_items()
 	ai = CombatAI.new(combat)
 	origin = Vector2(roundf((Screen.SIZE.x - combat.board.size.x * CELL) / 2.0), 76)
 	_setup_backdrop(data)
@@ -602,6 +603,30 @@ func _fade(id: String, from: float, to: float) -> void:
 	await tw.finished
 
 
+# ---------------------------------------------------------------- 背包
+
+## 背包裡能在戰鬥用的藥（何四娘賣的金創藥、撿到的）加到主角身上，排在這場本來發的之後用。
+var _bag_items := {}
+
+
+func _bring_bag_items() -> void:
+	var hero := combat.find("hero")
+	if hero == null:
+		return
+	for entry: Dictionary in StateChanges.inventory(GameState.data):
+		if DataLibrary.item(entry["id"]).get("battle", false):
+			_bag_items[entry["id"]] = int(entry["count"])
+			hero.items[entry["id"]] = int(hero.items.get(entry["id"], 0)) + int(entry["count"])
+
+
+## 打完：背包剩的不會比主角身上剩的多（先用掉本來發的，再用背包的）。
+func _return_bag_items() -> void:
+	var hero := combat.find("hero")
+	for id: String in _bag_items:
+		var left: int = int(hero.items.get(id, 0)) if hero != null else 0
+		GameState.set_flag("item_" + id, mini(int(_bag_items[id]), left))
+
+
 # ---------------------------------------------------------------- 結束
 
 func _finish() -> void:
@@ -617,6 +642,10 @@ func _finish() -> void:
 		var res := CombatProgress.apply(combat, party_record)
 		GameState.set_flag("combat_party", res["party"])
 		GameState.set_flags(combat.outcome_flags())
+		_return_bag_items()
+		var loot := CombatLoot.roll(combat, seed_value)
+		CombatLoot.give(loot, GameState.data)
+		res["lines"].append_array(loot["lines"])
 		GameState.note_battle_won(battle_id)
 		GameState.set_flag("battle_retry_" + battle_id, 0)
 		var hero := combat.find("hero")

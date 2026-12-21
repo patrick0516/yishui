@@ -20,6 +20,11 @@
 			"value": true
 		},
 		{
+			"change": "add",
+			"flag": "well_count",
+			"amount": 1
+		},
+		{
 			"end": true
 		}
 	]

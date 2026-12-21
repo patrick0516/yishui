@@ -20,6 +20,11 @@
 			"text": "獲得「銹魚叉」（小六可以裝備，攻擊 +1）"
 		},
 		{
+			"change": "item",
+			"item": "rusty_trident",
+			"amount": 1
+		},
+		{
 			"set_flag": "got_trident",
 			"value": true
 		},

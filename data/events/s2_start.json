@@ -1,0 +1,43 @@
+{
+	"id": "s2_start",
+	"trigger": {
+		"type": "talk",
+		"npc": "lookout"
+	},
+	"priority": 12,
+	"conditions": [
+		{
+			"flag": "met_xiaoliu",
+			"equals": true
+		},
+		{
+			"flag": "s2_started",
+			"equals": false
+		},
+		{
+			"flag": "lamp_hung",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "lookout",
+			"text": "我教你的哨子，你吹給我聽！要在高的地方吹，聲音才傳得遠。"
+		},
+		{
+			"say": "lookout",
+			"text": "望潮石頂、網寮屋簷、祠堂的石燈旁邊，三個地方都要！"
+		},
+		{
+			"say": "lookout",
+			"text": "網寮屋簷你上不去啦……除非你是貓。"
+		},
+		{
+			"set_flag": "s2_started",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

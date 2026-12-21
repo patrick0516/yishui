@@ -1,0 +1,21 @@
+{
+	"_說明": "人物好感與勢力聲望（docs/design/09 第 5.6 節）。好感 −100 到 100 不顯示數字，只顯示階段；聲望 −1000 到 1000。",
+	"favor_start": {
+		"fisher_wife": 20,
+		"old_fisher": 10,
+		"lookout": 15,
+		"xiaoqi": 0
+	},
+	"favor_stages": [
+		{"min": 80, "name": "生死之交"},
+		{"min": 50, "name": "信任"},
+		{"min": 20, "name": "友善"},
+		{"min": -9, "name": "普通"},
+		{"min": -49, "name": "冷淡"},
+		{"min": -100, "name": "仇視"}
+	],
+	"factions": {
+		"rep_baisha": "白沙澳漁民",
+		"rep_zhusi": "燭司"
+	}
+}

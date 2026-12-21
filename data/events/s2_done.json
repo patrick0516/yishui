@@ -1,0 +1,58 @@
+{
+	"id": "s2_done",
+	"trigger": {
+		"type": "talk",
+		"npc": "lookout"
+	},
+	"priority": 14,
+	"conditions": [
+		{
+			"flag": "s2_top",
+			"equals": true
+		},
+		{
+			"flag": "s2_roof",
+			"equals": true
+		},
+		{
+			"flag": "s2_shrine",
+			"equals": true
+		},
+		{
+			"flag": "s2_done",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "lookout",
+			"text": "我都聽到了！還有那一聲「喵」——哈哈哈哈！"
+		},
+		{
+			"direct": "act",
+			"actor": "lookout",
+			"action": "sit"
+		},
+		{
+			"say": "narrator",
+			"text": "小六笑到坐在地上。"
+		},
+		{
+			"change": "tag",
+			"actor": "lookout",
+			"text": "哨友"
+		},
+		{
+			"change": "favor",
+			"actor": "lookout",
+			"amount": 5
+		},
+		{
+			"set_flag": "s2_done",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

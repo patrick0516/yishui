@@ -111,6 +111,11 @@
 			"text": "獲得「家紋玉珮」"
 		},
 		{
+			"change": "item",
+			"item": "family_jade",
+			"amount": 1
+		},
+		{
 			"direct": "fade",
 			"seconds": 1.0
 		},

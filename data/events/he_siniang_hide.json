@@ -4,6 +4,7 @@
 		"type": "talk",
 		"npc": "he_siniang"
 	},
+	"priority": 5,
 	"conditions": [
 		{
 			"flag": "branch",

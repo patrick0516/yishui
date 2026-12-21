@@ -1,0 +1,341 @@
+// 村務、小支線、彩蛋。漁港開場設計書第 5 節（村務與支線劇情組定，對白有幾句是程式線補的，見 CHANGELOG 0.9.0）。
+// 全部只在第一天開放：條件都帶 xiaoqi_arrived = 否（第二天清晨燭司進村就關）。
+// 優先數字比平常的閒聊和調查大，條件成立時先跑這裡；
+// 但同一個人、同一個物件身上有主線事件時，主線先（主線多半是 15 以上，這裡就放 12～14）。
+
+// ══ 村務一：翻魚乾（阿蘭嫂） ══
+
+# 事件 chore_fish_flip
+觸發：調查 fish_rack_zheng
+條件：woke_up = 是，lamp_called = 否，fish_flipped = 否，xiaoqi_arrived = 否
+優先：20
+
+旁白：竹架上曬著魚乾。這一面曬白了，該翻了。
+選項：
+- 幫阿蘭嫂翻魚乾 -> flip
+- 不了 -> skip
+
+【flip】
+演出：小遊戲 翻魚乾
+跳到 result
+
+【result】
+旁白：六條魚乾都翻好了。 ｜ 若 minigame_fish_flip = won
+旁白：你把竹架擺回原樣，還是改天吧。 ｜ 若 minigame_fish_flip = quit
+結束 ｜ 若 minigame_fish_flip = quit
+阿蘭嫂：（從屋裡探頭）翻得挺齊。拿兩條去，餓了就嚼。
+演出：提示 獲得「魚乾」×2
+獲得 魚乾 2
+好感 阿蘭嫂 +1
+經驗 10
+設定 fish_flipped = 是
+結束
+
+【skip】
+結束
+
+
+// ══ 村務二：替王婆搬蛤蜊 ══
+
+# 事件 chore_clams_pick
+觸發：調查 clam_basket
+條件：clams_started = 是，carrying_clams = 否，clams_done = 否，xiaoqi_arrived = 否
+優先：20
+
+旁白：你把蛤蜊筐扛上肩。比看起來重得多。
+演出：提示 扛著蛤蜊：走得慢，也不能奪舍
+設定 carrying_clams = 是
+結束
+
+# 事件 chore_clams_deliver
+觸發：調查 door_wang
+條件：carrying_clams = 是
+優先：20
+
+旁白：你把筐子卸在王婆門口，風鈴叮叮噹噹響了一陣。
+王婆：（數了十個銅板塞給你）拿著。後生，跟你說，這兩天來了個生面孔鹽販，問東問西。
+演出：提示 獲得 10 文
+錢 +10
+好感 王婆 +3
+經驗 10
+設定 carrying_clams = 否
+設定 clams_done = 是
+設定 noticed_peddler_rumor = 是
+結束
+
+# 事件 chore_clams_door_busy
+觸發：調查 door_wang
+條件：clams_started = 是，clams_done = 否
+優先：15
+
+旁白：門口掛著一串貝殼風鈴。王婆的蛤蜊筐還在村口。
+結束
+
+
+// ══ 村務三：修舢板 ══
+
+# 事件 chore_sampan
+觸發：調查 leaky_sampan
+條件：sampan_fixed = 否，xiaoqi_arrived = 否，有 桐油
+優先：20
+
+旁白：船底的縫塞著破布。破布拿掉，水就滲上來。
+旁白：要補，得一樣一樣來。先做什麼？
+選項：
+- 塞麻絮 -> s1_ok
+- 敲木釘 -> wrong
+- 塗桐油 -> wrong
+
+【s1_ok】
+旁白：你把麻絮一點一點塞進縫裡。接下來？
+選項：
+- 敲木釘 -> s2_ok
+- 塗桐油 -> wrong
+
+【s2_ok】
+旁白：木釘敲進去，麻絮壓實了。最後？
+選項：
+- 塗桐油 -> done
+
+【wrong】
+旁白：水又滲上來了。順序不對，從頭來。
+結束
+
+【done】
+旁白：桐油抹勻，船底不再滲水了。
+失去 桐油
+演出：提示 舢板修好了，可以坐
+陳老漢：（遠遠地）……手倒是巧。
+好感 陳老漢 +3
+經驗 10
+設定 sampan_fixed = 是
+結束
+
+// 彩蛋 E2：坐上修好的舢板看海，畫面拉成整個白沙澳，十秒，不推進時間。
+# 事件 egg_sampan_sit
+觸發：調查 leaky_sampan
+條件：sampan_fixed = 是
+優先：20
+
+旁白：你在舢板上坐下。
+演出：鏡頭 全景 4
+演出：等待 6
+旁白：潮水一下一下推著船，什麼都不用想。
+演出：鏡頭 回來 1
+結束
+
+
+// ══ 支線 S1：大郎的香囊 ══
+
+# 事件 s1_charm_give
+觸發：對話 阿蘭嫂
+條件：有 褪色香囊，charm_given = 否，charm_kept = 否，xiaoqi_arrived = 否
+優先：12
+
+旁白：你摸到懷裡的香囊。
+選項：
+- 交給阿蘭嫂 -> give
+- 先收著 -> keep
+
+【give】
+演出：動作 阿蘭嫂 接
+旁白：她看了很久。
+表情：阿蘭嫂＝強忍
+阿蘭嫂：他小時候說要替我求平安……我以為他忘了。
+失去 褪色香囊
+標籤 阿蘭嫂 託付
+好感 阿蘭嫂 +5
+設定 charm_given = 是
+結束
+
+【keep】
+設定 charm_kept = 是
+結束
+
+
+// ══ 支線 S2：竹哨三聲（小六） ══
+
+# 事件 s2_start
+觸發：對話 小六
+條件：met_xiaoliu = 是，s2_started = 否，lamp_hung = 否
+優先：12
+
+小六：我教你的哨子，你吹給我聽！要在高的地方吹，聲音才傳得遠。
+小六：望潮石頂、網寮屋簷、祠堂的石燈旁邊，三個地方都要！
+小六：網寮屋簷你上不去啦……除非你是貓。
+設定 s2_started = 是
+結束
+
+# 事件 s2_top
+觸發：調查 lookout_top
+條件：s2_started = 是，s2_top = 否，possessing = 否
+優先：20
+
+演出：音效 whistle_long_short 竹哨：一長一短
+旁白：哨聲順著海風傳下去。
+設定 s2_top = 是
+跳到 check
+
+【check】
+小六：（遠遠地喊）還有兩個地方！ ｜ 若 s2_roof = 否
+結束
+
+# 事件 s2_roof
+觸發：調查 netshed_roof
+條件：s2_started = 是，s2_roof = 否，possessing = 是，saw_hidden_boats = 是
+優先：20
+
+演出：音效 cat_meow 喵——
+旁白：貓吹不了哨子。花奴對著海，長長地喵了一聲。
+設定 s2_roof = 是
+結束
+
+# 事件 s2_shrine
+觸發：調查 shrine_lamp
+條件：s2_started = 是，s2_shrine = 否，possessing = 否
+優先：20
+
+演出：音效 whistle_long_short 竹哨：一長一短
+旁白：石燈裡積著昨夜的蠟淚。哨聲在祠堂牆上撞了一下。
+設定 s2_shrine = 是
+結束
+
+# 事件 s2_done
+觸發：對話 小六
+條件：s2_top = 是，s2_roof = 是，s2_shrine = 是，s2_done = 否
+優先：14
+
+小六：我都聽到了！還有那一聲「喵」——哈哈哈哈！
+演出：動作 小六 坐
+旁白：小六笑到坐在地上。
+標籤 小六 哨友
+好感 小六 +5
+設定 s2_done = 是
+結束
+
+# 事件 inspect_shrine_lamp
+觸發：調查 shrine_lamp
+
+旁白：祠堂前的石燈，燈龕裡積著蠟淚。
+結束
+
+
+// ══ 支線 S3：阿柚的毽子 ══
+
+# 事件 s3_start
+觸發：對話 阿柚
+條件：possession_awakened = 是，s3_started = 否，xiaoqi_arrived = 否
+優先：20
+
+阿柚：嗚……我的毽子！
+旁白：阿柚指著周嫂家的屋頂。雞毛毽子卡在屋簷上。
+阿柚：太高了，大人也構不到。花奴應該上得去吧？
+設定 s3_started = 是
+結束
+
+# 事件 s3_grab
+觸發：調查 shuttlecock
+條件：s3_started = 是，s3_got = 否，possessing = 是
+優先：20
+
+旁白：花奴沿著晾衣竿跳上屋簷，叼住了毽子。
+演出：提示 叼到毽子了，回本體交給阿柚
+設定 s3_got = 是
+結束
+
+# 事件 s3_done
+觸發：對話 阿柚
+條件：s3_got = 是，s3_done = 否
+優先：25
+
+阿柚：我的毽子！花奴好厲害！
+阿柚：這個給你，我畫的。這是你，這是花奴。
+旁白：畫裡的貓比人大。
+演出：提示 獲得「阿柚的畫」
+獲得 阿柚的畫
+何四娘：（隔壁攤子）阿柚的朋友，買東西算你九折。
+標籤 阿柚 朋友
+設定 s3_done = 是
+結束
+
+# 事件 inspect_shuttlecock
+觸發：調查 shuttlecock
+
+旁白：屋簷上好像卡著什麼。
+結束
+
+
+// ══ 支線 S4：花奴的小貓 ══
+
+# 事件 s4_feed
+觸發：調查 kitten_nest
+條件：found_kittens = 是，fed_kittens = 否，possessing = 否，有 魚乾
+優先：20
+
+旁白：你把魚乾撕成小塊放進草叢。三隻小貓擠在一起吃，花奴在旁邊看著你。
+失去 魚乾
+好感 花奴 +5
+設定 fed_kittens = 是
+結束
+
+# 事件 s4_need_fish
+觸發：調查 kitten_nest
+條件：found_kittens = 是，fed_kittens = 否，possessing = 否
+優先：15
+
+旁白：小貓餓得直叫。手上要是有魚乾就好了。
+結束
+
+# 事件 s4_ask_fish
+觸發：對話 阿蘭嫂
+條件：found_kittens = 是，fed_kittens = 否，沒有 魚乾，xiaoqi_arrived = 否
+優先：18
+
+阿蘭嫂：小貓？……拿去吧。魚乾架上還有。
+演出：提示 獲得「魚乾」
+獲得 魚乾
+結束
+
+
+// ══ 彩蛋 ══
+
+// E5：黃昏在王婆家門口聽她唱完整首漁歌。
+# 事件 egg_song
+觸發：對話 王婆
+條件：lamp_called = 是，xiaoqi_arrived = 否，heard_song = 否
+優先：20
+
+王婆：潮來潮去　不問來客
+王婆：燈滅燈明　總有人歸
+王婆：（把燈油倒進燈裡）燈還亮著，再唱一段。 ｜ 若 有 燈油
+王婆：網破了補　人走了等　等到秋汛　船頭見人 ｜ 若 有 燈油
+失去 燈油 ｜ 若 有 燈油
+演出：提示 收藏「白沙澳漁歌」
+獲得 白沙澳漁歌
+設定 heard_song = 是
+結束
+
+// E6：古井調查第 5 次。
+# 事件 egg_well_echo
+觸發：調查 well
+條件：well_count >= 4，heard_echo = 否
+優先：20
+
+旁白：你又往井裡看。
+旁白：井裡傳來回聲：……你是誰？
+設定 heard_echo = 是
+結束
+
+// E8：第二幕，第三次找陳老漢說話。
+# 事件 egg_shuttle_back
+觸發：對話 陳老漢
+條件：met_old_fisher = 是，raid_started = 否，chen_repeat >= 2，e8_done = 否
+優先：12
+
+演出：動作 陳老漢 丟 你
+演出：動作 你 接
+演出：動作 你 丟 陳老漢
+演出：動作 陳老漢 接
+陳老漢：……哼。
+設定 e8_done = 是
+結束
