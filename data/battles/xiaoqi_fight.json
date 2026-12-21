@@ -2,6 +2,7 @@
 	"_說明": "刀指燭司，只在動手路線（docs/design/09 第 4.4 節）。清晨，沒有亮暗規則。",
 	"id": "xiaoqi_fight",
 	"title": "刀指燭司",
+	"music": "battle",
 	"lighting": "dawn2",
 	"dark_rule": false,
 	"map": {

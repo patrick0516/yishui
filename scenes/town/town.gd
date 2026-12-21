@@ -220,6 +220,7 @@ func _setup_lighting() -> void:
 	_lighting.setup(lanterns, sea_lanterns, windows, map_px, sea_line * CELL_SIZE, CELL_SIZE / 32.0)
 	_lighting.apply(time_of_day())
 	_lighting.set_fog_visible(not _area.get("indoor", false))
+	_update_sound(time_of_day())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -408,6 +409,7 @@ func _go_through(link: Dictionary) -> void:
 	_busy = true
 	_queued = Vector2i.ZERO
 	_stop_path()
+	Sound.sfx("door")
 	await Game.fade_to(1.0, 0.25)
 	var facing: Vector2i = Area.FACINGS.get(link.get("facing", ""), _facing)
 	_enter(link["to"], Area.cell(link["at"]), facing)
@@ -468,6 +470,7 @@ func _possess() -> void:
 	GameState.data.town_cat_cell = _cat_cell
 	_facing = _npc_facing.get(CAT_ID, _facing)
 	Game.set_mood("possess")
+	Sound.sfx("possess", 0.0)
 	_refresh()
 
 
@@ -516,6 +519,7 @@ func perform_direction(step: Dictionary) -> void:
 			_npc_overrides.clear()
 			GameState.data.cat_area = ""
 			_lighting.apply(step["value"])
+			_update_sound(String(step["value"]))
 			_place_npcs()
 			await get_tree().create_timer(0.3).timeout
 		"shake":
@@ -707,6 +711,21 @@ func _on_dialogue_finished(battle_id: String) -> void:
 	elif _area_changed_in_event:
 		_area_changed_in_event = false
 		_try_event("enter_area", _area_id)
+
+
+## 音樂和環境音跟著地方和時段換（data/audio/audio.json）：白天、黃昏各一首村子的曲子，
+## 夜裡只留夜風和海浪，第二天清晨燭司來了換成緊張的曲子；屋裡只有屋內的環境音。夢裡的燈市用標題曲。
+func _update_sound(when: String) -> void:
+	if _area_id == DREAM_AREA:
+		Sound.play_music("title")
+		Sound.play_ambience("")
+		return
+	var music := {"day": "village_day", "dawn": "village_day", "dusk": "village_dusk", "night": "", "dawn2": "dawn_tension"}
+	Sound.play_music(String(music.get(when, "village_day")))
+	if _area.get("indoor", false):
+		Sound.play_ambience("indoor")
+	else:
+		Sound.play_ambience("harbor_night" if when == "night" else "harbor_day")
 
 
 func _refresh() -> void:

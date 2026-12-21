@@ -82,6 +82,9 @@ func _ready() -> void:
 		Game.go_to(TOWN_SCENE)
 		return
 	texts = data.get("texts", {})
+	# 這場的音樂寫在戰鬥資料的 music（夜襲用緊張的曲子），環境音照戰鬥的光線
+	Sound.play_music(String(data.get("music", "battle")))
+	Sound.play_ambience("harbor_night" if String(data.get("lighting", "")) == "night" else "harbor_day")
 	party_record = GameState.get_flag("combat_party", {})
 	var extra: Array = []
 	var tone: String = String(GameState.get_flag("inner_tone", ""))
@@ -627,6 +630,7 @@ func _play(e: Dictionary) -> void:
 				_set_pose(f.id, swing, maxf(0.45, Art.anim_seconds(actor_art, swing)))
 			else:
 				_set_pose(f.id, "attack", 0.45)
+			Sound.sfx("swing")
 			if not e["targets"].is_empty():
 				var t := _actor(e["targets"][0])
 				var dir := Vector2(t.cell - f.cell).normalized()
@@ -639,6 +643,7 @@ func _play(e: Dictionary) -> void:
 			_shown_hp[t.id] = maxi(0, int(_shown_hp[t.id]) - int(e["amount"]))
 			_flash[t.id] = 0.3
 			_set_pose(t.id, "hit", 0.3)
+			Sound.sfx({"crit": "crit", "block": "block"}.get(e["result"], "hit"))
 			_vfx(_vfx_for_event("crit" if e["result"] == "crit" else ("block" if e["result"] == "block" else "hit")), t.id)
 			_shake = 0.18 if e["result"] != "crit" else 0.3
 			var label := "-%d" % e["amount"]
@@ -652,6 +657,7 @@ func _play(e: Dictionary) -> void:
 			hud.add_log("%s 受傷 %d%s" % [_name(t), e["amount"], "（背擊）" if e["side"] == "back" else ""])
 			await get_tree().create_timer(0.22).timeout
 		"miss":
+			Sound.sfx("miss")
 			_popup(e["target"], "閃開", Pal.PAPER)
 			hud.add_log("%s 閃開了" % _name(_actor(e["target"])))
 			await get_tree().create_timer(0.2).timeout
@@ -672,6 +678,7 @@ func _play(e: Dictionary) -> void:
 			var f := _actor(e["actor"])
 			_shown_hp[f.id] = f.hp
 			_vfx(_vfx_for_event("heal"), f.id)
+			Sound.sfx("heal", 0.02)
 			_popup(f.id, "+%d" % int(e.get("amount", e.get("heal", 0))), Color8(120, 200, 120))
 			if e["type"] == "item":
 				hud.add_log("%s 用了金創藥" % _name(f))
@@ -679,6 +686,7 @@ func _play(e: Dictionary) -> void:
 		"down":
 			var f := _actor(e["actor"])
 			_set_pose(f.id, "down", 99.0)
+			Sound.sfx("fall", 0.03)
 			hud.add_log("%s 倒下了" % _name(f))
 			await _fade(f.id, 1.0, 0.0)
 		"retreat":

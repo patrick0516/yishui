@@ -1,0 +1,105 @@
+{
+	"_說明": "聲音對照表：邏輯名稱 → assets/audio/ 底下的檔案，寫成 {\"file\": 路徑, \"db\": 音量分貝}；file 空字串代表還沒有，遊戲就不出聲。試玩版的聲音全部由 tools/audio/synth_audio.py 合成（本專案以 CC0 釋出）；之後換成外部素材也只能用 CC0，來源與授權記在 assets/audio/CREDITS.md。",
+	"music": {
+		"title": {
+			"file": "music/title.ogg",
+			"db": -6.0
+		},
+		"village_day": {
+			"file": "music/village_day.ogg",
+			"db": -8.0
+		},
+		"village_dusk": {
+			"file": "music/village_dusk.ogg",
+			"db": -9.0
+		},
+		"night_raid": {
+			"file": "music/night_raid.ogg",
+			"db": -7.0
+		},
+		"battle": {
+			"file": "music/battle.ogg",
+			"db": -7.0
+		},
+		"dawn_tension": {
+			"file": "music/dawn_tension.ogg",
+			"db": -8.0
+		}
+	},
+	"ambience": {
+		"harbor_day": {
+			"file": "ambience/harbor_day.ogg",
+			"db": -6.0
+		},
+		"harbor_night": {
+			"file": "ambience/harbor_night.ogg",
+			"db": -6.0
+		},
+		"indoor": {
+			"file": "ambience/indoor.ogg",
+			"db": -6.0
+		}
+	},
+	"sfx": {
+		"ui_move": {
+			"file": "sfx/ui_move.ogg",
+			"db": -12.0
+		},
+		"ui_confirm": {
+			"file": "sfx/ui_confirm.ogg",
+			"db": -9.0
+		},
+		"ui_cancel": {
+			"file": "sfx/ui_cancel.ogg",
+			"db": -10.0
+		},
+		"type": {
+			"file": "sfx/type.ogg",
+			"db": -20.0
+		},
+		"step": {
+			"file": "sfx/step.ogg",
+			"db": -16.0
+		},
+		"swing": {
+			"file": "sfx/swing.ogg",
+			"db": -8.0
+		},
+		"hit": {
+			"file": "sfx/hit.ogg",
+			"db": -5.0
+		},
+		"crit": {
+			"file": "sfx/crit.ogg",
+			"db": -4.0
+		},
+		"block": {
+			"file": "sfx/block.ogg",
+			"db": -7.0
+		},
+		"miss": {
+			"file": "sfx/miss.ogg",
+			"db": -10.0
+		},
+		"fall": {
+			"file": "sfx/fall.ogg",
+			"db": -5.0
+		},
+		"heal": {
+			"file": "sfx/heal.ogg",
+			"db": -9.0
+		},
+		"door": {
+			"file": "sfx/door.ogg",
+			"db": -10.0
+		},
+		"whistle": {
+			"file": "sfx/whistle.ogg",
+			"db": -6.0
+		},
+		"possess": {
+			"file": "sfx/possess.ogg",
+			"db": -6.0
+		}
+	}
+}

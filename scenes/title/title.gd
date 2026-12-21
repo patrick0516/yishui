@@ -21,6 +21,8 @@ var _busy := false
 
 func _ready() -> void:
 	Game.set_mood("day")
+	Sound.play_music("title")
+	Sound.play_ambience("")
 	if ResourceLoader.exists(BACKDROP):
 		_backdrop = load(BACKDROP)
 	var rng := RandomNumberGenerator.new()

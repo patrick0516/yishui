@@ -174,8 +174,14 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	if not is_line_complete():
+		var before := _text.visible_characters
 		_shown_chars += delta * CHARS_PER_SECOND
 		_text.visible_characters = int(_shown_chars)
+		# 打字音：每出一個字輕輕一聲，標點和空白不出聲；太密的會被 Sound 自己跳過
+		if _text.visible_characters > before and before >= 0:
+			var ch := _text.text.substr(mini(before, _text.text.length() - 1), 1)
+			if not ch in " 　，。、！？…「」『』：；（）—,.!?":
+				Sound.sfx("type", 0.1, 0.06)
 	var waiting := _text.visible and is_line_complete()
 	_arrow.visible = waiting
 	if waiting:

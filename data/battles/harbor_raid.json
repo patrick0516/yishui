@@ -2,6 +2,7 @@
 	"_說明": "白沙澳夜襲（docs/design/09 第 4.3、7.7 節）。地形一個字元一格；legend 說明每個字元。",
 	"id": "harbor_raid",
 	"title": "白沙澳　夜襲",
+	"music": "night_raid",
 	"lighting": "night",
 	"dark_rule": true,
 	"map": {
