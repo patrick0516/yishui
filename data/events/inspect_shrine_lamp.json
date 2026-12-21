@@ -1,0 +1,16 @@
+{
+	"id": "inspect_shrine_lamp",
+	"trigger": {
+		"type": "inspect",
+		"object": "shrine_lamp"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "祠堂前的石燈，燈龕裡積著蠟淚。"
+		},
+		{
+			"end": true
+		}
+	]
+}

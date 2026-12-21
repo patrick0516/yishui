@@ -13,14 +13,30 @@
 	"steps": [
 		{
 			"say": "old_wang",
-			"text": "（哼著歌，挑著蛤蜊，沒抬頭）"
+			"text": "（哼著歌，蹲在一筐蛤蜊旁邊捶腰）"
 		},
 		{
 			"say": "old_wang",
-			"text": "這兩天來了個生面孔鹽販，問東問西。"
+			"text": "後生，力氣借一下？村口那筐蛤蜊，幫我扛回家，就在南邊那間掛貝殼風鈴的。",
+			"conditions": [
+				{
+					"flag": "clams_started",
+					"equals": false
+				}
+			]
 		},
 		{
-			"set_flag": "noticed_peddler_rumor",
+			"say": "old_wang",
+			"text": "扛重的時候走不快，貓也別逗了。",
+			"conditions": [
+				{
+					"flag": "clams_started",
+					"equals": false
+				}
+			]
+		},
+		{
+			"set_flag": "clams_started",
 			"value": true
 		},
 		{

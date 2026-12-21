@@ -122,6 +122,16 @@
 			"value": true
 		},
 		{
+			"change": "favor",
+			"actor": "xiaoqi",
+			"amount": 10
+		},
+		{
+			"change": "tag",
+			"actor": "xiaoqi",
+			"text": "疑你是燭司使"
+		},
+		{
 			"set_flag": "branch",
 			"value": "truth"
 		},
@@ -189,11 +199,21 @@
 			"text": "沈鐸按著刀，往網寮那頭去了。"
 		},
 		{
+			"change": "tag",
+			"actor": "xiaoqi",
+			"text": "欠你一次"
+		},
+		{
 			"set_flag": "told_xiaoqi_stranger",
 			"value": true
 		},
 		{
 			"label": "hide_quiet"
+		},
+		{
+			"change": "tag",
+			"actor": "xiaoqi",
+			"text": "記下你的臉"
 		},
 		{
 			"set_flag": "xiaoqi_resolved",

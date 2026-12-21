@@ -32,6 +32,26 @@
 			"value": "night"
 		},
 		{
+			"change": "favor",
+			"actor": "fisher_wife",
+			"amount": 10
+		},
+		{
+			"change": "tag",
+			"actor": "fisher_wife",
+			"text": "救命之恩"
+		},
+		{
+			"change": "tag",
+			"actor": "lookout",
+			"text": "見過你出手"
+		},
+		{
+			"change": "add",
+			"flag": "rep_baisha",
+			"amount": 100
+		},
+		{
 			"direct": "area",
 			"area": "house_zheng",
 			"cell": [

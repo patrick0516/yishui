@@ -1,0 +1,45 @@
+{
+	"id": "s4_ask_fish",
+	"trigger": {
+		"type": "talk",
+		"npc": "fisher_wife"
+	},
+	"priority": 18,
+	"conditions": [
+		{
+			"flag": "found_kittens",
+			"equals": true
+		},
+		{
+			"flag": "fed_kittens",
+			"equals": false
+		},
+		{
+			"flag": "item_dried_fish",
+			"op": "<",
+			"value": 1
+		},
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "fisher_wife",
+			"text": "小貓？……拿去吧。魚乾架上還有。"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得「魚乾」"
+		},
+		{
+			"change": "item",
+			"item": "dried_fish",
+			"amount": 1
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -20,6 +20,26 @@
 			]
 		},
 		{
+			"say": "hero",
+			"text": "……回燈結。",
+			"conditions": [
+				{
+					"flag": "harbor_raid_won",
+					"equals": true
+				}
+			]
+		},
+		{
+			"say": "narrator",
+			"text": "你不知道自己怎麼知道這三個字。",
+			"conditions": [
+				{
+					"flag": "harbor_raid_won",
+					"equals": true
+				}
+			]
+		},
+		{
 			"end": true
 		}
 	]

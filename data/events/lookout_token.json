@@ -44,6 +44,11 @@
 			"text": "獲得「照字銅令牌」"
 		},
 		{
+			"change": "item",
+			"item": "zhao_token",
+			"amount": 1
+		},
+		{
 			"set_flag": "saw_raider_token",
 			"value": true
 		},

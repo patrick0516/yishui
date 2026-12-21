@@ -38,15 +38,48 @@
 
 # 事件 he_siniang_day
 觸發：對話 何四娘
-條件：xiaoqi_arrived = 否
+條件：xiaoqi_arrived = 否，lamp_called = 否
 
 何四娘：外鄉人？先付錢。……沒錢？那看看就好。
 何四娘：那個鹽販啊，鹽不賣，倒跟我打聽誰家撈過人。
+選項：
+- 看看貨 -> shop
+- 走了 -> bye
+
+【shop】
+演出：商店 he_siniang
+何四娘：慢走。
+
+【bye】
+結束
+
+# 事件 he_siniang_dusk
+觸發：對話 何四娘
+條件：lamp_called = 是，harbor_raid_won = 否
+
+旁白：攤子收了，門板拴得死死的。
+何四娘：（隔著門）我不開！誰知道外頭是人是鬼！
+結束
+
+# 事件 he_siniang_after_raid
+觸發：對話 何四娘
+條件：harbor_raid_won = 是，xiaoqi_arrived = 否
+
+何四娘：（隔著門）打完了？那幾個賊死透了沒？
+結束
+
+# 事件 he_siniang_fight
+觸發：對話 何四娘
+條件：branch = fight
+優先：5
+
+何四娘：快走！這村子要倒楣了！
 結束
 
 # 事件 he_siniang_truth
 觸發：對話 何四娘
 條件：branch = truth
+優先：5
 
 何四娘：跟官差走？膽子真大。
 結束
@@ -54,6 +87,7 @@
 # 事件 he_siniang_hide
 觸發：對話 何四娘
 條件：branch = hide
+優先：5
 
 何四娘：我什麼都沒看見。
 結束
@@ -88,9 +122,10 @@
 觸發：對話 王婆
 條件：lamp_called = 否
 
-王婆：（哼著歌，挑著蛤蜊，沒抬頭）
-王婆：這兩天來了個生面孔鹽販，問東問西。
-設定 noticed_peddler_rumor = 是
+王婆：（哼著歌，蹲在一筐蛤蜊旁邊捶腰）
+王婆：後生，力氣借一下？村口那筐蛤蜊，幫我扛回家，就在南邊那間掛貝殼風鈴的。 ｜ 若 clams_started = 否
+王婆：扛重的時候走不快，貓也別逗了。 ｜ 若 clams_started = 否
+設定 clams_started = 是
 結束
 
 # 事件 old_wang_dusk
@@ -109,6 +144,7 @@
 # 事件 zhou_sao_day
 觸發：對話 周嫂
 條件：lamp_called = 否
+優先：1
 
 周嫂：三個猴崽子，沒一個省心。
 結束
@@ -116,6 +152,7 @@
 # 事件 zhou_sao_dusk
 觸發：對話 周嫂
 條件：lamp_called = 是，lamp_hung = 否
+優先：1
 
 周嫂：海生，燈給我，你手抖。
 結束

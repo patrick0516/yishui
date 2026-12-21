@@ -238,7 +238,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("possess"):
 		if _possession.active:
 			_release()
-		elif _hero_here() and _map.npc_at(_player_cell + _facing) == CAT_ID and GameState.get_flag("possession_awakened"):
+		elif _hero_here() and _map.npc_at(_player_cell + _facing) == CAT_ID and GameState.get_flag("possession_awakened") \
+				and not GameState.get_flag("carrying_clams", false):
 			_possess()
 
 
@@ -246,7 +247,9 @@ func _process(delta: float) -> void:
 	_time += delta
 	_shake_left = maxf(0.0, _shake_left - delta)
 	if _is_moving():
-		_move_t = minf(1.0, _move_t + delta / MOVE_TIME)
+		# 搬蛤蜊筐時走得慢一半（村務，設計書 5.1）
+		var slow := 2.0 if GameState.get_flag("carrying_clams", false) and not _possession.active else 1.0
+		_move_t = minf(1.0, _move_t + delta / (MOVE_TIME * slow))
 		var pos := _move_from.lerp(_move_to, _move_t)
 		if _possession.active:
 			_cat_pos = pos
@@ -449,6 +452,17 @@ func perform_direction(step: Dictionary) -> void:
 			pass  # 音效素材還沒進來（設計書第 6 節）；有了以後由 Game 播；字幕由對話框顯示
 		"camera":
 			await _direct_camera(step)
+		"shop":
+			var panel := ShopPanel.new()
+			add_child(panel)
+			panel.open(step["id"])
+			await panel.closed
+		"minigame":
+			var game := FishFlip.new()
+			add_child(game)
+			game.start()
+			var won: bool = await game.finished
+			GameState.set_flag("minigame_" + String(step["id"]), "won" if won else "quit")
 		"act":
 			await _direct_act(step)
 	_refresh()
@@ -482,6 +496,15 @@ func _direct_camera(step: Dictionary) -> void:
 			var focus := _cat_pos if _possession.active else _player_pos
 			to_pos = focus + Vector2(CELL_SIZE, CELL_SIZE) / 2.0
 			to_zoom = 1.0
+		"overview":
+			# 整張地圖的遠景（彩蛋 E2：坐在舢板上看海）
+			var map_px := Vector2(Area.size_of(_area) * CELL_SIZE)
+			to_pos = map_px / 2.0
+			to_zoom = minf(Screen.SIZE.x / map_px.x, Screen.SIZE.y / map_px.y)
+			_camera.limit_left = -100000
+			_camera.limit_top = -100000
+			_camera.limit_right = 100000
+			_camera.limit_bottom = 100000
 	_cam_active = true
 	_cam_pos = from_pos
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -520,6 +543,7 @@ func end_directions() -> void:
 	_stage.clear()
 	_cam_active = false
 	_cam_zoom = 1.0
+	_setup_camera()
 
 
 func _actor_pixel(actor_id: String) -> Variant:

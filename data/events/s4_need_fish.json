@@ -1,0 +1,31 @@
+{
+	"id": "s4_need_fish",
+	"trigger": {
+		"type": "inspect",
+		"object": "kitten_nest"
+	},
+	"priority": 15,
+	"conditions": [
+		{
+			"flag": "found_kittens",
+			"equals": true
+		},
+		{
+			"flag": "fed_kittens",
+			"equals": false
+		},
+		{
+			"flag": "possessing",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "小貓餓得直叫。手上要是有魚乾就好了。"
+		},
+		{
+			"end": true
+		}
+	]
+}

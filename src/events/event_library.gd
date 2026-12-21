@@ -56,9 +56,26 @@ static func conditions_met(event: Dictionary, state: State) -> bool:
 ## 一組條件（事件的 conditions 或選項的 conditions）是否全部成立。
 static func conditions_hold(conditions: Array, state: State) -> bool:
 	for condition: Dictionary in conditions:
-		if not _same(state.get_flag(condition["flag"]), condition["equals"]):
+		if condition.has("op"):
+			if not _compare(state.get_flag(condition["flag"], 0 if condition["value"] is float or condition["value"] is int else false), condition["op"], condition["value"]):
+				return false
+		elif not _same(state.get_flag(condition["flag"]), condition["equals"]):
 			return false
 	return true
+
+
+## 有運算子的條件（ADR 0019）。數字比大小；不是數字時只支援 !=。
+static func _compare(a: Variant, op: String, b: Variant) -> bool:
+	if op == "!=":
+		return not _same(a, b)
+	if not ((a is int or a is float) and (b is int or b is float)):
+		return false
+	match op:
+		">=": return a >= b
+		"<=": return a <= b
+		">": return a > b
+		"<": return a < b
+	return false
 
 
 ## 旗標可能是布林、文字或數字；型別不同就當作不相等（GDScript 直接比會報錯）。

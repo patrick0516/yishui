@@ -1,0 +1,62 @@
+{
+	"id": "egg_shuttle_back",
+	"trigger": {
+		"type": "talk",
+		"npc": "old_fisher"
+	},
+	"priority": 12,
+	"conditions": [
+		{
+			"flag": "met_old_fisher",
+			"equals": true
+		},
+		{
+			"flag": "raid_started",
+			"equals": false
+		},
+		{
+			"flag": "chen_repeat",
+			"op": ">=",
+			"value": 2.0
+		},
+		{
+			"flag": "e8_done",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "throw",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "hero",
+			"action": "catch"
+		},
+		{
+			"direct": "act",
+			"actor": "hero",
+			"action": "throw",
+			"target": "old_fisher"
+		},
+		{
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "catch"
+		},
+		{
+			"say": "old_fisher",
+			"text": "……哼。"
+		},
+		{
+			"set_flag": "e8_done",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

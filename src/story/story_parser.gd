@@ -35,10 +35,12 @@ const DIRECTIONS := {
 	"黑畫面": "black", "淡黑": "fade", "白閃": "flash", "晃動": "shake", "等待": "wait",
 	"插圖": "cg", "收插圖": "cg_off", "字卡": "card", "提示": "toast", "時段": "time", "音效": "sound",
 	"出現": "appear", "離開": "leave", "走到": "walk", "面向": "face", "換場": "area", "回復": "heal",
-	"鏡頭": "camera", "慢動作": "slowmo", "動作": "act", "遠景": "vista",
+	"鏡頭": "camera", "慢動作": "slowmo", "動作": "act", "遠景": "vista", "商店": "shop", "小遊戲": "minigame",
 }
 ## 鏡頭的動作。
-const CAMERA_MODES := {"推近": "push", "拉遠": "pull", "平移": "pan", "回來": "reset"}
+const CAMERA_MODES := {"推近": "push", "拉遠": "pull", "平移": "pan", "回來": "reset", "全景": "overview"}
+## 小遊戲：劇本的詞 -> id（ADR 0019）。結果寫進旗標 minigame_<id>（"won" 或 "quit"）。
+const MINIGAMES := {"翻魚乾": "fish_flip"}
 ## 人物動作：劇本的詞 -> 程式的動作 id（ADR 0018）。沒有正式動作圖時用位移、翻轉、小符號代替。
 const ACTIONS := {
 	"丟": "throw", "遞": "hand", "接": "catch", "跳開": "hop_away", "蹭": "nuzzle", "揮手": "wave", "吹": "blow",
@@ -132,6 +134,11 @@ static func _step(line: String, names: Dictionary, where: String, errors: Array[
 		return {"start_battle": line.substr(3).strip_edges()}
 	if line == "結束":
 		return {"end": true}
+	var change := _change(line, names, where, errors)
+	if change.has("_bad"):
+		return {}
+	if not change.is_empty():
+		return change
 	if (head.size() == 2 and head[0] == "表情") or line.begins_with("表情 ") or line.begins_with("表情　"):
 		var pair := _split_equals(head[1] if head.size() == 2 else line.substr(3))
 		if pair.size() != 2 or pair[1].is_empty():
@@ -150,6 +157,81 @@ static func _step(line: String, names: Dictionary, where: String, errors: Array[
 		return {"say": names[head[0]], "text": head[1]}
 	errors.append(where + "看不懂這行：%s" % line)
 	return {}
+
+
+## 物品、錢、好感、標籤、經驗、累加旗標（ADR 0019）。不是這幾種開頭就回傳空的、不記錯。
+##   獲得 魚乾 2 ／ 失去 桐油 ／ 錢 +10 ／ 好感 阿蘭嫂 +1 ／ 標籤 阿蘭嫂 託付 ／ 經驗 10 ／ 加 well_count
+const CHANGE_WORDS := ["獲得", "失去", "錢", "好感", "標籤", "經驗", "加"]
+
+
+static func _change(line: String, names: Dictionary, where: String, errors: Array[String]) -> Dictionary:
+	var words := line.replace("　", " ").split(" ", false)
+	if words.size() < 2 or not CHANGE_WORDS.has(words[0]):
+		return {}
+	var bad := func(msg: String) -> Dictionary:
+		errors.append(where + msg)
+		return {"_bad": true}
+	match words[0]:
+		"獲得", "失去":
+			var item := item_id(words[1])
+			if item.is_empty():
+				return bad.call("「%s」不是 data/items.json 裡的物品" % words[1])
+			var n := int(words[2]) if words.size() > 2 and words[2].is_valid_int() else 1
+			return {"change": "item", "item": item, "amount": n if words[0] == "獲得" else -n}
+		"錢":
+			if not words[1].is_valid_int():
+				return bad.call("錢要寫成「錢 +10」或「錢 -5」")
+			return {"change": "money", "amount": int(words[1])}
+		"好感":
+			if words.size() < 3 or not names.has(words[1]) or not words[2].is_valid_int():
+				return bad.call("好感要寫成「好感 人物 +1」")
+			return {"change": "favor", "actor": names[words[1]], "amount": int(words[2])}
+		"標籤":
+			if words.size() < 3 or not names.has(words[1]):
+				return bad.call("標籤要寫成「標籤 人物 文字」")
+			return {"change": "tag", "actor": names[words[1]], "text": words[2]}
+		"經驗":
+			if not words[1].is_valid_int():
+				return bad.call("經驗要寫數字")
+			return {"change": "exp", "amount": int(words[1])}
+		"加":
+			var n := int(words[2]) if words.size() > 2 and words[2].is_valid_int() else 1
+			return {"change": "add", "flag": words[1], "amount": n}
+	return {}
+
+
+static func _change_text(step: Dictionary, speakers: Dictionary) -> String:
+	match step["change"]:
+		"item":
+			var n: int = int(step["amount"])
+			return "%s %s %d" % ["獲得" if n > 0 else "失去", item_name(step["item"]), absi(n)]
+		"money":
+			return "錢 %+d" % int(step["amount"])
+		"favor":
+			return "好感 %s %+d" % [_speaker_label(step["actor"], speakers), int(step["amount"])]
+		"tag":
+			return "標籤 %s %s" % [_speaker_label(step["actor"], speakers), step["text"]]
+		"exp":
+			return "經驗 %d" % int(step["amount"])
+		"add":
+			return "加 %s %d" % [step["flag"], int(step["amount"])]
+	return ""
+
+
+## 物品的中文名或 id → id（data/items.json）。
+static func item_id(name: String) -> String:
+	var items: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
+	if items.has(name):
+		return name
+	for id: String in items:
+		if id != "_說明" and items[id] is Dictionary and items[id].get("name", "") == name:
+			return id
+	return ""
+
+
+static func item_name(id: String) -> String:
+	var items: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
+	return String(items.get(id, {}).get("name", id))
 
 
 ## 「演出：」後面的文字轉成演出步驟。第一個詞是 DIRECTIONS 裡的指令就照參數轉；
@@ -238,6 +320,16 @@ static func _direction(text: String, names: Dictionary, where: String, errors: A
 					errors.append(where + "動作的對象「%s」不是認得的人物" % args[2])
 					return {}
 				step["target"] = names[args[2]]
+		"shop":
+			if args.is_empty():
+				errors.append(where + "商店要寫商店 id（data/shops.json）")
+				return {}
+			step["id"] = args[0]
+		"minigame":
+			if args.is_empty() or not MINIGAMES.has(args[0]):
+				errors.append(where + "小遊戲只能是 %s" % "、".join(MINIGAMES.keys()))
+				return {}
+			step["id"] = MINIGAMES[args[0]]
 		"vista":
 			if args.is_empty():
 				errors.append(where + "遠景要寫插圖 id")
@@ -368,6 +460,8 @@ static func format(event: Dictionary, speakers: Dictionary) -> String:
 			line = "表情：%s＝%s" % [_speaker_label(step["expression"], speakers), step["face"]]
 		elif step.has("direct"):
 			line = "演出：" + _direction_text(step, speakers)
+		elif step.has("change"):
+			line = _change_text(step, speakers)
 		if step.has("conditions"):
 			line += " ｜ 若 %s" % _conditions_text(step["conditions"])
 		out.append(line)
@@ -405,6 +499,10 @@ static func _direction_text(step: Dictionary, speakers: Dictionary) -> String:
 		"act":
 			return "%s %s %s" % [word, _speaker_label(step["actor"], speakers), ACTIONS.find_key(step["action"])] \
 				+ (" " + _speaker_label(step["target"], speakers) if step.has("target") else "")
+		"shop":
+			return "%s %s" % [word, step["id"]]
+		"minigame":
+			return "%s %s" % [word, MINIGAMES.find_key(step["id"])]
 		"vista":
 			return "%s %s %s" % [word, step["id"], _value_text(step["seconds"])] + (" %s" % step["caption"] if step.has("caption") else "")
 		"appear", "walk":
@@ -480,14 +578,38 @@ static func _option(text: String, where: String, errors: Array[String]) -> Dicti
 	return option
 
 
+## 條件：「旗標 = 值」，也可以用 != >= <= > <（ADR 0019）。
+## 簡寫：「有 桐油」＝ item_tung_oil >= 1；「沒有 桐油」＝ item_tung_oil < 1；「錢 >= 5」的「錢」是 money。
+const OPERATORS := [["!=", "!="], ["≠", "!="], [">=", ">="], ["≥", ">="], ["<=", "<="], ["≤", "<="], [">", ">"], ["<", "<"]]
+
+
 static func _conditions(text: String, where: String, errors: Array[String]) -> Array:
 	var result: Array = []
-	for part in text.replace("，", ",").replace("、", ",").split(",", false):
+	for raw in text.replace("，", ",").replace("、", ",").split(",", false):
+		var part := raw.strip_edges()
+		if part.begins_with("有 ") or part.begins_with("沒有 "):
+			var have := part.begins_with("有 ")
+			var item := item_id(part.substr(2 if have else 3).strip_edges())
+			if item.is_empty():
+				errors.append(where + "條件裡的物品不認得：%s" % part)
+				continue
+			result.append({"flag": "item_" + item, "op": ">=" if have else "<", "value": 1})
+			continue
+		var found := false
+		for op: Array in OPERATORS:
+			var at := part.find(op[0])
+			if at > 0:
+				var flag := part.substr(0, at).strip_edges()
+				result.append({"flag": "money" if flag == "錢" else flag, "op": op[1], "value": value_of(part.substr(at + op[0].length()).strip_edges())})
+				found = true
+				break
+		if found:
+			continue
 		var pair := _split_equals(part)
 		if pair.size() != 2:
-			errors.append(where + "條件要寫成「旗標 = 值」：%s" % part.strip_edges())
+			errors.append(where + "條件要寫成「旗標 = 值」：%s" % part)
 			continue
-		result.append({"flag": pair[0], "equals": value_of(pair[1])})
+		result.append({"flag": "money" if pair[0] == "錢" else pair[0], "equals": value_of(pair[1])})
 	return result
 
 
@@ -522,7 +644,10 @@ static func _speaker_label(id: String, speakers: Dictionary) -> String:
 static func _conditions_text(conditions: Array) -> String:
 	var parts: PackedStringArray = []
 	for c: Dictionary in conditions:
-		parts.append("%s = %s" % [c["flag"], _value_text(c["equals"])])
+		if c.has("op"):
+			parts.append("%s %s %s" % [c["flag"], c["op"], _value_text(c["value"])])
+		else:
+			parts.append("%s = %s" % [c["flag"], _value_text(c["equals"])])
 	return "，".join(parts)
 
 

@@ -28,6 +28,11 @@
 			"text": "獲得「褪色香囊」"
 		},
 		{
+			"change": "item",
+			"item": "faded_charm",
+			"amount": 1
+		},
+		{
 			"set_flag": "got_charm",
 			"value": true
 		},

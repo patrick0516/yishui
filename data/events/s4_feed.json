@@ -1,0 +1,50 @@
+{
+	"id": "s4_feed",
+	"trigger": {
+		"type": "inspect",
+		"object": "kitten_nest"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "found_kittens",
+			"equals": true
+		},
+		{
+			"flag": "fed_kittens",
+			"equals": false
+		},
+		{
+			"flag": "possessing",
+			"equals": false
+		},
+		{
+			"flag": "item_dried_fish",
+			"op": ">=",
+			"value": 1
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "你把魚乾撕成小塊放進草叢。三隻小貓擠在一起吃，花奴在旁邊看著你。"
+		},
+		{
+			"change": "item",
+			"item": "dried_fish",
+			"amount": -1
+		},
+		{
+			"change": "favor",
+			"actor": "cat",
+			"amount": 5
+		},
+		{
+			"set_flag": "fed_kittens",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

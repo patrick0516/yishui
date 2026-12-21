@@ -1,0 +1,30 @@
+{
+	"id": "he_siniang_dusk",
+	"trigger": {
+		"type": "talk",
+		"npc": "he_siniang"
+	},
+	"conditions": [
+		{
+			"flag": "lamp_called",
+			"equals": true
+		},
+		{
+			"flag": "harbor_raid_won",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "攤子收了，門板拴得死死的。"
+		},
+		{
+			"say": "he_siniang",
+			"text": "（隔著門）我不開！誰知道外頭是人是鬼！"
+		},
+		{
+			"end": true
+		}
+	]
+}

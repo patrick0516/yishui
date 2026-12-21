@@ -1,0 +1,56 @@
+{
+	"id": "chore_clams_deliver",
+	"trigger": {
+		"type": "inspect",
+		"object": "door_wang"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "carrying_clams",
+			"equals": true
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "你把筐子卸在王婆門口，風鈴叮叮噹噹響了一陣。"
+		},
+		{
+			"say": "old_wang",
+			"text": "（數了十個銅板塞給你）拿著。後生，跟你說，這兩天來了個生面孔鹽販，問東問西。"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得 10 文"
+		},
+		{
+			"change": "money",
+			"amount": 10
+		},
+		{
+			"change": "favor",
+			"actor": "old_wang",
+			"amount": 3
+		},
+		{
+			"change": "exp",
+			"amount": 10
+		},
+		{
+			"set_flag": "carrying_clams",
+			"value": false
+		},
+		{
+			"set_flag": "clams_done",
+			"value": true
+		},
+		{
+			"set_flag": "noticed_peddler_rumor",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,56 @@
+{
+	"id": "s2_top",
+	"trigger": {
+		"type": "inspect",
+		"object": "lookout_top"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "s2_started",
+			"equals": true
+		},
+		{
+			"flag": "s2_top",
+			"equals": false
+		},
+		{
+			"flag": "possessing",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "sound",
+			"id": "whistle_long_short",
+			"caption": "竹哨：一長一短"
+		},
+		{
+			"say": "narrator",
+			"text": "哨聲順著海風傳下去。"
+		},
+		{
+			"set_flag": "s2_top",
+			"value": true
+		},
+		{
+			"goto": "check"
+		},
+		{
+			"label": "check"
+		},
+		{
+			"say": "lookout",
+			"text": "（遠遠地喊）還有兩個地方！",
+			"conditions": [
+				{
+					"flag": "s2_roof",
+					"equals": false
+				}
+			]
+		},
+		{
+			"end": true
+		}
+	]
+}

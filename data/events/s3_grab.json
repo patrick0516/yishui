@@ -1,0 +1,39 @@
+{
+	"id": "s3_grab",
+	"trigger": {
+		"type": "inspect",
+		"object": "shuttlecock"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "s3_started",
+			"equals": true
+		},
+		{
+			"flag": "s3_got",
+			"equals": false
+		},
+		{
+			"flag": "possessing",
+			"equals": true
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "花奴沿著晾衣竿跳上屋簷，叼住了毽子。"
+		},
+		{
+			"direct": "toast",
+			"text": "叼到毽子了，回本體交給阿柚"
+		},
+		{
+			"set_flag": "s3_got",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}
