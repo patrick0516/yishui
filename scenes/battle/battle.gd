@@ -302,8 +302,16 @@ func _enter_facing(recovery: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if phase == Phase.OVER:
+		if get_node_or_null("GameMenu") != null:
+			return
 		if event.is_action_pressed("ui_accept"):
 			_leave()
+		elif event.is_action_pressed("ui_cancel") and combat.result != "victory":
+			# 輸了可以先調難度或讀檔再打（docs/design/09 第 3.8 節）
+			var menu := GameMenu.new()
+			menu.name = "GameMenu"
+			add_child(menu)
+			menu.open(GameMenu.BATTLE_TABS, "difficulty")
 		return
 	if phase == Phase.BUSY or not event.is_pressed():
 		return
@@ -662,9 +670,9 @@ func _finish() -> void:
 	else:
 		retry_count += 1
 		GameState.set_flag("battle_retry_" + battle_id, retry_count)
-		var sub := "按 Enter 再戰一次"
+		var sub := "按 Enter 再戰一次　Esc 選單"
 		if retry_count >= 2:
-			sub = "可以在選單把難度調低。" + sub
+			sub = "可以按 Esc 在選單把難度調低。按 Enter 再戰一次"
 		hud.show_banner("敗　北", sub)
 	hud.refresh()
 

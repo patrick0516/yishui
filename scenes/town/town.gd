@@ -237,12 +237,35 @@ func _unhandled_input(event: InputEvent) -> void:
 			_try_event("talk", npc)
 		elif not _map.object_at(front).is_empty():
 			_try_event("inspect", _map.object_at(front))
+	elif event.is_action_pressed("ui_cancel") and not _is_moving():
+		open_menu()
 	elif event.is_action_pressed("possess"):
 		if _possession.active:
 			_release()
 		elif _hero_here() and _map.npc_at(_player_cell + _facing) == CAT_ID and GameState.get_flag("possession_awakened") \
 				and not GameState.get_flag("carrying_clams", false):
 			_possess()
+
+
+## 存檔前把現在站的位置寫回狀態（平常只有換地圖、開戰時才寫）。
+func sync_to_state() -> void:
+	var state := GameState.data
+	if _hero_here():
+		state.town_player_cell = _player_cell
+	if _possession.active:
+		state.town_cat_cell = _cat_cell
+
+
+## Esc 打開選單：背包、人物、存檔、讀檔、難度、回標題。
+func open_menu() -> void:
+	sync_to_state()
+	var menu := GameMenu.new()
+	add_child(menu)
+	menu.open(GameMenu.TOWN_TABS)
+	_busy = true
+	await menu.closed
+	_busy = false
+	_refresh()
 
 
 func _process(delta: float) -> void:
@@ -591,6 +614,7 @@ func _on_dialogue_finished(battle_id: String) -> void:
 	if not battle_id.is_empty():
 		GameState.data.town_area = _area_id
 		GameState.request_battle(battle_id, _player_cell, _cat_cell)
+		SaveSystem.autosave()
 		Game.go_to(BATTLE_SCENE)
 		return
 	if _returning_from_cat:

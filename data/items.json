@@ -152,15 +152,17 @@
 		"battle": true,
 		"recovery": "item",
 		"price": 120,
-		"desc": "回 35% 氣血上限，解除流血。戰鬥中能用。"
+		"desc": "回 35% 氣血上限，解除流血。戰鬥中能用。",
+		"town_use": true
 	},
 	"dried_fish": {
 		"name": "魚乾",
 		"kind": "consumable",
 		"heal": 20,
 		"battle": false,
-		"desc": "阿蘭嫂曬的魚乾，鹹得剛好。可以賣給何四娘，一條 2 文。",
-		"sell": 2
+		"desc": "阿蘭嫂曬的魚乾，鹹得剛好。吃一條回 20 氣血；也可以賣給何四娘，一條 2 文。",
+		"sell": 2,
+		"town_use": true
 	},
 	"broken_rope": {
 		"name": "斷繩（回燈結）",
