@@ -68,8 +68,9 @@ def studs(c, u, v):
 def gong(W, u, v, rng): q = np.hypot(u - u.max() / 2, v - v.max() / 2) / (u.max() / 2); return ramp(.55 + .3 * np.exp(-(q / .25) ** 2) - .3 * (np.abs(q - .72) < .07) + .15 * nz(W, 9, 1) - .2 * (u + v > u.max() * 1.25), "66523a", "98591c", "c77f2c", "e0a348")
 
 
-def zheng():
-    m = Model("zheng", 5); r = np.random.default_rng(12); PL, X, Z, E = .10, 2.62, 1.26, 2.93; R = Roof(2.98, 1.98, 2.70, 4.06, sag=.11, up=.05, old=.22); D, DT = .60, PL + 2.55; nb = Z - .95
+def zheng(lit=False):
+    from model_harbor import lampskin
+    m = Model("zheng_lit" if lit else "zheng", 5); r = np.random.default_rng(12); PL, X, Z, E = .10, 2.62, 1.26, 2.93; R = Roof(2.98, 1.98, 2.70, 4.06, sag=.11, up=.05, old=.22); D, DT = .60, PL + 2.55; nb = Z - .95
     wall = lambda **k: dict(PL=PL, E=E, **k); m.box(-X - .1, 0, -Z - .1, X + .1, PL, Z + .12, stone, "FBLRT", w=.4, h=.12)
     # rubble footing up to the sill, mud plaster above, patched where it fell off
     B = .88
@@ -90,7 +91,7 @@ def zheng():
     for y in (.62, 1.95): m.box(-D, PL + y, Z - .05, 0, PL + y + .08, Z - .02, wood, "FTD", tone=.15)
     m.box(-D, PL, Z - .1, D, PL + .10, Z + .03, wood, "FTB", tone=.1); m.box(-D - .3, DT, Z - .02, D + .3, DT + .11, Z + .13, wood, "FLRTD", tone=.02)
     g = np.linspace(-.42, .42, 7); m.sheet([[(x, .115 - .055 * np.exp(-(x / .2) ** 2) * (1 if 0 < j < 3 else .5), Z + .13 + .15 * j) for x in g] for j in range(4)], slab, smooth=True, L=3, w=3); m.sheet([[(x, .115 - .0275 * np.exp(-(x / .2) ** 2), Z + .58) for x in g], [(x, 0, Z + .60) for x in g]], rock); [m.quad(*(((.42, 0, Z + .58), (.42, 0, Z + .13), (.42, .11, Z + .13), (.42, .11, Z + .58)) if k > 0 else ((-.42, 0, Z + .13), (-.42, 0, Z + .58), (-.42, .11, Z + .58), (-.42, .11, Z + .13))), rock) for k in (-1, 1)]
-    x, y, z = .98, 1.92, Z + .42; m.tube([(x, y + .36, z), (x, E - .16, z)], .012, plain, n=4, cap=False, c="66523a"); m.lathe((x, y, z), [(.06, 0), (.115, .05), (.125, .20), (.07, .29), (.035, .36)], cloth, n=7, c=("6b6152", "8d816c", "ab9d84", "c7ba9d")); [m.lathe((x, y + q, z), [(.085 + .03 * (q > .01) * 0, 0), (.09, .035)], plain, n=7, c="3a2418") for q in (-.01, .27)]
+    x, y, z = .98, 1.92, Z + .42; m.tube([(x, y + .36, z), (x, E - .16, z)], .012, plain, n=4, cap=False, c="66523a"); m.lathe((x, y, z), [(.06, 0), (.115, .05), (.125, .20), (.07, .29), (.035, .36)], *((lampskin,) if lit else (cloth,)), n=7, c=("98591c", "e0a348", "f2c974", "f7e3a6") if lit else ("6b6152", "8d816c", "ab9d84", "c7ba9d"), group="glow" if lit else "body"); [m.lathe((x, y + q, z), [(.085 + .03 * (q > .01) * 0, 0), (.09, .035)], plain, n=7, c="3a2418") for q in (-.01, .27)]
     # pair of straw sandals set straight, by the door
     for k in (.78, .92): m.quad((k - .05, PL + .03, Z + .36), (k + .05, PL + .03, Z + .36), (k + .05, PL + .03, Z + .10), (k - .05, PL + .03, Z + .10), sandal, group="leafcloth", N=A(0, 1, 0))
     m.box(.64, 0, Z + .12, 1.10, PL + .02, Z + .42, slab, "FLRT", L=3, w=3)
@@ -109,7 +110,7 @@ def zheng():
             m.tube([R.front(x, t + .045, sd, .13) for x in np.linspace(-2.75, 2.75, 7)], .028, bamboo, n=5, c=GREY, cap=False)
             for i in range(n): x = -2.45 + 4.9 * (i + .5) / n + o * .4 + r.uniform(-.2, .2); pebble(m, R.front(x, t + r.uniform(-.012, .012), sd, .045), r.uniform(.12, .175), .75, r, j=r.uniform(-.1, .12))
     for x, z, s in ((-2.85, 1.30, .34), (2.35, 1.62, .30), (-1.15, 1.58, .22), (2.95, -1.0, .4)): tuft(m, x, z, s)
-    return save(m, "zheng")
+    return save(m, m.name)
 
 
 def sandal(W, u, v, rng): U, V = u / u.max() * 2 - 1, v / v.max(); a = np.abs(U) < .95 - .25 * np.abs(V - .3) - .5 * (V < .08); c = ramp(.62 - .5 * ((v / .04) % 1 < .3), "a0855e", "c7a56c", "d9b877"); c[(np.abs(np.abs(U) - (V * 1.6)) < .3) & (V < .55)] = C3("66523a"); return np.dstack([c, a * 255.])
@@ -174,4 +175,4 @@ def net_shed():
 def weather(c, W): q = np.clip(nz(W * [3, .7, 3], 1, 4) * .8 + .15 + .5 * np.clip((.7 - W[..., 1]) / .7, 0, 1) * 0, 0, .6)[..., None]; c = c * (1 - q) + C3("8d816c") * q * .8; m = nz(W, 1.8, 5, 3) + .6 * np.clip((.55 - W[..., 1]) / .55, 0, 1) > .55; c[m] = c[m] * .4 + C3("44522a") * .6; return c
 
 
-if __name__ == "__main__": [dict(shrine=shrine, zheng=zheng, net_shed=net_shed)[n]() for n in (sys.argv[1:] or ("shrine", "zheng", "net_shed"))]
+if __name__ == "__main__": [dict(shrine=shrine, zheng=zheng, net_shed=net_shed, zheng_lit=lambda: zheng(True))[n]() for n in (sys.argv[1:] or ("shrine", "zheng", "net_shed"))]

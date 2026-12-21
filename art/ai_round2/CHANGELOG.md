@@ -1,6 +1,13 @@
 # art/ai_round2 CHANGELOG（美術決策與待辦，給程式組看）
 
-## 2026-12-22 HD-2D 第二批：祠堂、鄭家、網寮、碼頭棧橋、兩艘漁船、燈柱、小物（等審）
+## 2026-12-22 HD-2D 第三批：陳老漢家、周嫂家、王婆家、竹叢、樹、鄭家點燈版（等審）
+
+- 15 個新 glb 在 `assets/models/<id>/`，預覽 `preview_houses.png`、`preview_houses_close.png`、`preview_map.png`（全村照地圖格子擺）。清單與擺放注意在 `docs/art/3D場景素材紀錄.md`。
+- 鄭家點燈：把 `zheng` 換成 `zheng_lit`，位置不變。前兩批的檔案都沒有改。
+- 走到周嫂家屋後會被屋頂擋住，需要跟榕樹一樣做半透明。
+- 祠堂正前方的南側邊界用矮灌木，不要用高竹。
+
+## 2026-12-22 HD-2D 第二批：祠堂、鄭家、網寮、碼頭棧橋、兩艘漁船、燈柱、小物（已通過）
 
 - 32 個 glb 在 `assets/models/<id>/`，同場預覽 `assets/models/preview_harbor.png`、`preview_harbor_close.png`。清單、擺放高度、注意事項在 `docs/art/3D場景素材紀錄.md`。
 - 鏡頭固定轉 25 度、俯視 35 度。海面高度請放 y＝−0.75。
