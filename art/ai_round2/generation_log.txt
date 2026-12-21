@@ -3801,3 +3801,123 @@ sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
 prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a middle-aged man with his head bowed down, looking at the ground, so the wide brim of his bamboo conical hat hides his eyes and nose, only his thin moustache and chin visible under the brim, a short straw rain cape over a plain grey-blue tunic, pale clean hands folded, a small round bronze mirror glinting at his collar, secretive mood
 negative: (none; FLUX dev ignores negative at cfg 1.0)
 
+=== raw/u4_stranger_s7442.png
+date: 2026-12-21 18:21  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7442
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a middle-aged man with his head bowed down, looking at the ground, so the wide brim of his bamboo conical hat hides his eyes and nose, only his thin moustache and chin visible under the brim, a short straw rain cape over a plain grey-blue tunic, pale clean hands folded, a small round bronze mirror glinting at his collar, secretive mood
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/n_old_wang_s7421.png
+date: 2026-12-21 18:21  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7421
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a small old woman around seventy, grey-white jacket and skirt, a patched straw raincoat on the shoulders, a string of seashells on the wrist, cloudy eyes, gentle toothless smile
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/n_zhou_sao_s7421.png
+date: 2026-12-21 18:22  (48s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 7421
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a brisk fisherwoman around thirty with a baby tied on her back, ochre jacket and skirt, sleeves rolled up, loud cheerful face
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_broken_rope_s7701.png
+date: 2026-12-21 18:23  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a short piece of frayed hemp rope tied in a special knot, snapped at one end
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_dried_fish_s7701.png
+date: 2026-12-21 18:23  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, one whole dried salted fish, golden brown, tied with a straw string through the gills
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_zhao_token_s7701.png
+date: 2026-12-21 18:24  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a small rectangular bronze token with one ancient seal-script character engraved in the middle, a red cord through a hole at the top
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_family_jade_s7701.png
+date: 2026-12-21 18:25  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a round white jade pendant carved with a candle flame holding a ring, one corner chipped, a faded silk cord
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_shen_tag_s7701.png
+date: 2026-12-21 18:25  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a bronze waist plaque of a constable with a candle-flame emblem, hanging from a black leather strap
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_bamboo_whistle_s7701.png
+date: 2026-12-21 18:26  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a small bamboo whistle on a thin string
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_jinchuang_yao_s7701.png
+date: 2026-12-21 18:27  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a small brown ceramic medicine bottle with a red paper label and a cork stopper
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_tung_oil_s7701.png
+date: 2026-12-21 18:27  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a small earthenware jar of tung oil sealed with oiled paper and string
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_hemp_cord_s7701.png
+date: 2026-12-21 18:28  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a neat coil of hemp cord
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+

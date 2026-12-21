@@ -146,3 +146,11 @@
 - 正面／背面手臂是直的，沒有擺臂幅度；之後可加。
 - 戰鬥長兵器（三叉、弓）出招最遠一格會碰到格子邊。
 - 主角 v2 定裝的幞頭仍有點像布帽；側面刀只露一截。
+
+## 第 7 批：NPC 半身像與馬
+
+- `busts/` + `portraits/`：斗笠人 `stranger` 換成低頭、帽緣遮眼的版本；新增 `zhu_liu`、`ma_ping`、`he_siniang`、`a_you`、`old_wang`、`zhou_sao` 六張（FLUX 產生，裁切後用 `defringe.py` 清掉頭髮邊的米色背景殘邊）。
+  - 已知問題：`zhu_liu` 衣服是盤扣立領，偏清式，之後重跑成唐式公服。
+- `sprites/actors/horse_{brown,black,grey}.png/.json`：96×96 格，程式繪製的像素馬（紅鞍布、轡頭、鬃毛、尾巴；黑馬有白襪）。
+  - 動畫：`walk_side/down/up` 各 4 格、`idle_*` 2 格、`snort` 2 格，另有 `walk`/`idle` 別名；pivot (48, 92)。
+  - 背高約為主角身高的 0.75 倍。正面和背面比較簡略。

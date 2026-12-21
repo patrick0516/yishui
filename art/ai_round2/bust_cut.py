@@ -7,7 +7,7 @@ from collections import deque
 D = os.path.dirname(os.path.abspath(__file__))
 
 
-def bg_mask(im, tol=34):
+def bg_mask(im, tol=34, step=None):
     a = np.asarray(im.convert("RGB")).astype(int); H, W, _ = a.shape
     # parchment: warm light colours; distance to the nearest of a few sampled tones
     tones = np.array([(234, 220, 186), (240, 229, 192), (222, 204, 166), (206, 184, 146)])
@@ -25,6 +25,10 @@ def bg_mask(im, tol=34):
         for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             ny, nx = y + dy, x + dx
             if 0 <= ny < H and 0 <= nx < W and cand[ny, nx] and not m[ny, nx]:
+                # step: the flood may only cross small colour changes, so a pale cheek touching the parchment
+                # (close in colour, but an edge all the same) stops it
+                if step is not None and abs(a[ny, nx] - a[y, x]).sum() > step:
+                    continue
                 m[ny, nx] = True; q.append((ny, nx))
     return m
 
