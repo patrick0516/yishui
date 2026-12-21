@@ -9,11 +9,29 @@ D = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(D, "out", "cg", "cg")
 
 
+def unbar(im):
+    """FLUX sometimes paints cinematic letterbox bars: cut flat near-black rows off top and bottom (plus 2 px of edge)"""
+    import numpy as np
+    a = np.array(im.convert("L")).astype(int)
+    def flat(r): return a[r].mean() < 10 and a[r].std() < 5
+    top = 0
+    while top < a.shape[0] // 4 and flat(top): top += 1
+    bot = a.shape[0]
+    while bot > a.shape[0] * 3 // 4 and flat(bot - 1): bot -= 1
+    top, bot = (top + 2 if top else 4), (bot - 2 if bot < a.shape[0] else a.shape[0] - 4)
+    return im.crop((0, top, im.width, bot))
+
+
 def finish(name, seed=None):
     files = sorted(glob.glob(os.path.join(D, "raw", f"c_{name}_s*.png")))
     f = [x for x in files if seed and f"_s{seed}" in x] or files
     if not f: print("missing", name); return None
-    im = Image.open(f[0]).convert("RGB").resize((960, 548), Image.LANCZOS).crop((0, 4, 960, 544))
+    im = unbar(Image.open(f[0]).convert("RGB"))
+    # cover-fit to 16:9 (bars removed leave a wider picture: crop its sides)
+    k = max(960 / im.width, 540 / im.height)
+    w, h = round(im.width * k), round(im.height * k)
+    im = im.resize((w, h), Image.LANCZOS)
+    im = im.crop(((w - 960) // 2, (h - 540) // 2, (w - 960) // 2 + 960, (h - 540) // 2 + 540))
     small = im.filter(ImageFilter.UnsharpMask(2, 50, 2)).resize((480, 270), Image.BOX)
     small = small.quantize(colors=48, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
     out = small.resize((960, 540), Image.NEAREST)

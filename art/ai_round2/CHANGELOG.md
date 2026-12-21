@@ -179,3 +179,24 @@
     - wu_san：sneer
   - `stranger_calm` 直接用底圖：重繪版多出耳環，眼睛也露出來，不符合「斗笠壓到鼻樑」的設定。
   - 已知問題：主角、阿蘭嫂、陳老漢、沈鐸的變化比較含蓄，側臉能表現的幅度有限；重繪後的臉比底圖略柔。小六和吳三的差別最明顯。
+
+## 第 10 批：劇情插圖 34 張
+
+- `cg/<name>.png`，960×540 不透明。FLUX 以 1344×768 生成，縮到 480×270、量化成 48 色，再用最近鄰放大 2 倍。
+  - 新增 `unbar()`：FLUX 有時會自己畫電影式的上下黑條（7 張有，26–38 px），先裁掉再補回 16:9 的比例。
+- 內容：
+  - 序章 6 張；
+  - 第一幕 2 張、花奴特寫 2 張；
+  - 第三幕 4 張、第四幕 4 張、第五幕 3 張；
+  - 第六幕騎馬 1 張；
+  - 結局 9 張；
+  - P2 夢中剪影 3 張 `silhouette_{shoulders,father,hand}`。
+- 已知偏差，之後可以重跑：
+  - `act6_riders` 畫了 4 騎，劇本是 3 騎；
+  - `act4_boat_hits_lamp` 沒畫出撞擊的瞬間；
+  - `end_lamp_lookback` 的燈柱偏現代；
+  - `prologue_2_shoulders` 的斗笠戴在孩子頭上；
+  - `silhouette_hand` 的衣服偏現代。
+- Godot 檢查（tang/27 的 worktree，把第 7–10 批的圖放進 assets）：111 項測試，2 項失敗，都是測試寫死了舊狀態，不是圖壞掉：
+  - `test_anim_frames_follow_json` 寫死舊版 hero.json，第 1 批後就已知；
+  - `test_bust_falls_back_from_face` 假設「hero 沒有痛苦表情圖」，現在 `busts/hero_pain.png` 已經存在。程式那邊把測試換成一個不存在的表情就好。

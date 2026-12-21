@@ -4471,3 +4471,153 @@ sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
 prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a fierce sea raider in his forties. Facial expression: cruel sneering grin, one corner of the mouth raised, narrowed eyes. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
 negative: (none; FLUX dev ignores negative at cfg 1.0)
 
+=== raw/c_act4_birds_s7801.png
+date: 2026-12-21 19:04  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, distant sea at dusk, a flock of seabirds suddenly scattering into the sky
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_act4_boat_hits_lamp_s7801.png
+date: 2026-12-21 19:05  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, at night a dark raider boat crashing into a wooden lantern pole on a stone pier, the lantern falling
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_act5_bandage_s7801.png
+date: 2026-12-21 19:05  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, a woman bandaging a young man's arm by a small clay stove fire in a very dark hut, only the stove light
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_act5_token_s7801.png
+date: 2026-12-21 19:06  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, close-up of a small bronze token engraved with one ancient seal-script character, on rough wood, lamplight
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_act5_underwater_s7801.png
+date: 2026-12-21 19:07  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, underwater view looking up to the bright surface, blue light rays and bubbles, no people
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_act6_riders_s7801.png
+date: 2026-12-21 19:07  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, three riders in black round-collar uniforms emerging from thick white morning fog on a beach road
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_end_jade_s7801.png
+date: 2026-12-21 19:08  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, close-up of a white jade pendant carved with a candle flame holding a ring, one corner chipped, in an open palm
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_end_truth_fleet_s7801.png
+date: 2026-12-21 19:09  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, a fishing fleet returning to harbor in the morning, a woman waving on a stone pier
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_end_hide_boat_s7801.png
+date: 2026-12-21 19:09  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, a small rowboat leaving the harbor at night, a single lantern on the pier growing smaller behind
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_end_fight_caves_s7801.png
+date: 2026-12-21 19:10  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, a row of sea caves in an island cliff at dawn, one faint lamp glowing inside a cave
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_end_lamp_lookback_s7801.png
+date: 2026-12-21 19:11  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, a pale young man in a faded dark ink-green robe with coarse hemp patches on the sleeves standing under a tall tide lantern at the end of a stone pier, looking back over his shoulder, dusk
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_end_hide_rope_s7801.png
+date: 2026-12-21 19:11  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, an old fisherman in a small boat at night examining a snapped knotted hemp rope by lantern light
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_end_fight_pack_s7801.png
+date: 2026-12-21 19:12  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, before dawn in a dark fisherman's house, a boy secretly packing a cloth bundle
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_end_fight_knife_s7801.png
+date: 2026-12-21 19:13  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, in a dark fisherman's house a woman taking a fish knife down from the wall and pressing it into a boy's hands
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_end_fight_lamp_s7801.png
+date: 2026-12-21 19:13  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, before dawn a woman lighting a tide lantern on a raised wooden pole on a pier, far away one small green light leaving the shore
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
