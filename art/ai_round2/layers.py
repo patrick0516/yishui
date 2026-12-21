@@ -49,7 +49,7 @@ def build(name):
     elif name == "far":
         # sky (near-white) -> transparent, soft edge on the horizon
         lum = a.mean(axis=2); sat = a.max(axis=2) - a.min(axis=2)
-        alpha = np.clip((235 - lum) * 6 + sat * 4, 0, 255)
+        alpha = np.clip((208 - lum) * 5 + sat * 1.5, 0, 255)   # keep land masses, let the sky layer's sea show
         alpha[: int(540 * 0.25)] = 0
         rgba = np.dstack([loop_h(a), loop_h(alpha[..., None])[..., 0]])
     elif name.startswith("mist"):
@@ -57,9 +57,14 @@ def build(name):
         alpha = np.clip((lum - 18) * 1.4, 0, 255) * (0.85 if name == "mist_thick" else 0.7)
         rgb = np.full_like(a, 232.0)
         rgba = np.dstack([rgb, loop_h(alpha[..., None])[..., 0]])
-    else:  # near: white middle -> transparent; no loop (frame)
+    else:  # near: dark foreground only; loops like the others
         lum = a.mean(axis=2); sat = a.max(axis=2) - a.min(axis=2)
-        alpha = np.clip((240 - lum) * 5 + sat * 3, 0, 255)
+        alpha = np.clip((165 - lum) * 6 + sat * 1.0, 0, 255)   # only the dark foreground (bamboo, rocks); pale distance drops out
+        # SeaView scrolls every layer, so it must wrap; a cross-fade would ghost the bamboo, so instead move the bamboo
+        # off the edge (roll 110 px) and fade the last 48 px on both sides to nothing
+        x = np.arange(a.shape[1]); win = np.clip(np.minimum(x, a.shape[1] - 1 - x) / 64.0, 0, 1) ** 0.7
+        alpha = alpha * win[None, :]                      # the picture's own edges fade out softly ...
+        a = np.roll(a, 110, axis=1); alpha = np.roll(alpha, 110, axis=1)   # ... and sit in empty sky after the roll
         rgba = np.dstack([a, alpha])
     out = Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA")
     out = pixel_look(out, 48 if name.startswith("sky") else 32)

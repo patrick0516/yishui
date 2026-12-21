@@ -2,6 +2,21 @@
 
 
 
+
+## 2026-12-21 第三輪・第 3 批：看海遠景分層 9 張
+
+**交付**：`backgrounds/layers/` 底下 sky_dawn、sky_day、sky_dusk、sky_night、sky_dawn2、far、mist、mist_thick、near（都是 960×540、左右接得上）。另外照美術清單舊檔名在 `backgrounds/` 放一份（sky_noon、sky_fog、far_sea、mist_thin、mist_thick、fg_bamboo…），程式現在讀的是 `layers/`。
+
+**做法**：FLUX 生 1344×768 水墨感海景（每張 2 個 seed 挑 1，見 `picks.json`）→ `layers.py`：
+- 天空：整張不透明，左右用「錯開半張的自身」交叉淡化做成可循環。FLUX 在天空圖裡也畫了遠山和海面，留著當底。
+- far：只留比海面暗的陸塊（外島、山），天空與大半海面透明，透出天空層的海色。
+- mist／mist_thick：用亮度當透明度，顏色統一霧白；濃霧版更不透明。
+- near：只留深色前景（竹子、岸邊草）；SeaView 每層都會捲動，所以竹子移離邊界、圖兩端淡出，循環時不會切到竹子。
+- 最後縮到 480×270、自適應色盤、再放大 2 倍，讓它和像素畫面同一個顆粒感。
+
+**Godot 實測**：SeaView 白天／黃昏／夜／第二天霧四個時段截圖 `art/ai_round2/preview/seaview_ingame.png`。
+**已知**：far 是同一張給所有時段用，夜裡外島偏亮；建議程式依時段給 far 一點 modulate（夜 ×0.45、黃昏偏暖），或之後我再出夜用的 far_night。
+
 ## 2026-12-21 第三輪・第 2 批：地面圖塊 9 種＋5 張交界組＋沈鐸、吳三立繪
 
 **交付**
