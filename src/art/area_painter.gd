@@ -844,6 +844,47 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: flo
 			_draw_object(canvas, prop["id"], prop["rect"], cell, time)
 
 
+## 長影子（風格樣板第四節第 1 項）：把物件的圖壓扁、往右下斜切，畫成地上的影子。光從左上來；
+## 高 h 的點落在 (+0.78h, +0.22h)×length。只畫有正式圖的房子和物件；浮在水上的、遠景的不畫。
+static func draw_prop_shadow(canvas: CanvasItem, prop: Dictionary, cell: int, art_name: String, length: float, color: Color) -> void:
+	if length <= 0.0 or color.a <= 0.0 or prop.get("bob", false) or prop.get("sort_y", 0.0) < -1000.0:
+		return
+	var rect: Rect2 = prop["rect"]
+	var tex: Texture2D = null
+	var place := Rect2()
+	if prop["kind"] == "building":
+		tex = Art.building_image(prop["id"])
+		if tex == null:
+			return
+		place = building_sprite_rect(prop)
+	elif prop["kind"] == "object":
+		var image_name := art_name if art_name != "" else String(prop.get("art", prop["id"]))
+		tex = Art.prop_image(image_name)
+		if tex == null or not Art.prop_anim(image_name).is_empty():
+			return
+		var size := Vector2(tex.get_size()) * float(prop.get("art_scale", 1.0))
+		place = Rect2(rect.get_center().x - size.x / 2.0, rect.end.y - size.y, size.x, size.y)
+	else:
+		return
+	var foot := Vector2(place.get_center().x, rect.end.y)
+	canvas.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-0.78 * length, -0.22 * length), foot))
+	canvas.draw_texture_rect(tex, Rect2(place.position - foot, place.size), false, color)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## 人物的長影子：用一個直立的橢圓代替身體，跟物件一樣斜切到右下。
+static func draw_figure_shadow(canvas: CanvasItem, foot: Vector2, height: float, length: float, color: Color) -> void:
+	if length <= 0.0 or color.a <= 0.0:
+		return
+	var points := PackedVector2Array()
+	for i in 16:
+		var a := TAU * i / 16.0
+		points.append(Vector2(cos(a) * height * 0.2, -height * 0.5 + sin(a) * height * 0.5))
+	canvas.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-0.78 * length, -0.22 * length), foot))
+	canvas.draw_colored_polygon(points, color)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
 ## 正式圖底下的接地陰影：從底邊往下、往右下淡出的幾層半透明深色，讓房子和物件不像貼在地上。
 ## depth 是陰影往下延伸的層數（每層 2 像素）。光從左上來，所以陰影往右偏。
 static func _contact_shadow(canvas: CanvasItem, x0: float, x1: float, base_y: float, depth: float) -> void:

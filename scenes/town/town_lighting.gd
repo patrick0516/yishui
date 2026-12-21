@@ -7,6 +7,10 @@ extends Node2D
 ## 預設值在 data/art/lighting.json，可以直接改數字調整。
 
 const PRESETS_PATH := "res://data/art/lighting.json"
+const POST_SHADER := preload("res://shaders/scene_post.gdshader")
+const Screen := preload("res://src/core/screen.gd")
+const FG_BRANCH := "res://assets/sprites/fg/fg_branch.png"
+const FG_REED := "res://assets/sprites/fg/fg_reed.png"
 const LIGHT_TEXTURE_SIZE := 256
 const FOG_SIZE := 512
 
@@ -22,6 +26,12 @@ var _sea_top := 0.0
 var _radius_scale := 1.0  # 光的半徑是照每格 32 像素調的，格子變大就跟著放大
 var _sparks: Array = []  # 火星：{"pos", "life", "drift"}
 var _rng := RandomNumberGenerator.new()
+var _post_layer: CanvasLayer
+var _post: ColorRect
+var _fg_root: Control
+var _fg_lag := Vector2.ZERO   # 前景跟鏡頭慢半拍，看起來比地面近（視差）
+var _view := Rect2()
+var _night := false
 
 
 static func load_presets() -> Dictionary:
@@ -47,11 +57,18 @@ func setup(lanterns: Array, sea_lanterns: Array, windows: Array, map_size: Vecto
 	for p: Vector2 in windows:
 		_windows.append(_add_light(glow, p))
 	_add_fog()
+	_add_post()
 
 
 ## 室內不要近景霧。
 func set_fog_visible(shown: bool) -> void:
 	_fog.visible = shown
+	_post_layer.visible = shown
+
+
+## 長影子的參數（照時段）：{len, alpha, color}，給城鎮畫影子。
+func shadow_params() -> Dictionary:
+	return _preset.get("shadow", {"len": 0.0, "alpha": 0.0, "color": [0, 0, 0]})
 
 
 func apply(preset_id: String) -> void:
@@ -68,6 +85,18 @@ func apply(preset_id: String) -> void:
 		light.energy = float(_preset["window_energy"])
 		light.texture_scale = float(_preset["window_radius"]) * _radius_scale * 2.0 / LIGHT_TEXTURE_SIZE
 	_fog.modulate = Color(0.86, 0.88, 0.95, float(_preset["fog_alpha"]))
+	var post: Dictionary = _preset.get("post", {})
+	var mat := _post.material as ShaderMaterial
+	mat.set_shader_parameter("sun", _vec3(post.get("sun", [1, 1, 1]), 1.0))
+	mat.set_shader_parameter("fog_color", _vec3(post.get("fog", [226, 214, 172]), 255.0))
+	mat.set_shader_parameter("fog_k", float(post.get("fog_k", 0.0)))
+	mat.set_shader_parameter("lo", _vec3(post.get("lo", [18, 28, 30]), 255.0))
+	mat.set_shader_parameter("hi", _vec3(post.get("hi", [250, 242, 214]), 255.0))
+	mat.set_shader_parameter("expo", float(post.get("exp", 1.0)))
+	mat.set_shader_parameter("sat", float(post.get("sat", 1.0)))
+	mat.set_shader_parameter("rays", float(post.get("rays", 0.0)))
+	mat.set_shader_parameter("crush", float(post.get("crush", 1.0)))
+	_night = preset_id == "night"
 
 
 func _process(delta: float) -> void:
@@ -81,6 +110,7 @@ func _process(delta: float) -> void:
 	for i in _reflections.size():
 		_reflections[i].energy = energy * 0.45 * (0.8 + 0.2 * sin(_time * 2.3 + i))
 	_update_sparks(delta)
+	_update_post(delta)
 	queue_redraw()
 
 
@@ -94,7 +124,77 @@ func _update_sparks(delta: float) -> void:
 	_sparks = _sparks.filter(func(s: Dictionary) -> bool: return s["life"] < 1.6)
 
 
+## 鏡頭看到的世界範圍，給後製（薄霧跟著地面走）、前景視差、光塵用。
+func _update_post(delta: float) -> void:
+	var inv := get_viewport().get_canvas_transform().affine_inverse()
+	var top_left := inv * Vector2.ZERO
+	_view = Rect2(top_left, inv.basis_xform(Vector2(Screen.SIZE)))
+	(_post.material as ShaderMaterial).set_shader_parameter("anim_time", _time)
+	(_post.material as ShaderMaterial).set_shader_parameter("world_offset", top_left)
+	if _fg_lag == Vector2.ZERO:
+		_fg_lag = top_left
+	_fg_lag = _fg_lag.lerp(top_left, clampf(delta * 1.5, 0.0, 1.0))
+	_fg_root.position = ((_fg_lag - top_left) * 0.5).clamp(Vector2(-24, -16), Vector2(24, 16)).round()
+
+
+## 後製和前景：一層在世界之上、狀態列之下的 CanvasLayer。前景樹枝和芒草先畫，後製再把整個畫面調色、上霧、加光束。
+func _add_post() -> void:
+	_post_layer = CanvasLayer.new()
+	_post_layer.layer = 2
+	add_child(_post_layer)
+	_fg_root = Control.new()
+	_fg_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_post_layer.add_child(_fg_root)
+	var shade := Color(0.42, 0.42, 0.36, 0.95)
+	if ResourceLoader.exists(FG_BRANCH):
+		var branch := TextureRect.new()
+		branch.texture = load(FG_BRANCH)
+		branch.position = Vector2(-70, -34)
+		branch.modulate = shade
+		branch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fg_root.add_child(branch)
+	if ResourceLoader.exists(FG_REED):
+		var reed := TextureRect.new()
+		reed.texture = load(FG_REED)
+		reed.position = Vector2(0, Screen.SIZE.y - 150 + 30)   # 下緣多推 30 像素，只露出穗子，不擋人腳
+		reed.modulate = Color(shade, 0.93)
+		reed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fg_root.add_child(reed)
+	_post = ColorRect.new()
+	_post.position = Vector2.ZERO
+	_post.size = Screen.SIZE
+	_post.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = POST_SHADER
+	mat.set_shader_parameter("screen_px", Screen.SIZE)
+	_post.material = mat
+	_post_layer.add_child(_post)
+
+
 func _draw() -> void:
+	# 光塵（白天、黃昏、清晨）或螢火蟲（夜裡）：在鏡頭看得到的範圍裡慢慢飄
+	if _view.size != Vector2.ZERO:
+		var count := 60 if not _night else 24
+		for i in count:
+			var seed_x := fposmod(i * 97.13, 1.0)
+			var seed_y := fposmod(i * 57.71 + 0.3, 1.0)
+			var drift := Vector2(sin(_time * 0.3 + i) * 10.0 + _time * 3.0, cos(_time * 0.23 + i * 1.3) * 8.0 - _time * 1.5)
+			var p := _view.position + Vector2(fposmod(seed_x * _view.size.x + drift.x, _view.size.x), fposmod(seed_y * _view.size.y + drift.y, _view.size.y))
+			var twinkle := 0.5 + 0.5 * sin(_time * (1.3 + fposmod(i * 0.37, 1.0)) + i)
+			var col := Color(1.0, 0.9, 0.6, 0.22 + 0.4 * twinkle) if not _night else Color(0.75, 1.0, 0.5, 0.25 + 0.65 * twinkle)
+			draw_rect(Rect2(p.round(), Vector2.ONE), col)
+			draw_rect(Rect2(p.round() - Vector2.ONE, Vector2(3, 3)), Color(col, col.a * 0.25))
+		# 落葉：往右下飄，每秒約 12 像素
+		if not _night:
+			for i in 14:
+				var sx := fposmod(i * 0.6180339 + 0.11, 1.0)
+				var sy := fposmod(i * 0.414 + 0.5, 1.0)
+				var p := _view.position + Vector2(fposmod(sx * _view.size.x + _time * 12.0 + sin(_time + i) * 6.0, _view.size.x), fposmod(sy * _view.size.y + _time * 9.0, _view.size.y))
+				var leaf_col: Color = [Color8(214, 190, 96), Color8(150, 160, 74), Color8(196, 140, 66)][i % 3]
+				var flip := int(_time * 2.0 + i) % 2 == 0
+				draw_rect(Rect2(p.round() + Vector2(0 if flip else 1, 0), Vector2(2, 1)), leaf_col)
+				draw_rect(Rect2(p.round() + Vector2(1 if flip else 0, 1), Vector2(2, 1)), leaf_col)
+
 	# 燈籠旁飄起的火星
 	for spark: Dictionary in _sparks:
 		var a := clampf(1.0 - spark["life"] / 1.6, 0.0, 1.0)
@@ -158,6 +258,10 @@ func _radial_texture() -> GradientTexture2D:
 	texture.width = LIGHT_TEXTURE_SIZE
 	texture.height = LIGHT_TEXTURE_SIZE
 	return texture
+
+
+static func _vec3(values: Array, scale: float) -> Vector3:
+	return Vector3(float(values[0]), float(values[1]), float(values[2])) / scale
 
 
 static func _color(rgb: Array) -> Color:

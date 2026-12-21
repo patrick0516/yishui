@@ -13,6 +13,8 @@ const Painter := preload("res://src/art/area_painter.gd")
 const Art := preload("res://src/art/art_library.gd")
 const Lighting := preload("res://scenes/town/town_lighting.gd")
 const Drawer := preload("res://src/art/actor_drawer.gd")
+const GroundField := preload("res://src/art/ground_field.gd")
+const GROUND_SHADER := preload("res://shaders/ground.gdshader")
 const Screen := preload("res://src/core/screen.gd")
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const CELL_SIZE := Screen.CELL
@@ -51,6 +53,7 @@ var _lit_lanterns: Array = []  # 現在亮著的燈籠（_active_lanterns 的結
 var _npc_overrides: Dictionary = {}  # 演出搬動過的人：id -> 格子，或 null（離開）；換地圖、換時段就清掉
 var _ground: Texture2D
 var _ground_is_art := false
+var _ground_layer: ColorRect = null   # 室外地面用 shader 畫時的那一層（畫在 Town 自己的 _draw 底下）
 var _props: Array = []
 var _camera: Camera2D
 var _lighting: Lighting
@@ -142,7 +145,8 @@ func _enter(area_id: String, cell: Vector2i, facing := Vector2i.ZERO) -> void:
 	_move_t = 1.0
 	_ground = Art.background(area_id)
 	_ground_is_art = _ground != null
-	if not _ground_is_art:
+	_setup_ground_layer()
+	if not _ground_is_art and _ground_layer == null:
 		_ground = ImageTexture.create_from_image(Painter.ground_image(_area, CELL_SIZE))
 	_props = Painter.props(_area, CELL_SIZE)
 	_setup_camera()
@@ -342,6 +346,8 @@ func open_menu() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _ground_layer != null:
+		(_ground_layer.material as ShaderMaterial).set_shader_parameter("anim_time", _time)
 	_shake_left = maxf(0.0, _shake_left - delta)
 	if _is_moving():
 		# 搬蛤蜊筐時走得慢一半（村務，設計書 5.1）
@@ -822,13 +828,15 @@ func _refresh() -> void:
 
 func _draw() -> void:
 	var map_px := Vector2(Area.size_of(_area) * CELL_SIZE)
-	draw_rect(Rect2(-Screen.SIZE, map_px + Screen.SIZE * 2.0), Pal.INK)
+	if _ground_layer == null:
+		draw_rect(Rect2(-Screen.SIZE, map_px + Screen.SIZE * 2.0), Pal.INK)
 	if _area.get("cutscene", false):
 		return
-	draw_texture(_ground, Vector2.ZERO)
-	_draw_water_frames()
-	if not _ground_is_art:
-		_draw_waves()
+	if _ground_layer == null:
+		draw_texture(_ground, Vector2.ZERO)
+		_draw_water_frames()
+		if not _ground_is_art:
+			_draw_waves()
 	# 房子、樹、物件和人一起照腳的位置由上往下畫，站在下面的擋住上面的
 	var items: Array = []
 	for prop: Dictionary in _props:
@@ -855,6 +863,7 @@ func _draw() -> void:
 	elif _hero_here():
 		items.append({"actor": {"id": HERO_ID, "pos": _player_pos, "facing": _facing, "frame": walking_frame, "side": _hero_side}, "y": _player_pos.y + CELL_SIZE})
 	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
+	_draw_long_shadows(items)
 	for item: Dictionary in items:
 		if item.has("actor"):
 			_draw_shadow(item["actor"]["pos"])
@@ -871,6 +880,58 @@ func _draw() -> void:
 	_draw_stage_marks()
 	_draw_barks()
 	_draw_name_tag()
+
+
+## 長影子：照時段的長度和濃淡（data/art/lighting.json 的 shadow），先全部畫在地上，再畫房子、物件、人。
+func _draw_long_shadows(items: Array) -> void:
+	if _lighting == null or _area.get("indoor", false) or _ground_layer == null:
+		return
+	var params: Dictionary = _lighting.shadow_params()
+	var length := float(params.get("len", 0.0))
+	var rgb: Array = params.get("color", [0, 0, 0])
+	var color := Color(float(rgb[0]) * 0.3, float(rgb[1]) * 0.3, float(rgb[2]) * 0.3, float(params.get("alpha", 0.0)))
+	if length <= 0.0 or color.a <= 0.0:
+		return
+	for item: Dictionary in items:
+		if item.has("prop"):
+			Painter.draw_prop_shadow(self, item["prop"], CELL_SIZE, _prop_art(item["prop"]), length, color)
+		elif item.has("actor"):
+			var foot: Vector2 = item["actor"]["pos"] + Vector2(CELL_SIZE / 2.0, CELL_SIZE - 2)
+			Painter.draw_figure_shadow(self, foot, _shown_rect(item["actor"]["id"]).size.y * 0.85, length, color)
+
+
+## 室外、沒有整張背景圖的地圖，地面改用 shader 畫（shaders/ground.gdshader）：不見格子、交界不規則、海會動。
+## data/art/tiles.json 的 shader_ground 關掉就回到舊的圖塊地面。
+func _setup_ground_layer() -> void:
+	if _ground_layer != null:
+		(_ground_layer.get_meta("ink") as Node).queue_free()
+		_ground_layer.queue_free()
+		_ground_layer = null
+	var table: Dictionary = Painter._tile_table()
+	if _ground_is_art or _area.get("indoor", false) or _area.get("cutscene", false) or not table.get("shader_ground", false):
+		return
+	var map_px := Vector2(Area.size_of(_area) * CELL_SIZE)
+	var ink := ColorRect.new()
+	ink.color = Pal.INK
+	ink.position = -Screen.SIZE
+	ink.size = map_px + Screen.SIZE * 2.0
+	ink.show_behind_parent = true
+	ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ink)
+	_ground_layer = ColorRect.new()
+	_ground_layer.size = map_px
+	_ground_layer.show_behind_parent = true
+	_ground_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var field := ImageTexture.create_from_image(GroundField.build(_area))
+	var mat := ShaderMaterial.new()
+	mat.shader = GROUND_SHADER
+	mat.set_shader_parameter("field_near", field)
+	mat.set_shader_parameter("field_lin", field)
+	mat.set_shader_parameter("map_px", map_px)
+	mat.set_shader_parameter("cell", float(CELL_SIZE))
+	_ground_layer.material = mat
+	add_child(_ground_layer)
+	_ground_layer.set_meta("ink", ink)
 
 
 ## 水面動畫：每 0.55 秒換一格、前後兩格交叉淡化，只畫鏡頭看得到的格子。
