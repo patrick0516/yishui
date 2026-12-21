@@ -96,7 +96,7 @@ func _ready() -> void:
 	for f: Fighter in combat.fighters:
 		_track(f)
 	_event_index = combat.events.size()
-	hud.show_banner(data.get("title", "交手"), texts.get("intro", ""))
+	hud.show_banner(data.get("title", "交手"), texts.get("intro", ""), "battle_title_" + battle_id)
 	await get_tree().create_timer(1.4).timeout
 	hud.hide_banner()
 	_loop()
@@ -172,7 +172,7 @@ func _loop() -> void:
 
 
 func _update_hud() -> void:
-	hud.timeline = combat.preview_order(8).map(func(f): return {"name": _name(f), "team": f.team})
+	hud.timeline = combat.preview_order(8).map(func(f): return {"name": _name(f), "team": f.team, "actor": f.actor_id, "boss": f.klass == "boss"})
 	hud.active = active
 	hud.active_name = _name(active) if active else ""
 	hud.refresh()
@@ -229,7 +229,7 @@ func _enter_menu() -> void:
 				sub = "氣 %d" % sk["qi"]
 			elif int(sk.get("mp", 0)) > 0:
 				sub = "內力 %d" % sk["mp"]
-		hud.menu.append({"label": sk.get("name", s), "sub": sub, "enabled": ok})
+		hud.menu.append({"label": sk.get("name", s), "sub": sub, "enabled": ok, "icon": "skills/" + s})
 		menu_actions.append({"kind": "skill", "id": s})
 	var forced := active.forced_skill != ""
 	var potions := int(active.items.get("jinchuang_yao", 0))
@@ -244,7 +244,7 @@ func _enter_menu() -> void:
 		commands = commands.slice(3)
 	if true:
 		for c: Dictionary in commands:
-			hud.menu.append({"label": c["label"], "sub": c["sub"], "enabled": c["enabled"]})
+			hud.menu.append({"label": c["label"], "sub": c["sub"], "enabled": c["enabled"], "icon": "actions/" + String(c["kind"])})
 			menu_actions.append(c)
 	hud.menu_index = 0
 	for i in hud.menu.size():
@@ -779,7 +779,7 @@ func _finish() -> void:
 			GameState.set_hero_hp(maxi(1, hero.hp))
 		GameState.clear_pending_battle()
 		var lines: Array = res["lines"]
-		hud.show_banner("勝　利", "　".join(lines.slice(0, 3)) + "　按 Enter 繼續")
+		hud.show_banner("勝　利", "　".join(lines.slice(0, 3)) + "　按 Enter 繼續", "battle_victory")
 		for line: String in lines:
 			hud.add_log(line)
 	else:
@@ -788,7 +788,7 @@ func _finish() -> void:
 		var sub := "按 Enter 再戰一次　Esc 選單"
 		if retry_count >= 2:
 			sub = "可以按 Esc 在選單把難度調低。按 Enter 再戰一次"
-		hud.show_banner("敗　北", sub)
+		hud.show_banner("敗　北", sub, "battle_defeat")
 	hud.refresh()
 
 
@@ -997,12 +997,55 @@ func _draw_cursor(rect: Rect2, inset: float) -> void:
 		draw_line(c, c + Vector2(0, d.y * arm), Pal.PAPER, 2.0)
 
 
+## 傷害數字字型（docs/design/09 第 6.5 節）：assets/ui/digits.png 每字 12×16、assets/ui/digits_crit.png 每字 16×20，
+## 字的順序是 DIGIT_ORDER，三列顏色：白（傷害）、暗金（暴擊）、霜藍（回血、閃開）。有圖就用圖寫數字。
+const DIGIT_ORDER := "0123456789+-暴擋閃失"
+
+
+static func _popup_glyphs(text: String) -> Dictionary:
+	var row := 0
+	var glyphs := text
+	if text.begins_with("暴擊 "):
+		row = 1
+		glyphs = "暴" + text.substr(3)
+	elif text.begins_with("格擋 "):
+		glyphs = "擋" + text.substr(3)
+	elif text == "閃開":
+		row = 2
+		glyphs = "閃"
+	elif text.begins_with("+"):
+		row = 2
+	for ch in glyphs:
+		if DIGIT_ORDER.find(ch) < 0:
+			return {}
+	return {"glyphs": glyphs, "row": row, "crit": row == 1}
+
+
+func _draw_popup_digits(p: Dictionary, pos: Vector2, alpha: float) -> bool:
+	var g := _popup_glyphs(String(p["text"]))
+	if g.is_empty():
+		return false
+	var tex := Art.ui_image("digits_crit" if g["crit"] else "digits")
+	if tex == null:
+		return false
+	var size := Vector2(16, 20) if g["crit"] else Vector2(12, 16)
+	var glyphs: String = g["glyphs"]
+	var x := pos.x - glyphs.length() * size.x / 2.0
+	for ch in glyphs:
+		var src := Rect2(DIGIT_ORDER.find(ch) * size.x, g["row"] * size.y, size.x, size.y)
+		draw_texture_rect_region(tex, Rect2(Vector2(x, pos.y - size.y).round(), size), src, Color(1, 1, 1, alpha))
+		x += size.x
+	return true
+
+
 func _draw_popup(p: Dictionary) -> void:
 	var font := Game.ui_font()
 	var t: float = p["t"]
 	var pos: Vector2 = p["pos"] + Vector2(0, -t * 22.0)
 	var color: Color = p["color"]
 	color.a = clampf(1.6 - t * 1.8, 0.0, 1.0)
+	if _draw_popup_digits(p, pos, color.a):
+		return
 	var text: String = p["text"]
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 	var at := (pos - Vector2(width / 2.0, 0)).round()

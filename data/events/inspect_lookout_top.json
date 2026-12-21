@@ -6,6 +6,10 @@
 	},
 	"steps": [
 		{
+			"direct": "seaview",
+			"seconds": 3.0
+		},
+		{
 			"say": "narrator",
 			"text": "從望潮石頂往外看，海面一直鋪到天邊。外海有一座小礁。"
 		},

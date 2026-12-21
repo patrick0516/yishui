@@ -1,0 +1,18 @@
+{
+	"_說明": "地面圖塊（漁港開場設計書 7.4）：地圖字元 -> assets/tiles/<名字>.png。每張圖是一排 32×32 的變化格（寬 = 32×格數），可以四邊無縫拼接；遊戲裡同一種地面隨機挑一格，戰鬥地圖會放大成 48×48。沒有圖的地面照舊用程式畫。~deep 是離岸三格以上的深水。",
+	"outdoor": {
+		"\"": "grass",
+		".": "path",
+		",": "sand",
+		"=": "dock_stone",
+		"~": "water_shallow",
+		"~deep": "water_deep",
+		"%": "rock",
+		"^": "hill",
+		"#": "earth_wall"
+	},
+	"indoor": {
+		".": "floor_wood",
+		"#": "wall_inner"
+	}
+}

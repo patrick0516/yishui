@@ -22,7 +22,7 @@ func test_vfx_table_covers_every_skill() -> String:
 			continue
 		var art: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/martial_arts/" + f))
 		for sk: Dictionary in art.get("skills", []):
-			if sk["id"] != "chenggao" and not table["skills"].has(sk["id"]):  # 撐篙在 09 的特效表裡沒有
+			if not table["skills"].has(sk["id"]):
 				return "招式 %s 沒有對應特效" % sk["id"]
 	return ""
 
@@ -56,4 +56,37 @@ func test_story_objects_carry_conditions() -> String:
 		return "沒有 when 的隱藏要素不畫"
 	if not found["leaky_sampan"].has("art_variants"):
 		return "舢板修好要換圖"
+	return ""
+
+
+func test_seaview_direction_roundtrip() -> String:
+	var Parser := load("res://src/story/story_parser.gd")
+	var result: Dictionary = Parser.parse("# 事件 t\n觸發：調查 lookout_top\n演出：看海 3\n", {"narrator": ""})
+	if not result["errors"].is_empty():
+		return str(result["errors"])
+	var step: Dictionary = result["events"][0]["steps"][0]
+	if step.get("direct", "") != "seaview" or float(step["seconds"]) != 3.0:
+		return "看海轉成 %s" % [step]
+	if SeaView.layer_names("dawn2") != ["sky_dawn2", "far", "mist_thick", "near"]:
+		return "第二天清晨要用濃霧那層"
+	return ""
+
+
+func test_damage_digits_mapping() -> String:
+	var Battle := load("res://scenes/battle/battle.gd")
+	var cases := {"-31": ["-31", 0], "暴擊 -40": ["暴-40", 1], "格擋 -12": ["擋-12", 0], "閃開": ["閃", 2], "+48": ["+48", 2]}
+	for text: String in cases:
+		var g: Dictionary = Battle._popup_glyphs(text)
+		if g.get("glyphs", "") != cases[text][0] or g.get("row", -1) != cases[text][1]:
+			return "%s 轉成 %s" % [text, g]
+	if not Battle._popup_glyphs("背擊").is_empty():
+		return "字型沒有的字要回傳空的（照舊寫字）"
+	return ""
+
+
+func test_tile_table_covers_map_terrain() -> String:
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/art/tiles.json"))
+	for mark: String in ["\"", ".", ",", "=", "~", "%", "^", "#"]:
+		if not table["outdoor"].has(mark):
+			return "戶外地面「%s」沒有對應圖塊名" % mark
 	return ""
