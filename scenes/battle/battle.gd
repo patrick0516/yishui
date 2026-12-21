@@ -10,6 +10,10 @@ const Art := preload("res://src/art/art_library.gd")
 const Screen := preload("res://src/core/screen.gd")
 const Drawer := preload("res://src/art/actor_drawer.gd")
 const BoardPainter := preload("res://src/art/battle_board_painter.gd")
+const AreaPainter := preload("res://src/art/area_painter.gd")
+const Area := preload("res://src/town/area_data.gd")
+const ACTOR_SIZE := Vector2(64, 96)      # 戰鬥中所有人一律 64×96，腳底踩在格子底邊（美術換圖時不用再改）
+const FOOT_LIFT := 6.0
 const DEFAULT_BATTLE := "harbor_raid"
 const TOWN_SCENE := "res://scenes/town/town.tscn"
 const CELL := 48                    # 戰鬥棋盤一格 48 像素（docs/design/09 第 6 節）
@@ -48,6 +52,11 @@ var _popups: Array = []
 var _shake := 0.0
 var _time := 0.0
 var _background: Texture2D
+var _map_ground: Texture2D
+var _map_scale := 1.0
+var _map_offset := Vector2.ZERO
+var _map_props: Array = []
+var _overlay: Texture2D
 var _hostage_cell := Vector2i(-1, -1)
 var _tutorial_step := 0
 
@@ -80,8 +89,7 @@ func _ready() -> void:
 		String(GameState.get_flag("difficulty", "normal")))
 	ai = CombatAI.new(combat)
 	origin = Vector2(roundf((Screen.SIZE.x - combat.board.size.x * CELL) / 2.0), 76)
-	var art := Art.background("battle_" + battle_id)
-	_background = art if art else BoardPainter.paint(combat.board, Vector2i(Screen.SIZE), Vector2i(origin), CELL)
+	_setup_backdrop(data)
 	for f: Fighter in combat.fighters:
 		_track(f)
 	_event_index = combat.events.size()
@@ -89,6 +97,34 @@ func _ready() -> void:
 	await get_tree().create_timer(1.4).timeout
 	hud.hide_banner()
 	_loop()
+
+
+## 棋盤畫在白沙澳的真實地圖上（data/battles 的 map）：地面照地圖畫成每格 48 像素，
+## 棋盤外的房子、樹、物件照畫，棋盤內只疊上這場戰鬥的障礙與船板。沒有 map 時用獨立的棋盤背景。
+func _setup_backdrop(data: Dictionary) -> void:
+	var art := Art.background("battle_" + battle_id)
+	if art:
+		_background = art
+		return
+	var m: Dictionary = data.get("map", {})
+	if m.is_empty():
+		_background = BoardPainter.paint(combat.board, Vector2i(Screen.SIZE), Vector2i(origin), CELL)
+		return
+	var area := Area.load_area(m["area"])
+	var map_origin := Vector2(m["origin"][0], m["origin"][1])
+	_map_offset = origin - map_origin * CELL
+	_map_ground = Art.background(m["area"])
+	if _map_ground:
+		_map_scale = float(CELL) / float(Screen.CELL)
+	else:
+		_map_ground = ImageTexture.create_from_image(AreaPainter.ground_image(area, CELL))
+	var board_rect := Rect2(map_origin * CELL, Vector2(combat.board.size) * CELL)
+	for prop: Dictionary in AreaPainter.props(area, CELL):
+		if not (prop["rect"] as Rect2).intersects(board_rect):
+			_map_props.append(prop)
+	_map_props.sort_custom(func(a, b): return a["sort_y"] < b["sort_y"])
+	_overlay = BoardPainter.paint_overlay(combat.board, CELL)
+	_background = _overlay
 
 
 func _track(f: Fighter) -> void:
@@ -638,7 +674,17 @@ func _draw() -> void:
 	if _shake > 0.0:
 		shake = Vector2(randf_range(-2, 2), randf_range(-2, 2)).round()
 	draw_set_transform(shake)
-	draw_texture(_background, Vector2.ZERO)
+	if _map_ground:
+		draw_rect(Rect2(Vector2.ZERO, Vector2(Screen.SIZE)), Color(0.06, 0.06, 0.07))
+		draw_texture_rect(_map_ground, Rect2(_map_offset, _map_ground.get_size() * _map_scale), false)
+		draw_set_transform(shake + _map_offset)
+		for prop: Dictionary in _map_props:
+			AreaPainter.draw_prop(self, prop, CELL, _time)
+		draw_set_transform(shake)
+		draw_texture(_overlay, origin)
+		_draw_grid()
+	else:
+		draw_texture(_background, Vector2.ZERO)
 	_draw_dark()
 	for c: Vector2i in combat.board.fires:
 		draw_rect(_cell_rect(c).grow(-4), Color(0.95, 0.45, 0.1, 0.45 + 0.15 * sin(_time * 9.0)))
@@ -665,9 +711,24 @@ func _draw() -> void:
 		draw_string(Game.ui_font(), p, "阿蘭嫂", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.PAPER)
 	if phase in [Phase.MOVE, Phase.BLINK]:
 		_draw_cursor(_cell_rect(cursor), 1.0 + pulse * 1.5)
+	elif phase == Phase.TARGET:
+		# 目標會被 64×96 的人蓋住，所以框線畫在人的上面
+		for t: Fighter in strikes[strike_index]["targets"]:
+			var body := Rect2(_pos[t.id] + Vector2((CELL - ACTOR_SIZE.x) / 2.0 + 6, CELL - ACTOR_SIZE.y - FOOT_LIFT), ACTOR_SIZE - Vector2(12, -FOOT_LIFT))
+			draw_rect(body, Color(0.95, 0.3, 0.2, 0.55 + 0.3 * pulse), false, 2.0)
 	for p: Dictionary in _popups:
 		_draw_popup(p)
 	draw_set_transform(Vector2.ZERO)
+
+
+## 棋盤格線：半透明細線，範圍色塊只在走位、選目標時出現。
+func _draw_grid() -> void:
+	var size := Vector2(combat.board.size) * CELL
+	var c := Color(1, 1, 1, 0.1)
+	for y in combat.board.size.y + 1:
+		draw_line(origin + Vector2(0, y * CELL), origin + Vector2(size.x, y * CELL), c, 1.0)
+	for x in combat.board.size.x + 1:
+		draw_line(origin + Vector2(x * CELL, 0), origin + Vector2(x * CELL, size.y), c, 1.0)
 
 
 ## 夜襲有亮暗規則：亮處以外蓋一層暗色。
@@ -705,8 +766,8 @@ func _draw_fighter(f: Fighter, shake: Vector2) -> void:
 	var tint := Color(1, 1, 1, alpha)
 	if _flash.has(f.id) and int(_flash[f.id] * 20.0) % 2 == 0:
 		tint = Color(1.0, 0.35, 0.3, alpha)
-	var rect := Art.actor_rect(f.actor_id, CELL)
-	rect.position = (base + rect.position + Vector2(0, -6)).round()
+	var rect := Rect2(base + Vector2((CELL - ACTOR_SIZE.x) / 2.0, CELL - ACTOR_SIZE.y - FOOT_LIFT), ACTOR_SIZE)
+	rect.position = rect.position.round()
 	var face := f.facing if f.facing.x != 0 else Vector2i(side, 0)
 	Drawer.draw(self, f.actor_id, rect, face, side, 0, false, _time, tint, shake)
 	var bar := Rect2(base + Vector2(6, CELL - 4), Vector2(CELL - 12, 4))

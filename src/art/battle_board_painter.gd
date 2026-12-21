@@ -73,3 +73,48 @@ static func _tile(img: Image, rng: RandomNumberGenerator, r: Rect2i, tile: Strin
 		"fallen_post":
 			img.fill_rect(Rect2i(inner.position.x, r.get_center().y - 4, inner.size.x, 8), Pal.WOOD_DARK)
 			img.fill_rect(Rect2i(inner.position.x, r.get_center().y - 4, inner.size.x, 2), Pal.WOOD)
+
+
+## 畫在真實地圖上時用的疊圖：只畫船板與障礙（漁網架、魚簍、燈柱、倒下的木樁），其他格透明。
+static func paint_overlay(board: CombatBoard, cell: int, seed_value: int = 5) -> ImageTexture:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var img := Image.create(board.size.x * cell, board.size.y * cell, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in board.size.y:
+		for x in board.size.x:
+			var tile: String = board.tiles.get(Vector2i(x, y), "stone")
+			var r := Rect2i(Vector2i(x, y) * cell, Vector2i(cell, cell))
+			if tile == "deck":
+				img.fill_rect(r, Pal.WOOD)
+				for k in range(0, r.size.y, 8):
+					img.fill_rect(Rect2i(r.position.x, r.position.y + k, r.size.x, 1), Pal.WOOD_DARK)
+			elif tile in ["net_rack", "basket_pile", "lamp_post", "tether_post", "fallen_post"]:
+				_obstacle(img, r, tile)
+	return ImageTexture.create_from_image(img)
+
+
+static func _obstacle(img: Image, r: Rect2i, tile: String) -> void:
+	var inner := r.grow(-6)
+	img.fill_rect(Rect2i(r.position.x + 4, r.end.y - 8, r.size.x - 8, 5), Color(0.1, 0.08, 0.06, 0.3))
+	match tile:
+		"net_rack":
+			img.fill_rect(Rect2i(inner.position.x, inner.position.y, 3, inner.size.y), Pal.WOOD_DARK)
+			img.fill_rect(Rect2i(inner.end.x - 3, inner.position.y, 3, inner.size.y), Pal.WOOD_DARK)
+			for k in range(inner.position.y + 4, inner.end.y, 5):
+				img.fill_rect(Rect2i(inner.position.x + 3, k, inner.size.x - 6, 1), Pal.PAPER_DARK.darkened(0.2))
+			for k in range(inner.position.x + 6, inner.end.x - 3, 5):
+				img.fill_rect(Rect2i(k, inner.position.y + 2, 1, inner.size.y - 4), Pal.PAPER_DARK.darkened(0.2))
+		"basket_pile":
+			for k in 3:
+				var b := Rect2i(inner.position.x + k * 10, inner.position.y + 10 - (k % 2) * 8, 14, 16)
+				img.fill_rect(b, Pal.WOOD.lightened(0.15))
+				img.fill_rect(Rect2i(b.position.x, b.position.y, b.size.x, 2), Pal.WOOD_DARK)
+		"lamp_post", "tether_post":
+			img.fill_rect(Rect2i(r.get_center().x - 3, inner.position.y, 6, inner.size.y), Pal.WOOD_DARK)
+			if tile == "lamp_post":
+				img.fill_rect(Rect2i(r.get_center().x - 6, inner.position.y, 12, 10), Pal.CINNABAR)
+				img.fill_rect(Rect2i(r.get_center().x - 4, inner.position.y + 2, 8, 6), Pal.GOLD)
+		"fallen_post":
+			img.fill_rect(Rect2i(inner.position.x, r.get_center().y - 4, inner.size.x, 8), Pal.WOOD_DARK)
+			img.fill_rect(Rect2i(inner.position.x, r.get_center().y - 4, inner.size.x, 2), Pal.WOOD)
