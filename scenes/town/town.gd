@@ -560,7 +560,7 @@ func perform_direction(step: Dictionary) -> void:
 		"heal":
 			GameState.heal_hero()
 		"sound":
-			pass  # 音效素材還沒進來（設計書第 6 節）；有了以後由 Game 播；字幕由對話框顯示
+			pass  # 音效由對話框播（Sound.sfx），字幕也在那裡
 		"camera":
 			await _direct_camera(step)
 		"shop":

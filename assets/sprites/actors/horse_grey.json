@@ -1,0 +1,95 @@
+{
+ "image": "horse_grey.png",
+ "frame_width": 96,
+ "frame_height": 96,
+ "hframes": 8,
+ "vframes": 3,
+ "facing": "right",
+ "pivot": {
+  "x": 48,
+  "y": 92
+ },
+ "animations": {
+  "walk_side": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fps": 8,
+   "loop": true
+  },
+  "walk_down": {
+   "frames": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "fps": 8,
+   "loop": true
+  },
+  "walk_up": {
+   "frames": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "fps": 8,
+   "loop": true
+  },
+  "idle_side": {
+   "frames": [
+    12,
+    13
+   ],
+   "fps": 2,
+   "loop": true
+  },
+  "idle_down": {
+   "frames": [
+    14,
+    15
+   ],
+   "fps": 2,
+   "loop": true
+  },
+  "idle_up": {
+   "frames": [
+    16,
+    17
+   ],
+   "fps": 2,
+   "loop": true
+  },
+  "snort": {
+   "frames": [
+    18,
+    19
+   ],
+   "fps": 4,
+   "loop": false
+  },
+  "idle": {
+   "frames": [
+    12,
+    13
+   ],
+   "fps": 2,
+   "loop": true
+  },
+  "walk": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fps": 8,
+   "loop": true
+  }
+ },
+ "_source": "art/ai_round2/horse_sprite.py (procedural pixel art, same palette and shading as the characters)"
+}

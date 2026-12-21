@@ -317,7 +317,8 @@ func _perform(step: Dictionary) -> void:
 		"wait":
 			await _wait(seconds)
 		"sound":
-			# 音效素材還沒進來：有字幕就先用字幕代替（ADR 0018）
+			# 劇本裡的音效（data/audio/audio.json 的 sfx）；字幕照舊顯示，沒有聲音檔時字幕就是唯一的提示（ADR 0018）
+			Sound.sfx(String(step.get("id", "")), 0.0)
 			if step.has("caption"):
 				_show_toast("（%s）" % step["caption"])
 		"slowmo":

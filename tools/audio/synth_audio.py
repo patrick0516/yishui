@@ -117,6 +117,8 @@ def place(buf, sound, at_seconds, wrap=True):
         idx = (np.arange(sound.size) + i) % buf.size
         np.add.at(buf, idx, sound)
     else:
+        if i >= buf.size:
+            return
         end = min(buf.size, i + sound.size)
         buf[i:end] += sound[: end - i]
 
@@ -399,7 +401,114 @@ def sfx_all():
     out["possess"] = fade(hum * 0.5 + shimmer)
     n = int(0.5 * SR)
     out["door"] = fade(shaped_noise(n, 100, 700, tilt=0.3) * env_exp(n, 0.1) * 0.5 + drum(0.3, 120, 80, amp=0.3)[:n] if n <= drum(0.3).size else shaped_noise(n, 100, 700, tilt=0.3) * env_exp(n, 0.1) * 0.5)
+    out.update(story_sfx())
     return {k: normalize(v, 0.7) for k, v in out.items()}
+
+
+def story_sfx():
+    """劇本演出用的音效（data/events 裡 direct: sound 的 id）。"""
+    rng = np.random.default_rng(17)
+    out = {}
+    # 刀出鞘：往上刮的金屬摩擦，最後一聲輕響
+    n = int(0.55 * SR)
+    x = np.linspace(0, 1, n)
+    scrape = np.zeros(n)
+    for k in range(8):
+        seg = slice(int(k * n / 8), int((k + 1) * n / 8))
+        lo = 1800 + k * 500
+        scrape[seg] = shaped_noise(n, lo, lo * 2.2)[seg]
+    scrape *= np.minimum(1, x / 0.1) * (1 - x) ** 0.5 * 0.6
+    m = int(0.5 * SR)
+    ring = sum(np.sin(2 * np.pi * f * np.arange(m) / SR) * a for f, a in [(2600, 0.4), (4150, 0.25)]) * env_exp(m, 0.12) * 0.4
+    blade = np.zeros(n + m)
+    blade[:n] += scrape
+    blade[int(0.42 * SR):int(0.42 * SR) + m] += ring
+    out["blade_draw"] = fade(blade)
+    # 貓叫：音高先升後降，帶鼻音的泛音
+    n = int(0.7 * SR)
+    x = np.linspace(0, 1, n)
+    f = 520 + 330 * np.sin(np.pi * np.minimum(1, x * 1.25)) - 120 * x
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    meow = np.sin(phase) + 0.6 * np.sin(2 * phase) + 0.35 * np.sin(3 * phase) + 0.15 * np.sin(4 * phase)
+    meow *= np.minimum(1, x / 0.08) * np.minimum(1, (1 - x) / 0.3)
+    out["cat_meow"] = fade(meow * 0.5)
+    # 布包打開：幾陣窸窣
+    n = int(0.9 * SR)
+    rustle = np.zeros(n)
+    for k in range(5):
+        m = int(rng.uniform(0.08, 0.18) * SR)
+        burst = shaped_noise(m, 1500, 7000) * np.hanning(m) * rng.uniform(0.3, 0.6)
+        place(rustle, burst, rng.uniform(0, 0.75), wrap=False)
+    out["cloth_unwrap"] = fade(rustle)
+    # 燈市人聲、鼓樂、爆竹：好幾層忽大忽小的人聲帶，加遠處的鼓和零星的爆竹
+    n = int(4.0 * SR)
+    t = np.arange(n) / SR
+    crowd = np.zeros(n)
+    for k in range(6):
+        band = shaped_noise(n, 250 + k * 120, 900 + k * 250)
+        crowd += band * (0.5 + 0.5 * np.sin(2 * np.pi * rng.uniform(1.5, 4.0) * t + rng.uniform(0, 6))) * 0.18
+    for k in range(8):
+        place(crowd, drum(0.4, 140, 70, amp=0.35), k * 0.5, wrap=False)
+    for k in range(10):
+        m = int(0.05 * SR)
+        place(crowd, shaped_noise(m, 1000, 8000) * env_exp(m, 0.008) * rng.uniform(0.4, 0.8), rng.uniform(0.2, 3.8), wrap=False)
+    out["crowd_festival"] = fade(reverb(crowd, 1.2, 0.3), 0.3, 0.6)
+    # 遠處騷動、尖叫：高一點、更亂的人聲，偶爾有拉高的叫聲
+    n = int(3.0 * SR)
+    t = np.arange(n) / SR
+    chaos = np.zeros(n)
+    for k in range(5):
+        chaos += shaped_noise(n, 400 + k * 200, 1600 + k * 300) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * rng.uniform(2, 6) * t))) * 0.15
+    for k in range(5):
+        m = int(rng.uniform(0.4, 0.7) * SR)
+        xx = np.linspace(0, 1, m)
+        ff = 700 + 500 * np.sin(np.pi * xx) + rng.uniform(-100, 100)
+        cry = (np.sin(2 * np.pi * np.cumsum(ff) / SR) + 0.4 * shaped_noise(m, 800, 3000)) * np.sin(np.pi * xx) * 0.12
+        place(chaos, cry, rng.uniform(0, 2.3), wrap=False)
+    out["crowd_scream"] = fade(reverb(chaos, 1.6, 0.4), 0.3, 0.8)
+    # 後門一開一關：木頭吱呀加關門的悶響
+    n = int(0.7 * SR)
+    x = np.linspace(0, 1, n)
+    creak_f = 260 + 120 * x + 30 * np.sin(2 * np.pi * 7 * x)
+    creak = np.sin(2 * np.pi * np.cumsum(creak_f) / SR) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 38 * x))) * np.sin(np.pi * x) * 0.3
+    door = np.zeros(int(1.3 * SR))
+    place(door, creak, 0.0, wrap=False)
+    place(door, drum(0.4, 130, 70, amp=0.7, noise=0.5), 0.85, wrap=False)
+    out["door_back"] = fade(door)
+    # 馬蹄聲由遠而近：三匹馬的四拍蹄聲，越來越大聲
+    n = int(4.0 * SR)
+    hooves = np.zeros(n)
+    for horse in range(3):
+        offset = horse * 0.11
+        t = 0.0
+        while t < 3.8:
+            for k, dt in enumerate([0.0, 0.09, 0.2, 0.27]):
+                m = int(0.06 * SR)
+                clop = shaped_noise(m, 300, 2500) * env_exp(m, 0.012) + drum(0.06, 200, 120, amp=0.5, noise=0.0)[:m]
+                place(hooves, clop * (0.15 + 0.85 * (t / 3.8) ** 1.5), t + dt + offset, wrap=False)
+            t += 0.42
+    out["hooves"] = fade(hooves, 0.05, 0.3)
+    # 號角：低沉的銅號，慢慢起音
+    n = int(2.6 * SR)
+    t = np.arange(n) / SR
+    f0 = 155 * (1 + 0.004 * np.sin(2 * np.pi * 4.5 * t))
+    ph = 2 * np.pi * np.cumsum(f0) / SR
+    horn = sum(np.sin(k * ph) / k ** 0.9 for k in range(1, 9))
+    horn *= np.minimum(1, t / 0.35) * np.minimum(1, (2.6 - t) / 0.6)
+    out["horn"] = fade(reverb(horn * 0.25, 2.5, 0.45), 0.05, 0.3)
+    # 水聲淹過一切：一大片往上湧、再變悶的水聲
+    n = int(3.0 * SR)
+    x = np.linspace(0, 1, n)
+    rush = shaped_noise(n, 60, 5000, tilt=0.4) * np.minimum(1, x / 0.25)
+    muffled = np.fft.irfft(np.fft.rfft(rush) * (np.fft.rfftfreq(n, 1 / SR) < 500), n)
+    rush = rush * (1 - x) + muffled * x * 2.5
+    out["water_rush"] = fade(rush * 0.6, 0.05, 0.5)
+    # 竹哨一長一短
+    whistle = np.zeros(int(1.8 * SR))
+    place(whistle, flute(2350, 0.9, amp=0.5), 0.0, wrap=False)
+    place(whistle, flute(2350, 0.25, amp=0.5), 1.15, wrap=False)
+    out["whistle_long_short"] = fade(whistle)
+    return out
 
 
 # ---------------------------------------------------------------- 輸出

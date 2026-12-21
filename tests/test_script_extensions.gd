@@ -214,8 +214,11 @@ func test_bust_falls_back_from_face() -> String:
 		return "表情名要對到檔名後綴"
 	if Art.expression_suffix("沒這個表情") != "沒這個表情":
 		return "表上沒有的照原樣"
-	if Art.bust("hero", "痛苦") != Art.bust("hero"):
+	# 用一個一定沒有圖的表情驗證退回；痛苦現在有圖（busts/hero_pain.png），要拿到那張而不是預設的
+	if Art.bust("hero", "沒這個表情") != Art.bust("hero"):
 		return "沒有表情圖時要退回預設立繪"
+	if ResourceLoader.exists("res://assets/busts/hero_pain.png") and Art.bust("hero", "痛苦") == Art.bust("hero"):
+		return "有 hero_pain.png 時，痛苦要用那張"
 	return ""
 
 

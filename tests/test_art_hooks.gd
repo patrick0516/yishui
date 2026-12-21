@@ -221,8 +221,12 @@ func test_building_art_and_roof_layers() -> String:
 			return "房子 %s 沒有正式圖" % id
 		if Art.building_image(id + "_roof") == null or Art.building_image(id + "_wall") == null:
 			return "房子 %s 少了屋頂或牆的分層圖" % id
-	var prop := {"kind": "building", "id": "zheng", "rect": Rect2(448, 640, 256, 160)}
+	var prop := {"kind": "building", "id": "zheng", "rect": Rect2(448, 640, 352, 160), "cell": 32}
 	var place := Painter.building_sprite_rect(prop)
-	if place.end != Vector2(704, 800) or place.size.x != 256:
-		return "房子的圖要寬度對齊占地、底邊對齊：%s" % str(place)
+	var tex := Art.building_image("zheng")
+	if place.end != Vector2(800, 800) or place.size.x != 352 or place.size.y != tex.get_height():
+		return "房子的圖要寬度對齊占地、底邊對齊、高度照圖的像素高：%s" % str(place)
+	prop["cell"] = 48
+	if not is_equal_approx(Painter.building_sprite_rect(prop).size.y, tex.get_height() * 1.5):
+		return "戰鬥地圖每格 48 時房子高度要跟著放大 1.5 倍"
 	return ""

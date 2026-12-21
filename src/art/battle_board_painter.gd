@@ -3,6 +3,7 @@ extends RefCounted
 ## 有正式戰鬥背景（assets/backgrounds/battle_<戰鬥id>.png）時由場景改用正式圖。
 
 const Pal := preload("res://src/art/palette.gd")
+const Art := preload("res://src/art/art_library.gd")
 
 
 static func paint(board: CombatBoard, screen: Vector2i, origin: Vector2i, cell: int, seed_value: int = 5) -> ImageTexture:
@@ -86,12 +87,45 @@ static func paint_overlay(board: CombatBoard, cell: int, seed_value: int = 5) ->
 			var tile: String = board.tiles.get(Vector2i(x, y), "stone")
 			var r := Rect2i(Vector2i(x, y) * cell, Vector2i(cell, cell))
 			if tile == "deck":
-				img.fill_rect(r, Pal.WOOD)
-				for k in range(0, r.size.y, 8):
-					img.fill_rect(Rect2i(r.position.x, r.position.y + k, r.size.x, 1), Pal.WOOD_DARK)
+				if not _blit_deck(img, r, rng):
+					img.fill_rect(r, Pal.WOOD)
+					for k in range(0, r.size.y, 8):
+						img.fill_rect(Rect2i(r.position.x, r.position.y + k, r.size.x, 1), Pal.WOOD_DARK)
 			elif tile in ["net_rack", "basket_pile", "lamp_post", "tether_post", "fallen_post"]:
-				_obstacle(img, r, tile)
+				if not _blit_obstacle(img, r, tile, cell):
+					_obstacle(img, r, tile)
 	return ImageTexture.create_from_image(img)
+
+
+## 船板有正式圖塊（assets/tiles/deck.png，一排 32×32 的變化格）就隨機挑一格放大貼上。
+static func _blit_deck(img: Image, r: Rect2i, rng: RandomNumberGenerator) -> bool:
+	var variants := Art.tile_variants("deck", r.size.x)
+	if variants.is_empty():
+		return false
+	var one: Image = variants[rng.randi_range(0, variants.size() - 1)]
+	img.blend_rect(one, Rect2i(Vector2i.ZERO, one.get_size()), r.position)
+	return true
+
+
+## 障礙物有正式圖（assets/sprites/props/battle_<名>.png，照每格 32 像素畫）就照格子大小放大，
+## 底邊置中貼在那一格（高的燈柱會往上超出格子），底下先壓一層接地陰影。
+static func _blit_obstacle(img: Image, r: Rect2i, tile: String, cell: int) -> bool:
+	var tex := Art.prop_image("battle_" + tile)
+	if tex == null:
+		return false
+	var src: Image = tex.get_image()
+	if src == null:
+		return false
+	src = src.duplicate() as Image
+	if src.is_compressed():
+		src.decompress()
+	src.convert(Image.FORMAT_RGBA8)
+	var k := float(cell) / 32.0
+	src.resize(maxi(1, roundi(src.get_width() * k)), maxi(1, roundi(src.get_height() * k)), Image.INTERPOLATE_NEAREST)
+	img.fill_rect(Rect2i(r.position.x + 6, r.end.y - 7, r.size.x - 12, 4), Color(0.05, 0.04, 0.03, 0.3))
+	var at := Vector2i(r.get_center().x - src.get_width() / 2, r.end.y - 2 - src.get_height())
+	img.blend_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), at)
+	return true
 
 
 static func _obstacle(img: Image, r: Rect2i, tile: String) -> void:

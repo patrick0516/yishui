@@ -1,0 +1,6 @@
+{
+ "tile": 32,
+ "variants": 4,
+ "_source": "FLUX.1 dev texture raw/t_water_deep_s7501.png -> tiles.py (crop, wrap-blend seams, 8 tones snapped to the shared palette)",
+ "frames_sheet": "water_deep_frames.png: 4 rows = 4 ripple frames (wrap-shifted, still seamless), columns = variants; not wired in the game yet"
+}

@@ -100,6 +100,46 @@
 		"possess": {
 			"file": "sfx/possess.ogg",
 			"db": -6.0
+		},
+		"blade_draw": {
+			"file": "sfx/blade_draw.ogg",
+			"db": -6.0
+		},
+		"cat_meow": {
+			"file": "sfx/cat_meow.ogg",
+			"db": -9.0
+		},
+		"cloth_unwrap": {
+			"file": "sfx/cloth_unwrap.ogg",
+			"db": -10.0
+		},
+		"crowd_festival": {
+			"file": "sfx/crowd_festival.ogg",
+			"db": -8.0
+		},
+		"crowd_scream": {
+			"file": "sfx/crowd_scream.ogg",
+			"db": -9.0
+		},
+		"door_back": {
+			"file": "sfx/door_back.ogg",
+			"db": -8.0
+		},
+		"hooves": {
+			"file": "sfx/hooves.ogg",
+			"db": -6.0
+		},
+		"horn": {
+			"file": "sfx/horn.ogg",
+			"db": -6.0
+		},
+		"water_rush": {
+			"file": "sfx/water_rush.ogg",
+			"db": -6.0
+		},
+		"whistle_long_short": {
+			"file": "sfx/whistle_long_short.ogg",
+			"db": -6.0
 		}
 	}
 }

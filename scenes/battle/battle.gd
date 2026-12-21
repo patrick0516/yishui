@@ -1129,11 +1129,12 @@ func _draw_cursor(rect: Rect2, inset: float) -> void:
 ## 看起來是一塊範圍，不是一格一格的方塊。
 func _draw_overlay(c: Vector2i, kind: String, fallback: Color, pulse: float, region: Variant = null) -> void:
 	var art := Art.ui_image("battle/overlay_" + kind)
-	if art != null:
-		draw_texture_rect(art, _cell_rect(c), false, Color(1, 1, 1, 0.75 + 0.25 * pulse))
-		return
 	var r := _cell_rect(c)
-	draw_rect(r, Color(fallback, fallback.a * 0.55))
+	if art != null:
+		# 有正式圖時也淡一點，再描外框：看起來是一塊範圍，不是一片方格
+		draw_texture_rect(art, r, false, Color(1, 1, 1, 0.4 + 0.15 * pulse))
+	else:
+		draw_rect(r, Color(fallback, fallback.a * 0.55))
 	if region == null:
 		draw_rect(r.grow(-1), Color(fallback, 0.8), false, 1.0)
 		return

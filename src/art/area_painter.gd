@@ -54,6 +54,8 @@ static func _make_ground(data: Dictionary, cell: int) -> Image:
 			var mark := _terrain(data, here)
 			var origin := here * cell
 			if _paint_tile(image, data, here, mark, origin, cell, rng, indoor, covered):
+				if not indoor and mark == ",":
+					_sand_overlay(image, data, here, origin, cell, rng)
 				continue
 			if indoor:
 				_paint_indoor(image, data, here, mark, origin, cell, rng)
@@ -521,6 +523,29 @@ static func _rock(image: Image, origin: Vector2i, cell: int, center: Vector2, ra
 				image.set_pixel(origin.x + x, origin.y + y, Pal.FOAM)
 
 
+## 沙灘用正式圖塊時，在圖塊上再疊程式的細節：靠海一格蓋一層半透明的濕沙色、再往內一格畫潮線、散落漁家雜物。
+static var _wet_layer: Dictionary = {}
+
+
+static func _sand_overlay(image: Image, data: Dictionary, here: Vector2i, origin: Vector2i, cell: int, rng: RandomNumberGenerator) -> void:
+	var shore := _shore_distance(data, here)
+	if shore == 1:
+		if not _wet_layer.has(cell):
+			var wet := Image.create(cell, cell, false, Image.FORMAT_RGBA8)
+			wet.fill(Color(Pal.SAND_DARK.lerp(Pal.SEA, 0.35), 0.35))
+			_wet_layer[cell] = wet
+		var layer: Image = _wet_layer[cell]
+		image.blend_rect(layer, Rect2i(Vector2i.ZERO, layer.get_size()), origin)
+	elif shore == 2:
+		var base_y := origin.y + cell / 2 + int(sin(here.x * 1.3) * 3.0)
+		for k in range(0, cell, 2):
+			var yy := base_y + int(sin((origin.x + k) * 0.35) * 2.0)
+			if rng.randf() < 0.7:
+				image.set_pixel(origin.x + k, yy, Color8(92, 96, 64) if rng.randf() < 0.6 else Pal.SAND_DARK.darkened(0.25))
+	if shore > 1 and rng.randf() < 0.12:
+		_sand_litter(image, origin, cell, rng)
+
+
 ## 離最近的水有幾格（看周圍兩格；超過兩格回傳 3）。
 static func _shore_distance(data: Dictionary, here: Vector2i) -> int:
 	var best := 3
@@ -609,7 +634,7 @@ static func props(data: Dictionary, cell: int) -> Array:
 	for building: Dictionary in data.get("buildings", []):
 		var r: Array = building["rect"]
 		var rect := Rect2(r[0] * cell, r[1] * cell, r[2] * cell, r[3] * cell)
-		list.append({"kind": "building", "id": building["id"], "style": building.get("kind", "house"), "rect": rect,
+		list.append({"kind": "building", "id": building["id"], "style": building.get("kind", "house"), "rect": rect, "cell": cell,
 				"sort_y": rect.end.y, "doors": _door_columns(data, building)})
 	var size := Area.size_of(data)
 	for y in size.y:
@@ -706,13 +731,16 @@ static func _contact_shadow(canvas: CanvasItem, x0: float, x1: float, base_y: fl
 		canvas.draw_rect(Rect2(x0 + 2.0 + grow * 0.5, base_y - 4.0, x1 - x0 + grow, 4.0 + grow), Color(0.02, 0.03, 0.05, 0.13))
 
 
-## 有正式建築圖時，圖畫在畫面上的範圍：寬度對齊占地，底邊對齊，高度照圖的比例（屋頂可以高出去）。沒有圖回傳空的 Rect2。
+## 有正式建築圖時，圖畫在畫面上的範圍：寬度對齊占地，底邊對齊；高度用圖本身的像素高（每格 32 像素時一比一，
+## 戰鬥地圖每格 48 時跟著放大），不照寬度等比例縮放。美術是照「人 96 像素高、門約 1.3 倍」畫門和牆的高度，
+## 所以高度要保持；占地比圖寬的時候只把房子橫向拉寬（白沙澳占地表放大 1.4 倍，圖還是舊寬度時就是這樣）。
+## 沒有圖回傳空的 Rect2。
 static func building_sprite_rect(prop: Dictionary) -> Rect2:
 	var tex := Art.building_image(prop["id"])
 	if tex == null:
 		return Rect2()
 	var rect: Rect2 = prop["rect"]
-	var h := rect.size.x * tex.get_height() / float(tex.get_width())
+	var h := tex.get_height() * float(prop.get("cell", 32)) / 32.0
 	return Rect2(rect.position.x, rect.end.y - h, rect.size.x, h)
 
 
