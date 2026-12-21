@@ -1,0 +1,435 @@
+{
+ "note": "world px of the bottom centre of each sprite; view 960x540 starts at world (208,128); lift = px above the ground point; glow = [x,y in sprite, radius, strength]",
+ "view": [
+  208,
+  128,
+  960,
+  540
+ ],
+ "props": [
+  {
+   "sprite": "tree_c",
+   "x": 580,
+   "y": 262,
+   "sort_y": 262
+  },
+  {
+   "sprite": "tree_c",
+   "x": 1030,
+   "y": 264,
+   "sort_y": 264
+  },
+  {
+   "sprite": "tree_c",
+   "x": 238,
+   "y": 266,
+   "sort_y": 266
+  },
+  {
+   "sprite": "pine",
+   "x": 756,
+   "y": 266,
+   "sort_y": 266
+  },
+  {
+   "sprite": "tree_b",
+   "x": 412,
+   "y": 268,
+   "sort_y": 268
+  },
+  {
+   "sprite": "tree_b",
+   "x": 1114,
+   "y": 270,
+   "sort_y": 270
+  },
+  {
+   "sprite": "pine",
+   "x": 494,
+   "y": 274,
+   "sort_y": 274
+  },
+  {
+   "sprite": "tree_b",
+   "x": 824,
+   "y": 278,
+   "sort_y": 278
+  },
+  {
+   "sprite": "pine",
+   "x": 316,
+   "y": 280,
+   "sort_y": 280
+  },
+  {
+   "sprite": "bushes_0",
+   "x": 258,
+   "y": 280,
+   "sort_y": 280
+  },
+  {
+   "sprite": "bushes_2",
+   "x": 430,
+   "y": 282,
+   "sort_y": 282
+  },
+  {
+   "sprite": "pine",
+   "x": 960,
+   "y": 284,
+   "sort_y": 284
+  },
+  {
+   "sprite": "bushes_1",
+   "x": 346,
+   "y": 284,
+   "sort_y": 284
+  },
+  {
+   "sprite": "bushes_2",
+   "x": 1118,
+   "y": 284,
+   "sort_y": 284
+  },
+  {
+   "sprite": "bushes_4",
+   "x": 582,
+   "y": 286,
+   "sort_y": 286
+  },
+  {
+   "sprite": "bushes_0",
+   "x": 984,
+   "y": 286,
+   "sort_y": 286
+  },
+  {
+   "sprite": "bushes_3",
+   "x": 508,
+   "y": 288,
+   "sort_y": 288
+  },
+  {
+   "sprite": "bushes_5",
+   "x": 793,
+   "y": 288,
+   "sort_y": 288
+  },
+  {
+   "sprite": "bushes_1",
+   "x": 1044,
+   "y": 288,
+   "sort_y": 288
+  },
+  {
+   "sprite": "bushes_0",
+   "x": 818,
+   "y": 324,
+   "sort_y": 324
+  },
+  {
+   "sprite": "bushes_3",
+   "x": 588,
+   "y": 328,
+   "sort_y": 328
+  },
+  {
+   "sprite": "bushes_2",
+   "x": 908,
+   "y": 338,
+   "sort_y": 338
+  },
+  {
+   "sprite": "bushes_1",
+   "x": 554,
+   "y": 348,
+   "sort_y": 348
+  },
+  {
+   "sprite": "chen",
+   "x": 1120,
+   "y": 420,
+   "sort_y": 420
+  },
+  {
+   "sprite": "bushes_1",
+   "x": 1004,
+   "y": 428,
+   "sort_y": 428
+  },
+  {
+   "sprite": "bushes_2",
+   "x": 1240,
+   "y": 428,
+   "sort_y": 428
+  },
+  {
+   "sprite": "jars_4",
+   "x": 1092,
+   "y": 430,
+   "sort_y": 430
+  },
+  {
+   "sprite": "rocks_4",
+   "x": 978,
+   "y": 446,
+   "sort_y": 446
+  },
+  {
+   "sprite": "bushes_5",
+   "x": 950,
+   "y": 458,
+   "sort_y": 458
+  },
+  {
+   "sprite": "rocks_5",
+   "x": 1088,
+   "y": 500,
+   "sort_y": 500
+  },
+  {
+   "sprite": "bushes_3",
+   "x": 552,
+   "y": 508,
+   "sort_y": 508
+  },
+  {
+   "sprite": "shop",
+   "x": 358,
+   "y": 512,
+   "sort_y": 512
+  },
+  {
+   "sprite": "banyan",
+   "x": 672,
+   "y": 520,
+   "sort_y": 512
+  },
+  {
+   "sprite": "bushes_0",
+   "x": 526,
+   "y": 520,
+   "sort_y": 520
+  },
+  {
+   "sprite": "rocks_0",
+   "x": 794,
+   "y": 524,
+   "sort_y": 524
+  },
+  {
+   "sprite": "bushes_4",
+   "x": 232,
+   "y": 526,
+   "sort_y": 526
+  },
+  {
+   "sprite": "lantern",
+   "x": 780,
+   "y": 526,
+   "sort_y": 526,
+   "lift": 128,
+   "glow": [
+    11,
+    15,
+    42,
+    0.5
+   ]
+  },
+  {
+   "sprite": "ribbon",
+   "x": 548,
+   "y": 526,
+   "sort_y": 526,
+   "lift": 122
+  },
+  {
+   "sprite": "ribbon",
+   "x": 808,
+   "y": 526,
+   "sort_y": 526,
+   "lift": 112
+  },
+  {
+   "sprite": "ribbon",
+   "x": 574,
+   "y": 528,
+   "sort_y": 528,
+   "lift": 104
+  },
+  {
+   "sprite": "rocks_1",
+   "x": 812,
+   "y": 530,
+   "sort_y": 530
+  },
+  {
+   "sprite": "jars_2",
+   "x": 404,
+   "y": 530,
+   "sort_y": 530
+  },
+  {
+   "sprite": "lantern",
+   "x": 600,
+   "y": 530,
+   "sort_y": 530,
+   "lift": 118,
+   "glow": [
+    11,
+    15,
+    42,
+    0.5
+   ]
+  },
+  {
+   "sprite": "ribbon",
+   "x": 634,
+   "y": 530,
+   "sort_y": 530,
+   "lift": 112
+  },
+  {
+   "sprite": "ribbon",
+   "x": 654,
+   "y": 530,
+   "sort_y": 530,
+   "lift": 128
+  },
+  {
+   "sprite": "ribbon",
+   "x": 754,
+   "y": 530,
+   "sort_y": 530,
+   "lift": 106
+  },
+  {
+   "sprite": "rocks_2",
+   "x": 542,
+   "y": 532,
+   "sort_y": 532
+  },
+  {
+   "sprite": "lantern",
+   "x": 730,
+   "y": 532,
+   "sort_y": 532,
+   "lift": 104,
+   "glow": [
+    11,
+    15,
+    42,
+    0.5
+   ]
+  },
+  {
+   "sprite": "altar",
+   "x": 600,
+   "y": 536,
+   "sort_y": 536
+  },
+  {
+   "sprite": "cat",
+   "x": 718,
+   "y": 570,
+   "sort_y": 570
+  },
+  {
+   "sprite": "hero",
+   "x": 756,
+   "y": 574,
+   "sort_y": 574
+  },
+  {
+   "sprite": "well",
+   "x": 848,
+   "y": 580,
+   "sort_y": 580
+  },
+  {
+   "sprite": "jars_2",
+   "x": 812,
+   "y": 586,
+   "sort_y": 586
+  },
+  {
+   "sprite": "rocks_2",
+   "x": 884,
+   "y": 592,
+   "sort_y": 592
+  },
+  {
+   "sprite": "old",
+   "x": 924,
+   "y": 598,
+   "sort_y": 598
+  },
+  {
+   "sprite": "jars_3",
+   "x": 678,
+   "y": 602,
+   "sort_y": 602
+  },
+  {
+   "sprite": "stall",
+   "x": 434,
+   "y": 604,
+   "sort_y": 604
+  },
+  {
+   "sprite": "netrack_a",
+   "x": 1030,
+   "y": 604,
+   "sort_y": 604
+  },
+  {
+   "sprite": "lantern",
+   "x": 470,
+   "y": 605,
+   "sort_y": 605,
+   "lift": 46,
+   "glow": [
+    9,
+    12,
+    44,
+    0.55
+   ]
+  },
+  {
+   "sprite": "netrack_a",
+   "x": 1132,
+   "y": 608,
+   "sort_y": 608
+  },
+  {
+   "sprite": "jars_0",
+   "x": 510,
+   "y": 608,
+   "sort_y": 608
+  },
+  {
+   "sprite": "jars_1",
+   "x": 526,
+   "y": 612,
+   "sort_y": 612
+  },
+  {
+   "sprite": "jars_1",
+   "x": 1078,
+   "y": 614,
+   "sort_y": 614
+  },
+  {
+   "sprite": "rocks_3",
+   "x": 280,
+   "y": 628,
+   "sort_y": 628
+  },
+  {
+   "sprite": "rocks_5",
+   "x": 628,
+   "y": 628,
+   "sort_y": 628
+  }
+ ]
+}
