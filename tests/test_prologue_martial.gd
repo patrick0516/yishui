@@ -167,3 +167,50 @@ func test_prologue_battles_load() -> String:
 	if _combat("pro_qingque").find("hanya") != null:
 		return "寒鴉沒同行時不該上場"
 	return ""
+
+
+func test_wei_manor_teaches_in_order() -> String:
+	var c := _combat("pro_wei_manor")
+	var hero := c.find("hero")
+	if hero.can_use("wandeng"):
+		return "韋宅第一波應該鎖住萬燈俱滅"
+	for id: String in ["guard_1", "guard_2", "guard_3", "guard_4", "guard_5", "guard_6"]:
+		c.find(id).hp = 0
+	c._check_triggers(hero)
+	if not hero.can_use("wandeng"):
+		return "第二波上場時萬燈俱滅應該解開"
+	if c.find("elite_1") == null:
+		return "第二波應該有護院教頭"
+	return ""
+
+
+func test_elite_guard_takes_two_moves() -> String:
+	var prime := Fighter.from_actor("hero_prime")
+	var e := Fighter.from_actor("huyuan_elite")
+	e.cell = Vector2i(5, 5)
+	var best := 0.0
+	for s: String in ["tiaodeng_lian", "zhuzhao", "jianzhu_sanshi"]:
+		var p := CombatFormulas.preview(prime, e, s, Vector2i(4, 5), {})
+		best = maxf(best, float(p["damage"]) * (2.0 if s == "tiaodeng_lian" else 1.0) * (1.3 if s == "zhuzhao" else 1.0))
+	if best >= e.max_hp():
+		return "護院教頭（%d）應該撐得過一招，最重的一招約 %.0f" % [e.max_hp(), best]
+	if best * 2.0 < e.max_hp():
+		return "護院教頭（%d）應該撐不過兩招，兩招約 %.0f" % [e.max_hp(), best * 2.0]
+	return ""
+
+
+func test_duanlang_learned_at_cheng_two() -> String:
+	var opening := Fighter.from_actor("hero")
+	if opening.skills.has("duanlang"):
+		return "白沙澳開場（燭門刀法 1 成）不該有斷浪"
+	var later := Fighter.from_actor("hero", {"arts": {"zhumen_dao": 2, "zhuxin_jue": 2}})
+	if not later.skills.has("duanlang"):
+		return "燭門刀法 2 成應該學會斷浪"
+	return ""
+
+
+func test_test_levels_are_marked() -> String:
+	for id: String in ["pro_wei_manor", "pro_lei_qi", "pro_qingque"]:
+		if not DataLibrary.battle(id).get("test_level", false):
+			return "%s 應該標成測試關（打完回標題、不算經驗）" % id
+	return ""

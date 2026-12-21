@@ -74,6 +74,28 @@ static func _tile(img: Image, rng: RandomNumberGenerator, r: Rect2i, tile: Strin
 		"fallen_post":
 			img.fill_rect(Rect2i(inner.position.x, r.get_center().y - 4, inner.size.x, 8), Pal.WOOD_DARK)
 			img.fill_rect(Rect2i(inner.position.x, r.get_center().y - 4, inner.size.x, 2), Pal.WOOD)
+		_:
+			_prologue_obstacle(img, r, tile)
+
+
+## 序章測試關的暫時障礙（廊柱、火盆、桅杆、貨箱、井欄）：只畫個形狀看得出擋路，正式的等序章地圖和美術。
+static func _prologue_obstacle(img: Image, r: Rect2i, tile: String) -> void:
+	var inner := r.grow(-6)
+	var cx := r.get_center().x
+	match tile:
+		"pillar":
+			img.fill_rect(Rect2i(cx - 7, inner.position.y, 14, inner.size.y), Pal.CINNABAR.darkened(0.2))
+			img.fill_rect(Rect2i(cx - 9, inner.end.y - 6, 18, 6), Pal.STONE_DARK)
+		"mast":
+			img.fill_rect(Rect2i(cx - 5, inner.position.y, 10, inner.size.y), Pal.WOOD_DARK)
+			img.fill_rect(Rect2i(cx - 6, inner.position.y + 2, 12, 9), Color8(70, 120, 120))
+		"brazier":
+			img.fill_rect(Rect2i(inner.position.x + 6, inner.end.y - 14, inner.size.x - 12, 12), Pal.STONE_DARK)
+			img.fill_rect(Rect2i(inner.position.x + 9, inner.end.y - 20, inner.size.x - 18, 7), Pal.GOLD)
+		"cargo", "well_stone":
+			var col := Pal.WOOD if tile == "cargo" else Pal.STONE_DARK
+			img.fill_rect(Rect2i(inner.position.x + 2, inner.position.y + 8, inner.size.x - 4, inner.size.y - 8), col)
+			img.fill_rect(Rect2i(inner.position.x + 2, inner.position.y + 8, inner.size.x - 4, 3), col.darkened(0.3))
 
 
 ## 畫在真實地圖上時用的疊圖：只畫船板與障礙（漁網架、魚簍、燈柱、倒下的木樁），其他格透明。

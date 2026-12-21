@@ -163,6 +163,15 @@ func strikes(f: Fighter, cell: Vector2i, skill_id: String, fighters: Array) -> A
 		if o.team != f.team and not o.untargetable():
 			at[o.cell] = o
 	var out: Array = []
+	var min_targets := int(sk.get("min_targets", 1))
+	if min_targets > 1:
+		var listed := _strikes_any(f, cell, skill_id, fighters, shape, at, occupied, sk)
+		return listed.filter(func(s: Dictionary) -> bool: return (s["targets"] as Array).size() >= min_targets)
+	return _strikes_any(f, cell, skill_id, fighters, shape, at, occupied, sk)
+
+
+func _strikes_any(_f: Fighter, cell: Vector2i, _skill_id: String, _fighters: Array, shape: String, at: Dictionary, occupied: Dictionary, sk: Dictionary) -> Array:
+	var out: Array = []
 	match shape:
 		"single":
 			for d in DIRS:

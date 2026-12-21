@@ -1,0 +1,28 @@
+{
+	"id": "huyuan_elite",
+	"name": "護院教頭",
+	"class": "elite",
+	"level": 9,
+	"attrs": {
+		"bili": 18,
+		"gengu": 18,
+		"shenfa": 14,
+		"neixi": 8,
+		"wuxing": 9,
+		"fuyuan": 8
+	},
+	"equip": {
+		"weapon": "long_staff",
+		"body": "leather_vest"
+	},
+	"arts": {
+		"xuzhang_zaxue": 4
+	},
+	"skills": [
+		"saogun",
+		"pidao"
+	],
+	"ai": "grappler",
+	"hp_mult": 1.25,
+	"_說明": "韋宅第二波的硬一點的護院：裴照第一招砍不死，第二招一定倒。"
+}

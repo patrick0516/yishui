@@ -30,6 +30,9 @@ var combat := Combat.new()
 var ai: CombatAI
 var phase := Phase.BUSY
 var battle_id := ""
+var _test_level := false   # 序章測試關（戰鬥資料寫 test_level）：打完回標題，不算經驗
+var _rout_said := false
+const TITLE_SCENE := "res://scenes/title/title.tscn"
 var texts: Dictionary = {}
 var origin := Vector2.ZERO
 var active: Fighter = null
@@ -86,6 +89,7 @@ func _ready() -> void:
 		Game.go_to(TOWN_SCENE)
 		return
 	texts = data.get("texts", {})
+	_test_level = bool(data.get("test_level", false))
 	# 這場的音樂寫在戰鬥資料的 music（夜襲用緊張的曲子），環境音照戰鬥的光線
 	Sound.play_music(String(data.get("music", "battle")))
 	Sound.play_ambience("harbor_night" if String(data.get("lighting", "")) == "night" else "harbor_day")
@@ -226,7 +230,7 @@ func _loop() -> void:
 
 
 func _update_hud() -> void:
-	hud.timeline = combat.preview_order(8).map(func(f): return {"name": _name(f), "team": f.team, "actor": f.actor_id, "boss": f.klass == "boss"})
+	hud.timeline = combat.preview_order(8).map(func(f): return {"name": _name(f), "team": f.team, "actor": String(f.actor.get("art", f.actor_id)), "boss": f.klass == "boss"})
 	hud.active = active
 	hud.active_name = _name(active) if active else ""
 	hud.refresh()
@@ -234,7 +238,7 @@ func _update_hud() -> void:
 
 func _show_tutorial() -> void:
 	var lines: Array = texts.get("tutorial", [])
-	if _tutorial_step < lines.size() and active.actor_id == "hero":
+	if _tutorial_step < lines.size() and active.id == "hero":
 		hud.show_story([lines[_tutorial_step]])
 		_tutorial_step += 1
 	else:
@@ -690,7 +694,9 @@ func _play(e: Dictionary) -> void:
 			_vfx(_vfx_for_event("crit" if e["result"] == "crit" else ("block" if e["result"] == "block" else "hit")), t.id)
 			_shake = 0.18 if e["result"] != "crit" else 0.3
 			var label := "-%d" % e["amount"]
-			if e["result"] == "crit":
+			if e["result"] == "execute":
+				label = "斃命"
+			elif e["result"] == "crit":
 				label = "暴擊 -%d" % e["amount"]
 			elif e["result"] == "block":
 				label = "格擋 -%d" % e["amount"]
@@ -774,6 +780,37 @@ func _play(e: Dictionary) -> void:
 			await get_tree().create_timer(0.3).timeout
 		"fire":
 			hud.add_log("火箭落地，地上燒起來了")
+		# ---- 序章（prologue/martial）：畏懼、潰逃、封燈、收手、解鎖
+		"cower":
+			_popup(e["actor"], "不敢上前", Pal.PAPER_DARK)
+			await get_tree().create_timer(0.35).timeout
+		"flee":
+			var f := _actor(e["actor"])
+			_popup(f.id, "逃了", Pal.PAPER_DARK)
+			hud.add_log("%s 轉身逃了" % _name(f))
+			if texts.has("rout") and not _rout_said:
+				_rout_said = true
+				hud.show_story(texts["rout"])
+				await get_tree().create_timer(1.2).timeout
+				hud.hide_story()
+			await _fade(f.id, 1.0, 0.0)
+		"seal":
+			var f := _actor(e["actor"])
+			_flash[f.id] = 0.6
+			_popup(f.id, "封燈", Color8(150, 150, 150), 30)
+			hud.show_story(["封燈：%s" % String(e.get("line", ""))])
+			hud.add_log("封燈：%s" % String(e.get("line", "")))
+			await get_tree().create_timer(1.4).timeout
+			hud.hide_story()
+		"spare":
+			hud.show_story(texts.get("spare_choice", ["%s 撐著刀，站不起來了。" % _name(_actor(e["actor"]))]))
+			await get_tree().create_timer(2.0).timeout
+			hud.hide_story()
+		"unlock":
+			var sk := Fighter.skill_data(String(e["skill"]))
+			hud.show_story(texts.get("unlock_" + String(e["skill"]), ["「%s」可以用了。" % sk.get("name", e["skill"])]))
+			await get_tree().create_timer(1.4).timeout
+			hud.hide_story()
 		_:
 			pass
 
@@ -873,6 +910,12 @@ func _finish() -> void:
 	hud.hint = ""
 	hud.timeline = []
 	hud.hide_story()
+	if _test_level:
+		# 序章測試關：不算經驗、不動存檔裡的主角，按 Enter 回標題
+		GameState.clear_pending_battle()
+		hud.show_banner("勝　利" if combat.result == "victory" else "倒　下", "測試關結束　按 Enter 回標題", "battle_victory")
+		hud.refresh()
+		return
 	if combat.result == "victory":
 		var res := CombatProgress.apply(combat, party_record)
 		GameState.set_flag("combat_party", res["party"])
@@ -901,6 +944,9 @@ func _finish() -> void:
 
 
 func _leave() -> void:
+	if _test_level:
+		Game.go_to(TITLE_SCENE)
+		return
 	Game.go_to(Outcome.next_scene(combat.result))
 
 
@@ -1253,7 +1299,8 @@ func _draw_facing_choices(pulse: float, shake: Vector2) -> void:
 ## 畫這個人用哪一套動作圖：同一種敵人有第二配色（例如 pirate_blade_b）時，隔一個用第二配色，
 ## 一眼分得出兩個刀手。看戰鬥資料裡 id 的最後一個字：blade_a 原色、blade_b 第二配色、blade_c 原色。
 func _art_id(f: Fighter) -> String:
-	return art_variant(f.actor_id, f.id)
+	# 角色資料可以寫 art 借別人的圖（序章的全盛裴照先借白沙澳裴照的圖）
+	return art_variant(String(f.actor.get("art", f.actor_id)), f.id)
 
 
 static func art_variant(actor_id: String, fighter_id: String) -> String:

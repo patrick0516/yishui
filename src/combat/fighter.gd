@@ -63,6 +63,11 @@ static func from_actor(actor_id_: String, overrides: Dictionary = {}) -> Fighter
 	for k: String in f.arts:
 		f.arts[k] = int(f.arts[k])
 	f.skills = data.get("skills", []).duplicate()
+	# 練到幾成自動學會的招式（learn_at_cheng，例如橫刀・斷浪是燭門刀法 2 成）
+	for art_id: String in data.get("arts", {}):
+		for raw: Dictionary in DataLibrary.art(art_id).get("skills", []):
+			if raw.has("learn_at_cheng") and int(data["arts"][art_id]) >= int(raw["learn_at_cheng"]) and not f.skills.has(raw["id"]):
+				f.skills.append(raw["id"])
 	f.traits = data.get("traits", []).duplicate()
 	f.ai = data.get("ai", "")
 	f.ai_focus = data.get("ai_focus", "")

@@ -19,7 +19,17 @@ var _lanterns: Array = []
 var _busy := false
 
 
+static var _battle_arg_used := false   # 只在第一次進標題時用，打完回標題不會又開一次
+
+
 func _ready() -> void:
+	# 直接開一場戰鬥（序章測試關）：godot --path . -- --battle=pro_wei_manor
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--battle=") and not _battle_arg_used:
+			_battle_arg_used = true
+			GameState.data.pending_battle = arg.substr(9)
+			Game.go_to.call_deferred("res://scenes/battle/battle.tscn")
+			return
 	Game.set_mood("day")
 	Sound.play_music("title")
 	Sound.play_ambience("")

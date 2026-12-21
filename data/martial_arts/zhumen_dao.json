@@ -115,17 +115,14 @@
 			"id": "duanlang",
 			"name": "橫刀・斷浪",
 			"shape": "around8",
-			"power": 0.75,
+			"power": 0.6,
 			"inner": 0.2,
 			"hit": 90,
 			"crit_bonus": 0,
 			"mp": 14,
 			"cooldown": 3,
-			"speed": "slow",
+			"speed": "mid",
 			"weapon": "blade",
-			"unlock": {
-				"cheng": 2
-			},
 			"effects": [
 				{
 					"status": "knockback",
@@ -133,7 +130,9 @@
 				}
 			],
 			"vfx": "vfx_hengsao",
-			"anim": "duanlang"
+			"anim": "duanlang",
+			"learn_at_cheng": 2,
+			"min_targets": 2
 		},
 		{
 			"id": "zhumie",

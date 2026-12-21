@@ -265,11 +265,39 @@ func play_greedy(f: Fighter) -> float:
 			return combat.use_item(f, c["item"])
 		"attack":
 			return _execute(f, c["option"])
+		"self":
+			return combat.self_skill(f, c["skill"], c["cell"])
 		"move":
 			combat.move_to(f, c["cell"])
 			combat.face_nearest_foe(f)
 			return combat.wait(f) if c["cell"] == c["from"] else float(DataLibrary.balance()["recovery"]["move_only"])
 	return combat.wait(f)
+
+
+## 序章模擬用（sim_greedy = multi）：打不到人時，有瞬移的自身招（無燈）就閃到目標背後那一側。
+func _blink_toward(f: Fighter, tgt: Fighter) -> Dictionary:
+	if combat.battle.get("sim_greedy", "") != "multi":
+		return {}
+	for s: String in f.usable_skills():
+		var sk: Dictionary = Fighter.skill_data(s)
+		var reach := int(sk.get("blink", 0))
+		if sk.get("shape", "") != "self" or reach < 3:
+			continue
+		var best := Vector2i(-1, -1)
+		var key: Array = []
+		for dx in range(-reach, reach + 1):
+			for dy in range(-reach, reach + 1):
+				var c := f.cell + Vector2i(dx, dy)
+				if absi(dx) + absi(dy) > reach or not combat.board.free_cell(c, combat.fighters):
+					continue
+				var behind := 0 if c == tgt.cell - tgt.facing else 1
+				var k := [CombatBoard.manhattan(c, tgt.cell), behind, c.y, c.x]
+				if key.is_empty() or k < key:
+					key = k
+					best = c
+		if best.x >= 0 and CombatBoard.manhattan(best, tgt.cell) < CombatBoard.manhattan(f.cell, tgt.cell):
+			return {"kind": "self", "skill": s, "cell": best}
+	return {}
 
 
 ## 貪婪打法要做什麼，不執行：{kind: item|attack|move|wait, ...}。自動試打的工具也用它。
@@ -298,6 +326,9 @@ func greedy_choice(f: Fighter) -> Dictionary:
 			return {"kind": "wait"}
 		foes.sort_custom(func(a, b): return [CombatBoard.manhattan(a.cell, f.cell), a.id] < [CombatBoard.manhattan(b.cell, f.cell), b.id])
 		var tgt: Fighter = foes[0]
+		var blink := _blink_toward(f, tgt)
+		if not blink.is_empty():
+			return blink
 		var reach := combat.board.reachable(f, combat.fighters)
 		reach[f.cell] = 0
 		var best: Vector2i = f.cell

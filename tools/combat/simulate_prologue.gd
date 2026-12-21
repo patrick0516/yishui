@@ -40,8 +40,15 @@ static func wei_manor(n: int) -> String:
 	var fled := 0
 	var ult := 0
 	var acts := 0.0
+	var used := {}
 	for i in n:
 		var c := _run("pro_wei_manor", i)
+		var seen := {}
+		for e: Dictionary in c.events:
+			if e["type"] == "skill" and e["actor"] == "hero":
+				seen[e["skill"]] = true
+		for s: String in seen:
+			used[s] = int(used.get(s, 0)) + 1
 		if c.result == "victory":
 			wins += 1
 		var h := c.find("hero")
@@ -61,8 +68,11 @@ static func wei_manor(n: int) -> String:
 			if e["type"] == "flee":
 				fled += 1
 		ult += int(used_ult)
-	return "韋宅　勝率 %.0f%%　裴照剩血 %.0f%%　裴照行動 %.1f　一刀倒 %.0f%%　平均潰逃 %.1f 人　放了絕招 %.0f%%" % [
-		wins * 100.0 / n, hp * 100.0 / n, acts / n, one_hit * 100.0 / maxi(1, downs), float(fled) / n, ult * 100.0 / n]
+	var parts: Array = []
+	for s: String in used:
+		parts.append("%s %.0f%%" % [Fighter.skill_data(s).get("name", s), used[s] * 100.0 / n])
+	return "韋宅　勝率 %.0f%%　裴照剩血 %.0f%%　裴照行動 %.1f　一刀倒 %.0f%%　平均潰逃 %.1f 人　放了絕招 %.0f%%\n　　用到的招式（幾成的場次）：%s" % [
+		wins * 100.0 / n, hp * 100.0 / n, acts / n, one_hit * 100.0 / maxi(1, downs), float(fled) / n, ult * 100.0 / n, "、".join(parts)]
 
 
 static func lei_qi(n: int) -> String:

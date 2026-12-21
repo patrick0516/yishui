@@ -37,7 +37,8 @@ func setup(battle_data: Dictionary, party: Dictionary = {}, story_flags: Diction
 	for f: Fighter in fighters:
 		if items.has(f.actor_id) and not party.get(f.actor_id, {}).has("items"):
 			f.items = items[f.actor_id].duplicate()
-		var locked: Array = battle.get("locked_skills", {}).get(f.actor_id, [])
+		var locked_by: Dictionary = battle.get("locked_skills", {})
+		var locked: Array = locked_by.get(f.id, locked_by.get(f.actor_id, []))   # 照單位 id 或角色 id
 		for s: String in locked:
 			f.locked_skills[s] = true
 	# 開戰時絕招已經集滿（序章韋宅教學）
@@ -542,6 +543,11 @@ func _do(step: Dictionary) -> void:
 			who.forced_skill = step["force_next_skill"][1]
 	if step.has("spawn_wave"):
 		_spawn_wave(step["spawn_wave"])
+	if step.has("unlock_skill"):
+		var who := find(String(step["unlock_skill"][0]))
+		if who:
+			who.locked_skills.erase(String(step["unlock_skill"][1]))
+			_emit({"type": "unlock", "actor": who.id, "skill": String(step["unlock_skill"][1])})
 
 
 ## 挾持：最近的一名活著的刀手被放到裴照移動範圍外緣旁邊，抓住阿蘭嫂。
