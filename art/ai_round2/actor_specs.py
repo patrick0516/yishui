@@ -95,14 +95,15 @@ SPECS = {
         idle_pose=dict(near_arm=25, elbow=150, far_arm=-20, far_elbow=-150), walk_pose=dict(near_arm=25, elbow=150, far_arm=-20, far_elbow=-150)),
     "xiaoqi": dict(
         body="tall", top="black", lower="robe", trousers="black", shoes="boots", headwear="futou_hard", collar="round",
-        emblem=True, belt="leather", token=True, hip_sword=True, stern=True, weapon="huandao", slit=True),
+        emblem=True, belt="sash", sash_col="candle", hem_trim="candle", token=True, hip_sword=True, stern=True, weapon="huandao", slit=True),
     "zhu_liu": dict(
-        body="lean", top="black", lower="jacket", trousers="black", shoes="boots", headwear="futou_crooked", collar="round",
-        belt="leather", hold="staff", hold_rel=-10, weapon="staff", smile=True,
+        body="lean", top="seablue_sh", sleeve="seablue_sh", lower="jacket", lower_col="seablue_sh", trousers="black", shoes="boots",
+        headwear="futou_crooked", collar="round", belt="sash", sash_col="ochre", leg_wrap=True, leg_wrap_col="frost",
+        hold="staff", hold_rel=-10, weapon="staff", smile=True,
         idle_pose=dict(near_arm=10, elbow=0), walk_pose=dict(near_arm=10, elbow=0)),
     "ma_ping": dict(
         body="stocky", top="black", lower="jacket", trousers="black", shoes="boots", headwear="futou_black", collar="round",
-        belt="leather", beard="full", stern=True, weapon="sword", hold="sword", hold_rel=20),
+        belt="leather", armor="brown", beard="full_grey", stern=True, weapon="sword", hold="sword", hold_rel=20),
     "wu_san": dict(
         body="stocky", dark_skin=True, bare_chest=True, vest="brown", vest_shoulder=True, bare_arms=True, tattoo=True, lower="trousers",
         trousers="greybrown", shorts=False, shoes="bare", headwear="red_band", earring=True, token=True, belt="sash", sash_col="pirate_red",

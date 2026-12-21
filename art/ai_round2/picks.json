@@ -1,0 +1,43 @@
+{
+ "b_zheng": 7101,
+ "b_shop": 7103,
+ "b_shrine": 7102,
+ "b_chen": 7103,
+ "_eave": {},
+ "_erase": {
+  "shrine": [
+   [
+    0,
+    199,
+    40,
+    217
+   ],
+   [
+    186,
+    195,
+    224,
+    217
+   ]
+  ],
+  "wang": [
+   [
+    134,
+    135,
+    160,
+    160
+   ]
+  ]
+ },
+ "b_net_shed": 7101,
+ "b_zhou": 7102,
+ "p_fish_rack": 7201,
+ "p_net_rack": 7201,
+ "p_oar": 7201,
+ "p_shop_stall": 7202,
+ "p_well": 7202,
+ "u_fisher_wife": 7401,
+ "u_old_fisher": 7401,
+ "b_wang": 7102,
+ "u_lookout": 7402,
+ "u_stranger": 7402
+}

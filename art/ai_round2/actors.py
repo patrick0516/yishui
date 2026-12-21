@@ -18,12 +18,12 @@ W, H, GROUND = 64, 96, 95
 # ---------------------------------------------------------------- global palette (<= 40 colours)
 P = dict(
     ink=(22, 24, 30), ink_skin=(92, 54, 44),
-    skin=(236, 194, 158), skin_sh=(200, 148, 116), skin_dk=(176, 120, 86), skin_dk_sh=(136, 88, 62),
+    skin=(236, 194, 158), skin_sh=(200, 148, 116), skin_mid=(222, 172, 136), skin_dk_mid=(158, 104, 74), skin_dk=(176, 120, 86), skin_dk_sh=(136, 88, 62),
     hair=(26, 26, 32), grey_hair=(168, 166, 160), grey_sh=(118, 116, 114),
     frost=(232, 228, 212), frost_sh=(190, 186, 172),
     teal=(54, 98, 96), teal_sh=(36, 70, 72), teal_hi=(84, 128, 120), worn=(122, 148, 138),
     cap=(74, 76, 84), cap_sh=(50, 52, 60),
-    black=(36, 38, 44), black_sh=(24, 26, 30), black_hi=(64, 66, 76),
+    black=(48, 50, 60), black_sh=(30, 32, 40), black_hi=(74, 76, 88),
     madder=(168, 64, 56), madder_sh=(118, 42, 42), pirate_red=(196, 52, 42), candle=(124, 32, 34),
     indigo=(54, 66, 104), indigo_sh=(38, 46, 76),
     brown=(96, 66, 46), brown_sh=(66, 44, 32),
@@ -32,7 +32,22 @@ P = dict(
     greybrown=(118, 104, 86), greybrown_sh=(84, 74, 62), seablue=(98, 122, 138), seablue_sh=(66, 86, 102),
     iron=(150, 150, 146), iron_sh=(92, 92, 96), wood=(132, 92, 58), jade=(196, 222, 200), lamp=(236, 146, 54),
 )
-PALETTE = sorted(set(P.values()))
+
+
+def _mix(c, t, f):
+    return tuple(round(a + (b - a) * f) for a, b in zip(c, t))
+
+
+def tone_hi(c):
+    return _mix(c, (255, 246, 222), 0.24)
+
+
+def tone_dk(c):
+    return _mix(c, (18, 20, 34), 0.28)
+
+
+_BASE = [v for k, v in P.items() if k not in ("ink", "ink_skin")]
+PALETTE = sorted(set(P.values()) | {tone_hi(c) for c in _BASE} | {tone_dk(c) for c in _BASE} | {_mix(c, tone_dk(c), 0.55) for c in _BASE})
 
 
 def C(k):
@@ -61,8 +76,35 @@ class Layer:
         if 0 <= x < W and 0 <= y < H: self.im.putpixel((x, y), C(c) + (255,))
 
 
-def outlined(layer, col="ink"):
+def bevel(im):
+    """3-4 tones per material, light from the upper left:
+    hi = 1-2 px band on the top/left rim, base, mid = 2-3 px band toward the right/bottom rim, dk = the right/bottom rim"""
+    a = im.getchannel("A")
+    px = im.load(); ap = a.load(); w, h = im.size
+    src = im.copy(); sp = src.load()
+
+    def empty(x, y):
+        return x < 0 or y < 0 or x >= w or y >= h or not ap[x, y]
+    for y in range(h):
+        for x in range(w):
+            if not ap[x, y]: continue
+            c = sp[x, y][:3]
+            if c in (P["ink"], P["ink_skin"]) or c in _NOBEVEL: continue
+            if empty(x + 1, y) or empty(x, y + 1):
+                px[x, y] = tone_dk(c) + (255,)
+            elif empty(x - 1, y) or empty(x, y - 1) or empty(x - 2, y):
+                px[x, y] = tone_hi(c) + (255,)
+            elif empty(x + 3, y) or empty(x + 2, y) or empty(x, y + 2):
+                px[x, y] = _mix(c, tone_dk(c), 0.55) + (255,)
+    return im
+
+
+_NOBEVEL = set()
+
+
+def outlined(layer, col="ink", shade=True):
     """add a 1-px outline around everything on the layer (outside only)"""
+    if shade: bevel(layer.im)
     a = layer.im.getchannel("A")
     grown = a.filter(ImageFilter.MaxFilter(3))
     ring = ImageChops.subtract(grown, a)
@@ -139,7 +181,8 @@ def side_frame(spec, pose):
         if spec.get("calf_wrap") and not far:
             mid = ((knee[0] + foot[0]) / 2, (knee[1] + foot[1]) / 2); Lr.rect(mid[0] - 2, mid[1] - 3, mid[0] + 2, mid[1] + 2, "frost")
         if spec.get("leg_wrap"):
-            Lr.rect(foot[0] - 2, foot[1] - 6, foot[0] + 2, foot[1] - 3, "black_sh" if far else "black")
+            lw = spec.get("leg_wrap_col", "black")
+            Lr.rect(foot[0] - 2, foot[1] - 7, foot[0] + 2, foot[1] - 3, (lw + "_sh" if lw + "_sh" in P else lw) if far else lw)
         # foot
         shoe = spec.get("shoes", "straw")
         fx, fy = foot
@@ -253,6 +296,8 @@ def draw_lower_side(L, spec, m, sh, hip, feet, pose):
         L.line([(hip[0] + 1, hip[1]), (hip[0] + sway // 2 + 1, hem - 2)], sh_c)
         if spec.get("slit") and kind == "robe":
             L.line([(back + sway + 1, hem - 8), (back + sway + 1, hem)], "frost")
+        if spec.get("hem_trim"):
+            L.line([(back + sway, hem), (front + sway, hem)], spec["hem_trim"])
         if spec.get("worn_hem"):
             for x in range(round(back + sway), round(front + sway), 3): L.px(x, hem, "worn")
         if spec.get("salt"):
@@ -264,6 +309,13 @@ def draw_lower_side(L, spec, m, sh, hip, feet, pose):
         L.line([(hip[0] - w - 2, hip[1] + 5), (hip[0] - w - 1, hip[1] - 3)], sh_c)
     elif kind == "trousers":
         L.rect(hip[0] - w, hip[1] - 3, hip[0] + w, hip[1] + 2, spec.get("trousers", "frost"))
+
+
+def rope_band(L, x0, x1, y):
+    """3-px twisted hemp rope (matches the bust's brown rope belt)"""
+    for yy in range(3):
+        for x in range(round(x0), round(x1) + 1):
+            L.px(x, y + yy, "brown_sh" if (x + yy) % 3 == 0 else ("wood" if (x + yy) % 3 == 1 else "straw_sh"))
 
 
 def draw_torso_side(L, spec, m, sh, hip, pose):
@@ -281,6 +333,9 @@ def draw_torso_side(L, spec, m, sh, hip, pose):
     else:
         L.poly(pts, col)
         L.poly([(sh[0] - d / 2, sh[1]), (sh[0] - d / 2 + 3, sh[1]), (hip[0] - d / 2 + 3, hip[1] - 3), (hip[0] - d / 2, hip[1] - 3)], sh_c)
+    if spec.get("armor"):
+        L.poly([(sh[0] - d / 2 + 1, sh[1] + 2), (sh[0] + d / 2, sh[1] + 3), (hip[0] + d / 2, hip[1] - 5), (hip[0] - d / 2 + 1, hip[1] - 5)], spec["armor"])
+        for yy in range(round(sh[1] + 5), round(hip[1] - 5), 4): L.px(sh[0] + 1, yy, "iron")
     # collar
     collar = spec.get("collar", "round")
     if collar == "round":
@@ -294,8 +349,9 @@ def draw_torso_side(L, spec, m, sh, hip, pose):
     belt = spec.get("belt")
     by = hip[1] - 4
     if belt == "rope":
-        L.line([(hip[0] - d / 2, by), (hip[0] + d / 2, by)], "straw", 2)
-        L.px(hip[0] + d / 2 - 1, by + 2, "straw"); L.px(hip[0] + d / 2 - 1, by + 3, "straw_sh")
+        rope_band(L, hip[0] - d / 2, hip[0] + d / 2, by - 1)
+        kx = hip[0] + d / 2 - 2
+        L.rect(kx - 1, by, kx + 1, by + 2, "wood"); L.px(kx, by + 3, "straw_sh"); L.px(kx, by + 4, "wood"); L.px(kx + 1, by + 5, "straw_sh")
     elif belt == "leather":
         L.line([(hip[0] - d / 2, by), (hip[0] + d / 2, by)], "black_sh", 2); L.px(hip[0] + d / 2 - 2, by + 2, "gold")
     elif belt == "sash":
@@ -318,7 +374,10 @@ def draw_head_side(L, spec, m, sh, pose):
     ey = top + round(hh * 0.56)
     L.px(cx + hw / 2, ey + 2, sk)                                                    # nose tip
     L.px(cx + hw / 2 - 1, ey + 2, sks)
-    L.px(cx + hw / 2 - 4, ey, "ink"); L.px(cx + hw / 2 - 4, ey + 1, "ink")           # eye
+    L.px(cx + hw / 2 - 4, ey, "ink"); L.px(cx + hw / 2 - 5, ey, "ink")              # lid
+    L.px(cx + hw / 2 - 4, ey + 1, "ink"); L.px(cx + hw / 2 - 5, ey + 1, "frost")      # pupil + white
+    smid = "skin_dk_mid" if spec.get("dark_skin") else "skin_mid"
+    for xx in range(round(cx + 1), round(cx + hw / 2 - 2)): L.px(xx, top + hh - 2, smid)   # under-jaw shade
     if spec.get("big_eyes"): L.px(cx + hw / 2 - 5, ey, "ink")
     L.line([(cx + hw / 2 - 5, ey - 2), (cx + hw / 2 - 2, ey - 2 - (1 if spec.get("stern") else 0))], "hair" if not spec.get("grey") else "grey_sh")
     L.px(cx + hw / 2 - 2, ey + 5, "ink_skin")                                       # mouth
@@ -326,7 +385,10 @@ def draw_head_side(L, spec, m, sh, pose):
     if spec.get("earring"): L.px(cx - 1, ey + 4, "frost")
     if spec.get("scar"): L.px(cx + hw / 2 - 4, ey - 3, "frost")
     beard = spec.get("beard")
-    if beard == "full":
+    if beard == "full_grey":
+        L.poly([(cx + 1, ey + 5), (cx + hw / 2 - 1, ey + 6), (cx + hw / 2 - 2, ey + 9), (cx + 3, top + hh + 2), (cx, ey + 7)], "grey_sh")
+        L.line([(cx + hw / 2 - 4, ey + 5), (cx + hw / 2 - 1, ey + 5)], "grey_sh")
+    elif beard == "full":
         L.poly([(cx - 1, ey + 3), (cx + hw / 2 - 1, ey + 4), (cx + hw / 2 - 1, ey + 8), (cx + 3, top + hh + 1), (cx - 1, ey + 6)], "hair")
     elif beard == "short":
         L.poly([(cx + 2, ey + 6), (cx + hw / 2 - 1, ey + 6), (cx + hw / 2 - 2, top + hh), (cx + 3, top + hh)], "hair")
@@ -461,7 +523,7 @@ def draw_item(kind, hand, ang, spec, far=False):
 
 # ================================================================ FRONT ('down') and BACK ('up') views
 def front_frame(spec, pose, back=False):
-    m = metrics(spec); cx = 32
+    m = metrics(spec); cx = 32 + pose.get("dx", 0)
     by = pose.get("bob", 0)
     sh_y = m["sh_y"] + by; hip_y = m["hip_y"] + by
     hw = m["head_w"]; sw = m["sh"]; ww = m["waist"]
@@ -497,7 +559,7 @@ def front_frame(spec, pose, back=False):
         if spec.get("calf_wrap") and side == (1 if back else -1):
             L_.rect(x - 2, fy - 12, x + 2, fy - 7, "frost")
         if spec.get("leg_wrap"):
-            L_.rect(x - 3, fy - 6, x + 3, fy - 4, "black")
+            L_.rect(x - 3, fy - 8, x + 3, fy - 4, spec.get("leg_wrap_col", "black"))
         shoe = spec.get("shoes", "straw")
         if shoe == "boots":
             L_.rect(x - 3, fy - 7, x + 3, fy, "black")
@@ -512,12 +574,15 @@ def front_frame(spec, pose, back=False):
         hem = GROUND - (12 if kind == "robe" else 3 if kind == "skirt" else 24) + pose.get("hem_lift", 0)
         flare = 4 if kind == "robe" else 3
         sway = pose.get("sway", 0)
-        lg.poly([(cx - ww / 2 - 1, hip_y - 3), (cx + ww / 2 + 1, hip_y - 3), (cx + ww / 2 + flare + sway, hem), (cx - ww / 2 - flare + sway, hem)], col)
+        hl = hem - round(pose.get("l_lift", 0) * 0.8); hr = hem - round(pose.get("r_lift", 0) * 0.8)
+        lg.poly([(cx - ww / 2 - 1, hip_y - 3), (cx + ww / 2 + 1, hip_y - 3), (cx + ww / 2 + flare + sway, hr), (cx + sway, hem), (cx - ww / 2 - flare + sway, hl)], col)
         lg.poly([(cx + ww / 2 - 2, hip_y - 3), (cx + ww / 2 + 1, hip_y - 3), (cx + ww / 2 + flare + sway, hem), (cx + ww / 2 + flare - 4 + sway, hem)], shc)
         lg.line([(cx - 2, hip_y + 2), (cx - 3 + sway, hem - 2)], shc)
         if spec.get("slit") and kind == "robe":
             lg.line([(cx - ww / 2 - flare + 1 + sway, hem - 7), (cx - ww / 2 - flare + 1 + sway, hem)], "frost")
             lg.line([(cx + ww / 2 + flare - 1 + sway, hem - 7), (cx + ww / 2 + flare - 1 + sway, hem)], "frost")
+        if spec.get("hem_trim"):
+            lg.line([(cx - ww / 2 - flare + sway, hem), (cx + ww / 2 + flare + sway, hem)], spec["hem_trim"])
         if spec.get("worn_hem"):
             for x in range(round(cx - ww / 2 - flare), round(cx + ww / 2 + flare), 3): lg.px(x + sway, hem, "worn")
         if spec.get("salt"):
@@ -564,10 +629,17 @@ def front_frame(spec, pose, back=False):
                 t.rect(cx - 2, sh_y + 6, cx + 1, sh_y + 9, "candle"); t.px(cx - 1, sh_y + 5, "candle")
         else:
             t.line([(cx - 4, sh_y), (cx + 4, sh_y)], shc)
+    if spec.get("armor"):
+        t.poly([(cx - sw / 2 + 2, sh_y + 2), (cx + sw / 2 - 2, sh_y + 2), (cx + ww / 2 - 1, hip_y - 5), (cx - ww / 2 + 1, hip_y - 5)], spec["armor"])
+        t.line([(cx, sh_y + 3), (cx, hip_y - 5)], spec["armor"] + "_sh" if spec["armor"] + "_sh" in P else "ink")
+        for yy in range(round(sh_y + 5), round(hip_y - 5), 4): t.px(cx - 4, yy, "iron"); t.px(cx + 3, yy, "iron")
     belt = spec.get("belt"); byy = hip_y - 4
     if belt == "rope":
-        t.line([(cx - ww / 2, byy), (cx + ww / 2, byy)], "straw", 2)
-        if not back: t.px(cx + 2, byy + 2, "straw"); t.px(cx + 2, byy + 3, "straw_sh"); t.px(cx + 3, byy + 4, "straw_sh")
+        rope_band(t, cx - ww / 2, cx + ww / 2, byy - 1)
+        if not back:
+            t.rect(cx + 1, byy - 1, cx + 3, byy + 2, "wood")                      # knot
+            t.px(cx + 1, byy + 3, "straw_sh"); t.px(cx + 1, byy + 4, "wood"); t.px(cx + 1, byy + 5, "straw_sh")
+            t.px(cx + 3, byy + 3, "wood"); t.px(cx + 3, byy + 4, "straw_sh")
     elif belt == "leather":
         t.line([(cx - ww / 2, byy), (cx + ww / 2, byy)], "black_sh", 2)
         if not back: t.px(cx, byy, "gold")
@@ -596,6 +668,7 @@ def front_frame(spec, pose, back=False):
     alen = m["arm"]
     for side in (-1, 1):
         sw_ = pose.get("l_arm" if side < 0 else "r_arm", 0)
+        ax = pose.get("l_ax" if side < 0 else "r_ax", 0) * side
         x = cx + side * (sw / 2 - 0.5)
         top = sh_y + 1; bot = top + alen - 3 + sw_
         if spec.get("bare_arms"):
@@ -604,10 +677,10 @@ def front_frame(spec, pose, back=False):
             if spec.get("tattoo") and side == (1 if not back else -1):
                 a.rect(x - 1, top + 5, x + 1, top + 8, "seablue_sh")
         else:
-            a.poly([(x - 3, top), (x + 3, top), (x + 2 + side, bot), (x - 2 + side, bot)], sleeve if side < 0 else ssh)
-            a.line([(x - side * 2, top + 3), (x - side * 2 + side, bot - 1)], ssh if side < 0 else sleeve + "_sh" if sleeve + "_sh" in P else ssh)
-            if spec.get("cuff_patch"): a.rect(x - 2, bot - 3, x + 2, bot - 1, "worn")
-        a.ell(x - 2 + side, bot - 1, x + 2 + side, bot + 3, sk if side < 0 else sk + "_sh")
+            a.poly([(x - 3, top), (x + 3, top), (x + 2 + side + ax, bot), (x - 2 + side + ax, bot)], sleeve if side < 0 else ssh)
+            a.line([(x - side * 2, top + 3), (x - side * 2 + side + ax, bot - 1)], ssh if side < 0 else sleeve + "_sh" if sleeve + "_sh" in P else ssh)
+            if spec.get("cuff_patch"): a.rect(x - 2 + ax, bot - 3, x + 2 + ax, bot - 1, "worn")
+        a.ell(x - 2 + side + ax, bot - 1, x + 2 + side + ax, bot + 3, sk if side < 0 else sk + "_sh")
         if spec.get("wrist_cord") and side < 0: a.line([(x - 2, bot - 1), (x + 2, bot - 1)], "pirate_red")
     layers.append(outlined(a))
     # held item (front: in the right hand of the viewer)
@@ -674,19 +747,28 @@ def draw_head_front(L, spec, m, cx, sh_y, pose, back):
         L.line([(cx + 2, ey - 1), (cx + hw / 2 - 2, ey - 1)], sks) if False else None
         # eyes
         for ex in (cx - 4, cx + 3):
-            L.px(ex, ey, "ink"); L.px(ex + 1, ey, "ink"); L.px(ex, ey + 1, "ink"); L.px(ex + 1, ey + 1, "ink")
-            if spec.get("big_eyes"): L.px(ex + 1, ey, "frost")
+            outer = ex if ex < cx else ex + 1; inner = ex + 1 if ex < cx else ex
+            L.px(ex, ey, "ink"); L.px(ex + 1, ey, "ink")                              # upper lid
+            L.px(inner, ey + 1, "ink"); L.px(outer, ey + 1, "frost")                   # pupil + eye white
+            if spec.get("big_eyes"): L.px(inner, ey + 2, "ink")
+        smid = "skin_dk_mid" if spec.get("dark_skin") else "skin_mid"
+        for yy in range(ey + 2, ey + 6): L.px(cx + hw / 2 - 2, yy, smid)              # shaded cheek (light from the left)
+        L.px(cx + 1, ey + 3, smid)                                                     # nose side
         st = 1 if spec.get("stern") else 0
         bc = "grey_sh" if spec.get("grey") else "hair"
         L.line([(cx - 5, ey - 2 - st), (cx - 2, ey - 2)], bc); L.line([(cx + 2, ey - 2), (cx + 5, ey - 2 - st)], bc)
         L.px(cx, ey + 3, sks)                                         # nose
         L.line([(cx - 1, ey + 6), (cx + 1, ey + 6)], "ink_skin")      # mouth
+        L.px(cx, ey + 7, sks)                                          # lower lip shadow
         if spec.get("smile"): L.px(cx - 2, ey + 5, "ink_skin"); L.px(cx + 2, ey + 5, "ink_skin")
         if spec.get("blush"): L.px(cx - 5, ey + 3, "madder"); L.px(cx + 5, ey + 3, "madder")
         if spec.get("scar"): L.px(cx - 4, ey - 3, "frost"); L.px(cx - 4, ey - 2, "frost")
         if spec.get("pale_eyes"): L.px(cx - 4, ey + 2, sks); L.px(cx + 4, ey + 2, sks)
         beard = spec.get("beard")
-        if beard == "full":
+        if beard == "full_grey":
+            L.poly([(cx - hw / 2 + 2, ey + 6), (cx - 2, ey + 5), (cx + 2, ey + 5), (cx + hw / 2 - 2, ey + 6), (cx + 3, top + hh + 3), (cx - 3, top + hh + 3)], "grey_sh")
+            L.line([(cx - 1, ey + 7), (cx + 1, ey + 7)], "ink_skin")
+        elif beard == "full":
             L.poly([(cx - hw / 2 + 1, ey + 3), (cx - 2, ey + 5), (cx + 2, ey + 5), (cx + hw / 2 - 1, ey + 3), (cx + 4, top + hh + 2), (cx - 4, top + hh + 2)], "hair")
             L.line([(cx - 1, ey + 6), (cx + 1, ey + 6)], "ink_skin")
         elif beard == "short":
@@ -759,14 +841,16 @@ def walk_side(spec):
 
 def idle_side(spec):
     base = dict(spec.get("idle_pose", {}))
-    return [side_frame(spec, dict(base, breath=0)), side_frame(spec, dict(base, breath=1, bob=1, ribbon=1))]
+    return [side_frame(spec, dict(base, breath=0)), side_frame(spec, dict(base, breath=1, ribbon=1)),
+            side_frame(spec, dict(base, breath=1, bob=1, ribbon=2)), side_frame(spec, dict(base, breath=0, bob=1, ribbon=1))]
 
 
 def walk_front(spec, back=False):
     out = []
     for i in range(4):
-        p = dict(l_lift=[0, 2, 0, 0][i], r_lift=[0, 0, 0, 2][i], bob=[0, -1, 0, -1][i],
-                 l_arm=[0, 1, 0, -1][i], r_arm=[0, -1, 0, 1][i], sway=[0, 1, 0, -1][i])
+        p = dict(l_lift=[0, 0, 1, 5][i], r_lift=[1, 5, 0, 0][i], bob=[0, -1, 0, -1][i],
+                 l_arm=[-1, -3, -6, -3][i], l_ax=[-2, 0, 3, 0][i], r_arm=[-6, -3, -1, -3][i], r_ax=[3, 0, -2, 0][i],
+                 sway=[1, 0, -1, 0][i], dx=[-1, 0, 1, 0][i])
         p.update(spec.get("walk_front_pose", {}))
         out.append(front_frame(spec, p, back))
     return out
@@ -774,7 +858,8 @@ def walk_front(spec, back=False):
 
 def idle_front(spec, back=False):
     base = dict(spec.get("idle_front_pose", {}))
-    return [front_frame(spec, dict(base), back), front_frame(spec, dict(base, bob=1), back)]
+    seq = [dict(), dict(l_arm=1, r_arm=1), dict(bob=1, l_arm=1, r_arm=1), dict(bob=1)]
+    return [front_frame(spec, dict(base, **q), back) for q in seq]
 
 
 ARM_KEYS = ("near_arm", "far_arm", "elbow", "far_elbow", "item_rel", "far_item_rel")
@@ -798,6 +883,22 @@ def battle_set(spec):
     return _battle_set(spec, side_frame_)
 
 
+def fit_frame(render, spec, pose, margin=1):
+    """render, and if the frame touches the cell edge, slide the pose back (dx) until it keeps a margin"""
+    img = render(spec, pose)
+    for _ in range(12):
+        bb = img.getbbox()
+        if not bb: break
+        if bb[2] > W - margin:
+            pose = dict(pose, dx=pose.get("dx", 0) - (bb[2] - (W - margin)))
+        elif bb[0] < margin:
+            pose = dict(pose, dx=pose.get("dx", 0) + (margin - bb[0]))
+        else:
+            break
+        img = render(spec, pose)
+    return img
+
+
 def _battle_set(spec, side_frame):
     w = weapon_of(spec)
     bow = w == "bow"
@@ -814,7 +915,7 @@ def _battle_set(spec, side_frame):
     if bow:
         att = [dict(stance), dict(stance, lean=-1), dict(stance, lean=-2), dict(stance, lean=0, near_arm=-80)]
         specs = [dict(spec, _draw=0), dict(spec, _draw=4), dict(spec, _draw=6), dict(spec, _draw=0)]
-        attack = [side_frame(s, p) for s, p in zip(specs, att)]
+        attack = [fit_frame(side_frame, s, p) for s, p in zip(specs, att)]
     else:
         if w in ("trident", "staff"):
             seq = [dict(lean=-2, near_arm=-40, item_rel=-55, dx=-3), dict(lean=3, near_arm=-75, elbow=0, item_rel=-15, dx=-1, near_leg=26, far_leg=-22),
@@ -827,7 +928,7 @@ def _battle_set(spec, side_frame):
                    dict(lean=2, near_arm=-150, elbow=0, item_rel=0, dx=2, near_leg=24, far_leg=-20),
                    dict(lean=4, near_arm=-60, elbow=10, item_rel=15, dx=0, near_leg=28, far_leg=-24),
                    dict(lean=2, near_arm=-40, elbow=30, item_rel=30, dx=2)]
-        attack = [side_frame(spec, dict(stance, **s)) for s in seq]
+        attack = [fit_frame(side_frame, spec, dict(stance, **s)) for s in seq]
     hit = [side_frame(spec, dict(stance, lean=-3, dx=-2, near_arm=-20, far_arm=30, head_dx=-1, bob=1)),
            side_frame(spec, dict(stance, lean=-2, dx=-1, near_arm=-30, far_arm=25, bob=0))]
     # down: kneel, fall, lying
@@ -835,7 +936,38 @@ def _battle_set(spec, side_frame):
     kneel = side_frame(spec, dict(stance, near_leg=60, far_leg=-10, air=-9, lean=3, near_arm=-10, elbow=0, far_arm=-10, head_dy=1, item_behind=True, item_rel=-60))
     slump = side_frame(spec, dict(near_leg=85, far_leg=75, lean=-3, head_dx=-1, head_dy=2, near_arm=-30, elbow=0, far_arm=-35, item=w, item_rel=-80, item_behind=True))
     down = [stagger, kneel, slump]
-    return idle, attack, hit, down
+    wide = wide_down(spec, side_frame)
+    return idle, attack, hit, down, wide
+
+
+WW, WH, WGROUND, WHIP = 96, 64, 60, 48
+
+
+def wide_down(spec, side_frame):
+    """real lying-down fall in 96x64 cells, head to the right: rotate the body about the hips, rest on the ground"""
+    m = metrics(spec)
+    poses = [(-62, dict(near_leg=8, far_leg=-12, near_arm=-60, far_arm=-40, elbow=0, item=None, head_dy=1)),
+             (-80, dict(near_leg=4, far_leg=-6, near_arm=-120, far_arm=-100, elbow=0, item=None)),
+             (-90, dict(near_leg=2, far_leg=-3, near_arm=-160, far_arm=-150, elbow=0, item=None))]
+    out = []
+    for deg, p in poses:
+        img = side_frame(spec, p)
+        big = Image.new("RGBA", (W * 3, H * 3), (0, 0, 0, 0)); big.alpha_composite(img, (W, H))
+        hip = (W + 32, H + m["hip_y"])
+        r = big.rotate(deg, resample=Image.NEAREST, center=hip)
+        bb = r.getbbox()
+        frame = Image.new("RGBA", (WW, WH), (0, 0, 0, 0))
+        if bb:
+            ox = WHIP - hip[0]; oy = WGROUND - bb[3]
+            shifted = Image.new("RGBA", (WW, WH), (0, 0, 0, 0))
+            shifted.paste(r, (ox, oy), r)
+            frame = shifted
+        out.append(frame)
+    if spec.get("weapon"):          # dropped weapon lying beside the body on the last frame
+        im = outlined(draw_item(spec["weapon"], (20, 58), 92, spec))
+        last = Image.new("RGBA", (WW, WH), (0, 0, 0, 0)); last.paste(im, (0, 0), im)
+        last.alpha_composite(out[-1]); out[-1] = last
+    return out
 
 
 def rotate_about_feet(img, deg, lift):
@@ -869,8 +1001,8 @@ def build(cid, spec):
     anims["walk_down"] = walk_front(spec)
     anims["walk_up"] = walk_front(spec, back=True)
     if spec.get("battle", True):
-        bi, at, hi, dn = battle_set(spec)
-        anims["battle_idle"], anims["attack"], anims["hit"], anims["down"] = bi, at, hi, dn
+        bi, at, hi, dn, wide = battle_set(spec)
+        anims["battle_idle"], anims["attack"], anims["hit"], anims["down_stand"] = bi, at, hi, dn
     anims.update(specials(spec))
     hcols = 8
     order = list(anims)
@@ -890,14 +1022,19 @@ def build(cid, spec):
     meta_anims = {}
     for name in order:
         fr = index[name]
-        if name == "down":
-            fr = fr + [fr[-1]] * 597                       # game loops every animation: hold the lying frame ~100 s
         meta_anims[name] = {"frames": fr, "fps": fps.get(name, spec.get("special_fps", {}).get(name, 6)),
-                            "loop": name not in ("down",) and not name.startswith("skill") and name not in spec.get("once", ())}
+                            "loop": name not in ("down_stand",) and not name.startswith("skill") and name not in spec.get("once", ())}
     # aliases the current game uses (side view only, flip for left)
     meta_anims["idle"] = dict(meta_anims["idle_side"]); meta_anims["walk"] = dict(meta_anims["walk_side"])
-    if "down" in index:
-        meta_anims["fall"] = {"frames": [index["down"][-1]], "fps": 1, "loop": False}
+    if spec.get("battle", True):
+        wsheet = Image.new("RGBA", (WW * len(wide), WH), (0, 0, 0, 0))
+        for i, f in enumerate(wide):
+            wsheet.alpha_composite(quantize(f), (i * WW, 0))
+        os.makedirs(OUT, exist_ok=True); wsheet.save(os.path.join(OUT, f"{cid}_wide.png"))
+        wd = {"image": f"{cid}_wide.png", "frame_width": WW, "frame_height": WH, "hframes": len(wide),
+              "pivot": {"x": WHIP, "y": WGROUND}}
+        meta_anims["down"] = dict(wd, frames=list(range(len(wide))), fps=8, loop=False)
+        meta_anims["fall"] = dict(wd, frames=list(range(len(wide))), fps=8, loop=False)
     for alias, src in spec.get("aliases", {}).items():
         meta_anims[alias] = dict(meta_anims[src])
     meta = {"image": f"{cid}.png", "frame_width": W, "frame_height": H, "hframes": hcols, "vframes": vrows, "facing": "right",
@@ -918,8 +1055,8 @@ def quantize(img):
     """snap every opaque pixel to the global palette"""
     px = img.load(); out = img.copy(); o = out.load()
     pal = PALETTE + [P["ink"]]
-    for y in range(H):
-        for x in range(W):
+    for y in range(img.height):
+        for x in range(img.width):
             r, g, b, a = px[x, y]
             if a < 128:
                 o[x, y] = (0, 0, 0, 0); continue

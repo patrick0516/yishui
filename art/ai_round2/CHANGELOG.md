@@ -1,5 +1,38 @@
 # art/ai_round2 CHANGELOG（美術決策與待辦，給程式組看）
 
+
+## 2026-12-21 第三輪・第 1 批：建築 7 棟＋道具（部分）＋角色修正＋4 張立繪
+
+**交付（`art/delivery/` 底下，路徑同 `assets/`）**
+- `sprites/buildings/<id>.png`：zheng、shop、shrine、chen、net_shed、zhou、wang。FLUX 生圖→去背、去地面與投影→縮到占地寬（格數×32）→貼共用色盤→描邊→2 列接地陰影。底部已切齊（遊戲是底部對齊）。
+- `buildings/<名>_roof.png / _wall.png`：同一張圖在屋簷處切兩半（給「主角走到屋後屋頂變半透明」）。另有 well、net_rack_a/b、fish_rack_full/empty。
+- `sprites/props/`：well、shop_stall、net_rack_1/2/3、fish_rack_zheng、oar_zheng（其餘道具 FLUX 還在生，下一批補）。
+- `sprites/actors/`：19 個角色全部重出，並新增 `<id>_wide.png`（倒地 96×64）。
+- `busts/` + `portraits/`：fisher_wife（阿蘭嫂）、old_fisher（陳老漢）、lookout（小六）、stranger（斗笠人）。沈鐸、吳三生圖中。
+
+**角色修正（對應程式組的 7 點回饋）**
+1. 正／背面走路：加擺臂（手往前後擺、手掌左右位移）、抬腿 5px、袍擺跟著抬腿那側掀起、身體左右晃；待機改 4 格（正、側都是）。
+2. 平塗：每個材質自動做 3–4 階（亮邊、中間調、暗邊、暗面），臉加上眼瞼、瞳孔、眼白反光、頰側陰影、鼻側、下唇陰影。
+3. 黑衣三人：沈鐸＝黑衣＋燭紅腰帶與下擺滾邊、硬腳幞頭；褚六＝深藍上衣、黑褲、霜白綁腿、歪幞頭、長棍；馬平＝黑衣外罩棕色鐵釘皮甲、灰色大鬍子（不再整張臉黑掉）。黑色本身也提亮成帶藍的深灰。
+4. 倒地：`down`／`fall` 改成 json 的寬格寫法（`<id>_wide.png`、96×64、3 格、loop false、pivot 48,60），最後一格頭朝右整個躺平、武器掉在旁邊；拿掉 100 秒補格。原本 64×96 的站姿倒地改名 `down_stand` 保留。
+5. 主角腰帶改成和立繪一樣的三股麻繩＋繩結垂尾。
+6. 三叉、弓等出招格：自動往內移，保證不碰格子邊。
+7. 其他角色立繪：見上（4 人完成）。
+
+**Godot 4.7.2 實測（tang/27-hint-and-wide-frames，臨時工作樹，不 commit 程式）**
+- 港口截圖：`art/ai_round2/preview/harbor_ingame_1.png`、`_2.png`（建築、道具、新角色都在）。
+- 測試 111 項，1 項失敗：`test_anim_frames_follow_json` 仍寫死第一批 hero.json 的排法（待機 2 格、走路在第 8 格）；這次待機改 4 格，排法跟著變。請程式組更新測試或改讀 json。`test_wide_frame_animation` 通過。
+
+**決策**
+- 建築、道具、立繪、地面材質、遠景都改 FLUX（照老大指示），像素化與調色由 `pixelize.py`／`scene_finish.py` 統一處理；生圖參數逐張記在 `generation_log.txt`。為了趕進度，道具、地磚改成每樣只生 1 張（seed 7201／7301／7501），不滿意再補生。
+- 挑選結果記在 `picks.json`（含手動擦除殘影的框）。
+
+**已知弱點**
+- 網架（net_rack）FLUX 畫得像晾布／獸皮；fish_rack_empty 仍掛了魚。之後補生。
+- 廟（shrine）底座兩側還有一點石塊碎影。
+- 陳老漢立繪是長白鬍子，劇本寫短灰鬍渣；斗笠人立繪斗笠沒壓到鼻樑。之後可重生。
+- 立繪頭像保留羊皮紙底色當卡片（主角那張同樣做法）。
+
 ## 2026-12-21 主角修正 v2 + 17 角色像素圖
 
 **交付**
