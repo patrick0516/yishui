@@ -33,6 +33,7 @@ var battle_id := ""
 var _test_level := false   # 序章測試關（戰鬥資料寫 test_level）：打完回標題，不算經驗
 var _rout_said := false
 const TITLE_SCENE := "res://scenes/title/title.tscn"
+const BOARD_LEFT_MIN := 190.0   # 左邊人物欄、提示欄的右緣
 var texts: Dictionary = {}
 var origin := Vector2.ZERO
 var active: Fighter = null
@@ -111,6 +112,9 @@ func _ready() -> void:
 	_bring_bag_items()
 	ai = CombatAI.new(combat)
 	origin = Vector2(roundf((Screen.SIZE.x - combat.board.size.x * CELL) / 2.0), 76)
+	# 比 12 格寬的棋盤（序章韋宅 16 格）：置中會被左邊的人物欄蓋住，改成貼著人物欄右邊放
+	if origin.x < BOARD_LEFT_MIN and BOARD_LEFT_MIN + combat.board.size.x * CELL <= Screen.SIZE.x:
+		origin.x = BOARD_LEFT_MIN
 	_setup_backdrop(data)
 	for f: Fighter in combat.fighters:
 		_track(f)
