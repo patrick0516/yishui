@@ -62,13 +62,16 @@ def pot(m, x, z, r, h, c, plant=None, y=0.):
 
 
 def build():
-    m = Model("shop", 3)
+    from house_kit import rubble
+    m = Model("shop", 3); DADO = .82                                             # lime-plastered walls over a dry-stone skirt; posts and level tie beams only, no braces
     # plinth and steps
     m.box(-X - .14, 0, -Z - .14, X + .14, PL, Z + .14, stone, "FBLRT"); m.box(-.95, 0, Z + .14, .95, PL * .5, Z + .44, stone, "FLRT", w=.63)
     # front wall in pieces, door niche
     D, DT = .78, PL + 2.55
     for a, b in ((-X, -D), (D, X)): m.quad((a, PL, Z), (b, PL, Z), (b, E, Z), (a, E, Z), plaster)
     m.quad((-D, DT, Z), (D, DT, Z), (D, E, Z), (-D, E, Z), plaster); nb = Z - 1.05
+    for a, b in ((-X, -D), (D, X)): m.box(a, PL, Z - .05, b, DADO, Z + .06, rubble, "FT")
+    m.box(-X, PL, -Z - .06, X, DADO, -Z + .05, rubble, "BT"); m.box(X - .05, PL, -Z, X + .06, DADO, Z, rubble, "RT"); m.box(-X - .06, PL, -Z, -X + .05, DADO, Z, rubble, "LT")
     m.quad((-D, PL, nb), (D, PL, nb), (D, DT, nb), (-D, DT, nb), dark); m.quad((-D, PL, Z), (-D, PL, nb), (-D, DT, nb), (-D, DT, Z), dark, c="2b1f18"); m.quad((D, PL, nb), (D, PL, Z), (D, DT, Z), (D, DT, nb), dark, c="2b1f18"); m.quad((-D, PL + .005, Z), (D, PL + .005, Z), (D, PL + .005, nb), (-D, PL + .005, nb), wood, along=1); m.quad((-D, DT, nb), (D, DT, nb), (D, DT, Z), (-D, DT, Z), dark)
     # shelves with jars, counter
     r = np.random.default_rng(6); cols = [("2f656d", "478488", "7fb0a8", "c7ddd0"), ("3a2418", "744d32", "a5643c", "d9a066"), ("6b6152", "ab9d84", "ded3b7", "f2ead2"), ("2b3845", "3e4f5d", "748992", "a9b7b4")]
@@ -89,28 +92,24 @@ def build():
         for x in np.linspace(-X, X, 6): m.box(x - .06, E - .06, zz - .1, x + .06, E + .04, zz + s * .26 if s > 0 else zz + .1, wood, "FBLRD", tone=-.1) if s > 0 else m.box(x - .06, E - .06, zz - .26, x + .06, E + .04, zz + .1, wood, "BLRD", tone=-.1)
     for x in (-D - .08, D + .08, -X, X): m.box(x - .2, E - .30, Z + .03, x + .2, E - .17, Z + .15, wood, "FLRD", tone=.02); m.box(x - .1, E - .40, Z + .03, x + .1, E - .30, Z + .14, wood, "FLRD", tone=.02)
     m.box(-D - .5, DT, Z + .02, D + .5, DT + .13, Z + .15, wood, "FLRTD", tone=-.1)
-    # lattice windows
+    # upright-bar windows
     for cx in (-2.12, 2.12):
         w, y0, y1 = .50, 1.18, 2.08; m.quad((cx - w, y0, Z + .012), (cx + w, y0, Z + .012), (cx + w, y1, Z + .012), (cx - w, y1, Z + .012), dark)
         for y in (y0, y1): m.box(cx - w - .2, y - .05, Z, cx + w + .2, y + .05, Z + .09, wood, "FLRTD", tone=.12)
         for x in (cx - w, cx + w): m.box(x - .05, y0 - .16, Z, x + .05, y1 + .16, Z + .08, wood, "FLRT", along=0, tone=.12)
         for x in np.linspace(cx - w, cx + w, 9)[1:-1]: m.box(x - .021, y0, Z + .012, x + .021, y1, Z + .05, wood, "FLR", along=0, tone=.1)
-        for y in (y0 + .2, y1 - .2): m.box(cx - w, y - .02, Z + .012, cx + w, y + .02, Z + .058, wood, "FT", tone=.1)
-    # back wall and gables with exposed frame
+    # back wall; gables plastered, the frame shows only in the triangle above the wall top
     m.quad((X, PL, -Z), (-X, PL, -Z), (-X, E, -Z), (X, E, -Z), plaster)
     for s in (-1, 1):
         g = lambda z: RY + (EY - RY) * abs(z) / EZ - .13 * np.sin(np.pi * abs(z) / EZ) - .06; zs = np.linspace(-Z, Z, 5); ring = [(s * X, PL, -Z), *[(s * X, g(z), z) for z in zs], (s * X, PL, Z)]; ring = ring if s > 0 else ring[::-1]; m.disc((s * X, 1.9, 0), ring, plaster)
         o = s * (X + .02); B = lambda a, b, w=.12: m.beam((o, *a), (o, *b), .09, w, wood, tone=-.02) if a[1] != b[1] else m.box(o - .045, a[0], a[1] - w / 2, o + .045, b[0], a[1] + w / 2, wood, "FBLR", along=0, tone=-.02)
-        B((PL, 0), (g(0) - .02, 0), .13); B((E - .08, -Z), (E - .08, Z), .16); B((1.55, -Z), (1.55, Z), .11); B((3.62, -.86), (3.62, .86), .12)
+        B((E - .08, 0), (g(0) - .02, 0), .13); B((E - .08, -Z), (E - .08, Z), .16); B((3.62, -.86), (3.62, .86), .12)
         for z in (-.72, .72): B((E, z), (3.62, z), .10)
         if s > 0:
             m.quad((o + .005, 1.85, 1.0), (o + .005, 1.85, .42), (o + .005, 2.5, .42), (o + .005, 2.5, 1.0), dark)
             for z in (1.0, .81, .61, .42): m.box(o, 1.80, z - .025, o + .06, 2.55, z + .025, wood, "RFB", along=0, tone=.1)
             for y in (1.82, 2.5): m.box(o, y - .03, .36, o + .07, y + .03, 1.06, wood, "RTDFB", tone=.1)
-        # barge boards and the hanging fish
-        for sd in (1, -1):
-            P = [slope(s * (RX - .03), t, sd, -.03) for t in np.linspace(0, 1, 5)]
-            for a, b in zip(P, P[1:]): m.beam(a - (0, .09, 0), b - (0, .09, 0), .06, .22, wood, tone=-.08, c=WOOD2)
+        # the hanging fish under the ridge
         fx = s * (RX + .015); f = [(fx, RY - .16, .13), (fx, RY - .16, -.13), (fx, RY - .42, -.11), (fx, RY - .60, 0), (fx, RY - .42, .11)]; m.disc((fx, RY - .36, 0), f if s > 0 else f[::-1], wood, tone=.05)
     # roof: pan tiles as a sheet, cover tiles as half round ribs with end caps
     for sd in (1, -1):

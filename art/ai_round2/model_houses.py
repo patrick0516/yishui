@@ -79,12 +79,12 @@ def zheng(lit=False):
     def boat(c, W):                                                                                        # the boy's little boat scratched into the wall
         y, z = W[..., 1] - 1.22, .74 - W[..., 2]; hull = (np.abs(y - .10 * (z / .22) ** 2) < .016) & (np.abs(z) < .24); top = (np.abs(y - .10) < .014) & (np.abs(z) < .22); mast = (np.abs(z - .01) < .014) & (y > .1) & (y < .46); sail = (np.abs(y - .44 + (z - .01) * 1.6) < .022) & (z > 0) & (y > .15); c[hull | top | mast | sail] = C3("744d32"); return c
     for k in (-1, 1): R.gable(m, X, Z, B, plaster, sides=(k,), **wall(wear=.08, draw=boat if k > 0 else None)); m.box(*((X - .1, PL, -Z - .07, X + .07, B, Z + .07) if k > 0 else (-X - .07, PL, -Z - .07, -X + .1, B, Z + .07)), rubble, "RT" if k > 0 else "LT")
-    # frame
+    # frame: posts and level tie beams only
     for x in (-X, -D - .08, D + .08, X): m.box(x - .075, PL + (.0 if abs(x) < 1 else B - PL), Z - .07, x + .075, E, Z + .085, wood, "FLR", along=0, tone=-.02)
     m.box(-X - .12, E - .16, Z - .06, X + .12, E, Z + .10, wood, "FLRTD", tone=-.08)
     for x in np.linspace(-X, X, 9): m.beam((x, E + .02, Z - .1), (x, E - .10, Z + .52), .08, .09, wood, tone=-.1)
     for k in (-1, 1):
-        o = k * (X + .015); post = lambda y0, y1, z, w=.11: m.box(o - .04, y0, z - w / 2, o + .04, y1, z + w / 2, wood, "FBLR", along=0, tone=-.02); post(B, R.y(0) - .1, 0, .13); m.beam((o, E - .1, -Z), (o, E - .1, Z), .08, .15, wood); m.beam((o, 1.78, -Z), (o, 1.78, Z), .07, .09, wood); [post(E - .1, 3.42, z) for z in (-.62, .62)]; m.beam((o, 3.44, -.78), (o, 3.44, .78), .08, .11, wood); [post(B, E, z) for z in (-Z + .03, Z - .03)]
+        o = k * (X + .015); post = lambda y0, y1, z, w=.11: m.box(o - .04, y0, z - w / 2, o + .04, y1, z + w / 2, wood, "FBLR", along=0, tone=-.02); post(E - .1, R.y(0) - .1, 0, .13); m.beam((o, E - .1, -Z), (o, E - .1, Z), .08, .15, wood); [post(E - .1, 3.42, z) for z in (-.62, .62)]; m.beam((o, 3.44, -.78), (o, 3.44, .78), .08, .11, wood); [post(B, E, z) for z in (-Z + .03, Z - .03)]
     # door: one leaf shut, one swung in; hollowed step before the sill; small unlit lamp
     m.quad((-D, PL, nb), (D, PL, nb), (D, DT, nb), (-D, DT, nb), dark); m.quad((-D, PL + .004, Z), (D, PL + .004, Z), (D, PL + .004, nb), (-D, PL + .004, nb), plain, c="66523a", k=.2); m.quad((-D, DT, nb), (D, DT, nb), (D, DT, Z), (-D, DT, Z), dark)
     m.quad((-D, PL, Z), (-D, PL, nb), (-D, DT, nb), (-D, DT, Z), dark, c="2b1f18"); m.box(-D, PL + .08, Z - .10, 0, DT, Z - .05, planks, "FR", w=.2, tone=.06); m.quad((D - .02, PL, nb + .25), (D - .02, PL, Z), (D - .02, DT, Z), (D - .02, DT, nb + .25), planks, w=.2)
@@ -104,7 +104,7 @@ def zheng(lit=False):
     for i, (z, t) in enumerate(((-.35, .10), (-.42, -.05), (-.52, .16), (-.60, .02))): m.tube([(X + .50 + .03 * i, 0, z), (X + .28, 1.3, z + t * .5), (X + .10, 2.45 + .12 * (i % 2), z + t)], [.034, .03, .024], bamboo, n=6)
     creel(m, X + .45, 0, .28, .19, .34, yaw=30); pebble(m, (X + .75, 0, .55), .12, .6, r)
     # roof held down against the sea wind
-    R.build(m); R.ridge(m, 2.86, tails=False, h=.72, bow=.04); R.barge(m, .18)
+    R.build(m); R.ridge(m, 2.86, tails=False, h=.72, bow=.04)
     for t, n, o in ((.86, 7, .0), (.44, 6, .3)):
         for sd in (1, -1):
             m.tube([R.front(x, t + .045, sd, .13) for x in np.linspace(-2.75, 2.75, 7)], .028, bamboo, n=5, c=GREY, cap=False)
