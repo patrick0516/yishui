@@ -1,15 +1,15 @@
 {
-	"_說明": "HD-2D 原型的光影參數（docs/design/12 HD-2D 原型評估.md）。sun：太陽方向光（pitch 俯角、yaw 方位、color、energy）；ambient：環境光；fog：深度霧與體積霧；grade：調色表（暗部、亮部、彩度、曝光，跟 2D 版村中心樣板同一組算法做成 3D 調色表）；lantern：燈籠點光源。 風格（2026-12-22 使用者給參考影片後定）：黃昏冷藍陰影＋燈籠暖光，霧只在遠處、偏冷的潮霧；清晨是海上的白霧。不要整片金黃。",
+	"_說明": "HD-2D 原型的光影參數（docs/design/12 HD-2D 原型評估.md）。sun：太陽方向光（pitch 俯角、yaw 方位、color、energy）；ambient：環境光；fog：深度霧與體積霧；grade：調色表（暗部、亮部、彩度、曝光，跟 2D 版村中心樣板同一組算法做成 3D 調色表）；lantern：燈籠點光源。 風格（2026-12-22 使用者給參考影片後定）：黃昏冷藍陰影＋燈籠暖光，霧只在遠處、偏冷的潮霧；清晨是海上的白霧。不要整片金黃。 每組另有 dof（移軸強度、遠近開始糊的距離）、depth_fog（遠景潮霧：離焦點多遠開始、到多遠最濃、最濃多少）、particles（空中浮塵／海霧粒子多寡）、sea_glint（海面碎金反光強度）。dusk=太陽在西北側光；dusk_sea=太陽低懸東北海面、逆光碎金；dusk_mist=dusk_sea 加濃潮霧與強移軸。 2026-12-22 協調者看過三組試拍選 B，修正後定為 dusk：太陽移到東北海面正前方（逆光、碎金在畫面上）、暖光改琥珀金、飽和降約兩成、移軸取 B 與 C 中間、潮霧只在遠景；舊的側光留作 dusk_side。",
 	"dusk": {
 		"sun": {
-			"pitch": -22,
-			"yaw": -128,
+			"pitch": -17,
+			"yaw": 156,
 			"color": [
 				1.0,
-				0.74,
-				0.5
+				0.83,
+				0.58
 			],
-			"energy": 2.0,
+			"energy": 2.1,
 			"shadow_blur": 1.4
 		},
 		"sky": [
@@ -19,21 +19,21 @@
 		],
 		"ambient": {
 			"color": [
-				0.42,
-				0.52,
-				0.72
+				0.38,
+				0.5,
+				0.74
 			],
 			"energy": 0.7
 		},
 		"fog": {
 			"color": [
-				0.6,
 				0.66,
-				0.76
+				0.7,
+				0.78
 			],
-			"density": 0.0018,
-			"aerial": 0.12,
-			"volumetric_density": 0.0025,
+			"density": 0.0012,
+			"aerial": 0.08,
+			"volumetric_density": 0.002,
 			"volumetric_albedo": [
 				0.75,
 				0.78,
@@ -42,16 +42,16 @@
 		},
 		"grade": {
 			"lo": [
-				14,
-				24,
-				40
+				10,
+				20,
+				36
 			],
 			"hi": [
 				250,
 				240,
-				220
+				222
 			],
-			"sat": 0.95,
+			"sat": 0.92,
 			"exp": 1.0
 		},
 		"glow": {
@@ -62,13 +62,27 @@
 		"lantern": {
 			"color": [
 				1.0,
-				0.62,
-				0.3
+				0.66,
+				0.34
 			],
-			"energy": 2.6,
-			"range": 5.0
+			"energy": 4.5,
+			"range": 6.5
 		},
-		"exposure": 1.2
+		"exposure": 1.05,
+		"dof": {
+			"amount": 0.135,
+			"far": 5.0,
+			"far_t": 9.0,
+			"near": 4.5,
+			"near_t": 3.0
+		},
+		"depth_fog": {
+			"begin": 8.0,
+			"end": 30.0,
+			"density": 0.24
+		},
+		"particles": 0.5,
+		"sea_glint": 1.4
 	},
 	"dawn": {
 		"sun": {
@@ -101,9 +115,9 @@
 				0.84,
 				0.86
 			],
-			"density": 0.0035,
+			"density": 0.0025,
 			"aerial": 0.15,
-			"volumetric_density": 0.003,
+			"volumetric_density": 0.002,
 			"volumetric_albedo": [
 				0.92,
 				0.94,
@@ -121,7 +135,7 @@
 				244,
 				234
 			],
-			"sat": 0.85,
+			"sat": 1.0,
 			"exp": 1.0
 		},
 		"glow": {
@@ -138,7 +152,21 @@
 			"energy": 0.4,
 			"range": 3.5
 		},
-		"exposure": 1.1
+		"exposure": 1.1,
+		"dof": {
+			"amount": 0.11,
+			"far": 6.0,
+			"far_t": 9.0,
+			"near": 5.0,
+			"near_t": 3.0
+		},
+		"depth_fog": {
+			"begin": 4.0,
+			"end": 26.0,
+			"density": 0.28
+		},
+		"particles": 0.8,
+		"sea_glint": 0.8
 	},
 	"night": {
 		"sun": {
@@ -208,5 +236,257 @@
 			"energy": 3.2,
 			"range": 6.0
 		}
+	},
+	"dusk_sea": {
+		"sun": {
+			"pitch": -14,
+			"yaw": 40,
+			"color": [
+				1.0,
+				0.66,
+				0.4
+			],
+			"energy": 2.3,
+			"shadow_blur": 1.4
+		},
+		"sky": [
+			0.52,
+			0.58,
+			0.66
+		],
+		"ambient": {
+			"color": [
+				0.36,
+				0.46,
+				0.7
+			],
+			"energy": 0.65
+		},
+		"fog": {
+			"color": [
+				0.6,
+				0.66,
+				0.76
+			],
+			"density": 0.0012,
+			"aerial": 0.08,
+			"volumetric_density": 0.0015,
+			"volumetric_albedo": [
+				0.75,
+				0.78,
+				0.85
+			]
+		},
+		"grade": {
+			"lo": [
+				10,
+				18,
+				32
+			],
+			"hi": [
+				250,
+				240,
+				220
+			],
+			"sat": 1.15,
+			"exp": 1.0
+		},
+		"glow": {
+			"intensity": 0.35,
+			"bloom": 0.03,
+			"threshold": 1.0
+		},
+		"lantern": {
+			"color": [
+				1.0,
+				0.62,
+				0.3
+			],
+			"energy": 3.4,
+			"range": 6.0
+		},
+		"exposure": 1.05,
+		"dof": {
+			"amount": 0.11,
+			"far": 6.0,
+			"far_t": 9.0,
+			"near": 5.0,
+			"near_t": 3.0
+		},
+		"depth_fog": {
+			"begin": 6.0,
+			"end": 30.0,
+			"density": 0.18
+		},
+		"particles": 1.0,
+		"sea_glint": 1.6
+	},
+	"dusk_mist": {
+		"sun": {
+			"pitch": -14,
+			"yaw": 40,
+			"color": [
+				1.0,
+				0.66,
+				0.4
+			],
+			"energy": 2.3,
+			"shadow_blur": 1.4
+		},
+		"sky": [
+			0.52,
+			0.58,
+			0.66
+		],
+		"ambient": {
+			"color": [
+				0.36,
+				0.46,
+				0.7
+			],
+			"energy": 0.65
+		},
+		"fog": {
+			"color": [
+				0.62,
+				0.6,
+				0.62
+			],
+			"density": 0.0012,
+			"aerial": 0.08,
+			"volumetric_density": 0.006,
+			"volumetric_albedo": [
+				0.75,
+				0.78,
+				0.85
+			]
+		},
+		"grade": {
+			"lo": [
+				10,
+				18,
+				32
+			],
+			"hi": [
+				250,
+				240,
+				220
+			],
+			"sat": 1.15,
+			"exp": 1.0
+		},
+		"glow": {
+			"intensity": 0.35,
+			"bloom": 0.03,
+			"threshold": 1.0
+		},
+		"lantern": {
+			"color": [
+				1.0,
+				0.62,
+				0.3
+			],
+			"energy": 3.4,
+			"range": 6.0
+		},
+		"exposure": 1.1,
+		"dof": {
+			"amount": 0.16,
+			"far": 4.0,
+			"far_t": 9.0,
+			"near": 4.0,
+			"near_t": 3.0
+		},
+		"depth_fog": {
+			"begin": 3.0,
+			"end": 22.0,
+			"density": 0.32
+		},
+		"particles": 1.6,
+		"sea_glint": 1.6
+	},
+	"dusk_side": {
+		"sun": {
+			"pitch": -22,
+			"yaw": -128,
+			"color": [
+				1.0,
+				0.74,
+				0.5
+			],
+			"energy": 2.0,
+			"shadow_blur": 1.4
+		},
+		"sky": [
+			0.52,
+			0.58,
+			0.66
+		],
+		"ambient": {
+			"color": [
+				0.42,
+				0.52,
+				0.72
+			],
+			"energy": 0.7
+		},
+		"fog": {
+			"color": [
+				0.6,
+				0.66,
+				0.76
+			],
+			"density": 0.0012,
+			"aerial": 0.08,
+			"volumetric_density": 0.0015,
+			"volumetric_albedo": [
+				0.75,
+				0.78,
+				0.85
+			]
+		},
+		"grade": {
+			"lo": [
+				10,
+				18,
+				32
+			],
+			"hi": [
+				250,
+				240,
+				220
+			],
+			"sat": 1.12,
+			"exp": 1.0
+		},
+		"glow": {
+			"intensity": 0.35,
+			"bloom": 0.03,
+			"threshold": 1.0
+		},
+		"lantern": {
+			"color": [
+				1.0,
+				0.62,
+				0.3
+			],
+			"energy": 2.6,
+			"range": 5.0
+		},
+		"exposure": 1.05,
+		"dof": {
+			"amount": 0.11,
+			"far": 6.0,
+			"far_t": 9.0,
+			"near": 5.0,
+			"near_t": 3.0
+		},
+		"depth_fog": {
+			"begin": 6.0,
+			"end": 30.0,
+			"density": 0.18
+		},
+		"particles": 0.5,
+		"sea_glint": 0.6
 	}
 }

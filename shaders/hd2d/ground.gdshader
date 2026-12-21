@@ -348,7 +348,7 @@ void fragment() {
 		ivec2 tx = ivec2(mod(floor(uvw * 32.0), 128.0));
 		c = texelFetch(ground_tex, ivec3(tx, layer), 0).rgb;
 		// 沙地在黃昏斜陽下容易整片發白，壓暗一點；濕沙再暗一點
-		ALBEDO = c * (layer >= 12 ? 0.72 : (layer >= 9 ? 0.74 : 0.88));
+		ALBEDO = c * (layer >= 12 ? 0.66 : (layer >= 9 ? 0.62 : 0.88));
 		ROUGHNESS = layer >= 12 ? 0.6 : 0.95;
 		SPECULAR = layer >= 12 ? 0.3 : 0.15;
 	} else {

@@ -11,6 +11,7 @@ var facing := "down"  # side / down / up
 var face_left := false
 var moving := false
 var _anim_time := 0.0
+var forced := ""  # 指定播放的動作（例如 attack、hit），空字串＝照走路／待機
 
 
 func setup(sheet_png: String, sheet_json: String, pitch_deg: float) -> void:
@@ -60,6 +61,8 @@ func _apply() -> void:
 		return
 	var key := ("walk_" if moving else "idle_") + facing
 	var anims: Dictionary = anim_data["animations"]
+	if not forced.is_empty():
+		key = forced + "_" + facing if anims.has(forced + "_" + facing) else forced
 	var a: Dictionary = anims.get(key, anims["idle"])
 	var frames: Array = a["frames"]
 	var i := int(_anim_time * float(a["fps"])) % frames.size()

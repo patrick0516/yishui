@@ -134,8 +134,14 @@ const UNIT_PX := 60.0
 const SPEED := 5.2  # 格／秒（2D 版約 6，3D 看起來比較快，略慢一點）
 const RADIUS := 0.28
 
+## 人物：桌機人物第 1–4 批（art/round2 d293dcb），48×80 一格、站高 64 px。
 const NPCS := [
 	{"id": "fisher_wife", "pos": Vector2(24.6, 17.6), "face": "side"},
+	{"id": "he_siniang", "pos": Vector2(19.4, 16.9), "face": "down"},
+	{"id": "a_you", "pos": Vector2(23.6, 19.3), "face": "side"},
+	{"id": "old_wang", "pos": Vector2(6.6, 19.6), "face": "down"},
+	{"id": "zhou_sao", "pos": Vector2(35.6, 27.2), "face": "side", "left": true},
+	{"id": "peddler", "pos": Vector2(44.6, 16.8), "face": "down"},
 	{"id": "old_fisher", "pos": Vector2(57.6, 18.7), "face": "side"},
 	{"id": "lookout", "pos": Vector2(33.4, 18.9), "face": "side", "left": true},
 ]
@@ -150,6 +156,7 @@ const SHOTS := [
 	{"name": "07_村中心到碼頭", "focus": Vector2(41.0, 18.0), "hero": Vector2(36.5, 18.4), "face": Vector2(1, 0), "dist": 1.7},
 	{"name": "08_祠堂與鄭家", "focus": Vector2(17.5, 25.5), "hero": Vector2(17.5, 27.6), "face": Vector2(0, -1)},
 	{"name": "09_對照_格子28_17", "focus": Vector2(28.5, 16.1), "hero": Vector2(28.5, 17.5), "face": Vector2(0, 1)},
+	{"name": "10_人物一覽", "focus": Vector2(27.0, 16.6), "hero": Vector2(21.0, 17.6), "face": Vector2(1, 0), "dist": 0.75},
 	{"name": "05_對話", "focus": Vector2(26.0, 16.6), "hero": Vector2(26.0, 17.7), "face": Vector2(-1, 0), "talk": true},
 ]
 
@@ -171,6 +178,9 @@ var _houses: Array[Node3D] = []
 var _models := {}  # id -> Node3D（桌機 glb）
 var _banyan_fade: Array[BaseMaterial3D] = []
 var _banyan_faded := false
+var _swayers: Array = []  # [Node3D, 相位, 幅度]：樹、竹子隨風輕擺
+var _preset: Dictionary = {}
+var _particles: Node3D
 var _fade_models: Array = []  # [Node3D, AABB, 材質陣列]：房子模型擋住主角時變網點半透明
 var _sway: Array = []  # [Sprite3D, base_rot, amp, period]
 var _time := 0.0
@@ -451,7 +461,7 @@ func _build_models() -> void:
 	for entry: Array in PLACE:
 		var id: String = entry[0]
 		var when: String = entry[3]
-		if not when.is_empty() and when != preset_id:
+		if not when.is_empty() and not preset_id.begins_with(when):
 			continue
 		var path := "res://assets/models/%s/%s.glb" % [id, id]
 		if not ResourceLoader.exists(path):
@@ -464,6 +474,10 @@ func _build_models() -> void:
 			node.rotation_degrees.y = float(entry[4])
 		add_child(node)
 		_models[id] = node
+		if id.begins_with("reef") or id == "tide_rock" or id == "stone_pier" or id == "wood_jetty":
+			_add_foam(p, 3.2 if id.begins_with("reef") else (9.0 if id == "tide_rock" else 4.0))
+		if id.begins_with("bamboo") or id.begins_with("tree_"):
+			_swayers.append([node, randf() * TAU, 0.022 if id.begins_with("bamboo") else 0.012])
 		if id.ends_with("_lit"):
 			_models[id.trim_suffix("_lit")] = node
 		if id == "banyan":
@@ -479,6 +493,42 @@ func _build_models() -> void:
 				l.shadow_enabled = false
 				g.add_child(l)
 				_lanterns.append(l)
+
+
+## 礁石、望潮石、碼頭腳下一圈白浪花：海面上一片圓形漸淡的白，透明度隨時間一進一退。
+var _foams: Array[MeshInstance3D] = []
+
+
+func _add_foam(p: Vector2, size: float) -> void:
+	if _height_at(p, false) > SEA_Y + 0.3:
+		return  # 在岸上（沙灘上的礁石）就不放
+	var mi := MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(size, size * 0.8) * 0.8
+	mi.mesh = q
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	# 碎開的一圈：環形範圍裡逐像素隨機留一半，像素顆粒跟其他東西一致
+	var img := Image.create(40, 40, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(p.x * 13.0 + p.y * 7.0)
+	for y in 40:
+		for x in 40:
+			var r := Vector2(x - 19.5, y - 19.5).length() / 20.0
+			var ring := 1.0 - absf(r - 0.62) / 0.16
+			var a := 0.0
+			if ring > 0.0 and rng.randf() < ring * 0.8:
+				a = 0.85
+			img.set_pixel(x, y, Color(0.92, 0.95, 0.94, a))
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.albedo_color = Color(1, 1, 1, 0.8)
+	mi.material_override = m
+	mi.position = Vector3(p.x, SEA_Y + 0.02, p.y)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	_foams.append(mi)
 
 
 ## 桌機 glb：換算比例、最近鄰取樣、投影子。
@@ -672,6 +722,7 @@ func _tree(id: String, pos: Vector3, rng: RandomNumberGenerator, k := 1.0) -> vo
 	t.rotation.y = rng.randf_range(0.0, TAU)
 	t.scale *= k * rng.randf_range(0.9, 1.15)
 	add_child(t)
+	_swayers.append([t, rng.randf() * TAU, 0.012])
 
 
 ## 這格旁邊是路、石板地或人物站位：矮叢不要放（免得擋路或擋人）。
@@ -711,6 +762,29 @@ func _build_actors() -> void:
 		a.face_left = n.get("left", false)
 		_npcs[n["id"]] = a
 	_place_hero(_hero_pos)
+	if _args.has("lineup"):
+		_lineup()
+
+
+## 人物一覽（看大小、動作速度合不合鏡頭）：17 人在村中心排三排，各自播一個動作。
+const CAST := ["hero", "fisher_wife", "old_fisher", "lookout", "he_siniang", "a_you", "old_wang", "zhou_sao", "peddler", "stranger", "pirate_blade", "pirate_fork", "pirate_bow", "wu_san", "xiaoqi", "zhu_liu", "ma_ping"]
+
+
+func _lineup() -> void:
+	for id: String in _npcs:
+		(_npcs[id] as Node3D).queue_free()
+	_npcs.clear()
+	var moves := ["idle", "walk", "attack", "battle_idle", "hit"]
+	for i in CAST.size():
+		var id: String = CAST[i]
+		if id == "hero":
+			continue
+		var a := _make_actor(id)
+		var p := Vector2(22.6 + (i % 6) * 1.7, 15.9 + (i / 6) * 1.6)
+		a.position = Vector3(p.x, _height_at(p), p.y)
+		a.facing = "side" if i % 3 != 1 else "down"
+		a.forced = moves[i % moves.size()]
+		_npcs[id + "_lineup"] = a
 
 
 func _place_hero(p: Vector2) -> void:
@@ -825,10 +899,20 @@ func _update_camera(snap: bool, delta := 0.0) -> void:
 func _apply_dof(d: float) -> void:
 	var attrs := _cam.attributes as CameraAttributesPractical
 	var k := _cam_dist_scale
-	attrs.dof_blur_far_distance = d + 6.0 * k
-	attrs.dof_blur_far_transition = 9.0 * k
-	attrs.dof_blur_near_distance = d - 5.0 * k
-	attrs.dof_blur_near_transition = 3.0 * k
+	var dof: Dictionary = _preset.get("dof", {})
+	attrs.dof_blur_amount = float(dof.get("amount", 0.11))
+	attrs.dof_blur_far_distance = d + float(dof.get("far", 6.0)) * k
+	attrs.dof_blur_far_transition = float(dof.get("far_t", 9.0)) * k
+	attrs.dof_blur_near_distance = d - float(dof.get("near", 5.0)) * k
+	attrs.dof_blur_near_transition = float(dof.get("near_t", 3.0)) * k
+	# 遠景潮霧：照離鏡頭的深度，焦點那一層以外才開始變淡（窄角鏡頭的距離差小，用一般的指數霧看不出遠近）
+	if _env != null and _preset.has("depth_fog"):
+		var f: Dictionary = _preset["depth_fog"]
+		_env.fog_mode = Environment.FOG_MODE_DEPTH
+		_env.fog_depth_begin = d + float(f["begin"]) * k
+		_env.fog_depth_end = d + float(f["end"]) * k
+		_env.fog_depth_curve = 1.6
+		_env.fog_density = float(f["density"])
 
 
 # ---------- 光影 ----------
@@ -836,6 +920,7 @@ func _apply_dof(d: float) -> void:
 func _apply_preset(id: String) -> void:
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LIGHTING))
 	var p: Dictionary = all[id]
+	_preset = p
 	if _sun == null:
 		_sun = DirectionalLight3D.new()
 		_sun.shadow_enabled = true
@@ -855,7 +940,7 @@ func _apply_preset(id: String) -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = _col(amb["color"])
 	env.ambient_light_energy = float(amb["energy"])
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES  # AgX 會把顏色洗淡，ACES 對比和飽和比較像參考
 	env.tonemap_exposure = float(p.get("exposure", 1.0))
 	var fog: Dictionary = p["fog"]
 	env.fog_enabled = true
@@ -893,6 +978,12 @@ func _apply_preset(id: String) -> void:
 		add_child(we)
 	_env = env
 	($WorldEnvironment as WorldEnvironment).environment = env
+	_apply_dof(_cam_distance())
+	var sun_dir := -_sun.global_transform.basis.z  # 光行進方向
+	_sea_mat.set_shader_parameter("sun_dir", -sun_dir.normalized())
+	_sea_mat.set_shader_parameter("glint", float(p.get("sea_glint", 0.6)))
+	_sea_mat.set_shader_parameter("glint_color", _col(sun["color"]))
+	_build_particles(float(p.get("particles", 0.5)))
 	var lan: Dictionary = p["lantern"]
 	for l in _lanterns:
 		l.light_color = _col(lan["color"])
@@ -900,6 +991,95 @@ func _apply_preset(id: String) -> void:
 		l.set_meta("base", l.light_energy)
 		l.omni_range = float(lan["range"])
 		l.light_volumetric_fog_energy = 2.0
+
+
+## 空氣裡的浮塵（夕陽下亮的小點）和貼著地面、海面飄的薄霧團，跟著鏡頭焦點走。
+func _build_particles(amount: float) -> void:
+	if _particles != null:
+		_particles.queue_free()
+	_particles = Node3D.new()
+	add_child(_particles)
+	if amount <= 0.0:
+		return
+	var dust := GPUParticles3D.new()
+	dust.amount = int(260 * amount)
+	dust.lifetime = 9.0
+	dust.preprocess = 9.0
+	dust.visibility_aabb = AABB(Vector3(-25, -2, -20), Vector3(50, 12, 40))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(22.0, 3.0, 16.0)
+	pm.gravity = Vector3(0.0, 0.01, 0.0)
+	pm.spread = 180.0
+	pm.initial_velocity_min = 0.0
+	pm.initial_velocity_max = 0.06
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.15
+	pm.turbulence_noise_speed = Vector3(0.05, 0.02, 0.05)
+	pm.scale_min = 0.6
+	pm.scale_max = 1.4
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.add_point(0.2, Color(1, 1, 1, 1))
+	fade.add_point(0.8, Color(1, 1, 1, 1))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	pm.color_ramp = ramp
+	dust.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.06, 0.06)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = Color(1.0, 0.82, 0.55, 0.7)
+	q.material = m
+	dust.draw_pass_1 = q
+	dust.position = Vector3(0, 2.0, 0)
+	_particles.add_child(dust)
+	# 薄霧團：大而淡，貼地慢慢飄
+	var mist := GPUParticles3D.new()
+	mist.amount = int(40 * amount)
+	mist.lifetime = 16.0
+	mist.preprocess = 16.0
+	mist.visibility_aabb = AABB(Vector3(-30, -3, -25), Vector3(60, 8, 50))
+	var mm := ParticleProcessMaterial.new()
+	mm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	mm.emission_box_extents = Vector3(26.0, 0.3, 6.0)
+	mm.gravity = Vector3.ZERO
+	mm.direction = Vector3(-1.0, 0.0, 0.2)
+	mm.initial_velocity_min = 0.1
+	mm.initial_velocity_max = 0.3
+	mm.scale_min = 0.8
+	mm.scale_max = 1.8
+	mm.color_ramp = ramp
+	mist.process_material = mm
+	var mq := QuadMesh.new()
+	mq.size = Vector2(5.0, 2.2)
+	var mmat := StandardMaterial3D.new()
+	mmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mmat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mmat.vertex_color_use_as_albedo = true
+	mmat.albedo_color = Color(0.85, 0.86, 0.9, 0.1)
+	var puff := GradientTexture2D.new()  # 圓形漸淡，霧團才不會是一塊方片
+	puff.fill = GradientTexture2D.FILL_RADIAL
+	puff.fill_from = Vector2(0.5, 0.5)
+	puff.fill_to = Vector2(1.0, 0.5)
+	var pg := Gradient.new()
+	pg.set_color(0, Color(1, 1, 1, 1))
+	pg.set_color(1, Color(1, 1, 1, 0))
+	puff.gradient = pg
+	mmat.albedo_texture = puff
+	mmat.proximity_fade_enabled = true
+	mmat.proximity_fade_distance = 1.5
+	mq.material = mmat
+	mist.draw_pass_1 = mq
+	mist.position = Vector3(6.0, 0.2, -14.0)  # 只在遠景（畫面上緣、海平面那一帶），近景不放
+	_particles.add_child(mist)
 
 
 func _col(a: Array) -> Color:
@@ -940,6 +1120,19 @@ func _process(delta: float) -> void:
 	_time += delta
 	_ground_mat.set_shader_parameter("anim_time", _time)
 	_sea_mat.set_shader_parameter("anim_time", _time)
+	_sea_mat.set_shader_parameter("band_origin", Vector2(_cam.global_position.x, _cam.global_position.z))
+	if _particles != null:
+		_particles.position = Vector3(_cam_focus.x, 0.0, _cam_focus.y)
+	for i in _foams.size():
+		var fm := _foams[i].material_override as StandardMaterial3D
+		fm.albedo_color.a = 0.55 + 0.35 * sin(_time * 1.2 + i * 1.7)
+		_foams[i].scale = Vector3.ONE * (1.0 + 0.06 * sin(_time * 1.2 + i * 1.7))
+	for w: Array in _swayers:
+		var n: Node3D = w[0]
+		var ph: float = w[1]
+		var amp: float = w[2]
+		n.rotation.z = sin(_time * 1.3 + ph) * amp + sin(_time * 3.1 + ph * 2.0) * amp * 0.3
+		n.rotation.x = sin(_time * 0.9 + ph * 1.7) * amp * 0.5
 	for s: Array in _sway:
 		(s[0] as Sprite3D).rotation.z = sin(_time * TAU / float(s[2])) * float(s[1])
 	for i in _lanterns.size():
