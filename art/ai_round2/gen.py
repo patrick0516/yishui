@@ -203,6 +203,25 @@ JOBS.update({
       "black hair in a topknot wrapped with a faded dark blue cloth headwrap with two ties hanging at the back, wearing a deep ink-green Tang round-collar robe with subtle woven roundel pattern, "
       "side slits at the hem, sleeves and hem bleached by seawater and torn, mended with coarse light hemp stitches and a pale patch on the cuff, white inner collar visible, "
       "a plain hemp rope tied as belt, barefoot in straw sandals, upright posture, tired and cold yet dignified")),
+  # ---- round 3b: hero opening sheet v2 (adult proportions, narrow sleeves) ----
+  "hero_sheet_v2": dict(w=1216, h=832, seeds=[5201, 5202, 5203, 5204], prompt=(
+      "full-body character design sheet for a 2D pixel art RPG, Tang dynasty inspired fictional wuxia setting, front view, side view and back view of the same "
+      "character side by side, standing neutral pose, clear readable silhouette, flat colors with simple two-tone shading, thick clean outline, plain white background, feet visible, "
+      "a tall slender grown man around twenty-eight with realistic adult proportions, seven and a half heads tall, small head, long legs, broad but thin shoulders, "
+      "a long narrow gaunt face with high cheekbones, sunken tired eyes under heavy lids, thin straight eyebrows, thin closed lips, gloomy and aloof yet clearly of noble birth, upright refined posture, "
+      "a plain dark grey soft cloth futou cap wrapped tightly over his head with a rounded crown and two short cloth tails hanging at the back of the neck, "
+      "a faded deep ink-teal Tang round-collar robe with a small round collar closed at the right shoulder, NARROW TIGHT SLEEVES fitted to the forearm, "
+      "the robe reaches the shins with side slits showing white trousers, the sleeves and hem bleached by seawater with pale salt stains and mended with coarse hemp-stitched patches, "
+      "a hemp rope tied as a belt, woven straw sandals, a long straight sword wrapped in old cloth carried diagonally on his back")),
+  "bust_open": dict(w=832, h=1216, seeds=[5301, 5302, 5303, 5304], prompt=(
+      "half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, "
+      "muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, "
+      "a tall slender grown man around twenty-eight, long gaunt face with high cheekbones, tired heavy-lidded dark eyes, thin straight eyebrows, thin closed lips, "
+      "gloomy, aloof and weary yet clearly of noble birth, a few loose strands of black hair at his temples, "
+      "a plain dark grey soft cloth futou cap wrapped tightly over his head with a rounded crown, "
+      "a faded deep ink-teal robe with a small round collar closed at the right shoulder and a thin white inner collar, narrow fitted sleeves, "
+      "the fabric bleached by seawater with pale salt stains, a pale patch with coarse hemp stitches on the cuff, a hemp rope tied as a belt, "
+      "the cloth-wrapped grip and iron ring pommel of a sword showing above his right shoulder, arms relaxed")),
   "test_i2i_88": dict(w=896, h=1152, seeds=[9009, 9010], init="sketches/bust.png", denoise=0.88, prompt=(
       f"Bust portrait, front view, chest up. {CHAR}. Expression: cold, calm and reserved, quiet gaze, guarded but not angry. "
       f"{STYLE_PORTRAIT}. Simple dark teal misty background, no text")),

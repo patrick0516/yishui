@@ -321,3 +321,277 @@ def b_feet():
 
 
 PASSES.update({"b_up": b_up, "b_feet": b_feet})
+
+
+# ======================= v2 sheet (adult base raw/hero_sheet_v2_s5202, upscaled x2 -> sheet/v2_base2x.png) =======================
+R2 = (72, 101, 103); R2S = (58, 83, 87); R2D = (40, 60, 64); SK2 = (222, 149, 121); INK2 = (24, 30, 34)
+ROPE2 = (176, 142, 96); ROPE2D = (118, 90, 56); CREAM = (222, 210, 186)
+V2_FRONT = ("Front view of a tall slender grown man standing upright, arms hanging at his sides. On his head a plain dark grey soft cloth futou cap wrapped tightly over "
+            "the skull with a rounded raised crown, no hair bun. A long gaunt face, tired heavy-lidded eyes, gloomy and aloof, noble bearing. He wears a long faded "
+            "deep teal robe with a small ROUND CREW-NECK collar band closed at the right shoulder and a thin white undershirt rim, the front of the robe is closed with no "
+            "lapels and no opening, NARROW TIGHT SLEEVES fitted along the whole arm down to the wrist, a hemp rope tied around the waist as a belt with a short hanging rope end, "
+            "loose white trousers, straw sandals. " + STYLE)
+
+
+def _rope_band(x0, y0, x1, y1):
+    ops = [("rectangle", (x0, y0, x1, y1), ROPE2), ("line", [(x0, y0), (x1, y0)], (ROPE2D, 3)), ("line", [(x0, y1), (x1, y1)], (ROPE2D, 3)),
+           ("line", [(x0, (y0 + y1) // 2), (x1, (y0 + y1) // 2)], (ROPE2D, 2))]
+    for x in range(x0, x1, 10):
+        ops += [("line", [(x, y0 + 2), (x + 7, (y0 + y1) // 2 - 1)], (ROPE2D, 2)), ("line", [(x, (y0 + y1) // 2 + 2), (x + 7, y1 - 2)], (ROPE2D, 2))]
+    return ops
+
+
+def fv_a():
+    paints = [
+        # head: bun -> cloth futou
+        ("rectangle", (522, 50, 612, 100), BG),
+        ("chord", (503, 88, 634, 300), CAP), ("ellipse", (528, 58, 608, 138), CAP), ("ellipse", (544, 70, 570, 90), CAP_HI),
+        ("line", [(508, 188), (568, 196), (630, 188)], (CAP_SH, 4)), ("line", [(520, 150), (568, 136), (616, 150)], (CAP_SH, 3)),
+        # torso: crossed lapels -> round collar
+        ("blur", (444, 336, 700, 628), 26), ("blur", (444, 336, 700, 628), 26),
+        ("polygon", [(450, 360), (694, 360), (700, 628), (444, 628)], R2), ("blur", (446, 340, 698, 626), 10),
+        ("polygon", [(544, 270), (600, 270), (606, 330), (538, 330)], SK2),
+        ("ellipse", (520, 312, 628, 368), WHITE), ("ellipse", (536, 300, 612, 352), SK2), ("polygon", [(542, 280), (604, 280), (608, 330), (538, 330)], SK2),
+        ("ring", (516, 306, 632, 374), (R2D, 12)), ("ellipse", (504, 334, 528, 358), R2D),
+        # leather sash -> hemp rope belt
+        ("polygon", [(536, 696), (612, 696), (612, 772), (536, 772)], R2S),
+        ("rectangle", (452, 690, 500, 860), R2S),
+    ] + _rope_band(450, 640, 690, 688) + [
+        ("ellipse", (500, 650, 546, 690), ROPE2D), ("ellipse", (506, 654, 540, 686), ROPE2),
+        ("line", [(512, 686), (506, 760), (512, 800)], (ROPE2D, 12)), ("line", [(512, 686), (506, 760), (512, 800)], (ROPE2, 8)),
+        ("line", [(530, 686), (536, 750)], (ROPE2D, 12)), ("line", [(530, 686), (536, 750)], (ROPE2, 8)),
+        # closed robe front below the belt
+        ("polygon", [(500, 690), (640, 690), (650, 1294), (480, 1294)], R2S), ("blur", (470, 692, 660, 1290), 12),
+        # narrow sleeves
+        ("polygon", [(404, 384), (342, 836), (296, 806), (272, 776), (300, 690), (346, 560), (392, 430)], BG),
+        ("polygon", [(724, 384), (790, 836), (830, 806), (858, 786), (822, 650), (776, 480)], BG),
+        ("polygon", [(412, 372), (474, 392), (466, 640), (418, 838), (344, 832)], R2),
+        ("polygon", [(718, 372), (664, 392), (672, 640), (736, 838), (800, 832)], R2),
+        ("polygon", [(344, 820), (418, 826), (414, 846), (340, 842)], R2D), ("polygon", [(736, 826), (800, 820), (804, 842), (740, 846)], R2D),
+    ]
+    masks = [("ellipse", (496, 44, 640, 210)), ("rectangle", (436, 300, 708, 636)), ("rectangle", (440, 630, 700, 870)),
+             ("rectangle", (470, 690, 660, 1300)), ("polygon", [(410, 370), (270, 780), (300, 850), (430, 850), (480, 390)]),
+             ("polygon", [(720, 370), (862, 790), (830, 850), (720, 850), (660, 390)])]
+    return dict(name="fv_a", base="sheet/v2_base2x.png", tile=(256, 0, 880, 1664), paints=paints, masks=masks, grow=6, blur=6,
+                denoise=0.62, seeds=[6401, 6402, 6403], prompt=V2_FRONT, note="v2 front: futou, round collar, rope belt, closed robe, narrow sleeves")
+
+
+PASSES["fv_a"] = fv_a
+
+
+def fv_hem():
+    from PIL import Image
+    b = "sheet/fv_a_clean.png"; src = Image.open(b).convert("RGB"); RC = src.getpixel((560, 1000)); RE = src.getpixel((400, 1100))
+    paints = [("polygon", [(366, 1140), (770, 1140), (790, 1284), (560, 1296), (340, 1284)], RC), ("blur", (350, 1146, 780, 1280), 8),
+              ("line", [(340, 1284), (560, 1296), (790, 1284)], ((26, 36, 40), 4))]
+    masks = [("polygon", [(356, 1130), (780, 1130), (800, 1300), (330, 1300)])]
+    return dict(name="fv_hem", base=b, tile=(256, 832, 880, 1456), scale=1, paints=paints, masks=masks, grow=6, blur=6,
+                denoise=0.55, seeds=[6411, 6412], note="v2 front: one continuous robe hem at the shins (no layered apron look)",
+                prompt="Front view of the lower half of a long faded deep teal robe falling straight to the shins with one continuous hem, soft vertical folds, "
+                       "loose white trousers below, " + STYLE)
+
+
+PASSES["fv_hem"] = fv_hem
+
+
+V2_SIDE = ("Strict side profile of a tall slender grown man standing and facing LEFT. On his head a plain dark grey soft cloth futou cap wrapped tightly over the skull "
+           "with a rounded raised crown at the back of the head and two short cloth tails hanging behind his neck, no hair bun, no ponytail. A long gaunt adult face in profile, "
+           "gloomy, noble. A long faded deep teal robe with a small round collar band around the base of the neck, NARROW TIGHT SLEEVES fitted along the whole arm, "
+           "his arm hanging straight down at his side, a hemp rope tied around the waist with the rope end hanging at the back, loose white trousers. Nothing at his hip. " + STYLE)
+
+
+def sv_a():
+    paints = [
+        ("polygon", [(1312, 140), (1380, 140), (1380, 300), (1312, 300)], BG),
+        ("polygon", [(1288, 296), (1356, 296), (1360, 392), (1300, 392)], R2),
+        ("chord", (1156, 104, 1312, 304), CAP), ("polygon", [(1250, 196), (1312, 196), (1306, 250), (1284, 286), (1256, 290)], CAP),
+        ("ellipse", (1236, 66, 1312, 146), CAP), ("ellipse", (1250, 78, 1272, 96), CAP_HI),
+        ("line", [(1160, 196), (1230, 190), (1300, 200)], (CAP_SH, 4)),
+        ("line", [(1292, 240), (1306, 330)], (CAP, 12)), ("line", [(1278, 248), (1286, 334)], (CAP_SH, 11)),
+        # whole old wide sleeve -> robe body, then a narrow sleeve tube
+        ("polygon", [(1142, 396), (1300, 396), (1316, 812), (1118, 812), (1130, 620)], R2),
+        ("polygon", [(1096, 430), (1140, 420), (1130, 620), (1112, 800), (1090, 800)], BG),
+        ("blur", (1146, 404, 1296, 806), 10),
+        ("polygon", [(1186, 392), (1262, 398), (1224, 846), (1158, 840)], R2S),
+        ("line", [(1186, 392), (1158, 840)], (INK2, 3)), ("line", [(1262, 398), (1224, 846)], (INK2, 3)),
+        # collar: crossed -> round band at the neck base
+        ("blur", (1146, 290, 1270, 420), 16), ("polygon", [(1150, 318), (1266, 300), (1280, 420), (1146, 420)], R2),
+        ("line", [(1270, 288), (1240, 304), (1205, 318), (1170, 322)], (WHITE, 5)),
+        ("line", [(1272, 298), (1240, 314), (1205, 328), (1168, 334)], (R2D, 12)),
+        # hip sword -> removed (sword is carried on the back, drawn later)
+        ("polygon", [(1336, 630), (1508, 752), (1508, 856), (1336, 744)], BG),
+        ("polygon", [(1256, 636), (1336, 636), (1336, 744), (1270, 706)], R2),
+    ] + _rope_band(1124, 616, 1326, 656) + [
+        ("line", [(1318, 656), (1326, 720), (1320, 766)], (ROPE2D, 12)), ("line", [(1318, 656), (1326, 720), (1320, 766)], (ROPE2, 8)),
+    ]
+    masks = [("ellipse", (1146, 56, 1320, 310)), ("rectangle", (1280, 130, 1390, 400)), ("rectangle", (1088, 280, 1344, 860)),
+             ("polygon", [(1330, 620), (1512, 744), (1512, 864), (1330, 760)])]
+    return dict(name="sv_a", base="sheet/fv_hem_s6411.png", tile=(1024, 0, 1520, 1024), scale=1, paints=paints, masks=masks, grow=6, blur=6,
+                denoise=0.62, seeds=[6421, 6422, 6423], prompt=V2_SIDE, note="v2 side: futou, round collar, narrow sleeve, rope belt, hip sword removed")
+
+
+PASSES["sv_a"] = sv_a
+
+
+def sv_b():
+    from PIL import Image
+    b = "sheet/sv_a_s6421.png"; RC = Image.open(b).convert("RGB").getpixel((1250, 450))
+    paints = [("polygon", [(1300, 298), (1370, 298), (1370, 404), (1346, 404), (1320, 344)], BG),
+              ("polygon", [(1150, 318), (1296, 300), (1322, 348), (1344, 404), (1146, 404)], RC),
+              ("line", [(1296, 298), (1322, 346), (1344, 404)], (INK2, 4)),
+              ("line", [(1146, 330), (1142, 404)], (INK2, 4)),
+              ("line", [(1294, 290), (1258, 302), (1224, 310), (1196, 314)], (WHITE, 5)),
+              ("line", [(1296, 300), (1258, 312), (1222, 322), (1192, 326)], (R2D, 12)),
+              ("line", [(1192, 326), (1150, 332)], (INK2, 4))]
+    masks = [("polygon", [(1136, 296), (1374, 290), (1376, 412), (1360, 480), (1136, 480)])]
+    return dict(name="sv_b", base=b, tile=(1024, 128, 1504, 608), scale=2, paints=paints, masks=masks, grow=4, blur=5,
+                denoise=0.52, seeds=[6434, 6435, 6436], note="v2 side: remove hood/shawl collar, low round collar band",
+                prompt=NECK_PROMPT.replace("Chest and neck of a young man", "Strict side view facing left of the neck, shoulders and chest of a grown man,") + " No hood.")
+
+
+PASSES["sv_b"] = sv_b
+
+
+V2_BACK = ("Back view of a tall slender grown man standing upright, arms hanging at his sides. On his head a plain dark grey soft cloth futou cap wrapped tightly "
+           "over the skull with a rounded raised crown, the cloth knotted at the back of the head with two short cloth tails hanging down, no hair bun, no ponytail. "
+           "A long faded deep teal robe with a low round collar band around the base of the neck, NARROW TIGHT SLEEVES fitted along the whole arm down to the wrist, "
+           "a hemp rope tied around the waist, a long sword in a scabbard strapped diagonally across his back. " + STYLE)
+
+
+def bv_a():
+    paints = [
+        ("rectangle", (1850, 50, 1940, 100), BG),
+        ("chord", (1832, 82, 1966, 330), CAP), ("polygon", [(1832, 200), (1966, 200), (1958, 252), (1840, 252)], CAP),
+        ("ellipse", (1862, 56, 1940, 136), CAP), ("ellipse", (1876, 68, 1900, 88), CAP_HI),
+        ("line", [(1840, 180), (1900, 170), (1960, 180)], (CAP_SH, 4)), ("ellipse", (1886, 238, 1914, 262), CAP_SH),
+        ("line", [(1892, 256), (1884, 340)], (CAP, 12)), ("line", [(1908, 256), (1918, 340)], (CAP_SH, 12)),
+        ("polygon", [(1788, 252), (1856, 252), (1850, 300), (1752, 352), (1786, 300)], BG),
+        ("polygon", [(1858, 248), (1942, 248), (1948, 300), (1852, 300)], SK2),
+        ("polygon", [(1780, 300), (2010, 300), (2010, 420), (1760, 420)], R2), ("blur", (1790, 304, 2000, 416), 8),
+        ("line", [(1846, 290), (1900, 300), (1954, 290)], (WHITE, 5)), ("line", [(1844, 300), (1900, 312), (1956, 300)], (R2D, 12)),
+        # narrow sleeves
+        ("polygon", [(1740, 362), (1688, 874), (1648, 862), (1586, 832), (1608, 700), (1680, 480)], BG),
+        ("polygon", [(2060, 362), (2142, 874), (2182, 862), (2218, 832), (2182, 640), (2110, 450)], BG),
+        ("polygon", [(1742, 368), (1800, 392), (1762, 876), (1690, 872)], R2S),
+        ("polygon", [(2058, 368), (2000, 392), (2070, 876), (2142, 872)], R2S),
+        ("line", [(1742, 368), (1690, 872)], (INK2, 3)), ("line", [(2058, 368), (2142, 872)], (INK2, 3)),
+        # rope belt
+        ("polygon", [(1786, 688), (2006, 688), (2006, 724), (1786, 724)], R2), ("rectangle", (1916, 690, 1950, 868), R2),
+    ] + _rope_band(1786, 640, 2006, 690) + [
+        ("line", [(1938, 690), (1944, 770), (1936, 820)], (ROPE2D, 12)), ("line", [(1938, 690), (1944, 770), (1936, 820)], (ROPE2, 8)),
+    ]
+    masks = [("ellipse", (1824, 44, 1974, 270)), ("rectangle", (1750, 240, 2030, 430)), ("polygon", [(1748, 360), (1580, 836), (1650, 880), (1770, 880), (1806, 392)]),
+             ("polygon", [(2052, 360), (2222, 836), (2150, 880), (2060, 880), (1994, 392)]), ("rectangle", (1780, 630, 2012, 872))]
+    return dict(name="bv_a", base="sheet/sv_b_s6435.png", tile=(1568, 0, 2240, 1024), scale=1, paints=paints, masks=masks, grow=6, blur=6,
+                denoise=0.62, seeds=[6441, 6442, 6443], prompt=V2_BACK, note="v2 back: futou with tails, no ponytail, round collar, narrow sleeves, rope belt")
+
+
+PASSES["bv_a"] = bv_a
+
+
+def _straw_recolor(src_path, boxes):
+    """guide: recolour the black sandal soles/straps inside boxes to straw, with a little hatching"""
+    from PIL import Image, ImageDraw
+    im = Image.open(src_path).convert("RGB"); px = im.load()
+    for x0, y0, x1, y1 in boxes:
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                r, g, b = px[x, y]
+                if max(r, g, b) < 90:
+                    k = (x + y) % 9 < 2
+                    px[x, y] = STRAW_D if k else STRAW
+    out = src_path.replace(".png", "_straw.png"); im.save(out); return out
+
+
+FEET2_PROMPT = ("Feet of a grown man wearing traditional woven straw sandals: thick soles of braided rice straw and thin twisted straw cords crossing over the foot, "
+                "dark cloth bindings at the ankles, loose white trousers above. " + STYLE)
+
+
+def ft_v2():
+    b = _straw_recolor("sheet/bv_a_s6443.png", [(300, 1452, 480, 1552), (650, 1452, 830, 1552), (1270, 1452, 1510, 1552),
+                                                  (1670, 1452, 1830, 1552), (2000, 1452, 2165, 1552)])
+    masks = [("rectangle", (300, 1446, 480, 1556)), ("rectangle", (650, 1446, 830, 1556)), ("rectangle", (1270, 1446, 1510, 1556)),
+             ("rectangle", (1670, 1446, 1830, 1556)), ("rectangle", (2000, 1446, 2165, 1556))]
+    return dict(name="ft_v2", base=b, tile=(0, 1344, 2432, 1600), scale=1, paints=[], masks=masks, grow=4, blur=5,
+                denoise=0.55, seeds=[6451, 6452], prompt=FEET2_PROMPT, note="v2: black sandals -> woven straw sandals (all views, one strip tile)")
+
+
+PASSES["ft_v2"] = ft_v2
+
+
+def ft_side():
+    b = _straw_recolor("sheet/ft_v2_s6451.png", [(1076, 1452, 1310, 1552)])
+    return dict(name="ft_side", base=b, tile=(992, 1344, 1504, 1600), scale=2, paints=[], masks=[("rectangle", (1076, 1446, 1310, 1556))], grow=4, blur=5,
+                denoise=0.55, seeds=[6461, 6462], prompt=FEET2_PROMPT.replace("Feet of a grown man", "Side view facing left of the foot of a grown man"),
+                note="v2 side: black sandal -> woven straw sandal")
+
+
+PASSES["ft_side"] = ft_side
+
+
+def sv_seam():
+    return dict(name="sv_seam", base="sheet/ft_side_s6462.png", tile=(992, 640, 1504, 1152), scale=2,
+                paints=[("rectangle", (1080, 800, 1114, 856), BG)], masks=[("rectangle", (1066, 806, 1330, 920))], grow=4, blur=8,
+                denoise=0.5, seeds=[6471, 6472], note="v2 side: blend the hard seam where the old wide sleeve met the skirt",
+                prompt="Side view facing left of a grown man's hip and thigh in a long faded deep teal robe, his narrow sleeve and hand hanging at his side, "
+                       "the robe falls smoothly from the rope belt to the shins with a side slit showing white trousers. " + STYLE)
+
+
+PASSES["sv_seam"] = sv_seam
+
+
+# ---------------- opening bust (raw/bust_open_s5304) ----------------
+PARCH = (234, 220, 186); BR = (44, 76, 74); BSK = (222, 170, 140)
+BUST_PROMPT = ("Refined painterly half-body portrait of a tall gaunt grown man in three-quarter view facing right, gloomy and weary, noble bearing, "
+               "a plain dark grey soft cloth futou cap with two short cloth tails, no long loose hair, his hair fully covered except a few short strands at the temple. "
+               "He wears a faded deep teal robe with a small ROUND CREW-NECK collar band hugging the base of his neck and a thin white undershirt rim, "
+               "the chest is one smooth fabric panel with no lapels, pale salt stains on the fabric, narrow fitted sleeves, a hemp rope belt. "
+               "Muted cool colors, plain warm parchment background.")
+
+
+def bust_a():
+    paints = [
+        ("polygon", [(0, 300), (360, 300), (330, 420), (220, 520), (120, 640), (90, 900), (0, 940)], PARCH),
+        ("polygon", [(200, 520), (330, 420), (380, 430), (360, 600), (220, 600)], BR),
+        ("polygon", [(0, 760), (70, 760), (70, 920), (0, 920)], PARCH),
+        ("polygon", [(496, 360), (530, 360), (530, 470), (500, 470)], PARCH),          # stray hair strand under the chin
+        ("blur", (340, 440, 610, 950), 30), ("blur", (340, 440, 610, 950), 30),
+        ("polygon", [(350, 460), (600, 470), (612, 950), (340, 950)], BR), ("blur", (344, 446, 606, 946), 12),
+        ("polygon", [(430, 380), (500, 380), (506, 456), (420, 456)], BSK),
+        ("ellipse", (384, 430, 540, 500), WHITE), ("ellipse", (404, 420, 522, 478), BSK), ("polygon", [(424, 386), (500, 386), (510, 456), (414, 456)], BSK),
+        ("ring", (376, 424, 548, 512), ((30, 54, 54), 16)), ("ellipse", (530, 452, 558, 480), (30, 54, 54)),
+    ]
+    masks = [("polygon", [(0, 290), (370, 290), (340, 430), (230, 520), (130, 640), (100, 940), (0, 960)]), ("rectangle", (190, 410, 390, 620)),
+             ("rectangle", (330, 370, 620, 960)), ("rectangle", (0, 750, 80, 930)), ("rectangle", (490, 350, 540, 480))]
+    return dict(name="bust_a", base="raw/bust_open_s5304.png", tile=(0, 0, 832, 1216), scale=1, paints=paints, masks=masks, grow=6, blur=6,
+                denoise=0.62, seeds=[6501, 6502, 6503], prompt=BUST_PROMPT, note="opening bust: remove loose long hair, crossed -> round collar")
+
+
+PASSES["bust_a"] = bust_a
+
+
+def bust_b():
+    b = "sheet/bust_a_s6502.png"
+    paints = [("polygon", [(86, 536), (204, 528), (182, 700), (150, 820), (118, 910), (86, 910)], PARCH),
+              ("polygon", [(296, 296), (344, 296), (334, 420), (296, 420)], PARCH),
+              ("polygon", [(340, 300), (400, 300), (404, 410), (346, 420)], PARCH)]
+    masks = [("polygon", [(80, 520), (214, 520), (194, 700), (160, 830), (126, 920), (80, 920)]), ("rectangle", (290, 220, 420, 440))]
+    return dict(name="bust_b", base=b, tile=(0, 0, 832, 1216), scale=1, paints=paints, masks=masks, grow=6, blur=6,
+                denoise=0.55, seeds=[6513, 6514], prompt=BUST_PROMPT, note="opening bust: remove the remaining long hair behind the neck and down the back")
+
+
+PASSES["bust_b"] = bust_b
+
+
+def bust_c():
+    b = "sheet/bust_b_s6514.png"
+    paints = [("polygon", [(0, 600), (190, 560), (176, 800), (158, 1216), (0, 1216)], PARCH),
+              ("polygon", [(640, 900), (720, 900), (740, 1216), (650, 1216)], PARCH)]
+    masks = [("polygon", [(0, 540), (230, 520), (220, 800), (200, 1216), (0, 1216)]), ("rectangle", (600, 860, 760, 1216))]
+    return dict(name="bust_c", base=b, tile=(0, 0, 832, 1216), scale=1, paints=paints, masks=masks, grow=6, blur=6,
+                denoise=0.6, seeds=[6521, 6522], note="opening bust: wide hanging sleeves -> narrow fitted sleeves",
+                prompt="Refined painterly half-body portrait of a gaunt grown man in a faded deep teal robe with NARROW FITTED SLEEVES that hug the arm, "
+                       "his arm hanging close to his body, pale salt stains, a hemp rope belt, muted cool colors, plain warm parchment background.")
+
+
+PASSES["bust_c"] = bust_c

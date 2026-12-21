@@ -1652,3 +1652,382 @@ prompt: Back view of the heels of a young man wearing woven straw sandals: braid
 # rejected: front_a_s6102 (crossed collar came back), f_face_s6141-6150 (blurry/feminine), f_face2_* (face widened),
 #   s_up2_s6221-6226 (fuzzy edge), b_up_s6302/6303 (helmet look, no tails)
 ################################################################################
+=== raw/hero_sheet_v2_s5201.png
+date: 2026-12-21 12:04  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1216x832
+seed: 5201
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: full-body character design sheet for a 2D pixel art RPG, Tang dynasty inspired fictional wuxia setting, front view, side view and back view of the same character side by side, standing neutral pose, clear readable silhouette, flat colors with simple two-tone shading, thick clean outline, plain white background, feet visible, a tall slender grown man around twenty-eight with realistic adult proportions, seven and a half heads tall, small head, long legs, broad but thin shoulders, a long narrow gaunt face with high cheekbones, sunken tired eyes under heavy lids, thin straight eyebrows, thin closed lips, gloomy and aloof yet clearly of noble birth, upright refined posture, a plain dark grey soft cloth futou cap wrapped tightly over his head with a rounded crown and two short cloth tails hanging at the back of the neck, a faded deep ink-teal Tang round-collar robe with a small round collar closed at the right shoulder, NARROW TIGHT SLEEVES fitted to the forearm, the robe reaches the shins with side slits showing white trousers, the sleeves and hem bleached by seawater with pale salt stains and mended with coarse hemp-stitched patches, a hemp rope tied as a belt, woven straw sandals, a long straight sword wrapped in old cloth carried diagonally on his back
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/hero_sheet_v2_s5202.png
+date: 2026-12-21 12:05  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1216x832
+seed: 5202
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: full-body character design sheet for a 2D pixel art RPG, Tang dynasty inspired fictional wuxia setting, front view, side view and back view of the same character side by side, standing neutral pose, clear readable silhouette, flat colors with simple two-tone shading, thick clean outline, plain white background, feet visible, a tall slender grown man around twenty-eight with realistic adult proportions, seven and a half heads tall, small head, long legs, broad but thin shoulders, a long narrow gaunt face with high cheekbones, sunken tired eyes under heavy lids, thin straight eyebrows, thin closed lips, gloomy and aloof yet clearly of noble birth, upright refined posture, a plain dark grey soft cloth futou cap wrapped tightly over his head with a rounded crown and two short cloth tails hanging at the back of the neck, a faded deep ink-teal Tang round-collar robe with a small round collar closed at the right shoulder, NARROW TIGHT SLEEVES fitted to the forearm, the robe reaches the shins with side slits showing white trousers, the sleeves and hem bleached by seawater with pale salt stains and mended with coarse hemp-stitched patches, a hemp rope tied as a belt, woven straw sandals, a long straight sword wrapped in old cloth carried diagonally on his back
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/hero_sheet_v2_s5203.png
+date: 2026-12-21 12:06  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1216x832
+seed: 5203
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: full-body character design sheet for a 2D pixel art RPG, Tang dynasty inspired fictional wuxia setting, front view, side view and back view of the same character side by side, standing neutral pose, clear readable silhouette, flat colors with simple two-tone shading, thick clean outline, plain white background, feet visible, a tall slender grown man around twenty-eight with realistic adult proportions, seven and a half heads tall, small head, long legs, broad but thin shoulders, a long narrow gaunt face with high cheekbones, sunken tired eyes under heavy lids, thin straight eyebrows, thin closed lips, gloomy and aloof yet clearly of noble birth, upright refined posture, a plain dark grey soft cloth futou cap wrapped tightly over his head with a rounded crown and two short cloth tails hanging at the back of the neck, a faded deep ink-teal Tang round-collar robe with a small round collar closed at the right shoulder, NARROW TIGHT SLEEVES fitted to the forearm, the robe reaches the shins with side slits showing white trousers, the sleeves and hem bleached by seawater with pale salt stains and mended with coarse hemp-stitched patches, a hemp rope tied as a belt, woven straw sandals, a long straight sword wrapped in old cloth carried diagonally on his back
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/hero_sheet_v2_s5204.png
+date: 2026-12-21 12:06  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1216x832
+seed: 5204
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: full-body character design sheet for a 2D pixel art RPG, Tang dynasty inspired fictional wuxia setting, front view, side view and back view of the same character side by side, standing neutral pose, clear readable silhouette, flat colors with simple two-tone shading, thick clean outline, plain white background, feet visible, a tall slender grown man around twenty-eight with realistic adult proportions, seven and a half heads tall, small head, long legs, broad but thin shoulders, a long narrow gaunt face with high cheekbones, sunken tired eyes under heavy lids, thin straight eyebrows, thin closed lips, gloomy and aloof yet clearly of noble birth, upright refined posture, a plain dark grey soft cloth futou cap wrapped tightly over his head with a rounded crown and two short cloth tails hanging at the back of the neck, a faded deep ink-teal Tang round-collar robe with a small round collar closed at the right shoulder, NARROW TIGHT SLEEVES fitted to the forearm, the robe reaches the shins with side slits showing white trousers, the sleeves and hem bleached by seawater with pale salt stains and mended with coarse hemp-stitched patches, a hemp rope tied as a belt, woven straw sandals, a long straight sword wrapped in old cloth carried diagonally on his back
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== sheet/fv_a_s6401.png
+date: 2026-12-21 12:08  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (256, 0, 880, 1664) (x1) of sheet/v2_base2x.png (PIL paint-over guide sheet/fv_a_guide.png), denoise 0.62
+seed: 6401
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 front: futou, round collar, rope belt, closed robe, narrow sleeves
+prompt: Front view of a tall slender grown man standing upright, arms hanging at his sides. On his head a plain dark grey soft cloth futou cap wrapped tightly over the skull with a rounded raised crown, no hair bun. A long gaunt face, tired heavy-lidded eyes, gloomy and aloof, noble bearing. He wears a long faded deep teal robe with a small ROUND CREW-NECK collar band closed at the right shoulder and a thin white undershirt rim, the front of the robe is closed with no lapels and no opening, NARROW TIGHT SLEEVES fitted along the whole arm down to the wrist, a hemp rope tied around the waist as a belt with a short hanging rope end, loose white trousers, straw sandals. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/fv_a_s6402.png
+date: 2026-12-21 12:09  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (256, 0, 880, 1664) (x1) of sheet/v2_base2x.png (PIL paint-over guide sheet/fv_a_guide.png), denoise 0.62
+seed: 6402
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 front: futou, round collar, rope belt, closed robe, narrow sleeves
+prompt: Front view of a tall slender grown man standing upright, arms hanging at his sides. On his head a plain dark grey soft cloth futou cap wrapped tightly over the skull with a rounded raised crown, no hair bun. A long gaunt face, tired heavy-lidded eyes, gloomy and aloof, noble bearing. He wears a long faded deep teal robe with a small ROUND CREW-NECK collar band closed at the right shoulder and a thin white undershirt rim, the front of the robe is closed with no lapels and no opening, NARROW TIGHT SLEEVES fitted along the whole arm down to the wrist, a hemp rope tied around the waist as a belt with a short hanging rope end, loose white trousers, straw sandals. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/fv_a_s6403.png
+date: 2026-12-21 12:10  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (256, 0, 880, 1664) (x1) of sheet/v2_base2x.png (PIL paint-over guide sheet/fv_a_guide.png), denoise 0.62
+seed: 6403
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 front: futou, round collar, rope belt, closed robe, narrow sleeves
+prompt: Front view of a tall slender grown man standing upright, arms hanging at his sides. On his head a plain dark grey soft cloth futou cap wrapped tightly over the skull with a rounded raised crown, no hair bun. A long gaunt face, tired heavy-lidded eyes, gloomy and aloof, noble bearing. He wears a long faded deep teal robe with a small ROUND CREW-NECK collar band closed at the right shoulder and a thin white undershirt rim, the front of the robe is closed with no lapels and no opening, NARROW TIGHT SLEEVES fitted along the whole arm down to the wrist, a hemp rope tied around the waist as a belt with a short hanging rope end, loose white trousers, straw sandals. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/fv_hem_s6411.png
+date: 2026-12-21 12:11  (24s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (256, 832, 880, 1456) (x1) of sheet/fv_a_clean.png (PIL paint-over guide sheet/fv_hem_guide.png), denoise 0.55
+seed: 6411
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 front: one continuous robe hem at the shins (no layered apron look)
+prompt: Front view of the lower half of a long faded deep teal robe falling straight to the shins with one continuous hem, soft vertical folds, loose white trousers below, Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/fv_hem_s6412.png
+date: 2026-12-21 12:11  (18s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (256, 832, 880, 1456) (x1) of sheet/fv_a_clean.png (PIL paint-over guide sheet/fv_hem_guide.png), denoise 0.55
+seed: 6412
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 front: one continuous robe hem at the shins (no layered apron look)
+prompt: Front view of the lower half of a long faded deep teal robe falling straight to the shins with one continuous hem, soft vertical folds, loose white trousers below, Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/sv_a_s6421.png
+date: 2026-12-21 12:12  (21s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1024, 0, 1520, 1024) (x1) of sheet/fv_hem_s6411.png (PIL paint-over guide sheet/sv_a_guide.png), denoise 0.62
+seed: 6421
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: futou, round collar, narrow sleeve, rope belt, hip sword removed
+prompt: Strict side profile of a tall slender grown man standing and facing LEFT. On his head a plain dark grey soft cloth futou cap wrapped tightly over the skull with a rounded raised crown at the back of the head and two short cloth tails hanging behind his neck, no hair bun, no ponytail. A long gaunt adult face in profile, gloomy, noble. A long faded deep teal robe with a small round collar band around the base of the neck, NARROW TIGHT SLEEVES fitted along the whole arm, his arm hanging straight down at his side, a hemp rope tied around the waist with the rope end hanging at the back, loose white trousers. Nothing at his hip. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/sv_a_s6422.png
+date: 2026-12-21 12:12  (21s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1024, 0, 1520, 1024) (x1) of sheet/fv_hem_s6411.png (PIL paint-over guide sheet/sv_a_guide.png), denoise 0.62
+seed: 6422
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: futou, round collar, narrow sleeve, rope belt, hip sword removed
+prompt: Strict side profile of a tall slender grown man standing and facing LEFT. On his head a plain dark grey soft cloth futou cap wrapped tightly over the skull with a rounded raised crown at the back of the head and two short cloth tails hanging behind his neck, no hair bun, no ponytail. A long gaunt adult face in profile, gloomy, noble. A long faded deep teal robe with a small round collar band around the base of the neck, NARROW TIGHT SLEEVES fitted along the whole arm, his arm hanging straight down at his side, a hemp rope tied around the waist with the rope end hanging at the back, loose white trousers. Nothing at his hip. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/sv_a_s6423.png
+date: 2026-12-21 12:13  (21s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1024, 0, 1520, 1024) (x1) of sheet/fv_hem_s6411.png (PIL paint-over guide sheet/sv_a_guide.png), denoise 0.62
+seed: 6423
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: futou, round collar, narrow sleeve, rope belt, hip sword removed
+prompt: Strict side profile of a tall slender grown man standing and facing LEFT. On his head a plain dark grey soft cloth futou cap wrapped tightly over the skull with a rounded raised crown at the back of the head and two short cloth tails hanging behind his neck, no hair bun, no ponytail. A long gaunt adult face in profile, gloomy, noble. A long faded deep teal robe with a small round collar band around the base of the neck, NARROW TIGHT SLEEVES fitted along the whole arm, his arm hanging straight down at his side, a hemp rope tied around the waist with the rope end hanging at the back, loose white trousers. Nothing at his hip. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/sv_b_s6431.png
+date: 2026-12-21 12:14  (36s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1024, 128, 1504, 608) (x2) of sheet/sv_a_s6421.png (PIL paint-over guide sheet/sv_b_guide.png), denoise 0.5
+seed: 6431
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: remove hood/shawl collar, low round collar band
+prompt: Strict side view facing left of the neck, shoulders and chest of a grown man, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background No hood.
+
+=== sheet/sv_b_s6432.png
+date: 2026-12-21 12:14  (48s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1024, 128, 1504, 608) (x2) of sheet/sv_a_s6421.png (PIL paint-over guide sheet/sv_b_guide.png), denoise 0.5
+seed: 6432
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: remove hood/shawl collar, low round collar band
+prompt: Strict side view facing left of the neck, shoulders and chest of a grown man, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background No hood.
+
+=== sheet/sv_b_s6433.png
+date: 2026-12-21 12:15  (36s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1024, 128, 1504, 608) (x2) of sheet/sv_a_s6421.png (PIL paint-over guide sheet/sv_b_guide.png), denoise 0.5
+seed: 6433
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: remove hood/shawl collar, low round collar band
+prompt: Strict side view facing left of the neck, shoulders and chest of a grown man, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background No hood.
+
+=== sheet/sv_b_s6434.png
+date: 2026-12-21 12:16  (36s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1024, 128, 1504, 608) (x2) of sheet/sv_a_s6421.png (PIL paint-over guide sheet/sv_b_guide.png), denoise 0.52
+seed: 6434
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: remove hood/shawl collar, low round collar band
+prompt: Strict side view facing left of the neck, shoulders and chest of a grown man, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background No hood.
+
+=== sheet/sv_b_s6435.png
+date: 2026-12-21 12:17  (51s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1024, 128, 1504, 608) (x2) of sheet/sv_a_s6421.png (PIL paint-over guide sheet/sv_b_guide.png), denoise 0.52
+seed: 6435
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: remove hood/shawl collar, low round collar band
+prompt: Strict side view facing left of the neck, shoulders and chest of a grown man, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background No hood.
+
+=== sheet/sv_b_s6436.png
+date: 2026-12-21 12:17  (36s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1024, 128, 1504, 608) (x2) of sheet/sv_a_s6421.png (PIL paint-over guide sheet/sv_b_guide.png), denoise 0.52
+seed: 6436
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: remove hood/shawl collar, low round collar band
+prompt: Strict side view facing left of the neck, shoulders and chest of a grown man, in a deep teal robe with a LOW ROUND CREW-NECK collar: a flat neat round collar band lying low around the base of the neck, a thin white undershirt rim showing just inside it, the bare neck clearly visible above it, a small cloth knot at his right shoulder, smooth chest with no lapels, no necklace, no choker, no turtleneck. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background No hood.
+
+=== sheet/bv_a_s6441.png
+date: 2026-12-21 12:18  (27s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1568, 0, 2240, 1024) (x1) of sheet/sv_b_s6435.png (PIL paint-over guide sheet/bv_a_guide.png), denoise 0.62
+seed: 6441
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 back: futou with tails, no ponytail, round collar, narrow sleeves, rope belt
+prompt: Back view of a tall slender grown man standing upright, arms hanging at his sides. On his head a plain dark grey soft cloth futou cap wrapped tightly over the skull with a rounded raised crown, the cloth knotted at the back of the head with two short cloth tails hanging down, no hair bun, no ponytail. A long faded deep teal robe with a low round collar band around the base of the neck, NARROW TIGHT SLEEVES fitted along the whole arm down to the wrist, a hemp rope tied around the waist, a long sword in a scabbard strapped diagonally across his back. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/bv_a_s6442.png
+date: 2026-12-21 12:19  (27s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1568, 0, 2240, 1024) (x1) of sheet/sv_b_s6435.png (PIL paint-over guide sheet/bv_a_guide.png), denoise 0.62
+seed: 6442
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 back: futou with tails, no ponytail, round collar, narrow sleeves, rope belt
+prompt: Back view of a tall slender grown man standing upright, arms hanging at his sides. On his head a plain dark grey soft cloth futou cap wrapped tightly over the skull with a rounded raised crown, the cloth knotted at the back of the head with two short cloth tails hanging down, no hair bun, no ponytail. A long faded deep teal robe with a low round collar band around the base of the neck, NARROW TIGHT SLEEVES fitted along the whole arm down to the wrist, a hemp rope tied around the waist, a long sword in a scabbard strapped diagonally across his back. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/bv_a_s6443.png
+date: 2026-12-21 12:19  (27s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (1568, 0, 2240, 1024) (x1) of sheet/sv_b_s6435.png (PIL paint-over guide sheet/bv_a_guide.png), denoise 0.62
+seed: 6443
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 back: futou with tails, no ponytail, round collar, narrow sleeves, rope belt
+prompt: Back view of a tall slender grown man standing upright, arms hanging at his sides. On his head a plain dark grey soft cloth futou cap wrapped tightly over the skull with a rounded raised crown, the cloth knotted at the back of the head with two short cloth tails hanging down, no hair bun, no ponytail. A long faded deep teal robe with a low round collar band around the base of the neck, NARROW TIGHT SLEEVES fitted along the whole arm down to the wrist, a hemp rope tied around the waist, a long sword in a scabbard strapped diagonally across his back. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/ft_v2_s6451.png
+date: 2026-12-21 12:20  (27s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (0, 1344, 2432, 1600) (x1) of sheet/bv_a_s6443_straw.png (PIL paint-over guide sheet/ft_v2_guide.png), denoise 0.55
+seed: 6451
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2: black sandals -> woven straw sandals (all views, one strip tile)
+prompt: Feet of a grown man wearing traditional woven straw sandals: thick soles of braided rice straw and thin twisted straw cords crossing over the foot, dark cloth bindings at the ankles, loose white trousers above. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/ft_v2_s6452.png
+date: 2026-12-21 12:20  (24s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (0, 1344, 2432, 1600) (x1) of sheet/bv_a_s6443_straw.png (PIL paint-over guide sheet/ft_v2_guide.png), denoise 0.55
+seed: 6452
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2: black sandals -> woven straw sandals (all views, one strip tile)
+prompt: Feet of a grown man wearing traditional woven straw sandals: thick soles of braided rice straw and thin twisted straw cords crossing over the foot, dark cloth bindings at the ankles, loose white trousers above. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/ft_side_s6461.png
+date: 2026-12-21 12:21  (24s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (992, 1344, 1504, 1600) (x2) of sheet/ft_v2_s6451_straw.png (PIL paint-over guide sheet/ft_side_guide.png), denoise 0.55
+seed: 6461
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: black sandal -> woven straw sandal
+prompt: Side view facing left of the foot of a grown man wearing traditional woven straw sandals: thick soles of braided rice straw and thin twisted straw cords crossing over the foot, dark cloth bindings at the ankles, loose white trousers above. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/ft_side_s6462.png
+date: 2026-12-21 12:21  (21s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (992, 1344, 1504, 1600) (x2) of sheet/ft_v2_s6451_straw.png (PIL paint-over guide sheet/ft_side_guide.png), denoise 0.55
+seed: 6462
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: black sandal -> woven straw sandal
+prompt: Side view facing left of the foot of a grown man wearing traditional woven straw sandals: thick soles of braided rice straw and thin twisted straw cords crossing over the foot, dark cloth bindings at the ankles, loose white trousers above. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/sv_seam_s6471.png
+date: 2026-12-21 12:23  (40s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (992, 640, 1504, 1152) (x2) of sheet/ft_side_s6462.png (PIL paint-over guide sheet/sv_seam_guide.png), denoise 0.5
+seed: 6471
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: blend the hard seam where the old wide sleeve met the skirt
+prompt: Side view facing left of a grown man's hip and thigh in a long faded deep teal robe, his narrow sleeve and hand hanging at his side, the robe falls smoothly from the rope belt to the shins with a side slit showing white trousers. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== sheet/sv_seam_s6472.png
+date: 2026-12-21 12:24  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (992, 640, 1504, 1152) (x2) of sheet/ft_side_s6462.png (PIL paint-over guide sheet/sv_seam_guide.png), denoise 0.5
+seed: 6472
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: v2 side: blend the hard seam where the old wide sleeve met the skirt
+prompt: Side view facing left of a grown man's hip and thigh in a long faded deep teal robe, his narrow sleeve and hand hanging at his side, the robe falls smoothly from the rope belt to the shins with a side slit showing white trousers. Full-body character design sheet art, flat colours with simple two-tone cel shading, thick clean dark outline, clean elegant 2D game character concept art, plain white background
+
+=== raw/bust_open_s5301.png
+date: 2026-12-21 12:25  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 5301
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a tall slender grown man around twenty-eight, long gaunt face with high cheekbones, tired heavy-lidded dark eyes, thin straight eyebrows, thin closed lips, gloomy, aloof and weary yet clearly of noble birth, a few loose strands of black hair at his temples, a plain dark grey soft cloth futou cap wrapped tightly over his head with a rounded crown, a faded deep ink-teal robe with a small round collar closed at the right shoulder and a thin white inner collar, narrow fitted sleeves, the fabric bleached by seawater with pale salt stains, a pale patch with coarse hemp stitches on the cuff, a hemp rope tied as a belt, the cloth-wrapped grip and iron ring pommel of a sword showing above his right shoulder, arms relaxed
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/bust_open_s5302.png
+date: 2026-12-21 12:26  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 5302
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a tall slender grown man around twenty-eight, long gaunt face with high cheekbones, tired heavy-lidded dark eyes, thin straight eyebrows, thin closed lips, gloomy, aloof and weary yet clearly of noble birth, a few loose strands of black hair at his temples, a plain dark grey soft cloth futou cap wrapped tightly over his head with a rounded crown, a faded deep ink-teal robe with a small round collar closed at the right shoulder and a thin white inner collar, narrow fitted sleeves, the fabric bleached by seawater with pale salt stains, a pale patch with coarse hemp stitches on the cuff, a hemp rope tied as a belt, the cloth-wrapped grip and iron ring pommel of a sword showing above his right shoulder, arms relaxed
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/bust_open_s5303.png
+date: 2026-12-21 12:26  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 5303
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a tall slender grown man around twenty-eight, long gaunt face with high cheekbones, tired heavy-lidded dark eyes, thin straight eyebrows, thin closed lips, gloomy, aloof and weary yet clearly of noble birth, a few loose strands of black hair at his temples, a plain dark grey soft cloth futou cap wrapped tightly over his head with a rounded crown, a faded deep ink-teal robe with a small round collar closed at the right shoulder and a thin white inner collar, narrow fitted sleeves, the fabric bleached by seawater with pale salt stains, a pale patch with coarse hemp stitches on the cuff, a hemp rope tied as a belt, the cloth-wrapped grip and iron ring pommel of a sword showing above his right shoulder, arms relaxed
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/bust_open_s5304.png
+date: 2026-12-21 12:27  (51s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1216
+seed: 5304
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: half-body character portrait for a Chinese wuxia RPG, fictional dynasty inspired by Tang dynasty clothing, refined painterly illustration, soft side light from the left, muted cool colors with low saturation, calm composition, plain warm parchment background, single character, facing three-quarter to the right, a tall slender grown man around twenty-eight, long gaunt face with high cheekbones, tired heavy-lidded dark eyes, thin straight eyebrows, thin closed lips, gloomy, aloof and weary yet clearly of noble birth, a few loose strands of black hair at his temples, a plain dark grey soft cloth futou cap wrapped tightly over his head with a rounded crown, a faded deep ink-teal robe with a small round collar closed at the right shoulder and a thin white inner collar, narrow fitted sleeves, the fabric bleached by seawater with pale salt stains, a pale patch with coarse hemp stitches on the cuff, a hemp rope tied as a belt, the cloth-wrapped grip and iron ring pommel of a sword showing above his right shoulder, arms relaxed
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== sheet/bust_a_s6501.png
+date: 2026-12-21 12:28  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (0, 0, 832, 1216) (x1) of raw/bust_open_s5304.png (PIL paint-over guide sheet/bust_a_guide.png), denoise 0.62
+seed: 6501
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: opening bust: remove loose long hair, crossed -> round collar
+prompt: Refined painterly half-body portrait of a tall gaunt grown man in three-quarter view facing right, gloomy and weary, noble bearing, a plain dark grey soft cloth futou cap with two short cloth tails, no long loose hair, his hair fully covered except a few short strands at the temple. He wears a faded deep teal robe with a small ROUND CREW-NECK collar band hugging the base of his neck and a thin white undershirt rim, the chest is one smooth fabric panel with no lapels, pale salt stains on the fabric, narrow fitted sleeves, a hemp rope belt. Muted cool colors, plain warm parchment background.
+
+=== sheet/bust_a_s6502.png
+date: 2026-12-21 12:29  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (0, 0, 832, 1216) (x1) of raw/bust_open_s5304.png (PIL paint-over guide sheet/bust_a_guide.png), denoise 0.62
+seed: 6502
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: opening bust: remove loose long hair, crossed -> round collar
+prompt: Refined painterly half-body portrait of a tall gaunt grown man in three-quarter view facing right, gloomy and weary, noble bearing, a plain dark grey soft cloth futou cap with two short cloth tails, no long loose hair, his hair fully covered except a few short strands at the temple. He wears a faded deep teal robe with a small ROUND CREW-NECK collar band hugging the base of his neck and a thin white undershirt rim, the chest is one smooth fabric panel with no lapels, pale salt stains on the fabric, narrow fitted sleeves, a hemp rope belt. Muted cool colors, plain warm parchment background.
+
+=== sheet/bust_a_s6503.png
+date: 2026-12-21 12:30  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (0, 0, 832, 1216) (x1) of raw/bust_open_s5304.png (PIL paint-over guide sheet/bust_a_guide.png), denoise 0.62
+seed: 6503
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: opening bust: remove loose long hair, crossed -> round collar
+prompt: Refined painterly half-body portrait of a tall gaunt grown man in three-quarter view facing right, gloomy and weary, noble bearing, a plain dark grey soft cloth futou cap with two short cloth tails, no long loose hair, his hair fully covered except a few short strands at the temple. He wears a faded deep teal robe with a small ROUND CREW-NECK collar band hugging the base of his neck and a thin white undershirt rim, the chest is one smooth fabric panel with no lapels, pale salt stains on the fabric, narrow fitted sleeves, a hemp rope belt. Muted cool colors, plain warm parchment background.
+
+=== sheet/bust_b_s6511.png
+date: 2026-12-21 12:31  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (0, 0, 832, 1216) (x1) of sheet/bust_a_s6502.png (PIL paint-over guide sheet/bust_b_guide.png), denoise 0.55
+seed: 6511
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: opening bust: remove the remaining long hair behind the neck and down the back
+prompt: Refined painterly half-body portrait of a tall gaunt grown man in three-quarter view facing right, gloomy and weary, noble bearing, a plain dark grey soft cloth futou cap with two short cloth tails, no long loose hair, his hair fully covered except a few short strands at the temple. He wears a faded deep teal robe with a small ROUND CREW-NECK collar band hugging the base of his neck and a thin white undershirt rim, the chest is one smooth fabric panel with no lapels, pale salt stains on the fabric, narrow fitted sleeves, a hemp rope belt. Muted cool colors, plain warm parchment background.
+
+=== sheet/bust_b_s6512.png
+date: 2026-12-21 12:31  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (0, 0, 832, 1216) (x1) of sheet/bust_a_s6502.png (PIL paint-over guide sheet/bust_b_guide.png), denoise 0.55
+seed: 6512
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: opening bust: remove the remaining long hair behind the neck and down the back
+prompt: Refined painterly half-body portrait of a tall gaunt grown man in three-quarter view facing right, gloomy and weary, noble bearing, a plain dark grey soft cloth futou cap with two short cloth tails, no long loose hair, his hair fully covered except a few short strands at the temple. He wears a faded deep teal robe with a small ROUND CREW-NECK collar band hugging the base of his neck and a thin white undershirt rim, the chest is one smooth fabric panel with no lapels, pale salt stains on the fabric, narrow fitted sleeves, a hemp rope belt. Muted cool colors, plain warm parchment background.
+
+=== sheet/bust_b_s6513.png
+date: 2026-12-21 12:32  (42s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (0, 0, 832, 1216) (x1) of sheet/bust_a_s6502.png (PIL paint-over guide sheet/bust_b_guide.png), denoise 0.55
+seed: 6513
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: opening bust: remove the remaining long hair behind the neck and down the back
+prompt: Refined painterly half-body portrait of a tall gaunt grown man in three-quarter view facing right, gloomy and weary, noble bearing, a plain dark grey soft cloth futou cap with two short cloth tails, no long loose hair, his hair fully covered except a few short strands at the temple. He wears a faded deep teal robe with a small ROUND CREW-NECK collar band hugging the base of his neck and a thin white undershirt rim, the chest is one smooth fabric panel with no lapels, pale salt stains on the fabric, narrow fitted sleeves, a hemp rope belt. Muted cool colors, plain warm parchment background.
+
+=== sheet/bust_b_s6514.png
+date: 2026-12-21 12:33  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (0, 0, 832, 1216) (x1) of sheet/bust_a_s6502.png (PIL paint-over guide sheet/bust_b_guide.png), denoise 0.55
+seed: 6514
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: opening bust: remove the remaining long hair behind the neck and down the back
+prompt: Refined painterly half-body portrait of a tall gaunt grown man in three-quarter view facing right, gloomy and weary, noble bearing, a plain dark grey soft cloth futou cap with two short cloth tails, no long loose hair, his hair fully covered except a few short strands at the temple. He wears a faded deep teal robe with a small ROUND CREW-NECK collar band hugging the base of his neck and a thin white undershirt rim, the chest is one smooth fabric panel with no lapels, pale salt stains on the fabric, narrow fitted sleeves, a hemp rope belt. Muted cool colors, plain warm parchment background.
+
+=== sheet/bust_c_s6521.png
+date: 2026-12-21 12:34  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (0, 0, 832, 1216) (x1) of sheet/bust_b_s6514.png (PIL paint-over guide sheet/bust_c_guide.png), denoise 0.6
+seed: 6521
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: opening bust: wide hanging sleeves -> narrow fitted sleeves
+prompt: Refined painterly half-body portrait of a gaunt grown man in a faded deep teal robe with NARROW FITTED SLEEVES that hug the arm, his arm hanging close to his body, pale salt stains, a hemp rope belt, muted cool colors, plain warm parchment background.
+
+=== sheet/bust_c_s6522.png
+date: 2026-12-21 12:35  (36s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+mode: masked inpaint of tile (0, 0, 832, 1216) (x1) of sheet/bust_b_s6514.png (PIL paint-over guide sheet/bust_c_guide.png), denoise 0.6
+seed: 6522
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+note: opening bust: wide hanging sleeves -> narrow fitted sleeves
+prompt: Refined painterly half-body portrait of a gaunt grown man in a faded deep teal robe with NARROW FITTED SLEEVES that hug the arm, his arm hanging close to his body, pale salt stains, a hemp rope belt, muted cool colors, plain warm parchment background.
+
+
+==================== round 3b: hero fix v2 + character sprites (2026-12-21) ====================
+[hero v2 design sheet] model: FLUX.1 dev fp8 (flux1-dev-fp8.safetensors), euler/simple 28 steps, cfg 1, guidance 3.5, no LoRA.
+  chain: gen hero_sheet_v2 seed 5202 (1216x832) -> 2x -> masked inpaint fv_a 6402 -> PIL clean sleeves -> fv_hem 6411
+         -> sv_a 6421 -> sv_b 6435 -> bv_a 6443 -> ft_v2 6451 -> ft_side 6462 -> sv_seam 6471 -> sheet_finish2.py (hand-drawn
+         cloth-wrapped sword, rope, patches, salt stains in PIL).  Output art/delivery/concept/hero_sheet_open_v2(_2x).png
+[hero bust + portrait] model: FLUX.1 dev fp8, same sampler.  bust_open 5304 (832x1216) -> bust_a 6502 -> bust_b 6514 -> bust_c 6521
+         -> bust_cut.py (parchment key to alpha, 512x768 bust, 128x128 face crop).  Output art/delivery/busts/hero.png, portraits/hero.png
+[character sprites, 18 sheets + cat] NO AI MODEL.  Procedural layered pixel art: actors.py + actor_specs.py (one skeleton, per-character
+         costume spec, 1-px ink outline per layer, quantised to the shared palette), cat_sprite.py for the 32x32 cat.
+         Output art/delivery/sprites/actors/<id>.png + .json
