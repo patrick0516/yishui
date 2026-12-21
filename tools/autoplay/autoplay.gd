@@ -124,8 +124,8 @@ func _drive_overlay(o: Node) -> void:
 ## 村務導覽（TOUR=1）：翻魚乾、撿網上的銅錢、賣魚乾買桐油、用滑鼠點地走路、修舢板坐著看海、打開選單。
 func _village_tour() -> void:
 	var town := _scene()
-	await _inspect(Vector2i(37, 18))           # 網眼裡的 3 文
-	await _inspect(Vector2i(16, 30), [0])      # 翻魚乾
+	await _inspect(_obj("net_rack_3"))         # 網眼裡的 3 文
+	await _inspect(_obj("fish_rack_zheng"), [0])   # 翻魚乾
 	await _shot("10_fish_done")
 	# 滑鼠點何四娘：自己走過去、開口
 	town.click_cell(_npc_cell("he_siniang"))
@@ -137,13 +137,13 @@ func _village_tour() -> void:
 	await _settle([0])
 	await _shot("11_after_shop")
 	# 滑鼠點地走到舢板旁邊
-	town.click_cell(Vector2i(61, 27))
+	town.click_cell(_obj("leaky_sampan") + Vector2i.UP)
 	for i in 150:
 		await _wait(0.2)
 		if not town._is_moving() and town._path.is_empty():
 			break
-	await _inspect(Vector2i(61, 28), [0, 0, 0])  # 修舢板
-	await _inspect(Vector2i(61, 28))             # 坐上去看海（全景）
+	await _inspect(_obj("leaky_sampan"), [0, 0, 0])  # 修舢板
+	await _inspect(_obj("leaky_sampan"))             # 坐上去看海（全景）
 	await _shot("12_sampan")
 	# 選單：背包、人物
 	await _press("ui_cancel")
@@ -211,6 +211,20 @@ func _npc_cell(npc: String) -> Vector2i:
 		if cells[c] == npc:
 			return c
 	return Vector2i(-99, -99)
+
+
+## 白沙澳的物件和錨點用名字找格子，地圖重排時這裡不用改（設計稿 11 第 9 節）。
+func _obj(id: String) -> Vector2i:
+	for o: Dictionary in _scene()._area.get("objects", []):
+		if o["id"] == id:
+			return Vector2i(int(o["cells"][0][0]), int(o["cells"][0][1]))
+	print("AUTOPLAY_MISSING_OBJECT ", id)
+	return Vector2i(-99, -99)
+
+
+func _anchor(name: String) -> Vector2i:
+	var a: Array = _scene()._area.get("anchors", {}).get(name, [-99, -99])
+	return Vector2i(int(a[0]), int(a[1]))
 
 
 func _talk(npc: String, choices: Array = []) -> void:
@@ -400,7 +414,7 @@ func _run() -> void:
 	if OS.has_environment("TOUR"):
 		await _village_tour()
 	await _talk2("old_fisher")
-	await _inspect(Vector2i(49, 15))
+	await _inspect(_obj("peddler_load"))
 	await _talk2("lookout")
 	await _shot("02b_lookout_rock")
 	await _talk2("cat")
@@ -408,7 +422,7 @@ func _run() -> void:
 	await _walk_to_face(_npc_cell("cat"))
 	await _press("possess")
 	await _wait(0.6)
-	await _walk_to(Vector2i(57, 9))
+	await _walk_to(_obj("fence_gap"))
 	await _wait(1.0)
 	await _shot("03_cat_yard")
 	await _walk_to(Vector2i(13, 3))
@@ -421,7 +435,7 @@ func _run() -> void:
 	await _settle()
 	await _shot("04_dusk")
 	await _talk2("fisher_wife")
-	await _inspect(Vector2i(69, 18))
+	await _inspect(_obj("lamp_post"))
 	await _shot("04b_lamp_hung")
 	await _talk2("lookout", [0])
 	await _battle_until_won()
@@ -433,8 +447,8 @@ func _run() -> void:
 	await _exit_house()
 	await _talk2("old_fisher")
 	await _shot("05b_night")
-	await _walk_to(Vector2i(22, 28))
-	await _walk_to(Vector2i(22, 27))
+	await _walk_to(_anchor("鄭家門口"))
+	await _walk_to(_anchor("鄭家門口") + Vector2i.UP)
 	await _wait(1.0)
 	await _settle()
 	await _inspect(Vector2i(3, 4))

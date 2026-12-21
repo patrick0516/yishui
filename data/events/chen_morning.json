@@ -38,8 +38,8 @@
 			"direct": "walk",
 			"actor": "old_wang",
 			"cell": [
-				3,
-				22
+				5,
+				24
 			]
 		},
 		{
@@ -59,7 +59,7 @@
 			"actor": "xiaoqi",
 			"cell": [
 				2,
-				19
+				20
 			]
 		},
 		{
@@ -67,7 +67,7 @@
 			"actor": "zhu_liu",
 			"cell": [
 				1,
-				20
+				21
 			]
 		},
 		{
@@ -75,7 +75,7 @@
 			"actor": "ma_ping",
 			"cell": [
 				0,
-				20
+				21
 			]
 		},
 		{
@@ -83,32 +83,32 @@
 			"mode": "pan",
 			"seconds": 0.8,
 			"cell": [
-				-14,
-				-9
+				-15,
+				-7
 			]
 		},
 		{
 			"direct": "walk",
 			"actor": "xiaoqi",
 			"cell": [
-				55,
-				19
+				47,
+				18
 			]
 		},
 		{
 			"direct": "walk",
 			"actor": "zhu_liu",
 			"cell": [
-				56,
-				20
+				48,
+				19
 			]
 		},
 		{
 			"direct": "walk",
 			"actor": "ma_ping",
 			"cell": [
-				55,
-				20
+				47,
+				19
 			]
 		},
 		{
@@ -116,8 +116,8 @@
 			"mode": "pan",
 			"seconds": 5.2,
 			"cell": [
-				47,
-				0
+				39,
+				-2
 			]
 		},
 		{
@@ -128,24 +128,24 @@
 			"direct": "dismount",
 			"actor": "xiaoqi",
 			"horse": [
-				53,
-				18
+				45,
+				17
 			]
 		},
 		{
 			"direct": "dismount",
 			"actor": "zhu_liu",
 			"horse": [
-				57,
-				21
+				46,
+				20
 			]
 		},
 		{
 			"direct": "dismount",
 			"actor": "ma_ping",
 			"horse": [
-				53,
-				21
+				45,
+				20
 			]
 		},
 		{

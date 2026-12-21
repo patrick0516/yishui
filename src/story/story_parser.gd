@@ -28,7 +28,7 @@ const TRIGGERS := {"進入": "enter_area", "對話": "talk", "調查": "inspect"
 ## 演出指令：劇本裡的第一個詞 -> JSON 的 direct 種類。參數寫在後面，用空白隔開。
 ##   黑畫面 [秒]、淡黑 [秒]、白閃、晃動 [秒]、等待 秒、插圖 <插圖id> [秒]、收插圖、字卡 <文字>、
 ##   提示 <文字>、時段 <清晨|白天|黃昏|夜|第二天清晨>、音效 <音效id>、
-##   出現 <人物> x,y、離開 <人物>、走到 <人物> x,y、面向 <人物> <上|下|左|右>、換場 <地圖id> [x,y]、回復、
+##   出現 <人物> x,y、離開 <人物>、走到 <人物> x,y（x,y 都可以換成地圖的命名錨點，例如「碼頭根」「碼頭根-1,0」）、面向 <人物> <上|下|左|右>、換場 <地圖id> [x,y]、回復、
 ##   鏡頭 <推近|拉遠|平移|回來> [人物|x,y|插圖|dx,dy] [秒]、慢動作 秒 [倍率]、動作 <人物> <動作> [對象人物]、
 ##   遠景 <插圖id> [秒] [沒有圖時顯示的字]、音效 <音效id> [字幕]（音效素材進來前，字幕當替代）
 ##   看海 [秒] [漁網]（整個畫面換成天空、遠海、外島、海霧分層慢慢飄的海景，時段跟著現在；寫「漁網」近景換成掛著漁網的那張）
@@ -399,12 +399,48 @@ static func _seconds(text: String, fallback: float) -> float:
 	return t.to_float() if t.is_valid_float() else -1.0
 
 
-## 「12,5」或「(12,5)」→ [12, 5]；看不懂回傳空陣列。
+## 「12,5」或「(12,5)」→ [12, 5]；也可以寫地圖上的命名錨點「碼頭根」，或錨點加偏移「碼頭根-1,0」「碼頭根+2,1」
+## （錨點在 data/maps/<地圖>.json 的 anchors，名字全部地圖不重複；轉換時就換成格子）。看不懂回傳空陣列。
 static func _cell(text: String) -> Array:
-	var parts := text.replace("（", "").replace("）", "").replace("(", "").replace(")", "").replace("，", ",").split(",")
+	var t := text.replace("（", "").replace("）", "").replace("(", "").replace(")", "").replace("，", ",").strip_edges()
+	var anchors := _anchors()
+	if anchors.has(t):
+		return (anchors[t] as Array).duplicate()
+	for i in range(1, t.length()):
+		if t[i] in "+-" and anchors.has(t.substr(0, i)):
+			var offset := _plain_cell(t.substr(i).trim_prefix("+"))
+			if offset.is_empty():
+				return []
+			var base: Array = anchors[t.substr(0, i)]
+			return [int(base[0]) + int(offset[0]), int(base[1]) + int(offset[1])]
+	return _plain_cell(t)
+
+
+static func _plain_cell(t: String) -> Array:
+	var parts := t.split(",")
 	if parts.size() != 2 or not parts[0].strip_edges().is_valid_int() or not parts[1].strip_edges().is_valid_int():
 		return []
 	return [parts[0].strip_edges().to_int(), parts[1].strip_edges().to_int()]
+
+
+static var _anchor_cache: Dictionary = {}
+static var _anchors_loaded := false
+
+
+## 所有地圖的命名錨點：名字 -> [x, y]。
+static func _anchors() -> Dictionary:
+	if not _anchors_loaded:
+		_anchors_loaded = true
+		for file in DirAccess.get_files_at("res://data/maps"):
+			if not file.ends_with(".json"):
+				continue
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/" + file))
+			if parsed is Dictionary:
+				var table: Variant = (parsed as Dictionary).get("anchors", {})
+				if table is Dictionary:
+					for key: String in table:
+						_anchor_cache[key] = [int(table[key][0]), int(table[key][1])]
+	return _anchor_cache
 
 
 ## 行尾的「｜ 若 條件」切下來：回傳 [前面的文字, 條件文字（沒有就空字串）]。

@@ -5,6 +5,8 @@
 		".": "path",
 		",": "sand",
 		"=": "dock_stone",
+		":": "plaza_stone",
+		"v": "crop_bed",
 		"~": "water_shallow",
 		"~deep": "water_deep",
 		"%": "rock",
@@ -17,7 +19,7 @@
 	},
 	"blend": {
 		"_說明": "地面交界：order 從下往上，後面的地面蓋到前面的地面上；不在 order 裡的（碼頭石、土牆、礁石、室內）不做交界，邊保持俐落。有 assets/tiles/<名字>_edges.png（4×4 共 16 格，位元：左上 1、右上 2、左下 4、右下 8）就貼圖，沒有就程式算。edge：dark 在邊上壓一道暗線，foam 在蓋到水的地方留一道浪花。",
-		"order": ["water_deep", "water_shallow", "sand", "path", "grass", "hill"],
-		"edge": {"grass": "dark", "path": "dark", "hill": "dark", "sand": "foam"}
+		"order": ["water_deep", "water_shallow", "sand", "path", "plaza_stone", "crop_bed", "grass", "hill"],
+		"edge": {"grass": "dark", "path": "dark", "hill": "dark", "sand": "foam", "crop_bed": "dark"}
 	}
 }

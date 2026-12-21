@@ -36,9 +36,9 @@ func test_scene_pieces_on_harbor() -> String:
 		return "海上的燈要跟著浪起伏"
 	# 只是畫面的東西不擋路、不能調查
 	var map = Area.build_map(data)
-	if map.object_at(Vector2i(1, 19)) == "gate_arch":
+	if map.object_at(Vector2i(2, 20)) == "gate_arch":
 		return "牌坊不該變成可以調查的物件"
-	if not map.is_blocked(Vector2i(20, 15)):
+	if not map.is_blocked(Vector2i(28, 14)):
 		return "大榕樹的樹幹要擋路"
 	return ""
 

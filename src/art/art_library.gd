@@ -52,6 +52,11 @@ static func tile_size() -> int:
 
 
 ## 這個角色畫在畫面上的大小（像素）。
+## 城鎮裡人物縮放（sprites.json 的 town_actor_scale，沒寫是 1）。
+static func town_actor_scale() -> float:
+	return float(config().get("town_actor_scale", 1.0))
+
+
 static func actor_size(actor_id: String) -> Vector2i:
 	return frame_size_for(actor_id, config())
 

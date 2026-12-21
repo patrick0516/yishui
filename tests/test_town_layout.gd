@@ -39,7 +39,7 @@ func test_rows_are_rectangular() -> String:
 
 
 func test_design_sizes() -> String:
-	var sizes := {"harbor": Vector2i(71, 37), "house_zheng": Vector2i(14, 9), "chen_house": Vector2i(10, 7), "net_yard": Vector2i(16, 10)}
+	var sizes := {"harbor": Vector2i(64, 34), "house_zheng": Vector2i(14, 9), "chen_house": Vector2i(10, 7), "net_yard": Vector2i(16, 10)}
 	for id: String in sizes:
 		if Area.size_of(Area.load_area(id)) != sizes[id]:
 			return "%s 應是 %s（設計書第 1 節）" % [id, sizes[id]]
@@ -77,7 +77,7 @@ func test_people_reachable_and_objects_facable() -> String:
 func test_lookout_rock_reachable() -> String:
 	var data := Area.load_area("harbor")
 	var reached := _reach(Area.build_map(data), Area.cell(data["spawn"]), false)
-	if not _beside(reached, Vector2i(60, 1)):
+	if not _beside(reached, Vector2i(56, 2)):
 		return "望潮石頂的小六走不到"
 	return ""
 
@@ -100,10 +100,10 @@ func test_cat_reaches_stranger_but_hero_does_not() -> String:
 	var harbor := Area.load_area("harbor")
 	var map = Area.build_map(harbor)
 	var hero := _reach(map, Area.cell(harbor["spawn"]), false)
-	if hero.has(Vector2i(57, 9)):
-		return "主角不該鑽得過網寮的籬笆縫"
-	var cat := _reach(map, Vector2i(52, 13), true)
-	if not cat.has(Vector2i(57, 9)) or not cat.has(Vector2i(38, 12)):
+	if hero.has(Vector2i(49, 9)) or hero.has(Vector2i(40, 14)):
+		return "主角不該鑽得過網寮的籬笆縫或陳家狗洞"
+	var cat := _reach(map, Vector2i(50, 12), true)
+	if not cat.has(Vector2i(49, 9)) or not cat.has(Vector2i(40, 14)):
 		return "花奴到不了籬笆縫或陳家狗洞"
 	var yard := Area.load_area("net_yard")
 	var inside := _reach(Area.build_map(yard), Vector2i(14, 5), true)
@@ -112,4 +112,38 @@ func test_cat_reaches_stranger_but_hero_does_not() -> String:
 	var chen := Area.load_area("chen_house")
 	if not _beside(_reach(Area.build_map(chen), Vector2i(8, 5), true), Vector2i(1, 4)):
 		return "花奴到不了陳家床底"
+	return ""
+
+
+## 劇本走位用的命名錨點（設計稿 11 第 9 節）：每個都在地圖裡、主角從出生點走得到。
+func test_anchors_walkable() -> String:
+	var data := Area.load_area("harbor")
+	var anchors: Dictionary = data.get("anchors", {})
+	if anchors.size() < 16:
+		return "白沙澳的錨點少於 16 個"
+	var reached := _reach(Area.build_map(data), Area.cell(data["spawn"]), false)
+	for key: String in anchors:
+		if not reached.has(Area.cell(anchors[key])):
+			return "錨點「%s」%s 主角走不到" % [key, anchors[key]]
+	return ""
+
+
+## 兩場戰鬥的棋盤畫在白沙澳地圖上：棋盤寫海的格子地圖上也要是海，寫陸地的地圖上不能是海、牆或礁石。
+func test_battle_boards_match_map() -> String:
+	var data := Area.load_area("harbor")
+	for battle_id: String in ["harbor_raid", "xiaoqi_fight"]:
+		var b: Dictionary = DataLibrary.battle(battle_id)
+		var origin := Area.cell(b["map"]["origin"])
+		var legend: Dictionary = b["legend"]
+		var terrain: Array = b["terrain"]
+		for y in terrain.size():
+			var row := String(terrain[y])
+			for x in row.length():
+				var entry: Variant = legend.get(row[x], "stone")
+				var tile := String(entry if entry is String else entry.get("tile", "stone"))
+				var mark := Area.char_at(data, origin + Vector2i(x, y))
+				if tile == "shallow" and mark != "~":
+					return "%s 棋盤 (%d,%d) 是海，地圖上是「%s」" % [battle_id, x, y, mark]
+				if tile != "shallow" and mark in "~#%^T":
+					return "%s 棋盤 (%d,%d) 是陸地，地圖上是「%s」" % [battle_id, x, y, mark]
 	return ""

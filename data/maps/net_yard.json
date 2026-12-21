@@ -22,7 +22,7 @@
 		{
 			"cell": [15, 5],
 			"to": "harbor",
-			"at": [58, 9],
+			"at": [50, 9],
 			"facing": "right"
 		}
 	],

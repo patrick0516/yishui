@@ -29,7 +29,7 @@ static func load_presets() -> Dictionary:
 	return parsed if parsed is Dictionary else {}
 
 
-## lanterns、windows 是世界座標；sea_top 是海岸線的 y；map_size 是地圖像素大小。
+## lanterns、windows 是世界座標；sea_lanterns 是燈在海面上的倒影位置；sea_top 是海鳥飛過的 y；map_size 是地圖像素大小。
 func setup(lanterns: Array, sea_lanterns: Array, windows: Array, map_size: Vector2, sea_top: float, radius_scale := 1.0) -> void:
 	_rng.seed = 11
 	_radius_scale = radius_scale
@@ -41,7 +41,7 @@ func setup(lanterns: Array, sea_lanterns: Array, windows: Array, map_size: Vecto
 	for p: Vector2 in lanterns:
 		_lanterns.append(_add_light(glow, p))
 	for p: Vector2 in sea_lanterns:
-		var reflection := _add_light(glow, Vector2(p.x, sea_top + 26 * radius_scale))
+		var reflection := _add_light(glow, p)
 		reflection.scale = Vector2(0.35, 1.0)
 		_reflections.append(reflection)
 	for p: Vector2 in windows:

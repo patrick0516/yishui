@@ -10,7 +10,7 @@ const Area := preload("res://src/town/area_data.gd")
 const Art := preload("res://src/art/art_library.gd")
 
 const WATER := "~"
-const LAND := ".,\"="
+const LAND := ".,\"=:v"
 const FLOOR_WOOD := Color8(150, 112, 74)
 const FLOOR_WOOD_DARK := Color8(128, 94, 62)
 const BACK_WALL := Color8(176, 156, 120)
@@ -410,6 +410,10 @@ static func _paint_outdoor(image: Image, data: Dictionary, here: Vector2i, mark:
 			image.fill_rect(Rect2i(origin + Vector2i(shift, 0), Vector2i(1, half)), DOCK_STONE_DARK)
 			image.fill_rect(Rect2i(origin + Vector2i((shift + half) % cell, half), Vector2i(1, half)), DOCK_STONE_DARK)
 			image.fill_rect(Rect2i(origin + Vector2i(0, cell - 1), Vector2i(cell, 1)), DOCK_STONE_DARK)
+		":":
+			_paint_plaza(image, here, origin, cell, rng)
+		"v":
+			_paint_crops(image, here, origin, cell, rng)
 		"~":
 			# 深淺照離岸距離，在格子之間內插，海面才不會一格一格的
 			var block := cell / 4
@@ -436,6 +440,51 @@ static func _paint_outdoor(image: Image, data: Dictionary, here: Vector2i, mark:
 				image.fill_rect(Rect2i(p, Vector2i(rng.randi_range(6, 10), 2)), HILL_DARK)
 		_:
 			_fill(image, origin, cell, Pal.PATH)
+
+
+## 村中心的石板地（設計稿 11 第 4 節 B）：大小不一的暖灰石板，縫裡長草，跟碼頭整齊的條石分開。
+static func _paint_plaza(image: Image, here: Vector2i, origin: Vector2i, cell: int, rng: RandomNumberGenerator) -> void:
+	var base := Color8(160, 152, 134)
+	var joint := Color8(112, 104, 88)
+	_fill(image, origin, cell, joint)
+	# 每格切成兩到三塊不規則的石板：用格子座標算切線，相鄰格子的縫才接得起來
+	var split_x := cell / 2 + int((_hash01(here.x, here.y * 3) - 0.5) * cell * 0.4)
+	var split_y := cell / 2 + int((_hash01(here.x * 5, here.y) - 0.5) * cell * 0.4)
+	var pieces := [Rect2i(1, 1, split_x - 2, split_y - 2), Rect2i(split_x, 1, cell - split_x - 1, split_y - 2),
+			Rect2i(1, split_y, cell - 2, cell - split_y - 1)]
+	if _hash01(here.x * 7, here.y * 11) > 0.5:
+		pieces = [Rect2i(1, 1, cell - 2, split_y - 2), Rect2i(1, split_y, split_x - 2, cell - split_y - 1),
+				Rect2i(split_x, split_y, cell - split_x - 1, cell - split_y - 1)]
+	for i in pieces.size():
+		var r: Rect2i = pieces[i]
+		if r.size.x <= 0 or r.size.y <= 0:
+			continue
+		var v := _hash01(here.x * 13 + i, here.y * 17 + i)
+		var tint := base.darkened(0.08) if v < 0.3 else (base.lightened(0.06) if v > 0.75 else base)
+		image.fill_rect(Rect2i(origin + r.position, r.size), tint)
+		image.fill_rect(Rect2i(origin + r.position, Vector2i(r.size.x, 1)), tint.lightened(0.1))
+		image.fill_rect(Rect2i(origin + Vector2i(r.position.x, r.end.y - 1), Vector2i(r.size.x, 1)), tint.darkened(0.12))
+	# 縫裡的草
+	for i in rng.randi_range(0, 3):
+		var p := origin + Vector2i(rng.randi_range(0, cell - 2), split_y - 1 if i % 2 else rng.randi_range(0, cell - 2))
+		image.fill_rect(Rect2i(p, Vector2i(2, 1)), Pal.GRASS_DARK)
+
+
+## 菜畦（設計稿 11 第 4 節 M）：一壟一壟的土，上面一排菜；可以走。
+static func _paint_crops(image: Image, here: Vector2i, origin: Vector2i, cell: int, rng: RandomNumberGenerator) -> void:
+	var soil := Color8(112, 86, 60)
+	_fill(image, origin, cell, soil)
+	var rows := 3
+	var pitch := cell / rows
+	for r in rows:
+		var y := origin.y + r * pitch
+		image.fill_rect(Rect2i(origin.x, y + pitch - 3, cell, 2), soil.darkened(0.2))
+		image.fill_rect(Rect2i(origin.x, y, cell, 1), soil.lightened(0.1))
+		for k in range(1, cell, 5):
+			var x := origin.x + k + (r % 2) * 2
+			var leaf := Pal.LEAF if _hash01(here.x * 3 + k, here.y * 5 + r) > 0.4 else Pal.GRASS
+			image.fill_rect(Rect2i(x, y + 2, 3, 3), Pal.LEAF_DARK)
+			image.fill_rect(Rect2i(x, y + 1, 2, 2), leaf)
 
 
 static func _paint_indoor(image: Image, data: Dictionary, here: Vector2i, mark: String, origin: Vector2i, cell: int, rng: RandomNumberGenerator) -> void:
@@ -714,7 +763,7 @@ static func props(data: Dictionary, cell: int) -> Array:
 			sort_y = -100000.0 + rect.end.y
 		var prop := {"kind": "object", "id": object["id"], "rect": rect, "sort_y": sort_y}
 		# art：這個物件用哪張圖（好幾個物件共用一張、或圖名跟物件 id 不同時）；bob：浮在水上跟著浪上下
-		for key: String in ["when", "art_variants", "art", "bob"]:
+		for key: String in ["when", "art_variants", "art", "bob", "art_scale"]:
 			if object.has(key):
 				prop[key] = object[key]
 		list.append(prop)
@@ -770,6 +819,7 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: flo
 		if tex != null:
 			var anim := Art.prop_anim(image_name)
 			var size := Vector2(tex.get_size()) if anim.is_empty() else Vector2(anim["frame"])
+			size *= float(prop.get("art_scale", 1.0))   # 美術還沒照新尺寸重畫的，先放大頂著（望潮石）
 			var lift := 0.0
 			if prop.get("bob", false):
 				lift = roundf(sin(time * 1.4 + rect.position.x * 0.05) * 1.5)
@@ -812,7 +862,8 @@ static func building_sprite_rect(prop: Dictionary) -> Rect2:
 	if tex == null:
 		return Rect2()
 	var rect: Rect2 = prop["rect"]
-	var h := tex.get_height() * float(prop.get("cell", 32)) / 32.0
+	# 寬度對齊占地、照圖的長寬比算高度（第二版白沙澳的占地和舊圖寬度不同，先等比縮放頂著，不壓扁也不拉長）
+	var h := tex.get_height() * rect.size.x / float(tex.get_width())
 	return Rect2(rect.position.x, rect.end.y - h, rect.size.x, h)
 
 

@@ -1,6 +1,8 @@
 {
 	"_說明": "正式美術的尺寸設定（ADR 0010）。角色 64×96、地圖格 32、貓 32×32（漁港開場設計書，ADR 0016）；要改尺寸改這裡就好，不用改程式。tile_size 要和 src/core/screen.gd 的 CELL 一樣。",
 	"tile_size": 32,
+	"town_actor_scale": 0.75,
+	"_town_actor_scale": "城鎮裡人物、馬、貓畫成幾倍（白沙澳第二版的人物站高是 64 px，舊圖還是 64×96 的格子，先縮 0.75 平滑頂著；新圖照 48×80 交來以後改回 1）。戰鬥不縮。",
 	"actor_frame_size": [64, 96],
 	"animal_frame_size": [32, 32],
 	"sheet_columns": 4,

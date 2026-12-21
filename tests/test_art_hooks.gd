@@ -224,9 +224,9 @@ func test_building_art_and_roof_layers() -> String:
 	var prop := {"kind": "building", "id": "zheng", "rect": Rect2(448, 640, 352, 160), "cell": 32}
 	var place := Painter.building_sprite_rect(prop)
 	var tex := Art.building_image("zheng")
-	if place.end != Vector2(800, 800) or place.size.x != 352 or place.size.y != tex.get_height():
-		return "房子的圖要寬度對齊占地、底邊對齊、高度照圖的像素高：%s" % str(place)
-	prop["cell"] = 48
-	if not is_equal_approx(Painter.building_sprite_rect(prop).size.y, tex.get_height() * 1.5):
-		return "戰鬥地圖每格 48 時房子高度要跟著放大 1.5 倍"
+	if place.end != Vector2(800, 800) or place.size.x != 352 or not is_equal_approx(place.size.y, tex.get_height() * 352.0 / tex.get_width()):
+		return "房子的圖要寬度對齊占地、底邊對齊、照圖的長寬比算高度：%s" % str(place)
+	prop["rect"] = Rect2(672, 960, 528, 240)   # 戰鬥地圖每格 48
+	if not is_equal_approx(Painter.building_sprite_rect(prop).size.y, tex.get_height() * 528.0 / tex.get_width()):
+		return "戰鬥地圖每格 48 時房子高度要跟著寬度放大"
 	return ""

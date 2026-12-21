@@ -69,6 +69,7 @@ var _path_then := Vector2i(-1, -1)  # 走到後要面向並交談／調查的格
 var _cam_active := false  # 劇本「鏡頭」接管時，鏡頭不跟著主角
 var _cam_pos := Vector2.ZERO
 var _cam_zoom := 1.0
+var _actor_scale := Art.town_actor_scale()
 
 ## 畫面上的位置（畫素）。邏輯格子一變，這裡在 MOVE_TIME 內追上去。
 var _player_pos := Vector2.ZERO
@@ -115,6 +116,8 @@ func _enter(area_id: String, cell: Vector2i, facing := Vector2i.ZERO) -> void:
 	var state := GameState.data
 	_area_id = area_id
 	_area = Area.load_area(area_id)
+	# 室內這一版不動（家具還是舊比例），人物縮放只用在室外（設計稿 11 第 0 節）
+	_actor_scale = 1.0 if _area.get("indoor", false) else Art.town_actor_scale()
 	state.town_area = area_id
 	_map = Area.build_map(_area)
 	_npc_overrides.clear()
@@ -215,17 +218,20 @@ func _setup_lighting() -> void:
 		var cell: Vector2i = entry["cell"]
 		var world := Vector2(cell * CELL_SIZE) + Vector2(CELL_SIZE / 2.0, CELL_SIZE * 0.3)
 		lanterns.append(world)
-		if Area.char_at(_area, cell + Vector2i.DOWN) in "~=":
-			sea_lanterns.append(world)
+		# 倒影：燈底下往下找最近的一格海，倒影畫在那格（海岸線是照格子看，不是一條水平線）
+		for down in range(1, 5):
+			if Area.char_at(_area, cell + Vector2i(0, down)) == "~":
+				sea_lanterns.append(Vector2(world.x, (cell.y + down) * CELL_SIZE + CELL_SIZE * 0.8))
+				break
 	var windows: Array = []
 	for prop: Dictionary in _props:
 		if prop["kind"] == "building":
 			windows.append_array(Painter.window_centers(prop, CELL_SIZE))
 	var map_px := Vector2(Area.size_of(_area) * CELL_SIZE)
-	var sea_line := float(_area.get("sea_line", -100))
+	var bird_line := float(_area.get("bird_line", -100))   # 海鳥飛過的高度（格）
 	_lighting = Lighting.new()
 	add_child(_lighting)
-	_lighting.setup(lanterns, sea_lanterns, windows, map_px, sea_line * CELL_SIZE, CELL_SIZE / 32.0)
+	_lighting.setup(lanterns, sea_lanterns, windows, map_px, bird_line * CELL_SIZE, CELL_SIZE / 32.0)
 	_lighting.apply(time_of_day())
 	_lighting.set_fog_visible(not _area.get("indoor", false))
 	_update_sound(time_of_day())
@@ -915,6 +921,20 @@ func _draw_shadow(pos: Vector2) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+## 城鎮人物縮放（Art.town_actor_scale）：以腳底（格子底邊中間）為中心縮。回傳給 Drawer 的 canvas_offset。
+func _begin_scale(cell_pos: Vector2) -> Vector2:
+	var foot := cell_pos + Vector2(CELL_SIZE / 2.0, CELL_SIZE)
+	var offset := foot * (1.0 - _actor_scale)
+	draw_set_transform(offset, 0.0, Vector2(_actor_scale, _actor_scale))
+	return offset
+
+
+## 人物在畫面上實際的大小位置（相對格子左上，縮放過），給頭上的名字、泡泡、符號對位置。
+func _shown_rect(actor_id: String) -> Rect2:
+	var size := Vector2(Art.actor_size(actor_id)) * _actor_scale
+	return Rect2(Vector2((CELL_SIZE - size.x) / 2.0, CELL_SIZE - size.y), size)
+
+
 ## 下馬後拴在旁邊的馬：站著的動畫（甩頭、踏步）。
 func _draw_horse(horse: Dictionary, pos: Vector2) -> void:
 	var horse_id: String = horse["id"]
@@ -923,7 +943,10 @@ func _draw_horse(horse: Dictionary, pos: Vector2) -> void:
 	_draw_shadow(pos)
 	var rect := _sheet_rect(horse_id)
 	rect.position = (pos + rect.position).round()
-	Drawer.draw(self, horse_id, rect, Vector2i(horse["side"], 0), horse["side"], 0, false, _time + float(horse["cell"].x), Color.WHITE)
+	var offset := _begin_scale(pos)
+	Drawer.draw(self, horse_id, rect, Vector2i(horse["side"], 0), horse["side"], 0, false, _time + float(horse["cell"].x), Color.WHITE,
+			offset, "", -1.0, _actor_scale)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## 騎在馬上的人：畫 <id>_ride 的動畫圖（沒有圖就照舊畫人）。
@@ -935,7 +958,10 @@ func _draw_rider(actor: Dictionary) -> bool:
 	rect.position = (Vector2(actor["pos"]) + rect.position).round()
 	var facing: Vector2i = actor["facing"]
 	var side: int = facing.x if facing.x != 0 else 1
-	Drawer.draw(self, ride_id, rect, facing, side, actor["frame"], actor["frame"] > 0, _time, _stage.tint(actor["id"], _time))
+	var offset := _begin_scale(Vector2(actor["pos"]))
+	Drawer.draw(self, ride_id, rect, facing, side, actor["frame"], actor["frame"] > 0, _time, _stage.tint(actor["id"], _time),
+			offset, "", -1.0, _actor_scale)
+	draw_set_transform(Vector2.ZERO)
 	return true
 
 
@@ -965,8 +991,9 @@ func _draw_actor(actor: Dictionary) -> void:
 	if turn != 0.0:
 		# 倒地：以腳底為軸轉過去（沒有倒地圖時的替代）
 		var foot := pos + Vector2(CELL_SIZE / 2.0, CELL_SIZE)
-		draw_set_transform(foot, turn)
-		Drawer.draw(self, actor_id, Rect2(rect.position - foot, rect.size), Vector2i.RIGHT, 1, 0, false, _time, modulate, foot)
+		draw_set_transform(foot, turn, Vector2(_actor_scale, _actor_scale))
+		Drawer.draw(self, actor_id, Rect2(rect.position - foot, rect.size), Vector2i.RIGHT, 1, 0, false, _time, modulate, foot,
+				"", -1.0, _actor_scale)
 		draw_set_transform(Vector2.ZERO)
 		return
 	if actor_id == CAT_ID and actor.get("spirit", false):
@@ -977,10 +1004,12 @@ func _draw_actor(actor: Dictionary) -> void:
 	var carrying: bool = actor_id == HERO_ID and not actor.get("dim", false) and GameState.get_flag("carrying_clams", false)
 	if pose == "" and carrying:
 		pose = "carry"
-	Drawer.draw(self, actor_id, rect, facing, side, actor["frame"], actor["frame"] > 0, _time, modulate, Vector2.ZERO,
-			pose, pose_time)
+	var offset := _begin_scale(pos)
+	Drawer.draw(self, actor_id, rect, facing, side, actor["frame"], actor["frame"] > 0, _time, modulate, offset,
+			pose, pose_time, _actor_scale)
 	if carrying and not Art.has_pose(HERO_ID, "carry"):
 		_draw_clam_basket(rect, actor["frame"])
+	draw_set_transform(Vector2.ZERO)
 
 
 ## 主角（附身時是貓）走到房子後面、身體被屋頂擋住時，屋頂畫成半透明，看得到人在哪。
@@ -1022,7 +1051,7 @@ func _draw_stage_marks() -> void:
 		var pos: Variant = _actor_pixel(actor_id)
 		if pos == null:
 			continue
-		var top: Vector2 = pos + Vector2(CELL_SIZE / 2.0, -Art.actor_rect(actor_id, CELL_SIZE).size.y + CELL_SIZE - 6)
+		var top: Vector2 = pos + Vector2(CELL_SIZE / 2.0, -_shown_rect(actor_id).size.y + CELL_SIZE - 6)
 		var text := _stage.mark(actor_id, _time)
 		if text != "":
 			var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
@@ -1064,7 +1093,7 @@ func _draw_barks() -> void:
 		var width := 0.0
 		for row: String in rows:
 			width = maxf(width, font.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
-		var head := _cell_pos(cell) + Vector2(CELL_SIZE / 2.0, Art.actor_rect(npc_id, CELL_SIZE).position.y - 8)
+		var head := _cell_pos(cell) + Vector2(CELL_SIZE / 2.0, _shown_rect(npc_id).position.y - 8)
 		var box := Rect2(head - Vector2(width / 2.0 + 7, 9 + rows.size() * 16 + 6), Vector2(width + 14, rows.size() * 16 + 6))
 		box.position = box.position.round()
 		draw_colored_polygon(PackedVector2Array([head + Vector2(-5, -10), head + Vector2(5, -10), head + Vector2(0, -3)]), Color(Pal.PAPER, alpha))
@@ -1127,10 +1156,10 @@ func _draw_name_tag() -> void:
 		var object_id := _map.object_at(front)
 		if not object_id.is_empty() and Area.object_info(_area, object_id).get("hidden", false):
 			var me := CAT_ID if _possession.active else HERO_ID
-			var top := Art.actor_rect(me, CELL_SIZE).position.y
+			var top := _shown_rect(me).position.y
 			_draw_bubble(_cell_pos(_controlled_cell()) + Vector2(CELL_SIZE / 2.0, top - 2), "？")
 		return
-	var top := Art.actor_rect(npc_id, CELL_SIZE).position.y
+	var top := _shown_rect(npc_id).position.y
 	_draw_bubble(_cell_pos(front) + Vector2(CELL_SIZE / 2.0, top - 2), Story.speaker_name(npc_id))
 
 
