@@ -449,33 +449,48 @@ static func _fill(image: Image, origin: Vector2i, cell: int, color: Color) -> vo
 
 
 static func _blob(image: Image, origin: Vector2i, cell: int, color: Color, light: Color, rng: RandomNumberGenerator) -> void:
-	# 礁石：不規則的圓（半徑隨角度起伏），深色外框、左上亮面、右下暗面，水邊一圈浪花
-	var center := Vector2(cell / 2.0 + rng.randf_range(-3, 3), cell / 2.0 + rng.randf_range(-1, 3))
-	var radius := cell * rng.randf_range(0.36, 0.5)
-	var bumps := [rng.randf_range(0.85, 1.1), rng.randf_range(0.85, 1.1), rng.randf_range(0.85, 1.1), rng.randf_range(0.85, 1.1)]
+	# 一格一大一小兩塊礁石，大小、位置、深淺都不一樣，連成一片時才不會像一排一樣的圓球
+	var tone := rng.randf_range(-0.08, 0.06)
+	var big := Vector2(cell * rng.randf_range(0.35, 0.6), cell * rng.randf_range(0.4, 0.62))
+	var small := Vector2(cell * rng.randf_range(0.15, 0.85), cell * rng.randf_range(0.6, 0.85))
+	if rng.randf() < 0.7:
+		_rock(image, origin, cell, small, cell * rng.randf_range(0.14, 0.22), color.darkened(0.06), light.darkened(0.06), rng)
+	_rock(image, origin, cell, big, cell * rng.randf_range(0.3, 0.42), color.lightened(tone) if tone > 0 else color.darkened(-tone), light, rng)
+
+
+## 一塊礁石：不規則的圓（半徑隨角度起伏），深色外框、左上亮面、右下暗面，泡在水裡的下緣一圈浪花。
+static func _rock(image: Image, origin: Vector2i, cell: int, center: Vector2, radius: float, color: Color, light: Color, rng: RandomNumberGenerator) -> void:
+	const SIDES := 6
+	var bumps: Array = []
+	for i in SIDES:
+		bumps.append(rng.randf_range(0.74, 1.15))
 	var phase := rng.randf() * TAU
 	var outline := color.darkened(0.45)
-	var shade := color.darkened(0.18)
+	var shade := color.darkened(0.2)
+	var glint := center + Vector2(-radius * 0.3, -radius * 0.38)
+	var crack_y := center.y + rng.randf_range(-0.1, 0.25) * radius
 	for y in cell:
 		for x in cell:
+			# 石頭扁一點（縱向壓 1.25 倍），半徑隨角度起伏成不規則的形狀
 			var offset := Vector2(x, y) - center
-			var seg := fposmod(offset.angle() + phase, TAU) / (TAU / 4.0)
+			var squashed := Vector2(offset.x, offset.y * 1.25)
+			var seg := fposmod(squashed.angle() + phase, TAU) / (TAU / SIDES)
 			var i := int(seg)
-			var k := lerpf(float(bumps[i % 4]), float(bumps[(i + 1) % 4]), seg - i)
-			var r := radius * k
-			var d := offset.length()
+			var r := radius * lerpf(float(bumps[i % SIDES]), float(bumps[(i + 1) % SIDES]), seg - i)
+			var d := squashed.length()
 			if d < r:
-				var px := Vector2i(origin.x + x, origin.y + y)
 				var c := color
 				if d > r - 1.5:
 					c = outline
-				elif offset.x + offset.y < -r * 0.45:
-					c = light
-				elif offset.x + offset.y > r * 0.5:
+				elif offset.y > r * 0.3:
 					c = shade
-				image.set_pixelv(px, c)
-			elif d < r + 1.5 and offset.y > 0:
-				image.set_pixel(origin.x + x, origin.y + y, Pal.FOAM if image.get_pixel(origin.x + x, origin.y + y).b > 0.45 else outline.lightened(0.2))
+				elif Vector2(x, y).distance_to(glint) < r * 0.42:
+					c = light
+				elif absf(y - crack_y - offset.x * 0.3) < 0.6 and absf(offset.x) < r * 0.45:
+					c = outline.lightened(0.1)
+				image.set_pixel(origin.x + x, origin.y + y, c)
+			elif d < r + 1.5 and offset.y > 0 and image.get_pixel(origin.x + x, origin.y + y).b > 0.45:
+				image.set_pixel(origin.x + x, origin.y + y, Pal.FOAM)
 
 
 static func _near(data: Dictionary, here: Vector2i, marks: String) -> bool:

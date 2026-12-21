@@ -994,13 +994,27 @@ func _draw_dark() -> void:
 			draw_rect(Rect2(Vector2.ZERO, Vector2(Screen.SIZE)), Color(0.75, 0.6, 0.55, 0.12))
 	if not combat.board.dark_rule:
 		return
+	# 暗處蓋暗色；緊貼亮處的那一圈蓋淡一點，亮暗交界不會是一條硬邊（規則上的亮處不變）
 	for y in combat.board.size.y:
 		for x in combat.board.size.x:
 			var c := Vector2i(x, y)
-			if not combat.board.lit(c):
-				draw_rect(_cell_rect(c), Color(0.04, 0.05, 0.12, 0.5))
+			if combat.board.lit(c):
+				continue
+			var edge := false
+			for d: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]:
+				var n := c + d
+				if combat.board.in_bounds(n) and combat.board.lit(n):
+					edge = true
+					break
+			draw_rect(_cell_rect(c), Color(0.04, 0.05, 0.12, 0.34 if edge else 0.5))
+	# 燈的暖光：一層層淡淡的圓，中心最亮，跟著火光微微跳動
 	for l: Dictionary in combat.board.lights:
-		draw_circle(_cell_pos(l["cell"]) + Vector2(CELL, CELL) / 2.0, 10.0 + 2.0 * sin(_time * 3.0), Color(1.0, 0.8, 0.4, 0.25))
+		var center := _cell_pos(l["cell"]) + Vector2(CELL, CELL) / 2.0
+		var reach := (float(l["radius"]) + 0.6) * CELL
+		var flicker := 1.0 + 0.03 * sin(_time * 3.0)
+		for k in 5:
+			draw_circle(center, reach * flicker * (1.0 - k * 0.18), Color(1.0, 0.75, 0.4, 0.035))
+		draw_circle(center, 10.0 + 2.0 * sin(_time * 3.0), Color(1.0, 0.8, 0.4, 0.25))
 
 
 func _draw_fighter(f: Fighter, shake: Vector2) -> void:
