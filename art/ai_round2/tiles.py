@@ -312,8 +312,10 @@ def ripple_frames(tile, n=4, amp=1):
 # FLUX's centre crops of sand / shallow water are almost white: move the median to a readable game colour first
 TARGET = {"floor_wood": (124, 88, 62), "wall_inner": (226, 212, 184), "sand": (222, 200, 156), "water_shallow": (122, 178, 178)}
 USE_T2 = set()   # the t2_ retries (grass, path) came out photographic and too coarse; kept the t_ originals
-STRETCH = {"path": 1.6, "hill": 1.25, "rock": 1.2, "earth_wall": 1.4, "floor_wood": 1.3, "wall_inner": 1.6}
-MOTTLE = {"wall_inner": 10, "grass": 18, "sand": 18, "water_shallow": 16, "water_deep": 12, "path": 14}
+STRETCH = {"path": 1.6, "hill": 1.25, "rock": 0.9, "earth_wall": 1.4, "floor_wood": 1.3, "wall_inner": 1.6}
+MOTTLE = {"wall_inner": 10, "rock": 8, "grass": 18, "sand": 18, "water_shallow": 16, "water_deep": 12, "path": 14}
+SOFTEN = {"rock": 0.8, "hill": 0.6}
+SCALE = {"rock": 8, "hill": 7}   # FLUX's rocks are big: shrink more so a stone fits inside a tile
 SLABS = {"dock_stone", "earth_wall"}
 COURSES = {"earth_wall"}   # rammed earth: horizontal layers, no vertical joints
 
@@ -336,7 +338,8 @@ SPEC = {
 def build(name):
     seed, edges, foam = SPEC[name]
     rng = random.Random(sum(map(ord, name)))
-    tex0 = load_texture(name, seed)
+    tex0 = load_texture(name, seed, SCALE.get(name, 4))
+    if name in SOFTEN: tex0 = tex0.filter(ImageFilter.GaussianBlur(SOFTEN[name]))   # FLUX detail too big for 32 px
     if name in TARGET:
         m = tex0.quantize(colors=1, method=Image.Quantize.MEDIANCUT).getpalette()[:3]
         tex0 = Image.merge("RGB", [ch.point(lambda v, d=t - mm: max(0, min(255, v + d))) for ch, t, mm in zip(tex0.split(), TARGET[name], m)])

@@ -1,5 +1,20 @@
 # art/ai_round2 CHANGELOG（美術決策與待辦，給程式組看）
 
+
+## 2026-12-21 第三輪・第 5 批：戰鬥與選單介面皮膚
+
+**交付（路徑同 `assets/`）**
+- `ui/panel_menu.png`（卷軸邊框，九宮格 96）、`ui/bark_bubble.png`（24）、`ui/battle_panel.png`（48）、`ui/battle_timeline.png`、`ui/skill_card.png`。
+- `ui/battle_face_player/enemy/boss.png`（36 頭像框）、`ui/faces/<id>.png`（32，從角色圖頭部裁出，給行動順序列用）。
+- `ui/digits.png`（192×48：16 個字 `0123456789+-暴擋閃失` × 白／暗金／霜藍 3 列）、`ui/digits_crit.png`（256×60）。美術清單寫 144 寬，但程式的 `DIGIT_ORDER` 有 16 個字，所以照程式做 16 格。
+- `ui/battle_title_harbor_raid.png`、`ui/battle_title_xiaoqi_fight.png`（480×96 墨跡底＋毛筆感字）、`ui/battle_victory.png`、`ui/battle_defeat.png`、`ui/title_logo.png`。
+- `ui/battle/`：游標（4 格）、路徑頭尾直彎、移動／攻擊／範圍／威脅覆蓋格、面向箭頭、腳下圈（我方／敵方／行動中）、血條底與三色條、氣格（空／滿／燭）、「敵人範圍 Tab」按鈕（開／關）。
+- `icons/skills/<20 招>.png`（32，墨圓＋依兵器配色的外圈＋招式圖案）、`icons/actions/{item,guard,meditate,wait}.png`（24）。
+- 地磚：rock、hill 改用更小的縮放，一塊石頭能完整落在一格裡，不再被格線切成方塊。
+
+**做法**：介面全部程式畫（`ui.py`），字用遊戲本身的 Fusion Pixel 12px（OFL）。毛筆字是把像素字放大、模糊、加雜訊與墨邊仿出來的，不是真的書法；正式版若要真書法字，需要另外的書法字型或手寫。
+**Godot 實測**：預設戰鬥截圖 `art/ai_round2/preview/battle_ingame.png`，面板、順序列頭像、血／內力／氣條、敵人範圍按鈕都有吃到新圖。
+
 ## 2026-12-21 第三輪・第 4 批：戰鬥特效 28 條＋狀態圖示 8 個＋地磚補完
 
 **交付**
