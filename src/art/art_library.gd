@@ -152,11 +152,14 @@ static func anim_info(actor_id: String) -> Dictionary:
 ## 動畫的某一格：moving 為真用 walk，否則用 idle；time 是秒數，依 fps 換算是第幾格。
 ## pose：想播的特殊動作（例如 carry 扛筐、attack 出招、hit 受擊）。json 裡有 pose 這個名字就播它；
 ## 有 pose_walk／pose_idle 就照走路或站著挑；都沒有就照舊播 walk／idle。
-static func anim_frame(actor_id: String, moving: bool, time: float, pose := "") -> AtlasTexture:
+## facing：朝上、朝下時，json 有 walk_down／idle_up 這類三方向動畫就用它（側面一律畫朝右，朝左由呼叫的人翻轉）。
+## pose_time：這個動作開始後過了幾秒。json 標 "loop": false 的動作（倒地、一次性的招式）照它算格數，
+## 播到最後一格就停住，不會重播；沒給（-1）時照舊用 time 循環。
+static func anim_frame(actor_id: String, moving: bool, time: float, pose := "", facing := Vector2i.RIGHT, pose_time := -1.0) -> AtlasTexture:
 	var info := anim_info(actor_id)
 	var atlas := AtlasTexture.new()
 	atlas.atlas = _sheet(actor_id)
-	atlas.region = Rect2(anim_frame_rect(info, moving, time, pose))
+	atlas.region = Rect2(anim_frame_rect(info, moving, time, pose, facing, pose_time))
 	return atlas
 
 
@@ -166,17 +169,55 @@ static func has_pose(actor_id: String, pose: String) -> bool:
 	return animations.has(pose) or animations.has(pose + "_walk") or animations.has(pose + "_idle")
 
 
-static func anim_frame_rect(info: Dictionary, moving: bool, time: float, pose := "") -> Rect2i:
-	var animations: Dictionary = info["animations"]
-	var anim_name := "walk" if moving else "idle"
+## 會播哪一段動畫（anim_frame_rect 和翻轉判斷共用）。
+static func anim_name(info: Dictionary, moving: bool, pose := "", facing := Vector2i.RIGHT) -> String:
+	var animations: Dictionary = info.get("animations", {})
 	if pose != "":
 		if animations.has(pose):
-			anim_name = pose
-		elif animations.has(pose + ("_walk" if moving else "_idle")):
-			anim_name = pose + ("_walk" if moving else "_idle")
-	var anim: Dictionary = animations.get(anim_name, animations.values()[0])
+			return pose
+		if animations.has(pose + ("_walk" if moving else "_idle")):
+			return pose + ("_walk" if moving else "_idle")
+	var base := "walk" if moving else "idle"
+	if facing.y > 0 and animations.has(base + "_down"):
+		return base + "_down"
+	if facing.y < 0 and animations.has(base + "_up"):
+		return base + "_up"
+	return base
+
+
+## 正面、背面的動畫不左右翻（只有側面圖要依朝左朝右翻）。
+static func anim_is_frontal(anim: String) -> bool:
+	return anim.ends_with("_down") or anim.ends_with("_up")
+
+
+## 一段動畫播一次要幾秒（一次性動作用；最後一格被重複墊長的不算進去）。
+static func anim_seconds(actor_id: String, anim: String) -> float:
+	var a: Dictionary = anim_info(actor_id).get("animations", {}).get(anim, {})
+	if a.is_empty():
+		return 0.0
+	return float(_distinct_frames(a["frames"]).size()) / float(a.get("fps", 8))
+
+
+## 去掉尾巴重複的格（美術先把倒地最後一格重複很多次，讓舊的循環播法看起來停住）。
+static func _distinct_frames(frames: Array) -> Array:
+	var out := frames.duplicate()
+	while out.size() > 1 and out[-1] == out[-2]:
+		out.pop_back()
+	return out
+
+
+static func anim_frame_rect(info: Dictionary, moving: bool, time: float, pose := "", facing := Vector2i.RIGHT, pose_time := -1.0) -> Rect2i:
+	var animations: Dictionary = info["animations"]
+	var picked := anim_name(info, moving, pose, facing)
+	var anim: Dictionary = animations.get(picked, animations.get("idle", animations.values()[0]))
 	var frames: Array = anim["frames"]
-	var index: int = int(frames[int(floorf(maxf(time, 0.0) * float(anim.get("fps", 8)))) % frames.size()])
+	var fps := float(anim.get("fps", 8))
+	var index: int
+	if not bool(anim.get("loop", true)) and pose_time >= 0.0:
+		var once := _distinct_frames(frames)
+		index = int(once[mini(int(floorf(pose_time * fps)), once.size() - 1)])
+	else:
+		index = int(frames[int(floorf(maxf(time, 0.0) * fps)) % frames.size()])
 	var columns := int(info.get("hframes", 1))
 	var size := Vector2i(int(info["frame_width"]), int(info["frame_height"]))
 	return Rect2i(Vector2i(index % columns, index / columns) * size, size)

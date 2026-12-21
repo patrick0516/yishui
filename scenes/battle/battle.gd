@@ -58,6 +58,7 @@ var _shown_hp: Dictionary = {}
 var _popups: Array = []
 var _effects: Array = []  # 播放中的戰鬥特效：{id, pos（畫面上的中心）, t, flip}
 var _pose: Dictionary = {}  # 角色 id -> 正在播的特殊動作（attack、hit），有動作圖才看得到
+var _walking: Dictionary = {}  # 角色 id -> 這一步往哪個方向走
 var _shake := 0.0
 var _time := 0.0
 var _background: Texture2D
@@ -596,7 +597,7 @@ func _vfx_for_event(kind: String) -> String:
 
 ## 角色擺一個特殊動作一小段時間（動作圖裡有才看得到）。
 func _set_pose(id: String, pose: String, seconds: float) -> void:
-	_pose[id] = {"name": pose, "left": seconds}
+	_pose[id] = {"name": pose, "left": seconds, "t0": _time}
 
 
 func _popup(id: String, text: String, color: Color, rise: float = 0.0) -> void:
@@ -619,7 +620,13 @@ func _play(e: Dictionary) -> void:
 				hud.show_banner(sk.get("name", ""), _name(f))
 				await get_tree().create_timer(0.9).timeout
 				hud.hide_banner()
-			_set_pose(f.id, "attack", 0.45)
+			# 有這招自己的出招動畫（例如主角的剪燭）就播它，沒有就播通用的出招
+			var actor_art := _art_id(f)
+			var swing := "skill_" + String(e["skill"])
+			if Art.has_pose(actor_art, swing):
+				_set_pose(f.id, swing, maxf(0.45, Art.anim_seconds(actor_art, swing)))
+			else:
+				_set_pose(f.id, "attack", 0.45)
 			if not e["targets"].is_empty():
 				var t := _actor(e["targets"][0])
 				var dir := Vector2(t.cell - f.cell).normalized()
@@ -723,12 +730,16 @@ func _play(e: Dictionary) -> void:
 func _walk(id: String, from: Vector2i, to: Vector2i) -> void:
 	var path := _path(from, to)
 	var f := _actor(id)
+	var prev := from
 	for cell: Vector2i in path:
 		var a: Vector2 = _pos[id]
 		var b := _cell_pos(cell)
+		_walking[id] = cell - prev   # 走路時播走路動畫，朝上、朝下用正面、背面那組
+		prev = cell
 		var tween := create_tween()
 		tween.tween_method(func(t: float) -> void: _pos[id] = a.lerp(b, t), 0.0, 1.0, STEP_TIME)
 		await tween.finished
+	_walking.erase(id)
 	_pos[id] = _cell_pos(to)
 	if f and f.team == "enemy":
 		await get_tree().create_timer(0.08).timeout
@@ -1023,7 +1034,16 @@ func _draw_fighter(f: Fighter, shake: Vector2) -> void:
 	rect.position = rect.position.round()
 	var face := f.facing if f.facing.x != 0 else Vector2i(side, 0)
 	var pose: String = _pose[f.id]["name"] if _pose.has(f.id) else "battle_idle"
-	Drawer.draw(self, f.actor_id, rect, face, side, 0, false, _time, tint, shake, pose)
+	var pose_time: float = _time - float(_pose[f.id]["t0"]) if _pose.has(f.id) else -1.0
+	var moving := false
+	if _walking.has(f.id) and not _pose.has(f.id):
+		var step: Vector2i = _walking[f.id]
+		moving = true
+		pose = ""
+		face = step
+		if step.x != 0:
+			side = step.x
+	Drawer.draw(self, _art_id(f), rect, face, side, 0, moving, _time, tint, shake, pose, pose_time)
 	# 小血條 40×4、內力條 40×2（09 第 6.5 節），腳下，有圖就照九宮格拉長
 	var bar := Rect2(base + Vector2(4, CELL - 4), Vector2(CELL - 8, 4))
 	_draw_mini_bar(bar, float(_shown_hp.get(f.id, f.hp)) / f.max_hp(), "bar_hp_" + f.team, Color(ring, alpha), alpha)
@@ -1147,6 +1167,25 @@ func _draw_facing_choices(pulse: float, shake: Vector2) -> void:
 		draw_colored_polygon(tri, color)
 		tri.append(tri[0])
 		draw_polyline(tri, Color(Pal.INK, 0.8), 1.0)
+
+
+## 畫這個人用哪一套動作圖：同一種敵人有第二配色（例如 pirate_blade_b）時，隔一個用第二配色，
+## 一眼分得出兩個刀手。看戰鬥資料裡 id 的最後一個字：blade_a 原色、blade_b 第二配色、blade_c 原色。
+func _art_id(f: Fighter) -> String:
+	return art_variant(f.actor_id, f.id)
+
+
+static func art_variant(actor_id: String, fighter_id: String) -> String:
+	var alt := actor_id + "_b"
+	if fighter_id.is_empty() or not Art.has_anim(alt):
+		return actor_id
+	var last := fighter_id.unicode_at(fighter_id.length() - 1)
+	var order := -1
+	if last >= 48 and last <= 57:       # 0-9
+		order = last - 48
+	elif last >= 97 and last <= 122:    # a-z
+		order = last - 97
+	return alt if order >= 0 and order % 2 == 1 else actor_id
 
 
 func _fighter_at(c: Vector2i) -> Fighter:

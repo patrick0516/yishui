@@ -799,11 +799,20 @@ func _draw_actor(actor: Dictionary) -> void:
 		bob = roundf(sin(_time * 2.0 + pos.x * 0.1) * 0.5)  # 站著也微微起伏，看起來是活的
 	var modulate := Color(0.55, 0.55, 0.62) if actor.get("dim", false) else Color.WHITE
 	var actor_id: String = actor["id"]
+	# 劇本動作：動作圖裡有這個動作就播圖（倒地、坐下、忙、跛行、持刀……），沒有才用位移和旋轉代替
+	var act := _stage.current(actor_id)
+	var pose := ""
+	var pose_time := -1.0
+	if not act.is_empty() and Art.has_pose(actor_id, act["action"]):
+		pose = act["action"]
+		pose_time = _time - float(act["t0"])
 	modulate *= _stage.tint(actor_id, _time)
-	pos += _stage.offset(actor_id, _time, CELL_SIZE)
+	var moved := _stage.offset(actor_id, _time, CELL_SIZE)
+	if pose == "" or not StageActions.DRAWN_BY_ART.has(pose):
+		pos += moved
 	var rect := Art.actor_rect(actor_id, CELL_SIZE)
 	rect.position = (pos + rect.position + Vector2(0, bob)).round()
-	var turn := _stage.rotation(actor_id, _time)
+	var turn := 0.0 if pose == "fall" else _stage.rotation(actor_id, _time)
 	if turn != 0.0:
 		# 倒地：以腳底為軸轉過去（沒有倒地圖時的替代）
 		var foot := pos + Vector2(CELL_SIZE / 2.0, CELL_SIZE)
@@ -817,8 +826,10 @@ func _draw_actor(actor: Dictionary) -> void:
 	var facing: Vector2i = actor["facing"]
 	var side: int = actor.get("side", facing.x if facing.x != 0 else 1)
 	var carrying: bool = actor_id == HERO_ID and not actor.get("dim", false) and GameState.get_flag("carrying_clams", false)
+	if pose == "" and carrying:
+		pose = "carry"
 	Drawer.draw(self, actor_id, rect, facing, side, actor["frame"], actor["frame"] > 0, _time, modulate, Vector2.ZERO,
-			"carry" if carrying else "")
+			pose, pose_time)
 	if carrying and not Art.has_pose(HERO_ID, "carry"):
 		_draw_clam_basket(rect, actor["frame"])
 

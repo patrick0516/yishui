@@ -11,7 +11,7 @@ const DURATION := {
 	"limp": 1.0, "fall": 0.6, "support": 0.6, "block": 0.5, "sit": 0.3, "busy": 1.2, "draw_blade": 0.8,
 }
 ## 做完以後留著的位移或姿勢（到事件結束才還原）。
-const PERSIST := ["hop_away", "nuzzle", "fall", "support", "block", "sit"]
+const PERSIST := ["hop_away", "nuzzle", "fall", "support", "block", "sit", "draw_blade"]
 
 var acts: Dictionary = {}       # id -> {action, t0, dur, dir, dist}
 var held: Dictionary = {}       # id -> {offset, pose}
@@ -81,6 +81,8 @@ func offset(id: String, now: float, cell: float) -> Vector2:
 		h["offset"] = base + out
 		if a["action"] == "fall":
 			h["pose"] = "fall"
+		h["action"] = a["action"]
+		h["t0"] = a["t0"]
 		held[id] = h
 		acts.erase(id)
 		return h["offset"]
@@ -88,6 +90,20 @@ func offset(id: String, now: float, cell: float) -> Vector2:
 		acts.erase(id)
 		return base
 	return base + out
+
+
+## 這個人現在在做的動作（做完留著的也算）：{action, t0}；沒有回傳空字典。給有動作圖的人播對應的那段動畫。
+func current(id: String) -> Dictionary:
+	if acts.has(id):
+		return {"action": acts[id]["action"], "t0": acts[id]["t0"]}
+	var h: Dictionary = held.get(id, {})
+	if h.has("action"):
+		return {"action": h["action"], "t0": h["t0"]}
+	return {}
+
+
+## 有動作圖時，這些動作的位移、旋轉由圖自己表現（坐下、忙、跛行、倒地），不再另外移動或轉。
+const DRAWN_BY_ART := ["sit", "busy", "limp", "fall"]
 
 
 ## 倒地的人轉 90 度。
