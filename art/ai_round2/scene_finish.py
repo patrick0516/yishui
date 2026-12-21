@@ -154,8 +154,12 @@ SETMAP = {
     "well": ("p_well", 64), "net_rack_a": ("p2_net_rack", 96, 7211), "net_rack_b": ("p2_net_rack", 80, 7211),
     "fish_rack_full": ("p_fish_rack", 64), "fish_rack_empty": ("p_fish_rack_empty", 64),
     "sampan_leaky": ("p_sampan_leaky", 96), "sampan_fixed": ("p_sampan_fixed", 96),
-    "fence_1": ("g_fence", 32, 7301), "fence_2": ("g_fence", 32, 7302),
+    "fence_1": ("g_fence", -60, 7301), "fence_2": ("g2_fence", -60, 7302), "fence_3": ("g2_fence", -60, 7303),
+    "fence_4": ("g2_fence_gap", -60, 7304),
 }
+# review retries: whole sail, wooden plaque instead of white cloth, rack with nothing on it
+SETMAP.update({"pirate_boat_b": ("g2_pirate_boat_b", 128), "village_gate": ("g2_village_gate", 128),
+               "fish_rack_empty": ("p3_fish_rack_empty", 64)})
 
 
 NETS = {"battle_net_rack", "net_rack_1", "net_rack_2", "net_rack_3", "net_rack_a", "net_rack_b"}
@@ -189,7 +193,32 @@ def meshify(path):
     im.save(path)
 
 
-CANVAS = {"fish_flip_fresh": (32, 64), "fish_flip_dried": (32, 64)}   # art list asks for an exact frame size
+CANVAS = {"fish_flip_fresh": (32, 64), "fish_flip_dried": (32, 64),   # art list asks for an exact frame size
+          "fence_1": (32, 64), "fence_2": (32, 64), "fence_3": (32, 64), "fence_4": (32, 64)}
+
+
+HOLES = {"fence_1", "fence_2", "fence_3", "fence_4", "fish_rack_empty"}   # open frames: white key cannot reach the enclosed background
+
+
+def unhole(path):
+    """near-white, unsaturated pixels inside closed frames are leftover background: make them transparent, then drop specks"""
+    import numpy as np
+    from scipy import ndimage as nd
+    a = np.array(Image.open(path).convert("RGBA")).astype(int)
+    rgb = a[..., :3]; lum = rgb.mean(-1); sat = rgb.max(-1) - rgb.min(-1)
+    a[..., 3][(lum > 200) & (sat < 30)] = 0
+    lab, n = nd.label(a[..., 3] > 0)
+    if n:
+        sizes = nd.sum(a[..., 3] > 0, lab, range(1, n + 1))
+        for i, sz in enumerate(sizes, 1):
+            if sz < 6: a[..., 3][lab == i] = 0
+    Image.fromarray(a.astype("uint8")).save(path)
+
+
+def on_canvas(path, W, H, bottom=False):
+    im = Image.open(path).convert("RGBA")
+    c = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    c.alpha_composite(im, ((W - im.width) // 2, H - im.height if bottom else (H - im.height) // 2)); c.save(path)
 
 
 def all_props():
@@ -203,6 +232,12 @@ def all_props():
         if path: done.append(oid)
     for name, v in SETMAP.items():
         path = prop(v[0], f"buildings/{name}.png", v[1], v[2] if len(v) > 2 else None)
+        if path and name in CANVAS:
+            W, H = CANVAS[name]
+            if Image.open(path).width > W:          # fitting the height came out too wide: fit the width instead
+                path = prop(v[0], f"buildings/{name}.png", W, v[2] if len(v) > 2 else None)
+            on_canvas(path, W, H, bottom=True)
+        if path and name in HOLES: unhole(path)
         if path and name in NETS: meshify(path)
         if path: done.append(name)
     return done

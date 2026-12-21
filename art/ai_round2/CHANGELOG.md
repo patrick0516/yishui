@@ -200,3 +200,13 @@
 - Godot 檢查（tang/27 的 worktree，把第 7–10 批的圖放進 assets）：111 項測試，2 項失敗，都是測試寫死了舊狀態，不是圖壞掉：
   - `test_anim_frames_follow_json` 寫死舊版 hero.json，第 1 批後就已知；
   - `test_bust_falls_back_from_face` 假設「hero 沒有痛苦表情圖」，現在 `busts/hero_pain.png` 已經存在。程式那邊把測試換成一個不存在的表情就好。
+
+## 第 11 批：籬笆 4 段與回饋重做
+
+- `buildings/fence_{1,2,3,4}.png`：照清單改成 32×64，底部對齊。
+  - 之前 `fence_2` 指到一個沒生成過的 seed，所以和 fence_1 是同一張。現在重新生成：2、3 用 seed 7302/7303，4 是「少兩根竹子的缺口段」。
+  - 新增 `unhole()`：封閉框裡的白底，從圖片邊緣灌的去背碰不到，另外清掉。
+- `buildings/fish_rack_empty.png`：FLUX 怎麼寫「沒有魚」都會畫魚，所以把 seed 7221 兩柱之間、橫桿以下手動塗白再去背，只留橫桿上的鉤子。這次修改記在 generation_log。
+- `buildings/pirate_boat_b.png`：重跑成完整的補丁方帆，修掉帆角破洞。
+- `buildings/village_gate.png`：白布匾換成釘在橫梁下的深色木牌。新版橫梁兩端還是略微上翹，有一點鳥居感。
+- `busts/zhu_liu.png`、`portraits/zhu_liu.png`：重跑成黑幞頭、黑色唐式袍，沒有盤扣。領口是交領，不是圓領，比之前的清式立領接近設定。

@@ -69,6 +69,6 @@ if __name__ == "__main__":
     picks = json.load(open(os.path.join(D, "picks.json"), encoding="utf-8"))
     for arg in sys.argv[1:]:        # "lookout" (raw u_lookout) or "u2_old_fisher" / "n_zhu_liu" (other jobs)
         prefix, cid = ("u_", arg)
-        for p in ("u2_", "u4_", "n_"):
+        for p in ("u2_", "u4_", "n2_", "n_"):
             if arg.startswith(p): prefix, cid = p, arg[len(p):]
-        run(cid, picks.get(prefix + cid, {"u_": 7401, "u2_": 7411, "u4_": 7441, "n_": 7421}[prefix]), prefix); print("ok", cid)
+        run(cid, picks.get(prefix + cid, {"u_": 7401, "u2_": 7411, "u4_": 7441, "n_": 7421, "n2_": 7423}[prefix]), prefix); print("ok", cid)

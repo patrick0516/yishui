@@ -144,6 +144,20 @@ CG = {
 for k, d in CG.items():
     JOBS["c_" + k] = dict(w=1344, h=768, seeds=[7801], prompt=CGP + d)
 
+# retries after review: fence variants (fence_2..4, one with a gap), empty fish rack with nothing on it,
+# raider boat with a whole sail, gate without the white cloth plaque, zhu_liu in a Tang round-collar uniform
+JOBS["g2_fence"] = dict(w=768, h=1344, seeds=[7302, 7303], target=32, prompt=OBJ + "short bamboo fence segment, vertical bamboo poles of uneven height tied with rope to two horizontal rails")
+JOBS["g2_fence_gap"] = dict(w=768, h=1344, seeds=[7304], target=32, prompt=OBJ + "short bamboo fence segment with a small gap where two poles are missing, the rest tied with rope to two horizontal rails")
+JOBS["p3_fish_rack_empty"] = dict(w=1152, h=896, seeds=[7221, 7222], target=64, prompt=OBJ + (
+    "a bare empty wooden drying rack: two upright posts and two horizontal bamboo poles, a few empty iron hooks, nothing hanging on it, no fish"))
+JOBS["g2_pirate_boat_b"] = dict(w=1344, h=640, seeds=[7311, 7312], target=128, prompt=OBJ + (
+    "small dark low raider rowing boat with oars and one whole square brown sail with a few patches, the sail complete with straight edges, side view"))
+JOBS["g2_village_gate"] = dict(w=1024, h=1024, seeds=[7311, 7312], target=128, prompt=OBJ + (
+    "simple village gate of two dark wooden posts and one wooden crossbeam, a small dark brown wooden plank plaque nailed under the beam, no cloth"))
+JOBS["n2_zhu_liu"] = dict(w=832, h=1216, seeds=[7422, 7423], prompt=BUST + (
+    "a young hot-tempered constable about twenty, wearing a plain black Tang dynasty round-collar robe: the collar is a small round ring hugging the neck, "
+    "no buttons, no frog fasteners, a black leather belt, black futou silk cap with two stiff tails slightly crooked, holding a long wooden staff, impatient expression"))
+
 # P2 dream silhouettes (no faces) and the cat's portrait
 SIL = ("dreamlike silhouette illustration, dark figure against glowing warm lantern light, soft blurred bokeh of red and gold lanterns, "
        "no face visible, painterly, muted, the bottom quarter of the image is simple and dark, no text, ")
