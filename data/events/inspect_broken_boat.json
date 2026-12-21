@@ -7,7 +7,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "船底的漆裡有一個被刮掉的字。"
+			"text": "船底的漆上，有個字被刮掉了。"
 		},
 		{
 			"end": true

@@ -9,17 +9,17 @@ func _near(a: float, b: float, tol: float = 0.05) -> bool:
 func test_hero_lv1_derived_values() -> String:
 	var h := Fighter.from_actor("hero")
 	if h.max_hp() != 138:
-		return "裴燼 Lv1 氣血應為 138，得到 %d" % h.max_hp()
+		return "裴照 Lv1 氣血應為 138，得到 %d" % h.max_hp()
 	if h.max_mp() != 82:
-		return "裴燼 Lv1 內力應為 82（含燭心訣 2 成），得到 %d" % h.max_mp()
+		return "裴照 Lv1 內力應為 82（含燭心訣 2 成），得到 %d" % h.max_mp()
 	if not _near(h.speed(), 84):
-		return "裴燼速度應為 84，得到 %s" % h.speed()
+		return "裴照速度應為 84，得到 %s" % h.speed()
 	if h.move_points() != 4:
-		return "裴燼移動應為 4"
+		return "裴照移動應為 4"
 	if not _near(h.outer_attack("blade"), 32.8):
-		return "裴燼外功攻擊（刀）應為 32.8，得到 %s" % h.outer_attack("blade")
+		return "裴照外功攻擊（刀）應為 32.8，得到 %s" % h.outer_attack("blade")
 	if int(h.stats["mp_regen"]) != 6:
-		return "裴燼每次輪到回內力應為 6（3 + 燭心訣 3）"
+		return "裴照每次輪到回內力應為 6（3 + 燭心訣 3）"
 	return ""
 
 
@@ -34,7 +34,7 @@ func test_enemy_table_values() -> String:
 	return ""
 
 
-## 設計書 3.5 的範例：裴燼 Lv1 用挑燈正面砍海寇刀手。
+## 設計書 3.5 的範例：裴照 Lv1 用挑燈正面砍海寇刀手。
 func test_design_example_tiaodeng() -> String:
 	var h := Fighter.from_actor("hero")
 	var d := Fighter.from_actor("pirate_blade")
@@ -74,7 +74,7 @@ func test_timeline_seven_to_six() -> String:
 	for i in 13:
 		count[c.next_actor()] += 1
 	if count[h] != 7 or count[e] != 6:
-		return "13 次裡裴燼應動 7 次、刀手 6 次，得到 %d、%d" % [count[h], count[e]]
+		return "13 次裡裴照應動 7 次、刀手 6 次，得到 %d、%d" % [count[h], count[e]]
 	return ""
 
 
@@ -113,7 +113,7 @@ func test_all_data_references_exist() -> String:
 	return ""
 
 
-## 夜襲：裴燼第 2 次行動後挾持發生、剪燭解鎖，而且下一招只能剪燭打挾持的人。
+## 夜襲：裴照第 2 次行動後挾持發生、剪燭解鎖，而且下一招只能剪燭打挾持的人。
 func test_hostage_trigger() -> String:
 	var c := Combat.new()
 	c.setup(DataLibrary.battle("harbor_raid"), {}, {}, 7)
@@ -134,7 +134,7 @@ func test_hostage_trigger() -> String:
 		if o["skill"] != "jianzhu" or o["strike"]["targets"][0].id != c.hostage["taker"]:
 			return "挾持時只能用剪燭打挾持的人"
 	if ai.options(h).is_empty():
-		return "挾持的人應站在裴燼打得到的地方"
+		return "挾持的人應站在裴照打得到的地方"
 	return ""
 
 
@@ -182,7 +182,7 @@ func test_exp_curve_matches_design() -> String:
 	return ""
 
 
-## 夜襲全部打倒是 360 經驗，裴燼從 Lv1 升到 Lv3；倒下的同伴拿一半。
+## 夜襲全部打倒是 360 經驗，裴照從 Lv1 升到 Lv3；倒下的同伴拿一半。
 func test_raid_rewards_and_level_up() -> String:
 	var c := Combat.new()
 	c.setup(DataLibrary.battle("harbor_raid"), {}, {}, 3)
@@ -195,7 +195,7 @@ func test_raid_rewards_and_level_up() -> String:
 	var res := CombatProgress.apply(c, {})
 	var hero: Dictionary = res["party"]["hero"]
 	if int(hero["level"]) != 3 or int(hero["exp"]) != 360 - 40 - 121:
-		return "裴燼應升到 Lv3、剩 199 經驗，得到 Lv%d、%d" % [hero["level"], hero["exp"]]
+		return "裴照應升到 Lv3、剩 199 經驗，得到 Lv%d、%d" % [hero["level"], hero["exp"]]
 	if int(res["party"]["old_fisher"]["exp"]) != 180:
 		return "倒下的陳老漢應拿一半 180"
 	return ""
@@ -249,4 +249,29 @@ func test_threat_zone() -> String:
 		return "測試地圖太小，刀手移動力 %d" % blade.move_points()
 	if not t["attack"].has(far):
 		return "走到最遠再出手，應該打得到再過去一格"
+	return ""
+
+
+## 有提醒村人躲進祠堂（warned_villagers）時，被抓的是折回家的王婆，不是阿蘭嫂；剪燭照樣解鎖。
+func test_hostage_victim_follows_warning() -> String:
+	for warned: bool in [false, true]:
+		var c := Combat.new()
+		c.setup(DataLibrary.battle("harbor_raid"), {}, {"warned_villagers": warned}, 7)
+		var h := c.find("hero")
+		var ai := CombatAI.new(c)
+		var guard := 0
+		while h.actions < 2 and c.result == "" and guard < 100:
+			guard += 1
+			var f := c.next_actor()
+			if not c.begin_turn(f):
+				continue
+			c.end_turn(f, ai.play_greedy(f) if f.team == "player" else ai.play_enemy(f))
+		var want := "old_wang" if warned else "fisher_wife"
+		if c.hostage.get("victim", "") != want:
+			return "warned_villagers=%s 時被抓的應是 %s，得到 %s" % [warned, want, c.hostage.get("victim", "")]
+		if h.locked_skills.has("jianzhu") or h.forced_skill != "jianzhu":
+			return "不管抓到誰，剪燭都要解鎖並強制下一招"
+		var texts: Dictionary = DataLibrary.battle("harbor_raid").get("texts", {})
+		if warned and not texts.has("wang_hostage"):
+			return "王婆被抓要有自己的提示字"
 	return ""

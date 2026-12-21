@@ -30,7 +30,7 @@
 		},
 		{
 			"say": "old_wang",
-			"text": "（把燈油倒進燈裡）燈還亮著，再唱一段。",
+			"text": "（把燈油添進燈裡）燈還亮著，再唱一段。",
 			"conditions": [
 				{
 					"flag": "item_lamp_oil",

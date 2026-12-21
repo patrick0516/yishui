@@ -7,7 +7,11 @@
 	"steps": [
 		{
 			"say": "ma_ping",
-			"text": "是。"
+			"text": "……"
+		},
+		{
+			"say": "narrator",
+			"text": "他按著刀，一個字也沒有多說。"
 		},
 		{
 			"end": true

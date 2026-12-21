@@ -13,7 +13,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "燈芯剛剪過。"
+			"text": "燈芯剛剪過，火苗立得筆直。"
 		},
 		{
 			"end": true

@@ -27,48 +27,27 @@
 		},
 		{
 			"say": "narrator",
-			"text": "粥裡放了一點魚乾，鹹得剛好。"
+			"text": "粥裡擱了一撮魚乾，鹹得剛好。"
 		},
 		{
 			"say": "fisher_wife",
-			"text": "男人們出秋汛去了，還要三天才回。村裡就剩我們這些老的小的。"
+			"text": "男人們出秋汛五天了。算日子，這一兩天就該回。"
 		},
 		{
 			"say": "fisher_wife",
-			"text": "我家小六在望潮石上看海，叫他別爬那麼高，他不聽。"
+			"text": "村裡就剩老的、小的，跟我們幾個婆娘。"
 		},
 		{
 			"say": "fisher_wife",
-			"text": "碼頭上陳老漢在補網。撈你上來那晚，他也在。去謝謝他。"
+			"text": "我家小六在望潮石上看海。叫他別爬那麼高，他耳朵長在別人身上。"
 		},
 		{
 			"say": "fisher_wife",
-			"text": "去吧，海生。"
+			"text": "那晚燈底下漂來一塊船板，你趴在上頭。是我跟陳老漢划舢板去撈的。"
 		},
 		{
-			"direct": "toast",
-			"text": "你在白沙澳叫「海生」",
-			"conditions": [
-				{
-					"flag": "named_haisheng",
-					"equals": false
-				}
-			]
-		},
-		{
-			"change": "favor",
-			"actor": "fisher_wife",
-			"amount": 5,
-			"conditions": [
-				{
-					"flag": "named_haisheng",
-					"equals": false
-				}
-			]
-		},
-		{
-			"set_flag": "named_haisheng",
-			"value": true
+			"say": "fisher_wife",
+			"text": "他在碼頭補網。去道聲謝。"
 		},
 		{
 			"set_flag": "woke_up",

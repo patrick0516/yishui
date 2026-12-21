@@ -13,7 +13,7 @@
 	"steps": [
 		{
 			"say": "fisher_wife",
-			"text": "走吧，走得遠遠的。"
+			"text": "走吧。走得遠遠的，別回頭看。"
 		},
 		{
 			"end": true

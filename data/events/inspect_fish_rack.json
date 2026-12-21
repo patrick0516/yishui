@@ -13,7 +13,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "竹架上曬著魚乾，一排一排。"
+			"text": "竹架上曬著魚乾，一排挨著一排。"
 		},
 		{
 			"end": true

@@ -7,7 +7,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "水面映出你的臉。眼下有很深的影子。",
+			"text": "水面映出你的臉。眼下的影子很深。",
 			"conditions": [
 				{
 					"flag": "harbor_raid_won",
@@ -17,7 +17,7 @@
 		},
 		{
 			"say": "narrator",
-			"text": "水面映出你的臉。影子更深了。",
+			"text": "水面映出你的臉。那片影子又深了些。",
 			"conditions": [
 				{
 					"flag": "harbor_raid_won",

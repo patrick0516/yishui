@@ -7,7 +7,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "酒味很重。"
+			"text": "屋裡一股隔夜的酒氣。"
 		},
 		{
 			"end": true

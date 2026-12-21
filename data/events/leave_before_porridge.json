@@ -13,7 +13,7 @@
 	"steps": [
 		{
 			"say": "fisher_wife",
-			"text": "（屋裡傳來）粥要涼了！吃了再出去！"
+			"text": "（屋裡揚聲）粥要涼了！吃了再出門！"
 		},
 		{
 			"direct": "area",

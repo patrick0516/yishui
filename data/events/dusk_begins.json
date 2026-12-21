@@ -42,7 +42,7 @@
 		},
 		{
 			"say": "unknown",
-			"text": "最後一次。誰給你的信？",
+			"text": "最後問一次。那封信，誰給你的？",
 			"conditions": [
 				{
 					"flag": "backlash_memory_seen",
@@ -73,11 +73,11 @@
 		},
 		{
 			"say": "narrator",
-			"text": "日頭沉進海裡。碼頭那頭，婦人們提著燈往燈柱走。"
+			"text": "日頭沉進海裡。婦人們提著燈，往碼頭盡頭的燈柱走。"
 		},
 		{
 			"say": "narrator",
-			"text": "阿蘭嫂在燈柱下朝你招手。"
+			"text": "阿蘭嫂站在燈柱底下，朝你招手。"
 		},
 		{
 			"set_flag": "lamp_called",

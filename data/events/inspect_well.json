@@ -13,7 +13,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "井水很涼，映出一張你不認得的臉。"
+			"text": "井水沁涼，映出一張你不認得的臉。"
 		},
 		{
 			"set_flag": "drank_well",

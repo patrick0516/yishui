@@ -26,7 +26,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "竹架上曬著魚乾。這一面曬白了，該翻了。"
+			"text": "竹架上曬著魚乾。朝上那面曬白了，該翻了。"
 		},
 		{
 			"choice": [
@@ -55,7 +55,7 @@
 		},
 		{
 			"say": "narrator",
-			"text": "六條魚乾都翻好了。",
+			"text": "六條魚乾都翻了面，整整齊齊。",
 			"conditions": [
 				{
 					"flag": "minigame_fish_flip",
@@ -65,7 +65,7 @@
 		},
 		{
 			"say": "narrator",
-			"text": "你把竹架擺回原樣，還是改天吧。",
+			"text": "你把竹架擺回原樣。改天再說吧。",
 			"conditions": [
 				{
 					"flag": "minigame_fish_flip",
@@ -84,7 +84,7 @@
 		},
 		{
 			"say": "fisher_wife",
-			"text": "（從屋裡探頭）翻得挺齊。拿兩條去，餓了就嚼。"
+			"text": "（從屋裡探出頭）翻得倒齊整。拿兩條去，餓了嚼著。"
 		},
 		{
 			"direct": "toast",

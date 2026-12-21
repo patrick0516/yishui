@@ -51,7 +51,7 @@
 		},
 		{
 			"say": "narrator",
-			"text": "她看了很久。"
+			"text": "她捏著那香囊，看了很久。"
 		},
 		{
 			"expression": "fisher_wife",
@@ -59,7 +59,7 @@
 		},
 		{
 			"say": "fisher_wife",
-			"text": "他小時候說要替我求平安……我以為他忘了。"
+			"text": "他小時候說要替我求個平安……我還當他忘了。"
 		},
 		{
 			"change": "item",

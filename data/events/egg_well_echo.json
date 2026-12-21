@@ -19,11 +19,11 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "你又往井裡看。"
+			"text": "你又往井裡望。"
 		},
 		{
 			"say": "narrator",
-			"text": "井裡傳來回聲：……你是誰？"
+			"text": "井底傳上來一聲回音：……你是誰？"
 		},
 		{
 			"set_flag": "heard_echo",

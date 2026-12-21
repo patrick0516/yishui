@@ -26,7 +26,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "你把蛤蜊筐扛上肩。比看起來重得多。"
+			"text": "你把蛤蜊筐扛上肩。比看上去沉得多。"
 		},
 		{
 			"direct": "toast",

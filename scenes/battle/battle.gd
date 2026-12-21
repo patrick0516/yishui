@@ -157,7 +157,7 @@ func _track(f: Fighter) -> void:
 
 
 func _name(f: Fighter) -> String:
-	# 戰鬥時主角還叫「海生」（設計書：本名到之後才點破）
+	# 戰鬥時主角顯示「無名」（hero.json 的 display_name；本名裴照到結尾才點破）
 	return String(f.actor.get("display_name", f.name))
 
 
@@ -713,12 +713,12 @@ func _play(e: Dictionary) -> void:
 			await get_tree().create_timer(0.3).timeout
 		"hostage":
 			_hostage_cell = e["cell"]
-			hud.show_story(texts.get("alan_hostage", ["阿蘭嫂被抓住了！"]))
+			hud.show_story(texts.get(String(e.get("text", "alan_hostage")), ["%s被抓住了！" % Story.speaker_name(String(e.get("victim", "")))]))
 			await get_tree().create_timer(2.2).timeout
 		"hostage_freed":
 			_hostage_cell = Vector2i(-1, -1)
 			hud.hide_story()
-			hud.add_log("阿蘭嫂掙脫，往村裡跑了")
+			hud.add_log("%s掙脫，往村裡跑了" % Story.speaker_name(String(e.get("victim", "fisher_wife"))))
 		"wave":
 			for id: String in e["units"]:
 				_track(_actor(id))

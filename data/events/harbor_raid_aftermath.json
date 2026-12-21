@@ -22,10 +22,14 @@
 		},
 		{
 			"say": "wu_san",
-			"text": "有人花錢買這村子的命，你擋得了一次，擋不了第二次！"
+			"text": "有人出錢叫老子來翻這破村！今夜翻不成，還有明夜！"
 		},
 		{
 			"direct": "cg_off"
+		},
+		{
+			"say": "narrator",
+			"text": "一盞引潮燈掉進海裡，在浪上燒了很久。"
 		},
 		{
 			"direct": "time",
@@ -39,7 +43,24 @@
 		{
 			"change": "tag",
 			"actor": "fisher_wife",
-			"text": "救命之恩"
+			"text": "救命之恩",
+			"conditions": [
+				{
+					"flag": "warned_villagers",
+					"equals": false
+				}
+			]
+		},
+		{
+			"change": "tag",
+			"actor": "old_wang",
+			"text": "救命之恩",
+			"conditions": [
+				{
+					"flag": "warned_villagers",
+					"equals": true
+				}
+			]
 		},
 		{
 			"change": "tag",

@@ -17,11 +17,11 @@
 	"steps": [
 		{
 			"say": "fisher_wife",
-			"text": "魚再不翻就臭了。"
+			"text": "魚再不翻面，就要曬臭了。"
 		},
 		{
 			"say": "fisher_wife",
-			"text": "我家那口子出秋汛，三天就回。三天。"
+			"text": "我家那口子，算日子，也就這一兩天。"
 		},
 		{
 			"end": true

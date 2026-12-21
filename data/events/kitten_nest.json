@@ -13,7 +13,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "草叢深處窩著三隻小貓，餓得直叫。"
+			"text": "草叢深處窩著三隻小貓，餓得細聲細氣地叫。"
 		},
 		{
 			"set_flag": "found_kittens",

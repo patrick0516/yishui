@@ -440,6 +440,11 @@ func _check_triggers(acted: Fighter) -> void:
 
 
 func _do(step: Dictionary) -> void:
+	# if_flag／unless_flag：照劇情旗標決定這一步做不做（例如有提醒村人躲進祠堂，被抓的就不是阿蘭嫂）
+	if step.has("if_flag") and not flags.get(String(step["if_flag"]), false):
+		return
+	if step.has("unless_flag") and flags.get(String(step["unless_flag"]), false):
+		return
 	if step.has("event"):
 		_emit({"type": "story", "event": step["event"]})
 	if step.has("set_flag"):
@@ -457,7 +462,7 @@ func _do(step: Dictionary) -> void:
 		_spawn_wave(step["spawn_wave"])
 
 
-## 挾持：最近的一名活著的刀手被放到裴燼移動範圍外緣旁邊，抓住阿蘭嫂。
+## 挾持：最近的一名活著的刀手被放到裴照移動範圍外緣旁邊，抓住阿蘭嫂。
 func _take_hostage(h: Dictionary) -> void:
 	var hero := find("hero")
 	var taker: Fighter = null
@@ -486,7 +491,7 @@ func _take_hostage(h: Dictionary) -> void:
 		move_to(taker, spot)
 	taker.flags["holding_hostage"] = true
 	hostage = {"taker": taker.id, "victim": h.get("victim", "")}
-	_emit({"type": "hostage", "taker": taker.id, "victim": hostage["victim"], "cell": taker.cell})
+	_emit({"type": "hostage", "taker": taker.id, "victim": hostage["victim"], "cell": taker.cell, "text": String(h.get("text", "alan_hostage"))})
 
 
 func _free_hostage() -> void:

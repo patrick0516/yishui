@@ -23,7 +23,7 @@
 		},
 		{
 			"say": "hero",
-			"text": "這是從海寇身上撿的。"
+			"text": "海寇身上掉下來的。"
 		},
 		{
 			"direct": "act",
@@ -45,7 +45,7 @@
 		},
 		{
 			"say": "narrator",
-			"text": "他把令牌還給你，沒有再看。"
+			"text": "他把令牌塞回你手裡，沒再看第二眼。"
 		},
 		{
 			"expression": "old_fisher",
@@ -53,11 +53,11 @@
 		},
 		{
 			"say": "old_fisher",
-			"text": "明天一早會有官差來。官差問什麼，你掂量著答。"
+			"text": "明早會有官差來。問什麼，你掂量著答。"
 		},
 		{
 			"say": "old_fisher",
-			"text": "回去睡吧。"
+			"text": "回去睡。"
 		},
 		{
 			"set_flag": "showed_token_chen",

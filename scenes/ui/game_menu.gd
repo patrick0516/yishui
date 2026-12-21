@@ -106,7 +106,8 @@ func _build_people() -> void:
 	var party: Dictionary = state.get_flag("combat_party", {})
 	var hero: Dictionary = CombatProgress.record_for(party, "hero")
 	var level := int(hero.get("level", 1))
-	rows.append({"text": "海生", "right": "第 %d 級　經驗 %d／%d　氣血 %d／%d" % [level, int(hero.get("exp", 0)),
+	# 主角在開場裡沒有名字（hero.json 的 display_name「無名」），本名之後才揭開
+	rows.append({"text": String(DataLibrary.actor("hero").get("display_name", "無名")), "right": "第 %d 級　經驗 %d／%d　氣血 %d／%d" % [level, int(hero.get("exp", 0)),
 		CombatProgress.exp_to_next(level), state.hero_hp, state.hero_max_hp], "enabled": true, "action": "", "actor": "hero",
 		"desc": "身上 %d 文。%s" % [int(state.get_flag("money", 0)), _ally_line()]})
 	for actor: String in PEOPLE:

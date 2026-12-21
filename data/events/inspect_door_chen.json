@@ -7,11 +7,11 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "陳老漢家的門關著，門口堆著破網，掛著一根拐杖。"
+			"text": "陳老漢家門關著，門口堆著破網，牆上掛一根拐杖。"
 		},
 		{
 			"say": "narrator",
-			"text": "牆角有個狗洞。",
+			"text": "牆角有個狗洞。貓鑽得進去。",
 			"conditions": [
 				{
 					"flag": "possession_awakened",

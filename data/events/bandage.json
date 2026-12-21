@@ -25,16 +25,16 @@
 		},
 		{
 			"say": "hero",
-			"text": "我是不是殺過很多人？"
+			"text": "我是不是……殺過很多人？"
 		},
 		{
 			"choice": [
 				{
-					"text": "我出手的時候，一點都不怕。",
+					"text": "出手的時候，我一點也不怕。",
 					"goto": "calm"
 				},
 				{
-					"text": "……我好像很習慣這種事。",
+					"text": "……我好像做慣了這種事。",
 					"goto": "used"
 				},
 				{
@@ -78,7 +78,7 @@
 		},
 		{
 			"say": "fisher_wife",
-			"text": "……這香囊。收著吧。",
+			"text": "這香囊……是大郎的。你留著吧。",
 			"conditions": [
 				{
 					"flag": "item_faded_charm",
@@ -93,11 +93,11 @@
 		},
 		{
 			"say": "fisher_wife",
-			"text": "我不知道你以前是什麼人。"
+			"text": "你以前是什麼人，我不知道。"
 		},
 		{
 			"say": "fisher_wife",
-			"text": "今晚你救的人，我都看見了。"
+			"text": "今夜你護住的人，我都看見了。"
 		},
 		{
 			"direct": "cg_off"

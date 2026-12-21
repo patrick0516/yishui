@@ -80,7 +80,7 @@ func test_menu_tabs_build() -> String:
 			problem = "背包要有斷繩：%s" % [menu.rows]
 		menu.switch_tab(1)
 		var names := menu.rows.map(func(r: Dictionary) -> String: return r["text"])
-		if problem.is_empty() and (names[0] != "海生" or not names.has("阿蘭嫂") or not names.has("陳老漢") or names.has("沈鐸")):
+		if problem.is_empty() and (names[0] != "無名" or not names.has("阿蘭嫂") or not names.has("陳老漢") or names.has("沈鐸")):
 			problem = "人物頁：%s" % [names]
 		menu.switch_tab(4)
 		menu.index = 2
@@ -91,7 +91,7 @@ func test_menu_tabs_build() -> String:
 		return problem)
 
 
-## 人物頁右邊的人物卡：每個可能出現在人物頁的人（含海生）都有介紹，列上帶著頭像。
+## 人物頁右邊的人物卡：每個可能出現在人物頁的人（含主角）都有介紹，列上帶著頭像。
 func test_people_cards_have_bios_and_portraits() -> String:
 	var bios := GameMenu._bios()
 	for actor: String in ["hero"] + GameMenu.PEOPLE:
@@ -107,7 +107,7 @@ func test_people_cards_have_bios_and_portraits() -> String:
 			if row.has("actor") and row.get("portrait") == null:
 				problem = "%s 的列沒有先載入頭像" % row["actor"]
 		if menu.rows.is_empty() or menu.rows[0].get("actor", "") != "hero":
-			problem = "人物頁第一列要是海生"
+			problem = "人物頁第一列要是主角（無名）"
 		menu.free()
 		return problem)
 

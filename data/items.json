@@ -167,27 +167,27 @@
 	"broken_rope": {
 		"name": "斷繩（回燈結）",
 		"kind": "story",
-		"desc": "繩頭的結，你叫不出名字，手卻記得。"
+		"desc": "撈上岸時攥在手裡的。繩頭那個結，你叫不出名字，手卻記得怎麼解。"
 	},
 	"bamboo_whistle": {
 		"name": "竹哨",
 		"kind": "story",
-		"desc": "小六教的。一長一短是有船，兩長是起風，三短是出事。"
+		"desc": "小六教的吹法：一長一短是有船，兩長是起風，三短是出事。"
 	},
 	"zhao_token": {
-		"name": "銅令牌（篆書「照」）",
+		"name": "銅令牌（篆書「鑑」）",
 		"kind": "story",
-		"desc": "令牌上刻著一個篆字：照。"
+		"desc": "海寇身上掉下來的。刻著一個篆字：鑑。陳老漢說，這不是海寇自己的東西。"
 	},
 	"family_jade": {
 		"name": "家紋玉珮（燭火銜環）",
 		"kind": "story",
-		"desc": "燭火銜環的家紋。"
+		"desc": "白玉珮，刻著一簇燭火，火下銜著一只環。"
 	},
 	"shen_tag": {
 		"name": "沈鐸的銅腰牌",
 		"kind": "story",
-		"desc": "沈鐸的銅腰牌。"
+		"desc": "燭司火長沈鐸的銅腰牌。拿著它，總有一天要還。"
 	},
 	"tung_oil": {
 		"name": "桐油",
@@ -197,12 +197,12 @@
 	"hemp_cord": {
 		"name": "麻繩",
 		"kind": "material",
-		"desc": "你打了一個結，又拆掉。"
+		"desc": "一截麻繩。你打了個結，又拆了。"
 	},
 	"lamp_oil": {
 		"name": "燈油",
 		"kind": "gift",
-		"desc": "王婆家的燈快沒油了。"
+		"desc": "一小罐燈油。王婆門口那盞燈，油快見底了。"
 	},
 	"new_sandals": {
 		"name": "新草鞋",
@@ -213,12 +213,12 @@
 	"faded_charm": {
 		"name": "褪色香囊",
 		"kind": "story",
-		"desc": "字條上「平安」兩個字寫得歪歪扭扭。"
+		"desc": "大郎的香囊。字條上「平安」兩個字，寫得歪歪扭扭。"
 	},
 	"rusty_trident": {
 		"name": "銹魚叉",
 		"kind": "story",
-		"desc": "石縫下撿到的魚叉，銹得厲害。"
+		"desc": "石縫底下撿的魚叉，銹得厲害，還能使。"
 	},
 	"drift_letter": {
 		"name": "漂流瓶的信",
@@ -228,7 +228,7 @@
 	"drawing_haisheng": {
 		"name": "阿柚的畫",
 		"kind": "collection",
-		"desc": "阿柚畫的「海生和花奴」。貓比人大。"
+		"desc": "阿柚畫的你和花奴。畫裡的貓，比人還大。"
 	},
 	"song_baisha": {
 		"name": "白沙澳漁歌",

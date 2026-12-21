@@ -30,7 +30,7 @@
 		},
 		{
 			"say": "narrator",
-			"text": "鹹腥的海風從窗縫灌進來。你睜開眼，頭痛得像被人用船槳敲過。"
+			"text": "海風從窗縫鑽進來，帶著鹹腥。你睜開眼，腦子裡像有潮水一下一下地撞。"
 		},
 		{
 			"expression": "fisher_wife",
@@ -38,12 +38,12 @@
 		},
 		{
 			"say": "fisher_wife",
-			"text": "醒了？兩天了，再不醒我就要去請廟祝了。"
+			"text": "醒了？睡了兩天兩夜，再不醒，我就要去請廟祝來喊魂了。"
 		},
 		{
 			"choice": [
 				{
-					"text": "我是誰？",
+					"text": "我……是誰？",
 					"goto": "ask_identity"
 				},
 				{
@@ -61,11 +61,11 @@
 		},
 		{
 			"say": "fisher_wife",
-			"text": "這要問你自己了。"
+			"text": "這話該我問你才是。"
 		},
 		{
 			"say": "narrator",
-			"text": "她想了想。"
+			"text": "她看了你半晌，終究沒有再問。"
 		},
 		{
 			"expression": "fisher_wife",
@@ -73,16 +73,12 @@
 		},
 		{
 			"say": "fisher_wife",
-			"text": "總得有個稱呼。海裡撈上來的，就叫你海生吧。"
+			"text": "想不起來就先別想。人還在，名字跑不了。"
 		},
 		{
 			"change": "favor",
 			"actor": "fisher_wife",
 			"amount": 5
-		},
-		{
-			"set_flag": "named_haisheng",
-			"value": true
 		},
 		{
 			"goto": "robe"
@@ -92,7 +88,7 @@
 		},
 		{
 			"say": "fisher_wife",
-			"text": "不想說也罷。這漁村裡，誰沒有幾件不想提的事。"
+			"text": "不說也罷。白沙澳這地方，誰沒幾樁不想提的事。"
 		},
 		{
 			"goto": "robe"
@@ -107,7 +103,11 @@
 		},
 		{
 			"say": "narrator",
-			"text": "床邊疊著一件深青袍子，是你的。洗過，晾乾了，袖口用粗麻線補了幾針，針腳和衣料格格不入。"
+			"text": "床頭疊著一件深青袍子，是你的。洗過，晾乾了，袖口用粗麻線補了幾針。"
+		},
+		{
+			"say": "narrator",
+			"text": "針腳很粗，跟那衣料一點也不配。"
 		},
 		{
 			"direct": "cg_off"
@@ -122,7 +122,7 @@
 		},
 		{
 			"say": "fisher_wife",
-			"text": "補的時候我摸過那料子。這不是打漁人穿的布。"
+			"text": "補的時候我摸過那料子。打漁人家，穿不起這樣的布。"
 		},
 		{
 			"say": "fisher_wife",
@@ -134,15 +134,15 @@
 		},
 		{
 			"say": "narrator",
-			"text": "你穿上袍子，用一條麻繩束了腰。"
+			"text": "你穿上袍子，拿一條麻繩束了腰。"
 		},
 		{
 			"say": "fisher_wife",
-			"text": "灶上有粥，先吃。"
+			"text": "灶上有粥，趁熱。"
 		},
 		{
 			"direct": "toast",
-			"text": "靠近人或物件，按確認鍵說話、調查"
+			"text": "靠近人或東西，按確認鍵說話、查看"
 		},
 		{
 			"set_flag": "robe_on",

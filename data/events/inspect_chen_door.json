@@ -7,7 +7,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "門從裡面閂著。"
+			"text": "門從裡頭閂著。"
 		},
 		{
 			"end": true

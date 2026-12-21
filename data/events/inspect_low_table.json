@@ -7,7 +7,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "桌上一把缺口的菜刀。"
+			"text": "矮桌上一把缺了口的菜刀。"
 		},
 		{
 			"end": true

@@ -7,7 +7,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "床板很低，只有貓鑽得進去。"
+			"text": "床板壓得很低，只有貓鑽得進去。"
 		},
 		{
 			"end": true

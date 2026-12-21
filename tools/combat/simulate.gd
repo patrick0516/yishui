@@ -6,7 +6,7 @@ extends SceneTree
 
 const PRESETS := {
 	"harbor_raid": {"party": {}, "flags": {}},
-	# 動手路線：夜襲後裴燼約 Lv3、燭門刀法 2 成（設計書第 1 節的經驗預估）
+	# 動手路線：夜襲後裴照約 Lv3、燭門刀法 2 成（設計書第 1 節的經驗預估）
 	"xiaoqi_fight": {"party": {"hero": {"level": 3, "arts": {"zhumen_dao": 2, "zhuxin_jue": 2}}}, "flags": {}},
 }
 
@@ -19,7 +19,7 @@ func _initialize() -> void:
 	for id: String in ids:
 		for d: String in diffs:
 			var r := run(id, d, n)
-			print("%s %s 勝率 %.1f%%  平均行動 %.1f  裴燼行動 %.1f  裴燼剩血 %.0f%%" % [id, d, r["win"], r["acts"], r["hero_acts"], r["hero_hp"]])
+			print("%s %s 勝率 %.1f%%  平均行動 %.1f  裴照行動 %.1f  裴照剩血 %.0f%%" % [id, d, r["win"], r["acts"], r["hero_acts"], r["hero_hp"]])
 	quit(0)
 
 

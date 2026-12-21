@@ -7,7 +7,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "一筐蛤蜊，壓得竹筐都歪了。"
+			"text": "一筐蛤蜊，把竹筐壓歪了半邊。"
 		},
 		{
 			"end": true

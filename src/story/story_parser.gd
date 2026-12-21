@@ -19,7 +19,7 @@ extends RefCounted
 ##   觸發：調查 stove_zheng ／ 觸發：回到本體 ／ 觸發：戰鬥勝利 harbor_raid
 ##   表情：阿蘭嫂＝笑            （之後這個人的立繪換成這張臉，到事件結束）
 ##   演出：淡黑 0.5              （畫面演出；指令表見 DIRECTIONS，認不得的指令留作備註，轉換時列出來）
-##   阿蘭嫂：去吧。 ｜ 若 named_haisheng = 是   （任何一行步驟後面加「｜ 若 條件」，條件不成立就略過這行）
+##   阿蘭嫂：去吧。 ｜ 若 asked_identity = 是   （任何一行步驟後面加「｜ 若 條件」，條件不成立就略過這行）
 
 const NARRATOR := "旁白"
 const EVENT_HEADER := "# 事件"

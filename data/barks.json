@@ -5,18 +5,18 @@
 	"cooldown_seconds": 20,
 	"lines": [
 		{"npc": "fisher_wife", "when": [{"flag": "woke_up", "equals": true}, {"flag": "lamp_called", "equals": false}, {"flag": "fish_flipped", "equals": false}],
-			"first": "魚再不翻就臭了。", "again": "我家那口子出秋汛，三天就回。三天。"},
+			"first": "魚再不翻面，就要曬臭了。", "again": "算日子，也就這一兩天了。"},
 		{"npc": "fisher_wife", "when": [{"flag": "woke_up", "equals": true}, {"flag": "lamp_called", "equals": false}],
-			"first": "我家那口子出秋汛，三天就回。三天。"},
+			"first": "算日子，也就這一兩天了。"},
 		{"npc": "fisher_wife", "when": [{"flag": "lamp_called", "equals": true}, {"flag": "lamp_hung", "equals": false}],
-			"first": "燈要掛高，船才看得見。"},
+			"first": "燈要掛高些，船才看得見。"},
 		{"npc": "lookout", "when": [{"flag": "lamp_called", "equals": false}],
-			"first": "海鳥今天飛得好低。", "again": "我長大要跑船，跑到翁山再過去！"},
+			"first": "海鳥今天飛得好低。", "again": "等我長大，跑船跑到翁山外頭去！"},
 		{"npc": "he_siniang", "when": [{"flag": "lamp_called", "equals": false}],
 			"first": "新到的鹽，便宜賣！"},
 		{"npc": "old_wang", "when": [{"flag": "lamp_called", "equals": false}],
 			"first": "♪ 潮來潮去……", "again": "♪ 燈滅燈明……"},
 		{"npc": "zhou_sao", "when": [{"flag": "lamp_called", "equals": false}],
-			"first": "三個猴崽子，沒一個省心。"}
+			"first": "三個討債鬼，沒一個省心！"}
 	]
 }

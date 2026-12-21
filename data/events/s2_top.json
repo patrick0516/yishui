@@ -27,7 +27,7 @@
 		},
 		{
 			"say": "narrator",
-			"text": "哨聲順著海風傳下去。"
+			"text": "哨聲順著海風，一路傳下去。"
 		},
 		{
 			"set_flag": "s2_top",
@@ -41,7 +41,7 @@
 		},
 		{
 			"say": "lookout",
-			"text": "（遠遠地喊）還有兩個地方！",
+			"text": "（遠遠地喊）還有兩處！",
 			"conditions": [
 				{
 					"flag": "s2_roof",

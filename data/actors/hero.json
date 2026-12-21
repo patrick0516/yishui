@@ -1,6 +1,6 @@
 {
 	"id": "hero",
-	"name": "裴燼",
+	"name": "裴照",
 	"class": "player",
 	"level": 1,
 	"attrs": {
@@ -34,5 +34,5 @@
 		"fengdeng_poison"
 	],
 	"xinmo": 30,
-	"display_name": "海生"
+	"display_name": "無名"
 }

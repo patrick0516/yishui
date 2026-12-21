@@ -7,7 +7,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "鹽只鋪了一層，底下是稻草。"
+			"text": "鹽只薄薄鋪了一層，底下全是稻草。"
 		},
 		{
 			"end": true

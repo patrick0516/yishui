@@ -13,7 +13,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "網眼裡卡著幾枚舊銅錢。"
+			"text": "網眼裡卡著幾枚舊銅錢，不知是誰漏下的。"
 		},
 		{
 			"direct": "toast",

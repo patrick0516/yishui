@@ -7,7 +7,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "你喝了幾口井水。"
+			"text": "你掬了幾口井水，喉嚨裡的鹹味淡了。"
 		},
 		{
 			"change": "add",

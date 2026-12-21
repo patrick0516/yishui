@@ -17,7 +17,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "鍋裡還剩一點粥，用蓋子悶著。"
+			"text": "鍋裡還剩半碗粥，拿蓋子悶著。"
 		},
 		{
 			"end": true

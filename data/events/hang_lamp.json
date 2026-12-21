@@ -34,7 +34,7 @@
 		},
 		{
 			"say": "narrator",
-			"text": "燈很輕。你的手卻抖了。"
+			"text": "燈很輕。你的手卻在抖。"
 		},
 		{
 			"direct": "cg_off"
@@ -59,7 +59,7 @@
 		},
 		{
 			"say": "fisher_wife",
-			"text": "燈下歸。人在燈下回來，就算平安。"
+			"text": "燈下歸。人在燈底下回來，就算平安。"
 		},
 		{
 			"set_flag": "lamp_hung",

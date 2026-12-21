@@ -27,7 +27,7 @@
 	"steps": [
 		{
 			"say": "fisher_wife",
-			"text": "小貓？……拿去吧。魚乾架上還有。"
+			"text": "小貓？……拿去吧，架上還有。"
 		},
 		{
 			"direct": "toast",

@@ -105,8 +105,8 @@ func test_bad_directions_are_errors() -> String:
 func test_conditional_line() -> String:
 	var event: Variant = _parse_one("""# 事件 t
 觸發：進入 harbor
-阿蘭嫂：去吧，海生。 ｜ 若 named_haisheng = 是
-阿蘭嫂：去吧。 | 若 named_haisheng = 否
+阿蘭嫂：去吧，自己當心。 ｜ 若 asked_identity = 是
+阿蘭嫂：去吧。 | 若 asked_identity = 否
 跳到 x ｜ 若 branch = hide
 旁白：沒跳。
 【x】
@@ -122,10 +122,10 @@ func test_conditional_line() -> String:
 	runner.advance()
 	if runner.current_step().get("text") != "沒跳。":
 		return "branch 沒設不該跳，現在是 %s" % [runner.current_step()]
-	state.set_flag("named_haisheng", true)
+	state.set_flag("asked_identity", true)
 	state.set_flag("branch", "hide")
 	runner.start(event, state)
-	if runner.current_step().get("text") != "去吧，海生。":
+	if runner.current_step().get("text") != "去吧，自己當心。":
 		return "取名後第一句要出現"
 	runner.advance()
 	if runner.current_step().get("text") != "完。":

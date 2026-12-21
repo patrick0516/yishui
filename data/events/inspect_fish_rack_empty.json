@@ -7,7 +7,7 @@
 	"steps": [
 		{
 			"say": "narrator",
-			"text": "魚乾收走了，架子空了。"
+			"text": "魚乾收進屋了，只剩空架子。"
 		},
 		{
 			"end": true
