@@ -925,20 +925,21 @@ func _draw() -> void:
 	match phase:
 		Phase.MOVE:
 			for c: Vector2i in reach:
-				_draw_overlay(c, "move", Color(0.28, 0.52, 0.78, 0.28 + 0.1 * pulse), pulse)
+				_draw_overlay(c, "move", Color(0.34, 0.6, 0.86, 0.34 + 0.08 * pulse), pulse, reach)
 		Phase.TARGET:
 			var st: Dictionary = strikes[strike_index]
 			var now: Array = st["targets"].map(func(t): return t.cell)
-			for c: Vector2i in strike_cells(strikes):
+			var all_strikes := strike_cells(strikes)
+			for c: Vector2i in all_strikes:
 				if not now.has(c):
-					_draw_overlay(c, "attack", Color(0.85, 0.2, 0.15, 0.14), pulse)
+					_draw_overlay(c, "attack", Color(0.85, 0.3, 0.2, 0.22), pulse, all_strikes)
 			for c: Vector2i in now:
-				_draw_overlay(c, "area", Color(0.85, 0.2, 0.15, 0.35 + 0.15 * pulse), pulse)
+				_draw_overlay(c, "area", Color(0.92, 0.28, 0.18, 0.4 + 0.15 * pulse), pulse, now)
 			if st["land"] != active.cell:
 				draw_rect(_cell_rect(st["land"]).grow(-6), Color(Pal.GOLD, 0.35))
 		Phase.BLINK:
 			for c: Vector2i in blink_cells:
-				_draw_overlay(c, "move", Color(0.5, 0.4, 0.8, 0.3), pulse)
+				_draw_overlay(c, "move", Color(0.58, 0.46, 0.86, 0.34), pulse, blink_cells)
 	_draw_threat()
 	_draw_move_path(shake)
 	var drawn: Array = combat.fighters.filter(func(f): return _alpha.get(f.id, 0.0) > 0.0)
@@ -1124,12 +1125,26 @@ func _draw_cursor(rect: Rect2, inset: float) -> void:
 ## 範圍覆蓋（09 第 6.5 節，48×48）：assets/ui/battle/overlay_<move|attack|area>.png，
 ## move 可移動（青）、attack 這招打得到的格子（朱）、area 這一下會打到的格子（暗金）。
 ## 有圖就照原本的明暗呼吸畫上去，沒有圖就畫 fallback 的半透明色塊。
-func _draw_overlay(c: Vector2i, kind: String, fallback: Color, pulse: float) -> void:
+## 沒有圖時：整片淡淡的半透明色，再沿著這片範圍的外緣描一圈亮一點的邊（region 是同一片的所有格子），
+## 看起來是一塊範圍，不是一格一格的方塊。
+func _draw_overlay(c: Vector2i, kind: String, fallback: Color, pulse: float, region: Variant = null) -> void:
 	var art := Art.ui_image("battle/overlay_" + kind)
 	if art != null:
 		draw_texture_rect(art, _cell_rect(c), false, Color(1, 1, 1, 0.75 + 0.25 * pulse))
-	else:
-		draw_rect(_cell_rect(c).grow(-2), fallback)
+		return
+	var r := _cell_rect(c)
+	draw_rect(r, Color(fallback, fallback.a * 0.55))
+	if region == null:
+		draw_rect(r.grow(-1), Color(fallback, 0.8), false, 1.0)
+		return
+	var edge := Color(fallback.lightened(0.25), minf(1.0, 0.7 + 0.2 * pulse))
+	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if (region as Dictionary).has(c + d) if region is Dictionary else (region as Array).has(c + d):
+			continue
+		var a := r.position + Vector2(maxi(d.x, 0) * r.size.x, maxi(d.y, 0) * r.size.y)
+		var b := a + (Vector2(0, r.size.y) if d.x != 0 else Vector2(r.size.x, 0))
+		var inward := -Vector2(d) * 1.0
+		draw_line(a + inward, b + inward, edge, 2.0)
 
 
 ## 這招所有出手方式打得到的格子（去掉重複）。

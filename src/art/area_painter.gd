@@ -327,7 +327,35 @@ static func _paint_outdoor(image: Image, data: Dictionary, here: Vector2i, mark:
 				image.fill_rect(Rect2i(stone, Vector2i(3, 2)), Pal.PATH.lightened(0.18))
 				image.fill_rect(Rect2i(stone + Vector2i(0, 2), Vector2i(3, 1)), Pal.PATH.darkened(0.25))
 		",":
-			_toned_fill(image, origin, cell, [Pal.SAND.lerp(Pal.SAND_DARK, 0.45), Pal.SAND, Pal.SAND.lerp(Pal.SAND_LIGHT, 0.5)], 0x3a1)
+			var shore := _shore_distance(data, here)
+			if shore == 1:
+				# 潮水打得到的濕沙：顏色深一點、偏一點海的顏色，表面有亮的水光
+				var wet := Pal.SAND_DARK.lerp(Pal.SEA, 0.18)
+				_toned_fill(image, origin, cell, [wet.darkened(0.06), wet, wet.lightened(0.05)], 0x3a7)
+				for i in 3:
+					var g := origin + Vector2i(rng.randi_range(2, cell - 8), rng.randi_range(2, cell - 3))
+					image.fill_rect(Rect2i(g, Vector2i(rng.randi_range(3, 6), 1)), wet.lightened(0.22))
+			else:
+				_toned_fill(image, origin, cell, [Pal.SAND.lerp(Pal.SAND_DARK, 0.45), Pal.SAND, Pal.SAND.lerp(Pal.SAND_LIGHT, 0.5)], 0x3a1)
+			if shore == 2:
+				# 潮線：上次漲潮留下的一道碎海草和小貝殼，彎彎的
+				var base_y := origin.y + cell / 2 + int(sin(here.x * 1.3) * 3.0)
+				for k in range(0, cell, 2):
+					var yy := base_y + int(sin((origin.x + k) * 0.35) * 2.0)
+					if rng.randf() < 0.7:
+						image.set_pixel(origin.x + k, yy, Color8(92, 96, 64) if rng.randf() < 0.6 else Pal.SAND_DARK.darkened(0.25))
+			if shore > 1 and rng.randf() < 0.14:
+				_sand_litter(image, origin, cell, rng)
+			# 小石子和腳印般的淺坑，讓大片沙地不會太平
+			for i in 2:
+				if rng.randf() < 0.5:
+					var pb := origin + Vector2i(rng.randi_range(2, cell - 5), rng.randi_range(2, cell - 4))
+					image.fill_rect(Rect2i(pb, Vector2i(2, 2)), Pal.SAND_DARK.darkened(0.15))
+					image.set_pixelv(pb, Pal.SAND_LIGHT)
+			if rng.randf() < 0.12:
+				var dent := origin + Vector2i(rng.randi_range(3, cell - 9), rng.randi_range(3, cell - 6))
+				image.fill_rect(Rect2i(dent, Vector2i(4, 3)), Pal.SAND.lerp(Pal.SAND_DARK, 0.6))
+				image.fill_rect(Rect2i(dent + Vector2i(5, 2), Vector2i(4, 3)), Pal.SAND.lerp(Pal.SAND_DARK, 0.6))
 			# 被風吹出的細沙紋：一兩條斷續的淺色短橫線，下緣一條暗線
 			if rng.randf() < 0.55:
 				var ry := origin.y + rng.randi_range(4, cell - 5)
@@ -491,6 +519,72 @@ static func _rock(image: Image, origin: Vector2i, cell: int, center: Vector2, ra
 				image.set_pixel(origin.x + x, origin.y + y, c)
 			elif d < r + 1.5 and offset.y > 0 and image.get_pixel(origin.x + x, origin.y + y).b > 0.45:
 				image.set_pixel(origin.x + x, origin.y + y, Pal.FOAM)
+
+
+## 離最近的水有幾格（看周圍兩格；超過兩格回傳 3）。
+static func _shore_distance(data: Dictionary, here: Vector2i) -> int:
+	var best := 3
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			if Area.char_at(data, here + Vector2i(dx, dy)) == WATER:
+				best = mini(best, maxi(absi(dx), absi(dy)))
+	return best
+
+
+## 沙灘上散落的漁家雜物（畫在地面上，不擋路）：一圈麻繩、木浮子、斷槳板、一團乾海草。
+static func _sand_litter(image: Image, origin: Vector2i, cell: int, rng: RandomNumberGenerator) -> void:
+	var at := origin + Vector2i(rng.randi_range(5, cell - 14), rng.randi_range(6, cell - 9))
+	if cell >= 40:  # 戰鬥地圖每格 48 像素時畫大一點的
+		_sand_litter_big(image, at, rng)
+		return
+	var rope := Color8(150, 118, 72)
+	var rope_dark := Color8(104, 80, 48)
+	match rng.randi_range(0, 3):
+		0:  # 一圈麻繩
+			for a in 14:
+				var ang := TAU * a / 14.0
+				var p := at + Vector2i(roundi(cos(ang) * 4.0), roundi(sin(ang) * 2.5))
+				image.set_pixelv(p, rope if a % 3 else rope_dark)
+			image.set_pixelv(at + Vector2i(5, 2), rope_dark)
+		1:  # 木浮子
+			image.fill_rect(Rect2i(at, Vector2i(5, 3)), Color8(176, 98, 52))
+			image.fill_rect(Rect2i(at + Vector2i(0, 2), Vector2i(5, 1)), Color8(120, 64, 36))
+			image.fill_rect(Rect2i(at + Vector2i(1, 0), Vector2i(2, 1)), Color8(214, 140, 86))
+		2:  # 斷槳板
+			image.fill_rect(Rect2i(at, Vector2i(9, 2)), Pal.WOOD)
+			image.fill_rect(Rect2i(at + Vector2i(0, 2), Vector2i(9, 1)), Pal.WOOD_DARK)
+			image.fill_rect(Rect2i(at + Vector2i(9, -1), Vector2i(3, 4)), Pal.WOOD)
+		_:  # 乾海草
+			for k in 7:
+				image.set_pixelv(at + Vector2i(rng.randi_range(0, 6), rng.randi_range(0, 3)), Color8(84, 92, 56) if k % 2 else Color8(110, 104, 62))
+
+
+## 戰鬥地圖用的大一點的雜物：漁網一角、翻倒的竹簍、繩圈、斷槳。
+static func _sand_litter_big(image: Image, at: Vector2i, rng: RandomNumberGenerator) -> void:
+	var rope := Color8(150, 118, 72)
+	var rope_dark := Color8(104, 80, 48)
+	match rng.randi_range(0, 3):
+		0:  # 一角漁網：斜的網格
+			for i in 5:
+				for j in 9:
+					if (i + j) % 2 == 0:
+						image.set_pixelv(at + Vector2i(j * 2, i * 2 + (1 if j % 3 == 0 else 0)), Color8(96, 104, 86))
+		1:  # 翻倒的竹簍
+			image.fill_rect(Rect2i(at, Vector2i(12, 8)), Color8(168, 138, 84))
+			for x in range(0, 12, 3):
+				image.fill_rect(Rect2i(at + Vector2i(x, 0), Vector2i(1, 8)), Color8(126, 100, 58))
+			image.fill_rect(Rect2i(at + Vector2i(12, 1), Vector2i(2, 6)), Color8(80, 64, 40))
+			image.fill_rect(Rect2i(at + Vector2i(0, 8), Vector2i(13, 2)), Color(0.1, 0.08, 0.05, 0.35))
+		2:  # 繩圈
+			for a in 24:
+				var ang := TAU * a / 24.0
+				for r in [6.0, 4.5]:
+					image.set_pixelv(at + Vector2i(7, 4) + Vector2i(roundi(cos(ang) * r), roundi(sin(ang) * r * 0.6)), rope if a % 3 else rope_dark)
+		_:  # 斷槳
+			image.fill_rect(Rect2i(at, Vector2i(16, 2)), Pal.WOOD)
+			image.fill_rect(Rect2i(at + Vector2i(0, 2), Vector2i(16, 1)), Pal.WOOD_DARK)
+			image.fill_rect(Rect2i(at + Vector2i(16, -2), Vector2i(5, 7)), Pal.WOOD)
+			image.fill_rect(Rect2i(at + Vector2i(16, 4), Vector2i(5, 1)), Pal.WOOD_DARK)
 
 
 static func _near(data: Dictionary, here: Vector2i, marks: String) -> bool:
