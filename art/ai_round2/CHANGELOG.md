@@ -1,10 +1,21 @@
 # art/ai_round2 CHANGELOG（美術決策與待辦，給程式組看）
 
-## 2026-12-22 HD-2D 第四批：地面貼圖、礁石、村口牌樓、望潮石（等審）
+## 2026-12-22 人物第 3 批：裴照動作、村民、海寇、沈鐸（等審）
+
+- 圖在 `out/actors/`。`<id>.png` 是 48×80 格；`<id>_wide.png` 是 96×80 格，腳底中心在 (48,79)，給攻擊、受傷、倒地、持刀待機用。JSON 每段動作自己寫明用哪張圖，寫法和遊戲現有的 `image` 欄位相同。
+- 裴照：第 2 批的 0–23 格一格都沒動，新增 `carry_idle`、`carry_walk`（三向）、`kneel`（側、正），寬圖有 `attack`、`hit`、`down`、`battle_idle`（三向）。
+- 村民待機和走路三向：`zhou_sao`、`old_wang`、`he_siniang`、`a_you`、`peddler`、`stranger`。斗笠人多一段 `squat_side`（蹲著看紙條）。
+- 敵人待機、走路、攻擊、受傷、倒地三向：`pirate_blade`、`pirate_fork`、`xiaoqi`（多一段 `battle_idle`，平時刀在鞘裡）。
+- 動作名後面加 `_side`、`_down`、`_up`；沒加的等於側面。`fall` 等於 `down`。側面只畫朝右，朝左用鏡射。
+- 預覽：`out/models/preview_cast.png`（25 度同場）、`out/people/batch3_actions.png`（動作一覽）、`batch3_anim.gif`。
+- 待確認：劇本裡沒有「扛人」，只有扛蛤蜊筐，所以先畫扛筐。鄭大郎三年前已過世、沒有出場，沒有畫。海寇弓手、吳三、褚六、馬平還沒重畫。
+- 重出圖請跑 `people_sheets.py`；單跑 `people_anim.py` 會把裴照的新動作蓋掉。
+
+## 2026-12-22 HD-2D 第四批：地面貼圖、礁石、村口牌樓、望潮石（已通過）
 
 - 地面貼圖 14 張在 `assets/textures/ground/`，礁石 5 種、`tide_rock`、`village_gate` 在 `assets/models/`。用法、擺放座標在 `docs/art/3D場景素材紀錄.md`。
 - 預覽 `preview_ground.png`、`preview_ground_close.png`、`preview_map.png`（全村更新，網寮已東移 1 格）。
-- **網寮東移要注意**：旁邊的沙灘只剩 1 格寬，浮標堆若跟著移會堵住往望潮石的路。請補一欄沙灘 (52,9–15)，或把浮標堆移開。
+- **網寮東移要注意**：旁邊的沙灘只剩 1 格寬，浮標堆若跟著移會堵住往望潮石的路。已決定補一欄沙灘 (x＝52、y＝9 到 15)，浮標堆照全村圖擺。
 - 牌樓在地圖上要轉 90 度。望潮石不要旋轉，頂面 y＝4.30。海面和地形網格由原型那邊做。
 
 ## 2026-12-22 HD-2D 第三批：陳老漢家、周嫂家、王婆家、竹叢、樹、鄭家點燈版（已通過）

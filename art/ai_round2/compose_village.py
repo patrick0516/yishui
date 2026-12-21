@@ -70,6 +70,14 @@ def ground():
     p("hero", X(24.6), Z(38.9)); p("fisher_wife", X(33.0), Z(37.6)); p("old_fisher", X(44.4), Z(38.8)); p("lookout", X(48.6), Z(22.9), 4.30)
 
 
-M = {"ground": (ground, "preview_ground", lambda: 1440 / K / 2, (1.5, 1.2, -1.0), "2560x1440"), "ground_close": (ground, "preview_ground_close", lambda: 1080 / K / 3, (-7.4, 1.4, .4), "1920x1080"), "batch": (batch, "preview_houses", lambda: 1440 / K / 2, (-1.2, 2.3, -.6), "2560x1440"), "close": (batch, "preview_houses_close", lambda: 1080 / K / 3, (1.3, 1.6, 1.35), "1920x1080"), "map": (village, "preview_map", lambda: 1200 / K, (.2, 1.5, .3), "2400x1200")}
+
+def cast():
+    """everybody of the opening script together on the village square: villagers in front, the raiders by the lane, Shen Duo at the back"""
+    ground(); P.clear(); C = .85; G[:] = [q for q in G if "tree_pine" not in q]
+    for n, c, z in (("hero", 34.0, 39.6), ("fisher_wife", 31.6, 38.8), ("lookout", 36.0, 40.6), ("old_fisher", 37.9, 39.6), ("zhou_sao", 29.2, 40.0), ("old_wang", 27.0, 38.6), ("he_siniang", 31.4, 41.8), ("a_you", 33.2, 41.2),
+                    ("peddler", 28.6, 36.6), ("stranger", 31.2, 35.6), ("xiaoqi", 37.6, 36.2), ("pirate_blade", 40.2, 38.9), ("pirate_fork", 41.9, 39.4)): p(n, (c - 36) * C, (z - 38) * C)
+
+
+M = {"cast": (cast, "preview_cast", lambda: 1080 / K / 3, (-1.4, 1.2, 1.2), "1920x1080"), "ground": (ground, "preview_ground", lambda: 1440 / K / 2, (1.5, 1.2, -1.0), "2560x1440"), "ground_close": (ground, "preview_ground_close", lambda: 1080 / K / 3, (-7.4, 1.4, .4), "1920x1080"), "batch": (batch, "preview_houses", lambda: 1440 / K / 2, (-1.2, 2.3, -.6), "2560x1440"), "close": (batch, "preview_houses_close", lambda: 1080 / K / 3, (1.3, 1.6, 1.35), "1920x1080"), "map": (village, "preview_map", lambda: 1200 / K, (.2, 1.5, .3), "2400x1200")}
 if __name__ == "__main__":
     f, n, s, c, res = M[sys.argv[1]]; f(); shot(f"out/models/{n}.png", s(), c, res)
