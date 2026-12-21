@@ -86,7 +86,7 @@ def hand(c, x, y, sk):
 
 def head(c, n, d, x, y):
     """x = column of the head's centre, y = top row"""
-    pal, txt = HEAD[n, d]; art(c, x - (13 if n in ("peddler", "stranger") else 8), y, txt, {**pal, **{a: pal[b] for a, b in ("Lg", "gL", "lr") if a in pal}} if FLIP and "L" in pal else pal)
+    pal, txt = HEAD[n, d]; art(c, x - (13 if n in ("peddler", "stranger", "xiaoqi") else 8), y, txt, {**pal, **{a: pal[b] for a, b in ("Lg", "gL", "lr") if a in pal}} if FLIP and "L" in pal else pal)
 
 
 def dark(r): return (r[0], r[0], r[1], r[2])

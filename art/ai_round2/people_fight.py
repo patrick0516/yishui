@@ -4,10 +4,12 @@ robe_*() dresses it in a round-collar robe (Pei Zhao, Shen Duo), short_*() in a 
 import numpy as np
 import people_brush as B
 from people_brush import *
-import people_heads2                                                                                # registers the new heads
+import people_heads2, people_heads3                                                                 # register the new heads
 from people_anim import TEAL, CREAM, BOOT, INDIGO, HEMP, BROWN, SASH, STRAW, SK, belt, mend, sabre, shade
 NIGHT = ("15151a", "23242a", "34373e", "4a4f56"); STEEL = ("4a4f56", "868b89", "b9bdb8", "e6e4da"); WOOD = ("4a3b2a", "66523a", "836b4b", "a0855e")
 SLATE = ("2b3845", "3e4f5d", "566a76", "748992"); DUSK = ("23160f", "3a2418", "4a3b2a", "66523a"); CLAY = ("5a4322", "7d6030", "a58344", "c4a35c"); REDC = ("5c211b", "7c2e25", "a04534", "bf674c")
+ROOKIE = ("15151a", "28303a", "3d4854", "56626f"); MOSS = ("232d22", "35452f", "4d5f3f", "6c7d52"); HIDE = ("23160f", "3a2418", "5a3b26", "7d5636"); BROCADE = ("3b1a2c", "5e2540", "853654", "a8506a")
+SK.update(pirate_bow=("804E32", "B5774C", "D9A67C", "D9A67C"), wu_san=("744A30", "A66E4A", "C98F66", "C98F66"), zhu_liu=("96603F", "C98A62", "E6B286", "E6B286"), ma_ping=("744A30", "A66E4A", "C98F66", "C98F66"))
 SK.update(pirate_blade=("804E32", "B5774C", "D99C6C", "D99C6C"), pirate_fork=("744A30", "A66E4A", "C98F66", "C98F66"), xiaoqi=("A0684E", "D99577", "ECC49C", "ECC49C"), peddler=("744A30", "A66E4A", "C98F66", "C98F66"))
 
 
@@ -38,6 +40,21 @@ def weapon(c, kind, x, y, a, s=1.):
     elif kind == "dao":                                                                             # sea raider's curved broad blade
         bar(c, [at(x, y, a, -4 * s), at(x, y, a, 3 * s)], .5, REDC); p = [at(*at(x, y, a, r * s), a + 90, -5 * ((r - 4) / 21) ** 2) for r in range(4, 26, 3)]
         bar(c, p, lambda t: .5 + 1.0 * min(1, t / .45) - (0 if t < .72 else (t - .72) * 5.2), STEEL); gx, gy = at(x, y, a, 4 * s); bar(c, [at(gx, gy, a + 90, 2), at(gx, gy, a - 90, 2)], .3, SASH)
+    elif kind == "official":                                                                        # the Candle Office's issue sabre: longer, narrow, black grip, copper disc guard, red tassel
+        bar(c, [at(x, y, a, -7 * s), at(x, y, a, 3 * s)], .5, ("0f0f13", "23242a", "34373e", "4a4f56")); tx, ty = at(x, y, a, -9 * s); tx, ty = round(tx), round(ty); dot(c, INK, *[(tx + i, ty + j) for i in (-1, 0, 1) for j in range(-1, 6)]); dot(c, "a04534", (tx, ty + 1), (tx, ty + 2), (tx, ty + 3)); dot(c, "7c2e25", (tx, ty + 4)); dot(c, "e0a348", (tx, ty))
+        bar(c, [at(x, y, a, 5 * s), at(x, y, a, 29 * s)], .5, ("666c70", "9aa3a4", "c9cfcd", "f2ead2")); gx, gy = at(x, y, a, 4 * s); bar(c, [at(gx, gy, a + 90, 3), at(gx, gy, a - 90, 3)], .5, ("744d32", "98591c", "c77f2c", "e0a348"))
+    elif kind == "bigdao":                                                                          # Wu San's great curved blade: brass back ring, wide belly
+        bar(c, [at(x, y, a, -7 * s), at(x, y, a, 3 * s)], .5, REDC); p = [at(*at(x, y, a, r * s), a + 90, -6 * ((r - 4) / 27) ** 2) for r in range(4, 32, 3)]
+        bar(c, p, lambda t: 1. + 1.5 * min(1, t / .6) - (0 if t < .74 else (t - .74) * 8.5), STEEL); gx, gy = at(x, y, a, 4 * s); bar(c, [at(gx, gy, a + 90, 3), at(gx, gy, a - 90, 3)], .5, SASH)
+        for r in (12, 18, 24): rx, ry = at(*at(x, y, a, r * s), a + 90, 1.2 - 6 * ((r - 4) / 27) ** 2); dot(c, "c77f2c", (round(rx), round(ry)))
+    elif kind == "staff":                                                                           # plain long staff with copper ends
+        bar(c, [at(x, y, a, -27 * s), at(x, y, a, 27 * s)], .5, WOOD)
+        for r in (-27, 25): bar(c, [at(x, y, a, r * s), at(x, y, a, (r + 2) * s)], .5, SASH)
+    elif kind == "bow":                                                                             # a = aim, s = how far drawn; an arrow lies on it while it is drawn
+        L = lambda t: at(*at(x, y, a, 1 - (4 + 4 * s) * abs(t) ** 1.8), a + 90, (13 - 2 * s) * t); bar(c, [L(t) for t in np.linspace(-1, 1, 11)], .5, ("553724", "744d32", "a3612f", "c78447")); nk = at(x, y, a, -(3 + 4 * s) - 11 * s)
+        for t in (-1, 1): seg(c, *[round(v) for v in L(t)], round(nk[0]), round(nk[1]), "d6cbb2")
+        bar(c, [at(x, y, a + 90, 2), at(x, y, a - 90, 2)], .5, REDC)
+        if s > .1: bar(c, [nk, at(x, y, a, 7)], .0, ("836b4b", "a0855e", "d4bd92", "d4bd92")); bar(c, [at(x, y, a, 7), at(x, y, a, 9)], .3, STEEL); dot(c, "a04534", (round(nk[0]), round(nk[1]) - 1), (round(nk[0]), round(nk[1]) + 1))
     elif kind == "fork":                                                                            # fish spear: long pole, three prongs
         bar(c, [at(x, y, a, -26 * s), at(x, y, a, 27 * s)], .5, WOOD); hx, hy = at(x, y, a, 28 * s); z = min(1, .3 + .75 * s)
         for o in (-3, 3): bar(c, [(hx, hy), at(*at(hx, hy, a, 3 * z), a + 90, o), at(*at(hx, hy, a, 10 * z), a + 90, o)], .2, STEEL)
@@ -106,16 +123,30 @@ def shoe(c, x, y, r, kd):
 
 SPEC = dict(
     hero=dict(top=TEAL, leg=CREAM, boot=BOOT, belt="sash", cuff=8, kind="sabre", lapel="ded3b7"),
-    xiaoqi=dict(top=NIGHT, leg=NIGHT, boot=("0f0f13", "15151a", "23242a", "34373e"), belt="plaque", cuff=6, kind="sabre", lapel="a04534"),
+    xiaoqi=dict(top=NIGHT, leg=NIGHT, boot=("0f0f13", "15151a", "23242a", "34373e"), belt="plaque", cuff=6, kind="official", lapel="a04534", big=1, long=5, rise=1),
+    zhu_liu=dict(top=ROOKIE, leg=("4a4f56", "8d816c", "b5ab95", "d6cbb2"), boot=("0f0f13", "15151a", "23242a", "34373e"), belt="cloth", cuff=5, kind="staff", lapel="8d816c", long=-5, sash=REDC),
+    ma_ping=dict(top=NIGHT, leg=NIGHT, boot=BOOT, belt="plaque", cuff=6, kind="sabre", lapel="8d816c", big=2, long=-2),
+    pirate_bow=dict(top=MOSS, leg=DUSK, bare=1, sleeve=0, kind="bow", sash=("3a2418", "553724", "744d32", "a0855e")),
+    wu_san=dict(top=HIDE, leg=("23242a", "34373e", "4a4f56", "666c70"), bare=1, sleeve=0, open=1, kind="bigdao", big=3, rise=6, sash=REDC),
     pirate_blade=dict(top=SLATE, leg=DUSK, bare=1, sleeve=0, open=1, kind="dao", sash=REDC),
     pirate_fork=dict(top=CLAY, leg=DUSK, bare=1, sleeve=0, kind="fork", big=1, sash=("4a3b2a", "66523a", "8d816c", "ab9d84")),
     peddler=dict(top=HEMP, leg=BROWN, bare=0, sleeve=1, kind=None, sash=("23160f", "3a2418", "553724", "744d32")))
 
 
+def scab(c, n, P, x0, y0, x1, y1):
+    """the sheath at the left hip; Pei Zhao's is wrapped in rags, the office issue is black lacquer with copper bands; the hilt shows while the blade is in it"""
+    if n == "hero": sabre(c, x0, y0, x1, y1); return
+    if n == "zhu_liu": return
+    bar(c, [(x0, y0), (x1, y1)], .5, ("0f0f13", "23242a", "34373e", "666c70")); q = lambda t: (round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t))
+    for t in (.3, .65, 1.): x, y = q(t); dot(c, "c77f2c", (x, y), (x, y - 1))
+    if not P["W"]: L = max(1, np.hypot(x1 - x0, y1 - y0)); ux, uy = (x0 - x1) / L, (y0 - y1) / L; bar(c, [(x0, y0), (x0 + 6 * ux, y0 + 6 * uy)], .5, ("23242a", "553724", "744d32", "a0855e")); dot(c, "e0a348", (round(x0), round(y0)), (round(x0 + 6 * ux), round(y0 + 6 * uy)))
+
+
 def girdle(c, x0, x1, y, kx, lag, d, sp):
+    if sp["belt"] == "cloth": tie(c, x0, x1, y, sp["sash"]); (seg(c, kx, y + 3, kx - 1, y + 8, sp["sash"][2]), seg(c, kx + 2, y + 3, kx + 2, y + 7, sp["sash"][1])) if d != "up" else (seg(c, 24, y + 3, 23, y + 9, sp["sash"][2]), seg(c, 26, y + 3, 26, y + 8, sp["sash"][1])); return
     if sp["belt"] == "sash": belt(c, x0, x1, y, kx, lag, d); return
     seg(c, x0, y - 1, x1, y - 1, INK); seg(c, x0, y, x1, y, "553724"); seg(c, x0, y + 1, x1, y + 1, "3a2418"); seg(c, x0, y + 2, x1, y + 2, INK); dot(c, "c77f2c", *[(x, y) for x in range(x0 + 2, x1, 3)]); dot(c, "98591c", *[(x, y + 1) for x in range(x0 + 2, x1, 3)])
-    if d != "up": art(c, kx - 1, y + 2, "..k...\n.kOk..\nkOYOk.\nkyWok.\nkOYOk.\n.kkk..", dict(k=INK, O="98591c", o="744d32", Y="c77f2c", y="e0a348", W="f2ead2"))      # the small copper lamp of the Candle Office
+    if d != "up" and sp.get("long") == 5: art(c, kx - 1, y + 2, "..k...\n.kOk..\nkOYOk.\nkyWok.\nkOYOk.\n.kkk..", dict(k=INK, O="98591c", o="744d32", Y="c77f2c", y="e0a348", W="f2ead2"))      # the small copper lamp of the Candle Office
 
 
 def flame(c, x, y): art(c, x - 3, y, "...r...\n..rR...\n..rRr..\n.rRlRr.\n.rRlRr.\n..rRr..\nr..d..r\n.dddd..", dict(r="7c2e25", R="a04534", l="bf674c", d="7c2e25"))      # dark-red candle flame on the chest
@@ -124,31 +155,37 @@ def flame(c, x, y): art(c, x - 3, y, "...r...\n..rR...\n..rRr..\n.rRlRr.\n.rRlRr
 # ---------------------------------------------------------------- the robe
 def robe_side(c, n, P):
     sp = SPEC[n]; sk = SK[n]; T = sp["top"]; b = P["b"]; X = lambda y: lean(P, y); hold = P["W"] is not None; w0, w1 = P["w"]; k = P["k"]; q = P.get("sit")
-    if q: sabre(c, 26, 70, 6, 77)
-    elif not P.get("lie"): sabre(c, 31 + X(48) * .5, 48 + b, 7, min(76, 61 + b))
+    g = sp.get("big", 0); ln = sp.get("long", 0); pole = sp["kind"] == "staff"
+    if q: scab(c, n, P, 26, 70, 6, 77)
+    elif not P.get("lie"): scab(c, n, P, 31 + X(48) * .5, 48 + b, 7, min(76, 61 + b))
     for i, (h, kn, a, kd) in enumerate(P["L"]):
         r, bt = (dark(sp["leg"]), dark(sp["boot"])) if i == 0 else (sp["leg"], sp["boot"])
         if q: limb(c, (h, kn, (kn[0] * .45 + a[0] * .55, kn[1] * .45 + a[1] * .55)), (11, 8, 8), dark(T) if i == 0 else T)
         else: limb(c, (h, kn, a), (7, 5, 5), r)
         limb(c, ((kn[0] * .4 + a[0] * .6, kn[1] * .3 + a[1] * .7), (a[0], a[1] + (kd == "flat"))), (5, 5), bt); shoe(c, a[0], a[1], bt, kd)
-    e, wr = P["F"]; limb(c, ((26 + X(38), 38 + b), (e[0], e[1] + b), (wr[0], wr[1] + b)), (5, 6, 6), dark(T)); hand(c, round(wr[0] + np.sign(wr[0] - e[0])), round(wr[1] + b + 2), sk)
-    low = P["H"] or [(59 + b, 16 - w0 // 2, 31 + w1 // 2), (67 + min(b, 2), 15 - w0, 31 + w1)]
+    e, wr = P["F"]; limb(c, ((26 + X(38), 38 + b), (e[0], e[1] + b), (wr[0], wr[1] + b)), (5, 6, 6), dark(T)); fh = (round(wr[0] + np.sign(wr[0] - e[0])), round(wr[1] + b + 2)); hand(c, *fh, sk)
+    low = P["H"] or [(59 + b, 16 - w0 // 2 - g, 31 + w1 // 2 + g), (min(76, 67 + min(b, 2) + ln), 15 - w0 - g, 31 + w1 + g)]
     if q: low = [(60 + b, 14, 29), (78, 13, 28)]
     bt = low[-1][0]
-    form(c, [(y + b, xl + X(y), xr + X(y)) for y, xl, xr in ((35, 19, 26), (37, 17, 28), (42, 17, 29), (48, 18, 29), (52, 17, 30))] + low, T,
+    form(c, [(y + b, xl + X(y) - (g if y > 36 else 0), xr + X(y) + (g if y > 36 else 0)) for y, xl, xr in ((35, 19, 26), (37, 17, 28), (42, 17, 29), (48, 18, 29), (52, 17, 30))] + low, T,
          [(53 + b, .2, bt, .1, -1), (52 + b, .45, bt, .4 + .1 * k, -1), (54 + b, .52, bt, .5 + .1 * k, 1), (53 + b, .75, bt, .82, -1), (40 + b, .75, 47 + b, .6, -1)], 0, 1)
     if n == "xiaoqi": seg(c, round(low[-1][1]) + 1, bt - 1, round(low[-1][2]) - 1, bt - 1, "7c2e25")
-    gx = round(X(49)); girdle(c, 18 + gx, 29 + gx, 49 + b, 26 + gx, k, "side", sp)
+    gx = round(X(49)); girdle(c, 18 + gx - g, 29 + gx + g, 49 + b, 26 + gx, k, "side", sp)
     if P.get("up"):                                                                                  # thigh under the robe, boot planted
         limb(c, ((36, 67), (36, 76)), (6, 5), sp["boot"]); foot(c, 33, 79, sp["boot"]); limb(c, ((25, 67), (35, 65), (36, 69)), (9, 8, 7), T); seg(c, 27, 70, 33, 69, T[1])
     if n == "hero": mend(c, round(low[-1][1]) + 3, bt - 6)
-    else: art(c, 25 + round(X(41)), 38 + b, "..r\n.rR\nrRl\nrRl\n.rR", dict(r="7c2e25", R="a04534", l="bf674c"))
+    elif n == "xiaoqi": art(c, 26 + round(X(41)), 38 + b, "..r\n.rR\nrRl\nrRl\n.rR", dict(r="7c2e25", R="a04534", l="bf674c"))
     u = round(X(36)); dot(c, sp["lapel"], (25 + u, 36 + b), (26 + u, 36 + b), (27 + u, 37 + b)); dot(c, "8d816c" if n == "hero" else "7c2e25", (24 + u, 36 + b))
     e, wr = P["N"]; hx, hy = round(wr[0] + .6 * np.sign(wr[0] - e[0])), round(wr[1] + b + (2 if wr[1] >= e[1] else -1))
     if P.get("load"): head(c, n, "side", 24 + round(X(30)), 16 + b); P["load"](c, 4, 25 + b)
+    if n != "hero": badge(c, n, "side", P, X, b)
+    gp = P.get("gx") or hx
+    if hold and pole: weapon(c, "staff", gp, P["gy"] + b if P.get("gy") else hy, *P["W"])
     limb(c, ((22 + X(38), 38 + b), (e[0], e[1] + b), (wr[0], wr[1] + b)), (6, 7, sp["cuff"]), T)
-    if hold: weapon(c, sp["kind"], hx, hy, *P["W"])
-    hand(c, hx, hy, sk)
+    if n != "hero": cuffs(c, n, (22 + X(38), 38 + b), (e[0], e[1] + b), (wr[0], wr[1] + b))
+    if hold and not pole: weapon(c, sp["kind"], hx, hy, *P["W"])
+    hand(c, gp if hold and pole else hx, hy, sk)
+    if hold and (pole and not P.get("gx") or P.get("two")): hand(c, *fh, sk)
     if not P.get("load"): head(c, n, "side_shut" if P.get("shut") else "side", 24 + round(X(30)) + P["hd"][0], 16 + b + P["hd"][1])
 
 
@@ -202,7 +239,7 @@ def mirror(P):
 
 
 def arms_front(c, n, P, up, sleeve, order):
-    sk = SK[n]; sp = SPEC[n]; b = P["b"]; wi = 1 if up else 0
+    sk = SK[n]; sp = SPEC[n]; b = P["b"]; wi = (1 if up else 0) ^ (sp["kind"] == "bow")
     for i in order:
         e, wr = P["A"][i]; x0 = (19 if i == 0 else 29) + lean(P, 38); low = wr[1] >= e[1]; armed = i == wi and P["W"]
         hx, hy = round(wr[0] + (i == 0 and abs(wr[0] - e[0]) < 2)), round(wr[1] + b + (3 if low else -1)); gx, gy = P.get("gx") or hx, P["gy"] + b if P.get("gy") else hy
@@ -213,35 +250,37 @@ def arms_front(c, n, P, up, sleeve, order):
 
 
 def robe_front(c, n, P, up):
-    sp = SPEC[n]; T = sp["top"]
+    sp = SPEC[n]; sk_ = SK[n]; T = sp["top"]
     if up: P = mirror(P)
-    b = P["b"]; X = lambda y: lean(P, y); w = P["w"]; k = P["k"]; s = P["sp"]; wi = 1 if up else 0; behind = [wi] if P.get("back") else []
-    def sleeve(c, i, p): r = T if i == 0 else shade(T); limb(c, p, (4, 6, sp["cuff"] - 1), r); seg(c, round(B.sq(p[1][0])), round(p[1][1]) - 2, round(B.sq(p[2][0])), round(p[2][1]) - 1, r[1])
+    b = P["b"]; X = lambda y: lean(P, y); w = P["w"]; k = P["k"]; s = P["sp"]; wi = 1 if up else 0; pole = sp["kind"] == "staff"; two = pole or P.get("two"); behind = ([0, 1] if two else [wi]) if P.get("back") else []; g_ = sp.get("big", 0); ln = sp.get("long", 0)
+    def sleeve(c, i, p): r = T if i == 0 else shade(T); limb(c, p, (4, 6, sp["cuff"] - 1), r); seg(c, round(B.sq(p[1][0])), round(p[1][1]) - 2, round(B.sq(p[2][0])), round(p[2][1]) - 1, r[1]); cuffs(c, n, *p) if n != "hero" else None
     arms_front(c, n, P, up, sleeve, behind)
-    if not up and not P.get("lie"): sabre(c, 31 + s // 2, 50 + b, 40 + s // 2, min(77, 69 + b))
+    if not up and not P.get("lie"): scab(c, n, P, 31 + s // 2, 50 + b, 40 + s // 2, min(77, 69 + b))
     if not P.get("sit") and not P.get("kneel"):
         for x, y in ((19 - s, P["fl"]), (28 + s, P["fr"])):
             far = y < 79; hx = 19 if x < 24 else 28; limb(c, ((hx, 64), (x, y - 6)), (7, 6), dark(sp["leg"]) if far else sp["leg"]); limb(c, ((x, y - 7), (x, y - 2)), (5, 5), dark(sp["boot"]) if far else sp["boot"]); foot(c, round(B.sq(x)) - 3, y, dark(sp["boot"]) if far else sp["boot"], "down")
-    low = [(60 + b, 16, 32), (67 + min(b, 2), 15 + min(0, k) - w, 33 + max(0, k) + w)]
+    low = [(60 + b, 16 - g_, 32 + g_), (min(76, 67 + min(b, 2) + ln), 15 + min(0, k) - w - g_, 33 + max(0, k) + w + g_)]
     if P.get("sit"): low = [(58 + b, 15, 33), (77, 10, 38)] if not up else [(58 + b, 15, 33), (78, 11, 37)]
     if P.get("kneel"): low = [(57 + b, 15, 34), (78, 12, 34)]
     if P.get("lie"): low = [(60 + b, 16, 32), (72, 15, 33)]
     bt = low[-1][0]
-    form(c, [(y + b, xl + X(y), xr + X(y)) for y, xl, xr in ((35, 21, 27), (37, 19, 29), (42, 18, 30), (48, 19, 29), (52, 18, 30))] + low, T,
+    form(c, [(y + b, xl + X(y) - (g_ if y > 36 else 0), xr + X(y) + (g_ if y > 36 else 0)) for y, xl, xr in ((35, 21, 27), (37, 19, 29), (42, 18, 30), (48, 19, 29), (52, 18, 30))] + low, T,
          [(53 + b, .18, bt, .12, -1), (52 + b, .38, bt, .34 + .05 * k, -1), (54 + b, .43, bt, .4 + .05 * k, 1), (52 + b, .62, bt, .62 + .05 * k, -1), (54 + b, .68, bt, .7 + .05 * k, 1), (53 + b, .82, bt, .88, -1), (42 + b, .3, 48 + b, .4, -1), (41 + b, .72, 48 + b, .6, -1)], 0, 1)
     if n == "xiaoqi": seg(c, round(B.sq(low[-1][1])) + 1, bt - 1, round(B.sq(low[-1][2])) - 1, bt - 1, "7c2e25")
     q = round(X(38))
     if up: seg(c, 24 + q, 39 + b, 24 + round(X(48)), 48 + b, T[1]); seg(c, 24, 53 + b, 24 + k, bt - 1, T[0]); seg(c, 25, 54 + b, 25 + k, bt - 1, T[3])
     elif n == "hero": art(c, 19 + q, 35 + b, "Dkwwwvukd\nDkwwwvukd\nDdkwwvkcd\nDdkwvkcbd\n.bkwkcbb.\n.bkkcbb..\n.bkcbb...\n.kcbb....", dict(k=T[0], w="ded3b7", v="c7ba9d", u="8d816c", c=T[3], d=T[2], D=T[3], b=T[1]))
-    else: seg(c, 20 + q, 36 + b, 27 + q, 36 + b, "a04534"); seg(c, 20 + q, 37 + b, 28 + q, 37 + b, "0f0f13"); flame(c, 24 + q, 39 + b)
-    g = round(X(49)); girdle(c, round(B.sq(19)) + g, round(B.sq(29)) + g, 49 + b, (22 if n == "hero" else 27) + g, k, "up" if up else "down", sp)
+    elif n == "xiaoqi": seg(c, 20 + q, 36 + b, 27 + q, 36 + b, "a04534"); seg(c, 20 + q, 37 + b, 28 + q, 37 + b, "0f0f13"); flame(c, 24 + q, 39 + b)
+    g = round(X(49)); girdle(c, round(B.sq(19 - g_)) + g, round(B.sq(29 + g_)) + g, 49 + b, (22 if n == "hero" else 27) + g, k, "up" if up else "down", sp)
     if n == "hero": mend(c, 28, bt - 7)
     if P.get("sit") and not up:
         for x in (12, 36): foot(c, x - 3, 79, sp["boot"], "down")
     if P.get("kneel") and not up: limb(c, ((30, 66), (31, 76)), (9, 6), T); limb(c, ((31, 75), (31, 77)), (5, 5), sp["boot"]); foot(c, 28, 79, sp["boot"], "down")
-    if up and not P.get("lie"): sabre(c, 17, 51 + b, 8, min(77, 69 + b))
+    if n != "hero": badge(c, n, "up" if up else "down", P, X, b, bt)
+    if up and not P.get("lie"): scab(c, n, P, 17, 51 + b, 8, min(77, 69 + b))
     if P.get("load"): head(c, n, "up" if up else "down", 24, 16 + b); P["load"](c, 30 if up else 3, 25 + b)
     arms_front(c, n, P, up, sleeve, [i for i in (0, 1) if i not in behind])
+    if two and P["W"] and not P.get("gx") and not behind: e, wr = P["A"][0 if up else 1]; hand(c, round(wr[0]), round(wr[1] + b + (3 if wr[1] >= e[1] else -1)), sk_)
     if not P.get("load"): head(c, n, ("up" if up else "down") + ("_shut" if P.get("shut") else ""), 24 + round(X(30)) + P["hd"][0], 16 + b + P["hd"][1])
 
 
@@ -252,7 +291,7 @@ def tie(c, x0, x1, y, r): seg(c, x0, y, x1, y, r[3]); seg(c, x0, y + 1, x1, y + 
 def short_side(c, n, P):
     sp = SPEC[n]; sk = SK[n]; T = sp["top"]; b = P["b"]; X = lambda y: lean(P, y); g = sp.get("big", 0); hold = P["W"] is not None; hem = 60 + b
     for i, (h, kn, a, kd) in enumerate(P["L"]):
-        far = i == 0; r = dark(sk) if far else sk; limb(c, (kn, a), (4, 4), r)
+        far = i == 0; r = dark(sk) if far else sk; kn = (kn[0], kn[1] - sp.get("rise", 0) // 2); limb(c, (kn, a), (4 + (g > 2), 4 + (g > 2)), r)
         if not sp["bare"]: limb(c, ((kn[0] * .5 + a[0] * .5, kn[1] * .5 + a[1] * .5), a), (5, 5), dark(INDIGO) if far else INDIGO); r = dark(STRAW) if far else STRAW
         shoe(c, a[0], a[1], r, kd); limb(c, ((h[0], min(h[1], 59 + b)), kn, (kn[0] * .75 + a[0] * .25, kn[1] * .75 + a[1] * .25)), (9, 8, 7), dark(sp["leg"]) if far else sp["leg"])
     def arm(p, far):
@@ -260,6 +299,7 @@ def short_side(c, n, P):
         if sp["sleeve"]: limb(c, p, (5, 6, 5), t); return
         limb(c, p, (5, 5 + g, 4), r); limb(c, (p[0], (p[0][0] * .45 + p[1][0] * .55, p[0][1] * .45 + p[1][1] * .55)), (6, 7), t)
         if n == "pirate_blade" and not far: seg(c, round(p[2][0]) - 1, round(p[2][1]), round(p[2][0]) + 2, round(p[2][1]), "a04534")
+    if n in UNDER: UNDER[n](c, "side", P, X, b)
     e, wr = P["F"]; arm(((26 + X(38), 38 + b), (e[0], e[1] + b), (wr[0], wr[1] + b)), 1); fh = (round(wr[0] + np.sign(wr[0] - e[0])), round(wr[1] + b + (2 if wr[1] >= e[1] + 3 else 0))); hand(c, *fh, sk if hold else dark(sk))
     form(c, [(y + b, xl + X(y) - (g if y > 36 else 0), xr + X(y) + (g if y > 36 else 0)) for y, xl, xr in ((35, 19, 26), (37, 17, 28), (42, 17, 29), (48, 18, 28), (52, 17, 28), (60, 15, 29))], T,
          [(40 + b, .75, 47 + b, .55, -1), (53 + b, .25, hem, .2, -1), (53 + b, .6, hem, .64, -1), (54 + b, .48, hem, .46, 1)], 0, 1)
@@ -267,10 +307,13 @@ def short_side(c, n, P):
     if sp.get("open"): form(c, [(37 + b, 25 + q, 28 + q), (42 + b, 25 + q, 29 + q), (48 + b, 26 + z, 28 + z)], sk, [(43 + b, .3, 46 + b, .3, -1)], 0)
     for x in range(16 - g, 30 + g, 3): dot(c, INK, (x + (x % 2), hem))                                 # frayed hem
     tie(c, 17 + z - g, 28 + z + g, 50 + b, sp["sash"]); seg(c, 25 + z, 53 + b, 24 + z, 57 + b, sp["sash"][2]); seg(c, 27 + z, 53 + b, 27 + z, 56 + b, sp["sash"][1])
+    if n == "wu_san": token(c, 20 + z, 52 + b)
     e, wr = P["N"]; hx, hy = round(wr[0] + .6 * np.sign(wr[0] - e[0])), round(wr[1] + b + (2 if wr[1] >= e[1] + 1 else 0)); gx = P.get("gx") or hx
+    if hold and sp["kind"] == "bow": weapon(c, "bow", *fh, *P["W"]); hand(c, *fh, sk)
     if hold and sp["kind"] == "fork": weapon(c, "fork", gx, P["gy"] + b if P.get("gy") else hy, *P["W"])
     arm(((22 + X(38), 38 + b), (e[0], e[1] + b), (wr[0], wr[1] + b)), 0)
-    if hold and sp["kind"] == "dao": weapon(c, "dao", hx, hy, *P["W"])
+    if n == "wu_san": hawk(c, (22 + X(38), 38 + b), (e[0], e[1] + b), (wr[0], wr[1] + b))
+    if hold and sp["kind"] in ("dao", "bigdao"): weapon(c, sp["kind"], hx, hy, *P["W"])
     hand(c, gx, hy, sk)
     if hold and sp["kind"] == "fork" and not P.get("gx"): hand(c, *fh, sk)
     if P.get("over"): P["over"](c, b)
@@ -280,17 +323,19 @@ def short_side(c, n, P):
 def short_front(c, n, P, up):
     sp = SPEC[n]; sk = SK[n]; T = sp["top"]
     if up: P = mirror(P)
-    b = P["b"]; X = lambda y: lean(P, y); g = sp.get("big", 0); s = P["sp"]; wi = 1 if up else 0; pole = sp["kind"] == "fork"; behind = ([0, 1] if pole else [wi]) if P.get("back") else []; hem = 60 + b
+    b = P["b"]; X = lambda y: lean(P, y); g = sp.get("big", 0); s = P["sp"]; wi = (1 if up else 0) ^ (sp["kind"] == "bow"); pole = sp["kind"] == "fork"; behind = ([0, 1] if pole or sp["kind"] == "bow" else [wi]) if P.get("back") else []; hem = 60 + b
     def sleeve(c, i, p):
         r = sk if i == 0 else shade(sk); t = T if i == 0 else shade(T)
         if sp["sleeve"]: limb(c, p, (5, 6, 5), t); return
         limb(c, p, (4, 5 + g, 4), r); limb(c, (p[0], (p[0][0] * .45 + p[1][0] * .55, p[0][1] * .45 + p[1][1] * .55)), (5, 7), t)
+        if n == "wu_san" and i == wi: hawk(c, *[(B.sq(x), y) for x, y in p])
         if n == "pirate_blade" and i == wi: seg(c, round(B.sq(p[2][0])) - 2, round(p[2][1]), round(B.sq(p[2][0])) + 1, round(p[2][1]), "a04534")
+    if n in UNDER and not up: UNDER[n](c, "down", P, X, b)
     arms_front(c, n, P, up, sleeve, behind); sit = P.get("sit")
     for x, y in ((19 - s, P["fl"]), (28 + s, P["fr"])):
-        far = y < 79; hx = 19 if x < 24 else 28; r = dark(sk) if far else sk; kn = (x, y - 11) if not sit else (x + (-2 if x < 24 else 2), 68); lg = dark(sp["leg"]) if far else sp["leg"]
+        far = y < 79; hx = 19 if x < 24 else 28; r = dark(sk) if far else sk; kn = (x, y - 11 - sp.get("rise", 0) // 2) if not sit else (x + (-2 if x < 24 else 2), 68); lg = dark(sp["leg"]) if far else sp["leg"]
         if up and sit: limb(c, ((hx, 70), (x, 76)), (10, 9), dark(sp["leg"])); continue
-        limb(c, (kn, (x, y - 3)), (5, 4), r)
+        limb(c, (kn, (x, y - 3)), (5 + (g > 2), 4 + (g > 2)), r)
         if not sp["bare"]: limb(c, ((x, y - 9), (x, y - 4)), (5, 5), INDIGO); r = STRAW
         foot(c, round(B.sq(x)) - 3, y, r, "down"); limb(c, ((hx, min(58 + b, 70)), kn, (kn[0], kn[1] + 1 - far)), (9, 8, 8), lg); seg(c, round(B.sq(hx)) + 1, min(74, 61 + b), round(B.sq(kn[0])), kn[1] - far, sp["leg"][1])
     form(c, [(y + b, xl + X(y) - (g if y > 36 else 0), xr + X(y) + (g if y > 36 else 0)) for y, xl, xr in ((35, 21, 27), (37, 19, 29), (42, 18, 30), (48, 19, 29), (52, 18, 30), (60, 16, 32))], T,
@@ -302,14 +347,83 @@ def short_front(c, n, P, up):
     for x in range(17 - g, 32 + g, 3): dot(c, INK, (round(B.sq(x)) + (x % 2), hem))
     tie(c, round(B.sq(18 - g)) + z, round(B.sq(30 + g)) + z, 50 + b, sp["sash"])
     if not up: art(c, 26 + z, 50 + b, "kkkk\nkAAk\nkBCk\n.BC.\n.BC.\n.B..", dict(k=sp["sash"][0], A=sp["sash"][3], B=sp["sash"][2], C=sp["sash"][1]))
+    if n == "wu_san" and not up: token(c, 18 + z, 52 + b)
+    if n in UNDER and up: UNDER[n](c, "up", P, X, b)
     arms_front(c, n, P, up, sleeve, [i for i in (0, 1) if i not in behind])
     if pole and P["W"] and not P.get("gx") and not behind: e, wr = P["A"][0 if up else 1]; hand(c, round(wr[0]), round(wr[1] + b + (3 if wr[1] >= e[1] else -1)), sk)
     if P.get("over"): P["over"](c, b)
-    head(c, n, ("up" if up else "down") + ("_shut" if P.get("shut") else ""), 24 + round(X(30)) + P["hd"][0], 17 + b + P["hd"][1])
+    head(c, n, (P.get("face") or ("up" if up else "down")) + ("_shut" if P.get("shut") else ""), 24 + round(X(30)) + P["hd"][0], 17 + b + P["hd"][1])
+
+
+# ---------------------------------------------------------------- marks that tell one from another
+def cuffs(c, n, s, e, w):
+    """studded shoulder guard and red cuff of the officer, plain copper cuff of Ma Ping"""
+    x, y = round(w[0]), round(w[1]); sx, sy = round(B.sq(s[0])), round(s[1]); x = round(B.sq(w[0]))
+    if n == "xiaoqi":
+        limb(c, (s, (s[0] * .6 + e[0] * .4, s[1] * .55 + e[1] * .45)), (6, 7), ("23242a", "4a4f56", "666c70", "868b89")); mx, my = round(B.sq(s[0] * .8 + e[0] * .2)), round(s[1] * .78 + e[1] * .22); dot(c, "c77f2c", (mx - 2, my), (mx, my), (mx + 2, my)); dot(c, "7c2e25", (mx - 1, my + 2), (mx, my + 2), (mx + 1, my + 2))
+        if abs(w[1] - e[1]) > abs(w[0] - e[0]): seg(c, x - 2, y, x + 2, y, "a04534"); seg(c, x - 2, y - 1, x + 2, y - 1, "7c2e25")
+        else: seg(c, x, y - 2, x, y + 2, "a04534")
+    if n == "ma_ping" and abs(w[1] - e[1]) > abs(w[0] - e[0]): seg(c, x - 2, y - 1, x + 2, y - 1, "744d32"); seg(c, x - 2, y, x + 2, y, "98591c")
+
+
+def badge(c, n, d, P, X, b, bt=70):
+    q = round(X(41))
+    if n == "xiaoqi" and d == "up":                                                                  # back: red seam, large flame, copper clasps
+        for y in range(38, 48): dot(c, "7c2e25", (24 + round(X(y)), y + b))
+        flame(c, 24 + q, 39 + b); dot(c, "e0a348", (24 + round(X(37)), 37 + b)); dot(c, "c77f2c", (21 + round(X(47)), 47 + b), (27 + round(X(47)), 47 + b))
+        for y in range(53 + b, bt - 2): dot(c, "5c211b" if y % 3 else "a04534", (24, y))
+        dot(c, "c77f2c", *[(round(B.sq(x)), bt - 1) for x in range(16, 34, 4)]); dot(c, "666c70", *[(round(B.sq(17)), y) for y in range(54 + b, bt - 3, 2)])
+    if n == "xiaoqi" and d == "down": seg(c, 24, 54 + b, 24, bt - 3, "5c211b"); dot(c, "c77f2c", *[(round(B.sq(x)), bt - 1) for x in range(16, 34, 4)])
+    if n == "ma_ping":                                                                               # old studded leather vest over the uniform
+        V = ("23160f", "3a2418", "5a3b26", "7d5636"); G = 1
+        if d == "side": form(c, [(36 + b, 19 + X(36), 27 + X(36)), (38 + b, 16 + X(38), 30 + X(38)), (47 + b, 16 + X(47), 30 + X(47))], V, [(39 + b, .7, 46 + b, .7, -1)], 0, 1)
+        else: form(c, [(36 + b, 20 + X(36), 28 + X(36)), (38 + b, 19 + X(38), 29 + X(38)), (47 + b, 18 + X(47), 30 + X(47))], V, [(38 + b, .5, 46 + b, .5, -2)], 0, 1)
+        for y in (40, 44): dot(c, "c77f2c", *[(round(B.sq(x)) + round(X(y)), y + b) for x in ((20, 23, 26, 29) if d != "side" else (24, 28))])
+        if d == "up": seg(c, 20 + q, 47 + b, 28 + q, 47 + b, "7c2e25")
+    if n == "zhu_liu":
+        if d == "down": art(c, 20 + q, 35 + b, "DkhhsSd\nDkhhsdd\n.Dkwkd.\n.Dkkd..\n..kd...\n..kd...", dict(k="15151a", h=SK[n][2], s=SK[n][1], S=SK[n][0], w="d6cbb2", d="28303a", D="56626f"))
+        if d == "up": art(c, 22 + q, 39 + b, "rRRRr\nrRlRr\nrRRRr\n.rRr.\n..r..", dict(r="5c211b", R="a04534", l="c77f2c"))
+
+
+def hawk(c, s, e, w):
+    """tattoo on the upper arm: a hawk with open wings"""
+    x, y = round(s[0] * .3 + e[0] * .7), round(s[1] * .3 + e[1] * .7); dot(c, "2b3845", (x - 2, y), (x - 1, y + 1), (x, y + 1), (x + 1, y + 1), (x + 2, y), (x, y + 2), (x, y + 3), (x - 1, y + 3)); dot(c, "3e4f5d", (x - 2, y - 1), (x + 2, y - 1))
+
+
+def token(c, x, y): art(c, x, y, ".kk.\nkYyk\nkyck\nkyok\nkcok\n.kk.", dict(k=INK, Y="f2ead2", y="e0a348", c="c77f2c", o="744d32"))      # the bronze token of the Candle Office he was paid with
+
+
+def cloak(c, d, P, X, b):
+    """the looted brocade coat, worn over the shoulders with the sleeves hanging: plum silk, gold roundels, gold hem"""
+    end = 78 if P.get("sit") else min(74, 67 + max(0, b + 6)); a = 2 if P.get("wind") else 0; low = P.get("lie")
+    if low: end = 70
+    if d == "side": K = [(36 + b, 14 + X(36), 23 + X(36)), (40 + b, 10 + X(40), 23 + X(40)), (52 + b, 9 + X(52) - a // 2, 23), (end, 5 - a, 22)]
+    else: K = [(35 + b, 19 + X(35), 29 + X(35)), (38 + b, 12 + X(38), 36 + X(38)), (50 + b, 11 + X(50), 37 + X(50)), (end, 8 - a // 2, 40 + a // 2)]
+    form(c, K, BROCADE, [(42 + b, v, end, v * 1.04 - .02, -1 if i % 2 else 1) for i, v in enumerate((.1, .24, .38, .5, .62, .76, .9))], 0, 0)
+    ys = [k[0] for k in K]
+    for y in range(int(ys[1]) + 3, int(end) - 3, 6):
+        x0, x1 = (B.sq(np.interp(y, ys, [k[i] for k in K])) for i in (1, 2))
+        for x in range(round(x0) + 3 + (y // 6 % 2) * 4, round(x1) - 1, 8): dot(c, "e0a348", (x, y)); dot(c, "c77f2c", (x - 1, y + 1), (x + 1, y + 1), (x, y + 2)); dot(c, BROCADE[3], (x, y + 1))
+    y = int(end); x0, x1 = round(B.sq(K[-1][1])), round(B.sq(K[-1][2])); seg(c, x0, y - 1, x1, y - 1, "c77f2c"); seg(c, x0, y, x1, y, "98591c"); dot(c, "e0a348", *[(x, y - 1) for x in range(x0 + 1, x1, 3)])
+    if d == "up": seg(c, round(B.sq(19)) + round(X(36)), 36 + round(b), round(B.sq(29)) + round(X(36)), 36 + round(b), "e0a348")
+
+
+def quiver(c, d, P, X, b):
+    """quiver on the back, feathers over the right shoulder"""
+    if d == "side": p0, p1 = (17 + X(50), 52 + b), (12 + X(34), 35 + b)
+    elif d == "down": p0, p1 = (17, 40 + b), (15 + X(33), 33 + b)
+    else: p0, p1 = (20 + X(48), 51 + b), (30 + X(36), 37 + b)
+    for i, o in enumerate((-2, 0, 2)):
+        x, y = round(B.sq(p1[0]) + o), round(p1[1]); dot(c, INK, *[(x + j, y - k) for j in (-1, 0, 1) for k in range(0, 7 + i % 2)]); dot(c, ("d6cbb2", "a04534", "d6cbb2")[i], *[(x, y - k) for k in range(3, 6 + i % 2)]); dot(c, "a0855e", (x, y - 1), (x, y - 2))
+    limb(c, (p0, p1), (5, 7), ("3a2418", "553724", "744d32", "a0855e"))
+    x, y = round(B.sq(p1[0])), round(p1[1]); seg(c, x - 2, y + 1, x + 2, y + 1, "c77f2c")
+
+
+UNDER = dict(wu_san=cloak, pirate_bow=quiver)
 
 
 def dress(c, n, d, P):
-    robe = n in ("hero", "xiaoqi")
+    robe = n in ("hero", "xiaoqi", "zhu_liu", "ma_ping"); P = {**P, "b": P["b"] - SPEC[n].get("rise", 0)}
     if d == "side": (robe_side if robe else short_side)(c, n, P)
     else: (robe_front if robe else short_front)(c, n, P, d == "up")
 
@@ -321,14 +435,17 @@ def lying(n, d):
     else: P = D(4, 0, 83, 83, 1, A=(((13, 47), (10, 55)), ((34, 46), (29, 52))) if d == "down" else (((13, 40), (12, 31)), ((34, 46), (35, 53))), shut=1, lie=1)
     dress(c, n, d, P); B.frame(96, 80, 24); a = np.rot90(c).copy(); r = np.where(a[..., 3].any(1))[0][-1]; a = np.roll(a, 79 - r, 0); a[:79 - r] = 0
     q = np.where(a[..., 3].any(0))[0]; a = np.roll(a, 48 - (q[0] + q[-1]) // 2, 1)
-    if kind == "fork": weapon(a, kind, 22, 77, 2)
-    elif kind: weapon(a, kind, 34, 77, 3 if kind == "sabre" else 8)
+    if kind in ("fork", "staff"): weapon(a, kind, 22, 77, 2)
+    elif kind == "bow": weapon(a, kind, 22, 71, 60, 0)
+    elif kind: weapon(a, kind, 34, 77, 8 if kind == "dao" else 5 if kind == "bigdao" else 3)
     return a
 
 
 def draw(n, d, a, f, wide=True):
-    if a == "down" and f == 2: im = lying(n, d); B.frame(); return im
-    B.frame(96, 80, 24) if wide else B.frame(); kind = None if n in ("xiaoqi", "hero") and a in ("idle", "walk") else SPEC[n]["kind"]; c = new(); dress(c, n, d, side_pose(a, f, kind) if d == "side" else front_pose(a, f, kind, d == "up")); B.frame(); return c
+    from people_moves import own
+    if a == "down" and f == 2: im = lying(n, "up" if n == "xiaoqi" and d == "side" else d); B.frame(); return im
+    B.frame(96, 80, 24) if wide else B.frame(); kind = None if n in ("xiaoqi", "hero", "ma_ping", "pirate_bow", "wu_san") and a in ("idle", "walk") else {"staff": "fork", "official": "sabre", "bigdao": "sabre"}.get(SPEC[n]["kind"], SPEC[n]["kind"]); c = new()
+    dress(c, n, d, own(n, a, d, f, side_pose(a, f, kind) if d == "side" else front_pose(a, f, kind, d == "up"))); B.frame(); return c
 
 
 ACTS = (("attack", 4, 10), ("hit", 2, 8), ("down", 3, 7))

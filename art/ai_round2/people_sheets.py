@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""People, batch 3: writes the sheets. out/actors/<id>.png + .json = 48x80 cells (idle, walk; Pei Zhao also carry and kneel, his batch-2 frames 0-23 are kept as they are);
+"""People, batches 3 and 4: writes the sheets. out/actors/<id>.png + .json = 48x80 cells (idle, walk; Pei Zhao also carry and kneel, his batch-2 frames 0-23 are kept as they are);
 out/actors/<id>_wide.png = 96x80 cells, pivot (48, 79), for poses that reach outside 48 columns (attack, hit, down, battle_idle). out/people/<id>*.png = single figures for previews."""
 import json, os
 import numpy as np
@@ -32,7 +32,7 @@ def fighter(n, acts=True):
     base = [(f"{a}_{d}", fps, True, [A2.hero(d, a == "walk", f) if hero else D(n, d, a, f, False) for f in range(4)]) for a, fps in (("idle", 3), ("walk", 8)) for d in DIRS]
     if hero: base += [(f"carry_idle_{d}", 3, True, [D(n, d, "carry_idle", f, False) for f in (0, 1)]) for d in DIRS] + [(f"carry_walk_{d}", 6, True, [D(n, d, "carry_walk", f, False) for f in range(4)]) for d in DIRS] + [(f"kneel_{d}", 2, True, [D(n, d, "kneel", f, False) for f in (0, 1)]) for d in ("side", "down")]
     wide = [(f"{a}_{d}", fps, False, [D(n, d, a, f) for f in range(k)]) for a, k, fps in PF.ACTS for d in DIRS]
-    if n in ("hero", "xiaoqi"): wide += [(f"battle_idle_{d}", 3, True, [D(n, d, "ready", f) for f in (0, 1)]) for d in DIRS]
+    if n in ("hero", "xiaoqi", "ma_ping"): wide += [(f"battle_idle_{d}", 3, True, [D(n, d, "ready", f) for f in (0, 1)]) for d in DIRS]
     return write(n, base, wide)
 
 
@@ -42,7 +42,7 @@ def villager(n):
     return write(n, base, [])
 
 
-FIGHT = ("hero", "pirate_blade", "pirate_fork", "xiaoqi")
+FIGHT = ("hero", "pirate_blade", "pirate_fork", "xiaoqi", "pirate_bow", "wu_san", "zhu_liu", "ma_ping")
 OLD = ("fisher_wife", "old_fisher", "lookout")
 
 
@@ -63,25 +63,3 @@ if __name__ == "__main__":
         q = np.concatenate([x.reshape(-1, 4) for x in L + M]); col[n] = len(np.unique(q[q[:, 3] > 0], axis=0)); print(n, "frames", len(L), len(M), "height", 80 - np.where(pick[..., 3].any(1))[0][0], "colours", col[n])
     for n, r in R.items(): check(n, *r)
     print(*BAD, sep="\n"); print("bad frames", len(BAD))
-    bg = (120, 116, 78, 255)
-    # line-up: every person, front / side / back
-    N = ["hero", *OLD, *FK.FOLK, *FIGHT[1:]]; S = {n: Image.open(f"{OUT}/{n}.png").convert("RGBA") for n in N}; cell = lambda s, i: s.crop((i % 8 * W, i // 8 * H, i % 8 * W + W, i // 8 * H + H))
-    c = Image.new("RGBA", (W * 21, H * 2 + 4), bg)
-    for k, n in enumerate(N):
-        for j, i in enumerate((4, 0, 8)): c.alpha_composite(cell(S[n], i), ((k % 7 * 3 + j) * W, k // 7 * (H + 4)))
-    c.resize((c.width * 3, c.height * 3), 0).convert("RGB").save("out/people/batch3_stand.png")
-    # action overview of the four who fight: one row per direction
-    c = Image.new("RGBA", (96 * 9, H * 12), bg)
-    for k, n in enumerate(FIGHT):
-        for j, a in enumerate(R[n][1][:27]):
-            act, off = (0, j) if j < 12 else (1, j - 12) if j < 18 else (2, j - 18); m = (4, 2, 3)[act]; c.alpha_composite(img(a), (((0, 4, 6)[act] + off % m) * 96, (k * 3 + off // m) * H))
-    c.resize((c.width * 2, c.height * 2), 0).convert("RGB").save("out/people/batch3_fight.png")
-    # walking and Pei Zhao's extra poses
-    V = [*FK.FOLK, *FIGHT[1:]]; c = Image.new("RGBA", (W * 24, H * 7), bg)
-    for k, n in enumerate(V):
-        for j in range(12): c.alpha_composite(cell(S[n], 12 + j), ((k % 2 * 12 + j) * W, k // 2 * H))
-    x = 12 * W
-    for a in R["stranger"][0][24:]: c.alpha_composite(img(a), (x, 4 * H)); x += W
-    for j, a in enumerate(R["hero"][0][24:46]): c.alpha_composite(img(a), (j % 24 * W, 5 * H))
-    for j, a in enumerate(R["hero"][1][27:33]): c.alpha_composite(img(a), (j * 96, 6 * H))
-    c.resize((c.width * 2, c.height * 2), 0).convert("RGB").save("out/people/batch3_walk.png")

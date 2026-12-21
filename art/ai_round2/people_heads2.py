@@ -529,6 +529,18 @@ kbbbbbkkkbbbbbk..
 def shut(txt):
     """the same face with the eyes pressed shut: the open eye becomes one dark line on its lower row"""
     L = txt.strip("\n").split("\n"); E = [i for i, r in enumerate(L) if "wk" in r]
+    if len(E) == 1:                                                                                  # one-row eyes: take the upper lid away as well
+        r = L[E[0]]; q = [x for x in range(len(r)) if r[x:x + 2] == "wk"]; u = list(L[E[0] - 1])
+        for x in q:
+            for v in (x, x + 1):
+                if u[v] == "k": u[v] = "h"
+        L[E[0] - 1] = "".join(u)
+        if any(u[x] in "bB" or u[x + 1] in "bB" for x in q) and len(L) > E[0] + 1:                        # brow right above the eye: the closed line goes one row lower
+            v = list(L[E[0] + 1])
+            for x in q:
+                for i in (x, x + 1):
+                    if v[i] in "hsSxq": v[i] = "k"
+            L[E[0]] = L[E[0]].replace("wk", "hh"); L[E[0] + 1] = "".join(v)
     for i in E: L[i] = L[i].replace("wk", "kk" if i == E[-1] else "hh")
     return "\n".join(L)
 
