@@ -158,6 +158,12 @@ JOBS["n2_zhu_liu"] = dict(w=832, h=1216, seeds=[7422, 7423], prompt=BUST + (
     "a young hot-tempered constable about twenty, wearing a plain black Tang dynasty round-collar robe: the collar is a small round ring hugging the neck, "
     "no buttons, no frog fasteners, a black leather belt, black futou silk cap with two stiff tails slightly crooked, holding a long wooden staff, impatient expression"))
 
+# second sea-view foreground frame (art list: backgrounds/fg_net.png), same treatment as the bamboo one in layers.py
+from scene_gen import BG
+JOBS["l_near_net"] = dict(w=1344, h=768, seeds=[7611, 7612], prompt=BG + (
+    "out-of-focus dark brown fishing net with knotted mesh and a few cork floats hanging down from the top edge and the left side, "
+    "framing the view, plain pure white background in the middle and at the bottom"))
+
 # P2 dream silhouettes (no faces) and the cat's portrait
 SIL = ("dreamlike silhouette illustration, dark figure against glowing warm lantern light, soft blurred bokeh of red and gold lanterns, "
        "no face visible, painterly, muted, the bottom quarter of the image is simple and dark, no text, ")

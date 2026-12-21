@@ -4734,3 +4734,23 @@ negative: (none; FLUX dev ignores negative at cfg 1.0)
 === raw/p3_fish_rack_empty_s7231.png
 edit of raw/p3_fish_rack_empty_s7221.png: FLUX kept painting fish on the 'empty' rack, so the area between the posts under the crossbar (x 262-904, y 364-690) was painted white by hand in PIL before cut-out; hooks on the bar kept
 
+=== raw/l_near_net_s7611.png
+date: 2026-12-21 19:29  (54s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7611
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: wide 2D game background layer, Tang dynasty inspired Chinese coastal landscape, side view, soft atmospheric perspective, muted cool colors, painterly with simple shapes, empty foreground, out-of-focus dark brown fishing net with knotted mesh and a few cork floats hanging down from the top edge and the left side, framing the view, plain pure white background in the middle and at the bottom
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/l_near_net_s7612.png
+date: 2026-12-21 19:30  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7612
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: wide 2D game background layer, Tang dynasty inspired Chinese coastal landscape, side view, soft atmospheric perspective, muted cool colors, painterly with simple shapes, empty foreground, out-of-focus dark brown fishing net with knotted mesh and a few cork floats hanging down from the top edge and the left side, framing the view, plain pure white background in the middle and at the bottom
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+

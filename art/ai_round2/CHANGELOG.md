@@ -210,3 +210,14 @@
 - `buildings/pirate_boat_b.png`：重跑成完整的補丁方帆，修掉帆角破洞。
 - `buildings/village_gate.png`：白布匾換成釘在橫梁下的深色木牌。新版橫梁兩端還是略微上翹，有一點鳥居感。
 - `busts/zhu_liu.png`、`portraits/zhu_liu.png`：重跑成黑幞頭、黑色唐式袍，沒有盤扣。領口是交領，不是圓領，比之前的清式立領接近設定。
+
+## 第 12 批：清單剩下的兩項
+
+- `backgrounds/fg_net.png`（另存一份 `backgrounds/layers/near_net.png`）：看海畫面的第二種近景框，漁網和浮子從左上垂下，960×540 透明底，左右可以循環。
+  - 處理方式和竹葉框相同，只留深色像素。FLUX 在網子下面多畫了礁石和山，所以這張只保留畫面上半部，往下漸隱。
+- `buildings/tide_lantern_flame.png/.json`：引潮燈火焰 4 格，每格 32×48，動畫 `flicker`，6 fps。
+  - 用亮燈那張當底，每格讓燈內最亮的核心位置和亮度各自小幅變化（`lantern_flame.py`）。
+- 對照清單檔名後的狀態：清單裡提到的檔案都已交付。下面這幾個只是命名不同：
+  - 清單的 `tiles/dirt`、`pier`、`floor`、`stone_path` 對應遊戲用的 `tiles/path`、`dock_stone`、`floor_wood`、`dock_stone`；
+  - 清單的 `icons/<名>` 對應遊戲讀的 `icons/items/<id>`。
+- `backgrounds/harbor.png` 整張地圖背景沒做。清單寫的是「如果做了」，遊戲目前用圖塊拼地圖。

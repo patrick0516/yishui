@@ -10,7 +10,7 @@ from PIL import Image, ImageFilter
 D = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(D, "out", "layers")
 ALIAS = {"sky_dawn": "sky_dawn", "sky_day": "sky_noon", "sky_dusk": "sky_dusk", "sky_night": "sky_night", "sky_dawn2": "sky_fog",
-         "far": "far_sea", "mist": "mist_thin", "mist_thick": "mist_thick", "near": "fg_bamboo"}
+         "far": "far_sea", "mist": "mist_thin", "mist_thick": "mist_thick", "near": "fg_bamboo", "near_net": "fg_net"}
 
 
 def loop_h(a):
@@ -64,6 +64,8 @@ def build(name):
         # off the edge (roll 110 px) and fade the last 48 px on both sides to nothing
         x = np.arange(a.shape[1]); win = np.clip(np.minimum(x, a.shape[1] - 1 - x) / 64.0, 0, 1) ** 0.7
         alpha = alpha * win[None, :]                      # the picture's own edges fade out softly ...
+        if name == "near_net":                            # FLUX added rocks and hills below the net: keep only the top part
+            y = np.arange(a.shape[0]); alpha = alpha * np.clip((a.shape[0] * 0.55 - y) / (a.shape[0] * 0.15), 0, 1)[:, None]
         a = np.roll(a, 110, axis=1); alpha = np.roll(alpha, 110, axis=1)   # ... and sit in empty sky after the roll
         rgba = np.dstack([a, alpha])
     out = Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA")

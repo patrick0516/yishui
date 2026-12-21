@@ -1,0 +1,20 @@
+{
+ "image": "tide_lantern_flame.png",
+ "frame_width": 32,
+ "frame_height": 48,
+ "hframes": 4,
+ "vframes": 1,
+ "animations": {
+  "flicker": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fps": 6,
+   "loop": true
+  }
+ },
+ "_source": "lantern_flame.py from buildings/tide_lantern_lit.png"
+}
