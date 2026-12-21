@@ -177,4 +177,5 @@ godot --headless --path . -s res://tools/combat/simulate.gd -- 300
 
 | 日期 | 誰 | 做了什麼 | 下一步 |
 | --- | --- | --- | --- |
+| 2026-12-22 | Claude（地圖與場景線） | 序章皇城篇六張地圖配置稿 `docs/design/12 序章地圖.md`（韋宅、安平王府、東宮角門、驛站、明州渡口、青雀號；12×8 棋盤、光源、約 75 件 3D 模型清單），預覽圖與產生器在 `docs/design/assets/12_*`。分支 `design/prologue-maps`（從 `release/opening-v1` 開）0ca52dc。設計文件編號：12 是序章地圖，HD-2D 原型評估改用 13。 | 等使用者審完序章劇情，再把第 9 節模型清單轉給桌機做；等 HD-2D thread 回覆第 10 節（剖面室內、屋頂可走帶、潛行視線判定、船身搖晃）。 |
 | 2026-12-22 | Claude（程式線） | 建立這份 AGENTS.md 與 CLAUDE.md；同步到 `release/opening-v1`、`render/2d-lighting`、`prologue/martial`。2D 渲染升級做完：`render/2d-lighting` f617998（0.33.0）。 | 序章武學數值與三場測試戰鬥（`prologue/martial`）；HD-2D 與 2D 的村中心比較圖。 |
