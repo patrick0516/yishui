@@ -12,8 +12,16 @@
 	],
 	"steps": [
 		{
-			"direct": "note",
-			"text": "花奴跳開兩格，回頭看一眼"
+			"direct": "act",
+			"actor": "cat",
+			"action": "hop_away",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "cat",
+			"action": "look",
+			"target": "hero"
 		},
 		{
 			"say": "narrator",

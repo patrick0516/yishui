@@ -22,3 +22,4 @@
 | [0015](0015-script-directions-and-triggers.md) | 劇本加上表情、演出、單句條件與三種新觸發（調查、回到本體、戰鬥勝利） | 提案中 |
 | [0016](0016-area-maps-from-design.md) | 地圖照設計書的版面圖做成資料（data/maps），格子改回 32 像素 | 提案中 |
 | [0017](0017-timeline-combat-rules.md) | 戰鬥改成時間軸，公式與數值照系統設計書放進 JSON（src/combat） | 提案中 |
+| [0018](0018-staging-directions.md) | 劇本演出加上鏡頭、慢動作、人物動作、遠景與音效字幕 | 提案中 |

@@ -40,8 +40,14 @@
 			"direct": "cg_off"
 		},
 		{
-			"direct": "note",
-			"text": "阿蘭嫂伸手接過燈，掛上去"
+			"direct": "act",
+			"actor": "fisher_wife",
+			"action": "catch"
+		},
+		{
+			"direct": "act",
+			"actor": "fisher_wife",
+			"action": "look_up"
 		},
 		{
 			"expression": "fisher_wife",
@@ -60,8 +66,10 @@
 			"value": true
 		},
 		{
-			"direct": "note",
-			"text": "遠處傳來竹哨，一長一短；海鳥一起從海面散開"
+			"direct": "vista",
+			"id": "act4_birds",
+			"seconds": 2.0,
+			"caption": "遠處竹哨一長一短，海鳥一起從海面散開"
 		},
 		{
 			"direct": "sound",

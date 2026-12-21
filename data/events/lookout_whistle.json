@@ -24,8 +24,14 @@
 			"text": "給你看個好東西。"
 		},
 		{
-			"direct": "note",
-			"text": "小六吹竹哨示範，一長一短"
+			"direct": "act",
+			"actor": "lookout",
+			"action": "blow"
+		},
+		{
+			"direct": "sound",
+			"id": "whistle_long_short",
+			"caption": "竹哨：一長一短"
 		},
 		{
 			"direct": "toast",

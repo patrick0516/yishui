@@ -16,8 +16,9 @@
 			"seconds": 2.0
 		},
 		{
-			"direct": "note",
-			"text": "先聽見人聲、鼓樂、爆竹"
+			"direct": "sound",
+			"id": "crowd_festival",
+			"caption": "人聲、鼓樂、爆竹"
 		},
 		{
 			"direct": "cg",
@@ -25,8 +26,10 @@
 			"seconds": 2.0
 		},
 		{
-			"direct": "note",
-			"text": "孩子視角的燈海，鏡頭緩慢往右平移 6 秒"
+			"direct": "camera",
+			"mode": "pan",
+			"seconds": 6.0,
+			"on": "cg"
 		},
 		{
 			"say": "narrator",
@@ -41,8 +44,15 @@
 			"text": "坐穩了。看見沒有？那盞走馬燈，轉的是十二個月。"
 		},
 		{
-			"direct": "note",
-			"text": "遠處騷動聲、人群尖叫；畫面上方的燈籠一盞一盞燒起來"
+			"direct": "sound",
+			"id": "crowd_scream",
+			"caption": "遠處騷動、人群尖叫"
+		},
+		{
+			"direct": "vista",
+			"id": "prologue_lanterns_burn",
+			"seconds": 3.0,
+			"caption": "畫面上方的燈籠，一盞一盞燒起來"
 		},
 		{
 			"direct": "cg",
@@ -61,8 +71,15 @@
 			"text": "從今天起，你叫燼。"
 		},
 		{
-			"direct": "note",
-			"text": "燈火化成水面反光，水聲淹過一切"
+			"direct": "vista",
+			"id": "prologue_water_reflect",
+			"seconds": 2.0,
+			"caption": "燈火化成水面的反光"
+		},
+		{
+			"direct": "sound",
+			"id": "water_rush",
+			"caption": "水聲淹過一切"
 		},
 		{
 			"direct": "flash",

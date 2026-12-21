@@ -6,8 +6,14 @@
 	},
 	"steps": [
 		{
-			"direct": "note",
-			"text": "吳三撤退時的船撞翻燈柱"
+			"direct": "vista",
+			"id": "act4_boat_hits_lamp",
+			"seconds": 2.0,
+			"caption": "吳三的船撞翻了燈柱"
+		},
+		{
+			"direct": "shake",
+			"seconds": 0.3
 		},
 		{
 			"direct": "cg",

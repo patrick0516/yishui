@@ -21,8 +21,10 @@
 	],
 	"steps": [
 		{
-			"direct": "note",
-			"text": "花奴自己跑來蹭主角的腿"
+			"direct": "act",
+			"actor": "cat",
+			"action": "nuzzle",
+			"target": "hero"
 		},
 		{
 			"direct": "cg",

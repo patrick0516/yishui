@@ -20,8 +20,13 @@
 			"text": "牆上供著一塊小牌位，前面點著一盞小油燈。"
 		},
 		{
-			"direct": "note",
-			"text": "鏡頭推近燈火"
+			"direct": "camera",
+			"mode": "push",
+			"seconds": 1.2,
+			"cell": [
+				6,
+				2
+			]
 		},
 		{
 			"direct": "cg",
@@ -48,8 +53,14 @@
 			"text": "那是大郎的燈。我家老大，三年前沒回來。"
 		},
 		{
-			"direct": "note",
-			"text": "她轉身去刷鍋，不再說話"
+			"direct": "act",
+			"actor": "fisher_wife",
+			"action": "turn"
+		},
+		{
+			"direct": "act",
+			"actor": "fisher_wife",
+			"action": "busy"
 		},
 		{
 			"set_flag": "saw_dalang_lamp",

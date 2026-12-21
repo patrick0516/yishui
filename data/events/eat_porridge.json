@@ -16,8 +16,14 @@
 	],
 	"steps": [
 		{
-			"direct": "note",
-			"text": "主角坐在灶邊，阿蘭嫂盛粥，熱氣上升"
+			"direct": "act",
+			"actor": "hero",
+			"action": "sit"
+		},
+		{
+			"direct": "act",
+			"actor": "fisher_wife",
+			"action": "busy"
 		},
 		{
 			"say": "narrator",

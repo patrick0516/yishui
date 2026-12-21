@@ -56,6 +56,10 @@ var _returning_from_cat := false  # 附身被強制甩回本體，那段旁白�
 var _area_changed_in_event := false  # 劇情中「換場」過，劇情結束後要跑新地圖的進入劇情
 var _shake_left := 0.0
 var _busy := false  # 正在換地圖
+var _stage := StageActions.new()  # 劇本「動作」的演出狀態
+var _cam_active := false  # 劇本「鏡頭」接管時，鏡頭不跟著主角
+var _cam_pos := Vector2.ZERO
+var _cam_zoom := 1.0
 
 ## 畫面上的位置（畫素）。邏輯格子一變，這裡在 MOVE_TIME 內追上去。
 var _player_pos := Vector2.ZERO
@@ -179,6 +183,9 @@ func _setup_camera() -> void:
 func _update_camera() -> void:
 	var focus := _cat_pos if _possession.active else _player_pos
 	_camera.position = (focus + Vector2(CELL_SIZE, CELL_SIZE) / 2.0).round()
+	if _cam_active:
+		_camera.position = _cam_pos.round()
+	_camera.zoom = Vector2(_cam_zoom, _cam_zoom)
 	if _shake_left > 0.0:
 		_camera.offset = Vector2(randf_range(-6, 6), randf_range(-4, 4)).round()
 	else:
@@ -439,8 +446,106 @@ func perform_direction(step: Dictionary) -> void:
 		"heal":
 			GameState.heal_hero()
 		"sound":
-			pass  # 音效素材還沒進來（設計書第 6 節）；有了以後由 Game 播
+			pass  # 音效素材還沒進來（設計書第 6 節）；有了以後由 Game 播；字幕由對話框顯示
+		"camera":
+			await _direct_camera(step)
+		"act":
+			await _direct_act(step)
 	_refresh()
+
+
+## 劇本的「鏡頭」：推近（到人物或格子）、拉遠、平移（幾格）、回來。事件結束時自動回到主角身上。
+func _direct_camera(step: Dictionary) -> void:
+	var seconds: float = step.get("seconds", 1.0)
+	var from_pos := _camera.position if _cam_active else _camera.get_screen_center_position()
+	var from_zoom := _cam_zoom
+	var to_pos := from_pos
+	var to_zoom := from_zoom
+	var target: Variant = null
+	if step.has("actor"):
+		target = _actor_pixel(step["actor"])
+	elif step.has("cell"):
+		target = _cell_pos(Vector2i(int(step["cell"][0]), int(step["cell"][1])))
+	match step["mode"]:
+		"push":
+			to_zoom = 1.6
+			if target is Vector2:
+				to_pos = target + Vector2(CELL_SIZE / 2.0, -CELL_SIZE * 0.5)
+		"pull":
+			to_zoom = 0.75
+			if target is Vector2:
+				to_pos = target
+		"pan":
+			var cells: Array = step.get("cell", [0, 0])
+			to_pos = from_pos + Vector2(cells[0], cells[1]) * CELL_SIZE
+		"reset":
+			var focus := _cat_pos if _possession.active else _player_pos
+			to_pos = focus + Vector2(CELL_SIZE, CELL_SIZE) / 2.0
+			to_zoom = 1.0
+	_cam_active = true
+	_cam_pos = from_pos
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_method(func(t: float) -> void:
+		_cam_pos = from_pos.lerp(to_pos, t)
+		_cam_zoom = lerpf(from_zoom, to_zoom, t), 0.0, 1.0, seconds)
+	await tween.finished
+	if step["mode"] == "reset":
+		_cam_active = false
+
+
+## 劇本的「動作」：人不在這張地圖上就略過。
+func _direct_act(step: Dictionary) -> void:
+	var actor_id: String = step["actor"]
+	var pos: Variant = _actor_pixel(actor_id)
+	if pos == null:
+		return
+	var target: Variant = _actor_pixel(step["target"]) if step.has("target") else null
+	var action: String = step["action"]
+	if target is Vector2 and action in ["look", "turn_away", "block", "throw", "hand", "support", "nuzzle"]:
+		var d: Vector2 = (target as Vector2) - (pos as Vector2)
+		var face := Vector2i(signi(roundi(d.x)), 0) if absf(d.x) >= absf(d.y) else Vector2i(0, signi(roundi(d.y)))
+		if action == "turn_away":
+			face = -face
+		_set_facing(actor_id, face)
+	elif action == "turn":
+		_set_facing(actor_id, -_facing_of(actor_id))
+	if action == "draw_blade" and actor_id == HERO_ID:
+		GameState.set_flag("pose_hero", "blade")
+	var seconds := _stage.start(actor_id, action, pos, target, _time)
+	await get_tree().create_timer(seconds).timeout
+
+
+## 劇本事件結束：鏡頭回到主角、演出位移與姿勢還原（對話框呼叫）。
+func end_directions() -> void:
+	_stage.clear()
+	_cam_active = false
+	_cam_zoom = 1.0
+
+
+func _actor_pixel(actor_id: String) -> Variant:
+	if actor_id == HERO_ID:
+		return _player_pos if _hero_here() else null
+	if actor_id == CAT_ID and _possession.active:
+		return _cat_pos
+	var cell: Variant = _map.cell_of_npc(actor_id)
+	return _cell_pos(cell) if cell is Vector2i else null
+
+
+func _facing_of(actor_id: String) -> Vector2i:
+	if actor_id == HERO_ID:
+		return _facing if _facing.x != 0 else Vector2i(_hero_side, 0)
+	var f: Vector2i = _npc_facing.get(actor_id, Vector2i.DOWN)
+	return f if f.x != 0 else Vector2i.LEFT
+
+
+func _set_facing(actor_id: String, face: Vector2i) -> void:
+	if actor_id == HERO_ID:
+		_facing = face
+		_hero_side = face.x if face.x != 0 else _hero_side
+	elif actor_id == CAT_ID and _possession.active:
+		_cat_side = face.x if face.x != 0 else _cat_side
+	else:
+		_npc_facing[actor_id] = face
 
 
 func _try_event(trigger_type: String, key: String) -> void:
@@ -518,6 +623,7 @@ func _draw() -> void:
 		else:
 			_draw_actor(item["actor"])
 	_draw_lanterns()
+	_draw_stage_marks()
 	_draw_name_tag()
 
 
@@ -551,14 +657,43 @@ func _draw_actor(actor: Dictionary) -> void:
 		bob = roundf(sin(_time * 2.0 + pos.x * 0.1) * 0.5)  # 站著也微微起伏，看起來是活的
 	var modulate := Color(0.55, 0.55, 0.62) if actor.get("dim", false) else Color.WHITE
 	var actor_id: String = actor["id"]
+	modulate *= _stage.tint(actor_id, _time)
+	pos += _stage.offset(actor_id, _time, CELL_SIZE)
 	var rect := Art.actor_rect(actor_id, CELL_SIZE)
 	rect.position = (pos + rect.position + Vector2(0, bob)).round()
+	var turn := _stage.rotation(actor_id, _time)
+	if turn != 0.0:
+		# 倒地：以腳底為軸轉過去（沒有倒地圖時的替代）
+		var foot := pos + Vector2(CELL_SIZE / 2.0, CELL_SIZE)
+		draw_set_transform(foot, turn)
+		Drawer.draw(self, actor_id, Rect2(rect.position - foot, rect.size), Vector2i.RIGHT, 1, 0, false, _time, modulate, foot)
+		draw_set_transform(Vector2.ZERO)
+		return
 	if actor_id == CAT_ID and actor.get("spirit", false):
 		var pulse := 0.25 + 0.15 * sin(_time * 5.0)
 		draw_circle(rect.get_center() + Vector2(0, 4), CELL_SIZE * 0.7, Color(0.7, 0.6, 1.0, pulse))
 	var facing: Vector2i = actor["facing"]
 	var side: int = actor.get("side", facing.x if facing.x != 0 else 1)
 	Drawer.draw(self, actor_id, rect, facing, side, actor["frame"], actor["frame"] > 0, _time, modulate)
+
+
+## 動作的小符號（……、♪、鏘）和丟出去的東西。
+func _draw_stage_marks() -> void:
+	var font := Game.ui_font()
+	for actor_id: String in _stage.acts.keys():
+		var pos: Variant = _actor_pixel(actor_id)
+		if pos == null:
+			continue
+		var top: Vector2 = pos + Vector2(CELL_SIZE / 2.0, -Art.actor_rect(actor_id, CELL_SIZE).size.y + CELL_SIZE - 6)
+		var text := _stage.mark(actor_id, _time)
+		if text != "":
+			var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+			draw_string_outline(font, top - Vector2(w / 2.0, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Pal.INK)
+			draw_string(font, top - Vector2(w / 2.0, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.PAPER)
+		var fly: Variant = _stage.flying(actor_id, _time, pos + Vector2(CELL_SIZE / 2.0, -CELL_SIZE * 0.6))
+		if fly is Vector2:
+			draw_rect(Rect2(fly - Vector2(4, 3), Vector2(8, 6)), Pal.WOOD)
+			draw_rect(Rect2(fly - Vector2(4, 3), Vector2(8, 6)), Pal.INK, false, 1.0)
 
 
 ## 地圖資料裡的燈籠：燈柱、碼頭、屋簷。黃昏以後光影層會讓它們亮起來。
