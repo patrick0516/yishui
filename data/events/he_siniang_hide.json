@@ -1,0 +1,23 @@
+{
+	"id": "he_siniang_hide",
+	"trigger": {
+		"type": "talk",
+		"npc": "he_siniang"
+	},
+	"priority": 5,
+	"conditions": [
+		{
+			"flag": "branch",
+			"equals": "hide"
+		}
+	],
+	"steps": [
+		{
+			"say": "he_siniang",
+			"text": "我什麼都沒看見。"
+		},
+		{
+			"end": true
+		}
+	]
+}

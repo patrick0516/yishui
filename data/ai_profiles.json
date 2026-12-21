@@ -1,0 +1,71 @@
+{
+	"_說明": "敵人 AI 類型的權重（docs/design/09 第 4.5 節）。",
+	"reckless": {
+		"name": "莽撞",
+		"w_dmg": 1,
+		"w_kill": 1,
+		"w_status": 0.5,
+		"w_pos": 0.5,
+		"w_risk": 0,
+		"target": "nearest"
+	},
+	"grappler": {
+		"name": "纏鬥",
+		"w_dmg": 1,
+		"w_kill": 1,
+		"w_status": 1,
+		"w_pos": 1,
+		"w_risk": 0.3,
+		"target": "nearest",
+		"pull_into_allies_bonus": 10
+	},
+	"skirmisher": {
+		"name": "遊擊",
+		"w_dmg": 1,
+		"w_kill": 1,
+		"w_status": 1,
+		"w_pos": 0,
+		"w_risk": 1,
+		"target": "nearest",
+		"keep_distance": 3,
+		"fire_cluster_bonus": 5,
+		"lit_target_bonus": 3
+	},
+	"hunter": {
+		"name": "獵殺",
+		"w_dmg": 1,
+		"w_kill": 1.5,
+		"w_status": 0.5,
+		"w_pos": 1,
+		"w_risk": 0.2,
+		"target": "lowest_hp_ratio",
+		"low_hp_bonus": 15
+	},
+	"commander": {
+		"name": "統領",
+		"w_dmg": 1,
+		"w_kill": 1,
+		"w_status": 1,
+		"w_pos": 1,
+		"w_risk": 0.5,
+		"target": "focus",
+		"focus": "hero",
+		"focus_bonus": 5,
+		"slow_focus_bonus": 4,
+		"focus_after_phase2": true
+	},
+	"guard": {
+		"name": "護衛",
+		"w_dmg": 1,
+		"w_kill": 1,
+		"w_status": 0.5,
+		"w_pos": 1.5,
+		"w_risk": 0.3,
+		"target": "adjacent_to_ward",
+		"leash": {
+			"ward": "xiaoqi",
+			"radius": 2
+		},
+		"ward_attacker_bonus": 8
+	}
+}

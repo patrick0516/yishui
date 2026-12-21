@@ -1,0 +1,34 @@
+{
+	"_說明": "商店（漁港開場設計書 5.4）。價格單位是文；discount_flag 成立時打 discount 折（阿柚的毽子支線）。sells 是店家收購的東西。",
+	"he_siniang": {
+		"name": "何四娘的攤子",
+		"owner": "he_siniang",
+		"goods": [
+			{
+				"item": "jinchuang_yao",
+				"price": 12
+			},
+			{
+				"item": "tung_oil",
+				"price": 5
+			},
+			{
+				"item": "hemp_cord",
+				"price": 3
+			},
+			{
+				"item": "lamp_oil",
+				"price": 4
+			},
+			{
+				"item": "new_sandals",
+				"price": 6
+			}
+		],
+		"buys": [
+			"dried_fish"
+		],
+		"discount_flag": "s3_done",
+		"discount": 0.9
+	}
+}

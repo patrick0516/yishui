@@ -1,0 +1,121 @@
+{
+	"id": "chore_fish_flip",
+	"trigger": {
+		"type": "inspect",
+		"object": "fish_rack_zheng"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "woke_up",
+			"equals": true
+		},
+		{
+			"flag": "lamp_called",
+			"equals": false
+		},
+		{
+			"flag": "fish_flipped",
+			"equals": false
+		},
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "竹架上曬著魚乾。這一面曬白了，該翻了。"
+		},
+		{
+			"choice": [
+				{
+					"text": "幫阿蘭嫂翻魚乾",
+					"goto": "flip"
+				},
+				{
+					"text": "不了",
+					"goto": "skip"
+				}
+			]
+		},
+		{
+			"label": "flip"
+		},
+		{
+			"direct": "minigame",
+			"id": "fish_flip"
+		},
+		{
+			"goto": "result"
+		},
+		{
+			"label": "result"
+		},
+		{
+			"say": "narrator",
+			"text": "六條魚乾都翻好了。",
+			"conditions": [
+				{
+					"flag": "minigame_fish_flip",
+					"equals": "won"
+				}
+			]
+		},
+		{
+			"say": "narrator",
+			"text": "你把竹架擺回原樣，還是改天吧。",
+			"conditions": [
+				{
+					"flag": "minigame_fish_flip",
+					"equals": "quit"
+				}
+			]
+		},
+		{
+			"end": true,
+			"conditions": [
+				{
+					"flag": "minigame_fish_flip",
+					"equals": "quit"
+				}
+			]
+		},
+		{
+			"say": "fisher_wife",
+			"text": "（從屋裡探頭）翻得挺齊。拿兩條去，餓了就嚼。"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得「魚乾」×2"
+		},
+		{
+			"change": "item",
+			"item": "dried_fish",
+			"amount": 2
+		},
+		{
+			"change": "favor",
+			"actor": "fisher_wife",
+			"amount": 1
+		},
+		{
+			"change": "exp",
+			"amount": 10
+		},
+		{
+			"set_flag": "fish_flipped",
+			"value": true
+		},
+		{
+			"end": true
+		},
+		{
+			"label": "skip"
+		},
+		{
+			"end": true
+		}
+	]
+}

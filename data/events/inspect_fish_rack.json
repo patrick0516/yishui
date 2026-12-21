@@ -1,0 +1,22 @@
+{
+	"id": "inspect_fish_rack",
+	"trigger": {
+		"type": "inspect",
+		"object": "fish_rack_zheng"
+	},
+	"conditions": [
+		{
+			"flag": "lamp_called",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "竹架上曬著魚乾，一排一排。"
+		},
+		{
+			"end": true
+		}
+	]
+}

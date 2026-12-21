@@ -1,0 +1,26 @@
+{
+	"id": "he_siniang_after_raid",
+	"trigger": {
+		"type": "talk",
+		"npc": "he_siniang"
+	},
+	"conditions": [
+		{
+			"flag": "harbor_raid_won",
+			"equals": true
+		},
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "he_siniang",
+			"text": "（隔著門）打完了？那幾個賊死透了沒？"
+		},
+		{
+			"end": true
+		}
+	]
+}

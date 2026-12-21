@@ -1,0 +1,22 @@
+{
+	"id": "fisher_wife_after_hide",
+	"trigger": {
+		"type": "talk",
+		"npc": "fisher_wife"
+	},
+	"conditions": [
+		{
+			"flag": "branch",
+			"equals": "hide"
+		}
+	],
+	"steps": [
+		{
+			"say": "fisher_wife",
+			"text": "走吧，走得遠遠的。"
+		},
+		{
+			"end": true
+		}
+	]
+}

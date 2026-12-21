@@ -1,0 +1,109 @@
+{
+	"id": "ending_truth",
+	"trigger": {
+		"type": "talk",
+		"npc": "old_fisher"
+	},
+	"priority": 30,
+	"conditions": [
+		{
+			"flag": "branch",
+			"equals": "truth"
+		},
+		{
+			"flag": "chapter_end",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "old_fisher",
+			"text": "你跟那燭司的官差說了實話？……也好，躲不是辦法。"
+		},
+		{
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "hand",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "hero",
+			"action": "catch"
+		},
+		{
+			"say": "old_fisher",
+			"text": "到了城裡，這東西給不給人看，你自己決定。"
+		},
+		{
+			"direct": "cg",
+			"id": "end_jade"
+		},
+		{
+			"say": "narrator",
+			"text": "布包裡是一塊白玉珮，刻著一團燭火，火下銜著一只環。你不知道那是什麼，手指卻發冷。"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得「家紋玉珮」"
+		},
+		{
+			"change": "item",
+			"item": "family_jade",
+			"amount": 1
+		},
+		{
+			"direct": "act",
+			"actor": "xiaoqi",
+			"action": "look",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "xiaoqi",
+			"action": "turn_away",
+			"target": "hero"
+		},
+		{
+			"direct": "cg",
+			"id": "end_truth_fleet",
+			"seconds": 2.0
+		},
+		{
+			"direct": "sound",
+			"id": "horn",
+			"caption": "海面傳來號角"
+		},
+		{
+			"direct": "camera",
+			"mode": "push",
+			"seconds": 3.0,
+			"on": "cg"
+		},
+		{
+			"direct": "vista",
+			"id": "end_lamp_lookback",
+			"seconds": 3.0,
+			"caption": "碼頭盡頭的引潮燈下，他回頭看了一眼"
+		},
+		{
+			"expression": "hero",
+			"face": "極淡的笑"
+		},
+		{
+			"direct": "fade",
+			"seconds": 1.0
+		},
+		{
+			"direct": "card",
+			"text": "清晏二十一年秋。海生隨燭司火長沈鐸，往明州去。"
+		},
+		{
+			"set_flag": "chapter_end",
+			"value": "truth"
+		},
+		{
+			"end": true
+		}
+	]
+}

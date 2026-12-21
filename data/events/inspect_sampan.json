@@ -1,0 +1,16 @@
+{
+	"id": "inspect_sampan",
+	"trigger": {
+		"type": "inspect",
+		"object": "leaky_sampan"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "一條漏水的舢板，船底的縫塞著破布。要修的話，得先弄點桐油。"
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,44 @@
+{
+	"id": "salt_peddler",
+	"trigger": {
+		"type": "talk",
+		"npc": "peddler"
+	},
+	"conditions": [
+		{
+			"flag": "overheard_stranger",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "act",
+			"actor": "peddler",
+			"action": "sit"
+		},
+		{
+			"direct": "act",
+			"actor": "peddler",
+			"action": "look_up",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "peddler",
+			"action": "look",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "peddler",
+			"action": "look_down"
+		},
+		{
+			"say": "peddler",
+			"text": "鹽不賣。都被訂了。"
+		},
+		{
+			"end": true
+		}
+	]
+}

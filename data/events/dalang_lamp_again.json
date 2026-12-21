@@ -1,0 +1,22 @@
+{
+	"id": "dalang_lamp_again",
+	"trigger": {
+		"type": "inspect",
+		"object": "shrine_zheng"
+	},
+	"conditions": [
+		{
+			"flag": "saw_dalang_lamp",
+			"equals": true
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "燈芯剛剪過。"
+		},
+		{
+			"end": true
+		}
+	]
+}

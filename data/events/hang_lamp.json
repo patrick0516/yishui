@@ -1,0 +1,94 @@
+{
+	"id": "hang_lamp",
+	"trigger": {
+		"type": "inspect",
+		"object": "lamp_post"
+	},
+	"conditions": [
+		{
+			"flag": "lamp_called",
+			"equals": true
+		},
+		{
+			"flag": "lamp_hung",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "cg",
+			"id": "act4_hang_lamp"
+		},
+		{
+			"direct": "cg",
+			"id": "prologue_3_fire",
+			"seconds": 0.5
+		},
+		{
+			"direct": "cg",
+			"id": "act4_hang_lamp"
+		},
+		{
+			"expression": "hero",
+			"face": "痛苦"
+		},
+		{
+			"say": "narrator",
+			"text": "燈很輕。你的手卻抖了。"
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"direct": "act",
+			"actor": "fisher_wife",
+			"action": "catch"
+		},
+		{
+			"direct": "act",
+			"actor": "fisher_wife",
+			"action": "look_up"
+		},
+		{
+			"expression": "fisher_wife",
+			"face": "平靜"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "我來。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "燈下歸。人在燈下回來，就算平安。"
+		},
+		{
+			"set_flag": "lamp_hung",
+			"value": true
+		},
+		{
+			"direct": "vista",
+			"id": "act4_birds",
+			"seconds": 2.0,
+			"caption": "遠處竹哨一長一短，海鳥一起從海面散開"
+		},
+		{
+			"direct": "sound",
+			"id": "whistle_long_short"
+		},
+		{
+			"direct": "appear",
+			"actor": "lookout",
+			"cell": [
+				51,
+				17
+			]
+		},
+		{
+			"say": "narrator",
+			"text": "竹哨聲。一長，一短。"
+		},
+		{
+			"end": true
+		}
+	]
+}

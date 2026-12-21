@@ -1,0 +1,77 @@
+[gd_resource type="Theme" load_steps=11 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/fusion-pixel-12px-proportional-tc.ttf" id="1_font"]
+[ext_resource type="Texture2D" path="res://assets/ui/frame_paper.png" id="2_paper"]
+[ext_resource type="Texture2D" path="res://assets/ui/frame_ink.png" id="3_ink"]
+[ext_resource type="Texture2D" path="res://assets/ui/name_tag.png" id="4_tag"]
+[ext_resource type="Texture2D" path="res://assets/ui/frame_portrait.png" id="5_portrait"]
+[ext_resource type="Texture2D" path="res://assets/ui/choice_bar.png" id="6_choice"]
+
+[sub_resource type="StyleBoxTexture" id="paper"]
+texture = ExtResource("2_paper")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="ink"]
+texture = ExtResource("3_ink")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="tag"]
+texture = ExtResource("4_tag")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+content_margin_left = 8.0
+content_margin_top = 1.0
+content_margin_right = 8.0
+content_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxTexture" id="portrait"]
+texture = ExtResource("5_portrait")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="choice"]
+texture = ExtResource("6_choice")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+content_margin_left = 8.0
+content_margin_top = 1.0
+content_margin_right = 4.0
+content_margin_bottom = 1.0
+
+[resource]
+default_font = ExtResource("1_font")
+default_font_size = 12
+Label/colors/font_color = Color(0.925, 0.886, 0.784, 1)
+Label/constants/line_spacing = 2
+InkText/base_type = &"Label"
+InkText/colors/font_color = Color(0.133, 0.118, 0.11, 1)
+PaperPanel/base_type = &"PanelContainer"
+PaperPanel/styles/panel = SubResource("paper")
+InkPanel/base_type = &"PanelContainer"
+InkPanel/styles/panel = SubResource("ink")
+NameTag/base_type = &"PanelContainer"
+NameTag/styles/panel = SubResource("tag")
+PortraitFrame/base_type = &"PanelContainer"
+PortraitFrame/styles/panel = SubResource("portrait")
+ChoiceRow/base_type = &"PanelContainer"
+ChoiceRow/styles/panel = SubResource("choice")

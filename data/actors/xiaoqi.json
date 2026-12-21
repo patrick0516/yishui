@@ -1,0 +1,33 @@
+{
+	"id": "xiaoqi",
+	"name": "沈鐸",
+	"class": "elite",
+	"level": 6,
+	"attrs": {
+		"bili": 15,
+		"gengu": 14,
+		"shenfa": 16,
+		"neixi": 12,
+		"wuxing": 12,
+		"fuyuan": 8
+	},
+	"equip": {
+		"weapon": "zhusi_blade",
+		"body": "zhusi_coat_armored"
+	},
+	"arts": {
+		"zhuwei_dao": 5
+	},
+	"skills": [
+		"xunye",
+		"jiebu",
+		"zhaodan"
+	],
+	"ai": "commander",
+	"hp_mult": 1.0,
+	"phase2": {
+		"hp_ratio": 0.5,
+		"line": "這刀路……你到底是誰？",
+		"disable_trait": "body_remembers"
+	}
+}

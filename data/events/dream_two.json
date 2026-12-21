@@ -1,0 +1,62 @@
+{
+	"id": "dream_two",
+	"trigger": {
+		"type": "inspect",
+		"object": "bed_zheng"
+	},
+	"conditions": [
+		{
+			"flag": "bandaged",
+			"equals": true
+		},
+		{
+			"flag": "dream_two_seen",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "fade",
+			"seconds": 0.6
+		},
+		{
+			"direct": "cg",
+			"id": "prologue_1_lanterns",
+			"seconds": 0.4
+		},
+		{
+			"direct": "cg",
+			"id": "act5_underwater"
+		},
+		{
+			"say": "unknown",
+			"text": "活下去。"
+		},
+		{
+			"direct": "flash",
+			"seconds": 0.6
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"set_flag": "dream_two_seen",
+			"value": true
+		},
+		{
+			"direct": "time",
+			"value": "dawn2"
+		},
+		{
+			"direct": "area",
+			"area": "harbor",
+			"cell": [
+				17,
+				25
+			]
+		},
+		{
+			"end": true
+		}
+	]
+}

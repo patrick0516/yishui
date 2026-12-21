@@ -1,0 +1,355 @@
+// 可調查的物件與隱藏要素。漁港開場設計書 1.1–1.4 的「反應」欄。
+// 村務、小支線、彩蛋（設計書第 5 節）的完整流程在 10_村務支線彩蛋.txt；這裡是平常調查時的那句。
+
+// ── 白沙澳 ──
+
+# 事件 inspect_well
+觸發：調查 well
+條件：drank_well = 否
+
+旁白：井水很涼，映出一張你不認得的臉。
+設定 drank_well = 是
+加 well_count
+結束
+
+# 事件 inspect_well_again
+觸發：調查 well
+
+旁白：你喝了幾口井水。
+加 well_count
+演出：回復
+演出：提示 氣血回滿
+結束
+
+# 事件 inspect_shop_stall
+觸發：調查 shop_stall
+
+旁白：布棚下擺著鹽罐、草鞋、麻繩、燈油。何四娘的攤子。
+結束
+
+# 事件 inspect_net_rack_1
+觸發：調查 net_rack_1
+
+旁白：網的結法很密，一格一格，打得一樣大。
+結束
+
+# 事件 inspect_net_rack_2
+觸發：調查 net_rack_2
+
+旁白：網上還掛著幾條小魚，曬得發白。
+結束
+
+# 事件 inspect_net_rack_3
+觸發：調查 net_rack_3
+條件：got_net_coins = 否
+
+旁白：網眼裡卡著幾枚舊銅錢。
+演出：提示 獲得 3 文
+錢 +3
+設定 got_net_coins = 是
+結束
+
+# 事件 inspect_net_rack_3_again
+觸發：調查 net_rack_3
+
+旁白：網眼裡空空的。
+結束
+
+# 事件 inspect_fish_rack
+觸發：調查 fish_rack_zheng
+條件：lamp_called = 否
+
+旁白：竹架上曬著魚乾，一排一排。
+結束
+
+# 事件 inspect_fish_rack_empty
+觸發：調查 fish_rack_zheng
+
+旁白：魚乾收走了，架子空了。
+結束
+
+# 事件 inspect_oar
+觸發：調查 oar_zheng
+
+旁白：槳柄上刻著一個「海」字。
+結束
+
+# 事件 inspect_clam_basket
+觸發：調查 clam_basket
+
+旁白：一筐蛤蜊，壓得竹筐都歪了。
+結束
+
+# 事件 inspect_mending_rack
+觸發：調查 mending_rack
+條件：harbor_raid_won = 否
+
+旁白：補到一半的網，梭子還插在網眼裡。
+結束
+
+# 事件 inspect_mending_rack_cut
+觸發：調查 mending_rack
+
+旁白：網被砍斷了一半。
+結束
+
+# 事件 inspect_buoys
+觸發：調查 buoys
+
+旁白：一串紅漆浮標。
+旁白：（附身花奴時，可以從這裡跳上網寮屋簷。） ｜ 若 possession_awakened = 是
+結束
+
+# 事件 inspect_mooring_stone
+觸發：調查 mooring_stone
+
+旁白：繩子繞了三圈。你的手自己伸過去，重新打了一個更牢的結。
+結束
+
+# 事件 inspect_sampan
+觸發：調查 leaky_sampan
+
+旁白：一條漏水的舢板，船底的縫塞著破布。要修的話，得先弄點桐油。
+結束
+
+# 事件 inspect_lookout_top
+觸發：調查 lookout_top
+
+// 漁港開場設計書 1.1：小六不在時可看海，遠景鏡頭往海面推 3 秒
+演出：看海 3
+旁白：從望潮石頂往外看，海面一直鋪到天邊。外海有一座小礁。
+結束
+
+# 事件 inspect_laundry
+觸發：調查 laundry_zhou
+
+旁白：一排小衣服。這家有三個孩子。
+結束
+
+# 事件 inspect_village_gate
+觸發：調查 village_gate
+
+旁白：木匾上寫著「白沙澳」。往西是去明州的官道。
+結束
+
+# 事件 inspect_back_path
+觸發：調查 back_path
+
+旁白：一棵倒下的樹擋住了上山的小徑。
+結束
+
+# 事件 inspect_door_shop
+觸發：調查 door_shop
+條件：lamp_called = 是
+
+何四娘：（門後）我不開！誰知道外頭是人是鬼！
+結束
+
+# 事件 inspect_door_shop_day
+觸發：調查 door_shop
+
+旁白：雜貨鋪的門開著，何四娘在前面的攤子招呼。
+結束
+
+# 事件 inspect_door_chen
+觸發：調查 door_chen
+
+旁白：陳老漢家的門關著，門口堆著破網，掛著一根拐杖。
+旁白：牆角有個狗洞。 ｜ 若 possession_awakened = 是
+結束
+
+# 事件 inspect_door_net_shed
+觸發：調查 door_net_shed
+
+旁白：網寮裡掛滿漁網、浮標和魚簍。屋後用籬笆圍了個院子。
+結束
+
+# 事件 inspect_door_shrine
+觸發：調查 door_shrine
+
+旁白：祠堂供著海神和各家的祖牌，門前兩盞石燈。
+結束
+
+# 事件 inspect_door_zhou
+觸發：調查 door_zhou
+
+旁白：周嫂家。門口一口醃魚缸，味道很衝。
+結束
+
+# 事件 inspect_door_wang
+觸發：調查 door_wang
+
+旁白：門口掛著一串貝殼風鈴，風一吹就響。
+結束
+
+# 事件 inspect_netshed_roof_hint
+觸發：調查 netshed_roof
+條件：possessing = 否
+
+旁白：網寮的屋簷不高，貓跳得上去。
+結束
+
+// 隱藏要素（靠近時頭上冒問號）
+
+# 事件 banyan_charm
+觸發：調查 banyan_roots
+條件：possessing = 是，got_charm = 否
+
+旁白：氣根後面塞著一個褪色的香囊。花奴把它叼了出來。
+旁白：香囊裡有一張字條，歪歪扭扭寫著「平安」兩個字。
+演出：提示 獲得「褪色香囊」
+獲得 faded_charm
+設定 got_charm = 是
+結束
+
+# 事件 banyan_hero
+觸發：調查 banyan_roots
+條件：possessing = 否
+
+旁白：榕樹的氣根垂到地上，後面好像有東西，你的手伸不進去。
+結束
+
+# 事件 rusty_trident
+觸發：調查 rusty_trident
+條件：got_trident = 否
+
+旁白：你趴下來看，石縫下卡著一把銹掉的魚叉。
+演出：提示 獲得「銹魚叉」（小六可以裝備，攻擊 +1）
+獲得 rusty_trident
+設定 got_trident = 是
+結束
+
+# 事件 drift_bottle
+觸發：調查 drift_bottle
+條件：got_bottle = 否
+
+旁白：礁石縫裡卡著一隻漂流瓶。裡面是一封信，外島漁民寫給家裡的：「秋汛完了就回，勿念。」
+旁白：秋汛的人，都想回家。
+設定 got_bottle = 是
+結束
+
+# 事件 kitten_nest
+觸發：調查 kitten_nest
+條件：possessing = 是
+
+旁白：草叢深處窩著三隻小貓，餓得直叫。
+設定 found_kittens = 是
+結束
+
+# 事件 knot_post
+觸發：調查 knot_post
+
+旁白：陳家後牆的木樁上，練滿了同一種繩結。
+旁白：和你手裡那截斷繩的結，一模一樣。 ｜ 若 got_rope = 是
+你：……回燈結。 ｜ 若 harbor_raid_won = 是
+旁白：你不知道自己怎麼知道這三個字。 ｜ 若 harbor_raid_won = 是
+結束
+
+// ── 鄭家 ──
+
+# 事件 inspect_water_jar
+觸發：調查 water_jar
+
+旁白：水面映出你的臉。眼下有很深的影子。 ｜ 若 harbor_raid_won = 否
+旁白：水面映出你的臉。影子更深了。 ｜ 若 harbor_raid_won = 是
+結束
+
+# 事件 inspect_low_table
+觸發：調查 low_table
+
+旁白：桌上一把缺口的菜刀。
+結束
+
+# 事件 inspect_half_net
+觸發：調查 half_net
+
+旁白：阿蘭嫂的針腳，和你袍子上的一樣粗。
+結束
+
+# 事件 inspect_clothes_chest
+觸發：調查 clothes_chest
+
+旁白：另一個男人的衣服，折得很整齊。
+結束
+
+# 事件 inspect_fish_knife
+觸發：調查 fish_knife
+
+旁白：牆上掛著一把魚刀，刀背磨得發亮。
+結束
+
+# 事件 window_scratch
+觸發：調查 window_scratch
+
+旁白：窗台上有一道新的抓痕。像是有人在夢裡死命抓住什麼。
+結束
+
+// ── 陳老漢家（只有花奴進得來）──
+
+# 事件 inspect_chen_bed
+觸發：調查 chen_bed
+
+旁白：床板很低，只有貓鑽得進去。
+結束
+
+# 事件 inspect_chen_candlestick
+觸發：調查 chen_candlestick
+
+旁白：銅燭台擦得很亮，可是沒有燭。
+結束
+
+# 事件 inspect_chen_crutches
+觸發：調查 chen_crutches
+
+旁白：兩根拐杖，一根新、一根磨到發亮。
+結束
+
+# 事件 inspect_chen_wine
+觸發：調查 chen_wine
+
+旁白：酒味很重。
+結束
+
+# 事件 inspect_chen_door
+觸發：調查 chen_door
+
+旁白：門從裡面閂著。
+結束
+
+// ── 網寮後院（只有花奴進得來）──
+
+# 事件 inspect_salt_crates
+觸發：調查 salt_crates
+
+旁白：箱上印著「鹽」字。可是花奴一跳上去就晃，是空的。
+結束
+
+# 事件 inspect_salt_basket
+觸發：調查 salt_basket
+
+旁白：鹽只鋪了一層，底下是稻草。
+結束
+
+# 事件 inspect_broken_boat
+觸發：調查 broken_boat
+
+旁白：船底的漆裡有一個被刮掉的字。
+結束
+
+# 事件 inspect_rain_barrel
+觸發：調查 rain_barrel
+
+旁白：水裡有一隻貓，眼睛是黑褐色的。
+結束
+
+# 事件 inspect_dead_fire
+觸發：調查 dead_fire
+
+旁白：灰裡有燒剩的紙角。
+結束
+
+# 事件 inspect_yard_back_door
+觸發：調查 yard_back_door
+
+旁白：後門從裡面上了鎖。
+結束

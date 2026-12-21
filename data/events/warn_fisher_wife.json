@@ -1,0 +1,44 @@
+{
+	"id": "warn_fisher_wife",
+	"trigger": {
+		"type": "talk",
+		"npc": "fisher_wife"
+	},
+	"priority": 25,
+	"conditions": [
+		{
+			"flag": "saw_hidden_boats",
+			"equals": true
+		},
+		{
+			"flag": "warned_villagers",
+			"equals": false
+		},
+		{
+			"flag": "raid_started",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "hero",
+			"text": "外島礁石後藏著兩條船，沒點燈。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "沒點燈的船？……我去叫大家，今晚燈照掛，人躲祠堂。"
+		},
+		{
+			"change": "favor",
+			"actor": "fisher_wife",
+			"amount": 5
+		},
+		{
+			"set_flag": "warned_villagers",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

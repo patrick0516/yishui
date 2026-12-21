@@ -1,0 +1,28 @@
+{
+	"id": "old_fisher",
+	"name": "陳老漢",
+	"class": "player",
+	"level": 4,
+	"attrs": {
+		"bili": 13,
+		"gengu": 14,
+		"shenfa": 7,
+		"neixi": 6,
+		"wuxing": 9,
+		"fuyuan": 10
+	},
+	"equip": {
+		"weapon": "bamboo_pole"
+	},
+	"arts": {
+		"laobing_gun": 4
+	},
+	"skills": [
+		"chenggao",
+		"saotang"
+	],
+	"traits": [
+		"veteran",
+		"old_wound"
+	]
+}

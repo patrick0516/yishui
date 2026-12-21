@@ -1,0 +1,16 @@
+{
+	"id": "inspect_net_rack_2",
+	"trigger": {
+		"type": "inspect",
+		"object": "net_rack_2"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "網上還掛著幾條小魚，曬得發白。"
+		},
+		{
+			"end": true
+		}
+	]
+}

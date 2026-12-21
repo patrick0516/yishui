@@ -1,0 +1,134 @@
+{
+	"id": "ending_hide",
+	"trigger": {
+		"type": "talk",
+		"npc": "old_fisher"
+	},
+	"priority": 30,
+	"conditions": [
+		{
+			"flag": "branch",
+			"equals": "hide"
+		},
+		{
+			"flag": "chapter_end",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "old_fisher",
+			"text": "他記下你的臉了，過些日子還會再來。這村子留不得你了。"
+		},
+		{
+			"say": "old_fisher",
+			"text": "我在餘杭有個老同袍，開平安鏢局的，嘴緊。我陪你走一趟。"
+		},
+		{
+			"goto": "boat",
+			"conditions": [
+				{
+					"flag": "told_xiaoqi_stranger",
+					"equals": false
+				}
+			]
+		},
+		{
+			"say": "old_fisher",
+			"text": "網寮那邊吵起來了。那官差去了，戴斗笠的卻早不見了，只剩一個鹽簍。"
+		},
+		{
+			"say": "old_fisher",
+			"text": "他記下你的臉，也記下你幫了他一把。下回再見，不知是敵是友。"
+		},
+		{
+			"label": "boat"
+		},
+		{
+			"direct": "cg",
+			"id": "end_hide_boat"
+		},
+		{
+			"direct": "camera",
+			"mode": "pull",
+			"seconds": 4.0,
+			"on": "cg"
+		},
+		{
+			"direct": "vista",
+			"id": "end_hide_rope",
+			"seconds": 2.0,
+			"caption": "小船上，陳老漢解下斷繩，看了很久"
+		},
+		{
+			"say": "old_fisher",
+			"text": "這結叫回燈結。燭司綁密函用的。"
+		},
+		{
+			"direct": "sound",
+			"id": "cloth_unwrap",
+			"caption": "布包打開的聲音"
+		},
+		{
+			"direct": "cg",
+			"id": "end_jade"
+		},
+		{
+			"say": "old_fisher",
+			"text": "這是你家的。"
+		},
+		{
+			"say": "old_fisher",
+			"text": "你姓裴。你小時候，我扛著你看過燈。"
+		},
+		{
+			"direct": "cg",
+			"id": "prologue_2_shoulders",
+			"seconds": 0.8
+		},
+		{
+			"direct": "cg",
+			"id": "end_hide_boat"
+		},
+		{
+			"expression": "hero",
+			"face": "痛苦"
+		},
+		{
+			"say": "hero",
+			"text": "……還有呢？"
+		},
+		{
+			"expression": "old_fisher",
+			"face": "溫和"
+		},
+		{
+			"say": "old_fisher",
+			"text": "剩下的，等你自己想起來。"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得「家紋玉珮」"
+		},
+		{
+			"change": "item",
+			"item": "family_jade",
+			"amount": 1
+		},
+		{
+			"direct": "fade",
+			"seconds": 1.0
+		},
+		{
+			"direct": "card",
+			"text": "清晏二十一年秋。海生與陳老漢連夜離開白沙澳，往餘杭去。"
+		},
+		{
+			"set_flag": "chapter_end",
+			"value": "hide"
+		},
+		{
+			"end": true
+		}
+	]
+}

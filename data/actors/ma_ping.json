@@ -1,0 +1,27 @@
+{
+	"id": "ma_ping",
+	"name": "馬平",
+	"class": "normal",
+	"level": 4,
+	"attrs": {
+		"bili": 12,
+		"gengu": 13,
+		"shenfa": 9,
+		"neixi": 7,
+		"wuxing": 8,
+		"fuyuan": 5
+	},
+	"equip": {
+		"weapon": "zhusi_blade_plain",
+		"body": "zhusi_coat_armored"
+	},
+	"arts": {
+		"zhuwei_dao": 3
+	},
+	"skills": [
+		"xunye",
+		"jiebu"
+	],
+	"ai": "guard",
+	"hp_mult": 0.7
+}

@@ -1,0 +1,57 @@
+{
+	"id": "s3_done",
+	"trigger": {
+		"type": "talk",
+		"npc": "a_you"
+	},
+	"priority": 25,
+	"conditions": [
+		{
+			"flag": "s3_got",
+			"equals": true
+		},
+		{
+			"flag": "s3_done",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "a_you",
+			"text": "我的毽子！花奴好厲害！"
+		},
+		{
+			"say": "a_you",
+			"text": "這個給你，我畫的。這是你，這是花奴。"
+		},
+		{
+			"say": "narrator",
+			"text": "畫裡的貓比人大。"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得「阿柚的畫」"
+		},
+		{
+			"change": "item",
+			"item": "drawing_haisheng",
+			"amount": 1
+		},
+		{
+			"say": "he_siniang",
+			"text": "（隔壁攤子）阿柚的朋友，買東西算你九折。"
+		},
+		{
+			"change": "tag",
+			"actor": "a_you",
+			"text": "朋友"
+		},
+		{
+			"set_flag": "s3_done",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

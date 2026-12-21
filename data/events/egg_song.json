@@ -1,0 +1,82 @@
+{
+	"id": "egg_song",
+	"trigger": {
+		"type": "talk",
+		"npc": "old_wang"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "lamp_called",
+			"equals": true
+		},
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		},
+		{
+			"flag": "heard_song",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "old_wang",
+			"text": "潮來潮去　不問來客"
+		},
+		{
+			"say": "old_wang",
+			"text": "燈滅燈明　總有人歸"
+		},
+		{
+			"say": "old_wang",
+			"text": "（把燈油倒進燈裡）燈還亮著，再唱一段。",
+			"conditions": [
+				{
+					"flag": "item_lamp_oil",
+					"op": ">=",
+					"value": 1
+				}
+			]
+		},
+		{
+			"say": "old_wang",
+			"text": "網破了補　人走了等　等到秋汛　船頭見人",
+			"conditions": [
+				{
+					"flag": "item_lamp_oil",
+					"op": ">=",
+					"value": 1
+				}
+			]
+		},
+		{
+			"change": "item",
+			"item": "lamp_oil",
+			"amount": -1,
+			"conditions": [
+				{
+					"flag": "item_lamp_oil",
+					"op": ">=",
+					"value": 1
+				}
+			]
+		},
+		{
+			"direct": "toast",
+			"text": "收藏「白沙澳漁歌」"
+		},
+		{
+			"change": "item",
+			"item": "song_baisha",
+			"amount": 1
+		},
+		{
+			"set_flag": "heard_song",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

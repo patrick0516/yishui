@@ -1,0 +1,23 @@
+{
+	"id": "he_siniang_truth",
+	"trigger": {
+		"type": "talk",
+		"npc": "he_siniang"
+	},
+	"priority": 5,
+	"conditions": [
+		{
+			"flag": "branch",
+			"equals": "truth"
+		}
+	],
+	"steps": [
+		{
+			"say": "he_siniang",
+			"text": "跟官差走？膽子真大。"
+		},
+		{
+			"end": true
+		}
+	]
+}

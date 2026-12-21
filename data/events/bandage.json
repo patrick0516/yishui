@@ -1,0 +1,121 @@
+{
+	"id": "bandage",
+	"trigger": {
+		"type": "enter_area",
+		"area": "house_zheng"
+	},
+	"conditions": [
+		{
+			"flag": "harbor_raid_won",
+			"equals": true
+		},
+		{
+			"flag": "bandaged",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "cg",
+			"id": "act5_bandage"
+		},
+		{
+			"say": "narrator",
+			"text": "布條纏到第三圈，她的手才不抖了。"
+		},
+		{
+			"say": "hero",
+			"text": "我是不是殺過很多人？"
+		},
+		{
+			"choice": [
+				{
+					"text": "我出手的時候，一點都不怕。",
+					"goto": "calm"
+				},
+				{
+					"text": "……我好像很習慣這種事。",
+					"goto": "used"
+				},
+				{
+					"text": "（沉默）",
+					"goto": "silent"
+				}
+			]
+		},
+		{
+			"label": "calm"
+		},
+		{
+			"set_flag": "inner_tone",
+			"value": "calm"
+		},
+		{
+			"goto": "answer"
+		},
+		{
+			"label": "used"
+		},
+		{
+			"set_flag": "inner_tone",
+			"value": "used"
+		},
+		{
+			"goto": "answer"
+		},
+		{
+			"label": "silent"
+		},
+		{
+			"set_flag": "inner_tone",
+			"value": "silent"
+		},
+		{
+			"goto": "answer"
+		},
+		{
+			"label": "answer"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "……這香囊。收著吧。",
+			"conditions": [
+				{
+					"flag": "item_faded_charm",
+					"op": ">=",
+					"value": 1
+				}
+			]
+		},
+		{
+			"expression": "fisher_wife",
+			"face": "強忍"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "我不知道你以前是什麼人。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "今晚你救的人，我都看見了。"
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"set_flag": "bandaged",
+			"value": true
+		},
+		{
+			"direct": "appear",
+			"actor": "lookout",
+			"cell": [
+				7,
+				6
+			]
+		},
+		{
+			"end": true
+		}
+	]
+}

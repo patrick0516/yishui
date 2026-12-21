@@ -1,0 +1,16 @@
+{
+	"id": "inspect_broken_boat",
+	"trigger": {
+		"type": "inspect",
+		"object": "broken_boat"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "船底的漆裡有一個被刮掉的字。"
+		},
+		{
+			"end": true
+		}
+	]
+}

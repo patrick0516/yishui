@@ -1,0 +1,236 @@
+{
+	"_說明": "戰鬥特效（docs/design/09 第 6.3 節）。圖放 assets/vfx/<id>.png，一張橫排的精靈表，每格 size 大小、從左到右播 frames 格，每秒 fps 格。沒有圖就不畫（畫面照舊用跳字）。skills：招式 id 對應的特效；events：命中、暴擊等通用事件的特效。",
+	"fps": 12,
+	"effects": {
+		"vfx_tiaodeng": {
+			"size": [
+				96,
+				96
+			],
+			"frames": 5
+		},
+		"vfx_jianzhu_cut": {
+			"size": [
+				96,
+				96
+			],
+			"frames": 5
+		},
+		"vfx_weapon_break": {
+			"size": [
+				48,
+				48
+			],
+			"frames": 6
+		},
+		"vfx_yandeng": {
+			"size": [
+				64,
+				96
+			],
+			"frames": 5
+		},
+		"vfx_jinyu_aura": {
+			"size": [
+				64,
+				96
+			],
+			"frames": 6,
+			"loop": true
+		},
+		"vfx_jinyu_hit": {
+			"size": [
+				96,
+				96
+			],
+			"frames": 6
+		},
+		"vfx_zhumie_flame": {
+			"size": [
+				64,
+				96
+			],
+			"frames": 8
+		},
+		"vfx_zhumie_slash": {
+			"size": [
+				144,
+				96
+			],
+			"frames": 8
+		},
+		"vfx_fanlang": {
+			"size": [
+				72,
+				72
+			],
+			"frames": 4
+		},
+		"vfx_luandao": {
+			"size": [
+				144,
+				48
+			],
+			"frames": 6
+		},
+		"vfx_chayu": {
+			"size": [
+				96,
+				48
+			],
+			"frames": 4
+		},
+		"vfx_tuocha": {
+			"size": [
+				96,
+				48
+			],
+			"frames": 4
+		},
+		"vfx_arrow": {
+			"size": [
+				32,
+				8
+			],
+			"frames": 1
+		},
+		"vfx_fire_arrow": {
+			"size": [
+				32,
+				12
+			],
+			"frames": 4,
+			"loop": true
+		},
+		"vfx_fire_tile": {
+			"size": [
+				48,
+				48
+			],
+			"frames": 6,
+			"loop": true
+		},
+		"vfx_fanjiang_dash": {
+			"size": [
+				64,
+				32
+			],
+			"frames": 5
+		},
+		"vfx_fanjiang_hit": {
+			"size": [
+				96,
+				64
+			],
+			"frames": 6
+		},
+		"vfx_xunye": {
+			"size": [
+				96,
+				96
+			],
+			"frames": 5
+		},
+		"vfx_jiebu": {
+			"size": [
+				48,
+				48
+			],
+			"frames": 5
+		},
+		"vfx_zhaodan": {
+			"size": [
+				144,
+				48
+			],
+			"frames": 5
+		},
+		"vfx_dianzhang": {
+			"size": [
+				96,
+				48
+			],
+			"frames": 4
+		},
+		"vfx_hengsao": {
+			"size": [
+				144,
+				144
+			],
+			"frames": 6
+		},
+		"vfx_hit": {
+			"size": [
+				32,
+				32
+			],
+			"frames": 4
+		},
+		"vfx_crit": {
+			"size": [
+				64,
+				64
+			],
+			"frames": 5
+		},
+		"vfx_block": {
+			"size": [
+				48,
+				48
+			],
+			"frames": 4
+		},
+		"vfx_knockback": {
+			"size": [
+				48,
+				48
+			],
+			"frames": 4
+		},
+		"vfx_heal": {
+			"size": [
+				64,
+				96
+			],
+			"frames": 6
+		},
+		"vfx_retreat": {
+			"size": [
+				64,
+				64
+			],
+			"frames": 6
+		}
+	},
+	"skills": {
+		"tiaodeng": "vfx_tiaodeng",
+		"jianzhu": "vfx_jianzhu_cut",
+		"yandeng": "vfx_yandeng",
+		"jinyu": "vfx_jinyu_hit",
+		"zhumie": "vfx_zhumie_slash",
+		"fanlang": "vfx_fanlang",
+		"luandao": "vfx_luandao",
+		"chayu": "vfx_chayu",
+		"tuocha": "vfx_tuocha",
+		"fangjian": "vfx_arrow",
+		"huojian": "vfx_fire_arrow",
+		"fanjiang": "vfx_fanjiang_hit",
+		"xunye": "vfx_xunye",
+		"jiebu": "vfx_jiebu",
+		"zhaodan": "vfx_zhaodan",
+		"dianzhang": "vfx_dianzhang",
+		"hengsao": "vfx_hengsao",
+		"saotang": "vfx_hengsao",
+		"chenggao": "vfx_dianzhang"
+	},
+	"events": {
+		"hit": "vfx_hit",
+		"crit": "vfx_crit",
+		"block": "vfx_block",
+		"collide": "vfx_knockback",
+		"heal": "vfx_heal",
+		"retreat": "vfx_retreat",
+		"weapon_break": "vfx_weapon_break"
+	},
+	"status_icon_size": 16
+}

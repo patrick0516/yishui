@@ -1,0 +1,22 @@
+{
+	"id": "shrine_before_wake",
+	"trigger": {
+		"type": "inspect",
+		"object": "shrine_zheng"
+	},
+	"conditions": [
+		{
+			"flag": "woke_up",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "一塊小牌位，前面點著一盞小油燈。"
+		},
+		{
+			"end": true
+		}
+	]
+}

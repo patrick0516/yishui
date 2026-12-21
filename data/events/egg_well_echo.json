@@ -1,0 +1,36 @@
+{
+	"id": "egg_well_echo",
+	"trigger": {
+		"type": "inspect",
+		"object": "well"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "well_count",
+			"op": ">=",
+			"value": 4.0
+		},
+		{
+			"flag": "heard_echo",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "你又往井裡看。"
+		},
+		{
+			"say": "narrator",
+			"text": "井裡傳來回聲：……你是誰？"
+		},
+		{
+			"set_flag": "heard_echo",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

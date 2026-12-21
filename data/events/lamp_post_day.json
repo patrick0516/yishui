@@ -1,0 +1,22 @@
+{
+	"id": "lamp_post_day",
+	"trigger": {
+		"type": "inspect",
+		"object": "lamp_post"
+	},
+	"conditions": [
+		{
+			"flag": "lamp_called",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "一根黑漆木柱，伸出五個空鉤子。"
+		},
+		{
+			"end": true
+		}
+	]
+}

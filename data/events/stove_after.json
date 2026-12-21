@@ -1,0 +1,26 @@
+{
+	"id": "stove_after",
+	"trigger": {
+		"type": "inspect",
+		"object": "stove_zheng"
+	},
+	"conditions": [
+		{
+			"flag": "woke_up",
+			"equals": true
+		},
+		{
+			"flag": "raid_started",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "鍋裡還剩一點粥，用蓋子悶著。"
+		},
+		{
+			"end": true
+		}
+	]
+}

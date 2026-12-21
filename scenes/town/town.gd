@@ -1,0 +1,973 @@
+extends Node2D
+## 城鎮場景：讀 data/maps 的地圖資料（ADR 0016），主角走動、和人說話、調查物件、進門換地圖、奪舍花奴。
+## 方向鍵移動（按住會一直走），確認鍵（Enter／空白）和面前的人說話或調查面前的東西。
+## 覺醒後面對花奴按 Q 附身，附身中再按 Q 回本體（規則見 ADR 0006）；附身的貓能鑽「C」格的縫到別張地圖。
+## 960×540、每格 32 像素、角色 64×96 腳踩一格（漁港開場設計書第 0 節）；地圖比畫面大時鏡頭跟著捲動，
+## 比畫面小（室內）時置中。畫面是程式畫的佔位美術（AreaPainter），正式圖進 assets/ 就換上。
+
+const TownMap := preload("res://src/town/town_map.gd")
+const Possession := preload("res://src/town/possession.gd")
+const Area := preload("res://src/town/area_data.gd")
+const Pal := preload("res://src/art/palette.gd")
+const Painter := preload("res://src/art/area_painter.gd")
+const Art := preload("res://src/art/art_library.gd")
+const Lighting := preload("res://scenes/town/town_lighting.gd")
+const Drawer := preload("res://src/art/actor_drawer.gd")
+const Screen := preload("res://src/core/screen.gd")
+const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const CELL_SIZE := Screen.CELL
+const CAT_ID := "cat"
+const HERO_ID := "hero"
+## 新局從序章的夢開始；看過夢（或讀舊存檔）從鄭家開始。
+const DREAM_AREA := "dream_market"
+const FIRST_AREA := "house_zheng"
+const DEFAULT_TIME := "dawn"
+const MOVE_TIME := 0.16  # 走一格要幾秒
+const MOVES := {
+	"ui_left": Vector2i.LEFT,
+	"ui_right": Vector2i.RIGHT,
+	"ui_up": Vector2i.UP,
+	"ui_down": Vector2i.DOWN,
+}
+const OVERRUN_EVENT := {
+	"steps": [
+		{"say": "narrator", "text": "貓的身子忽然一沉，你被硬生生甩回自己的軀殼。胸口一陣翻湧，嘴裡全是血腥味。"},
+	],
+}
+
+var _area_id := ""
+var _area: Dictionary = {}
+var _map: TownMap
+var _possession: Possession = Possession.new()
+var _player_cell := Vector2i.ZERO
+var _cat_cell := Vector2i.ZERO
+var _facing := Vector2i.DOWN
+var _npc_facing: Dictionary = {}  # NPC id -> 面向
+var _npc_overrides: Dictionary = {}  # 演出搬動過的人：id -> 格子，或 null（離開）；換地圖、換時段就清掉
+var _ground: Texture2D
+var _ground_is_art := false
+var _props: Array = []
+var _camera: Camera2D
+var _lighting: Lighting
+var _hero_side := 1  # 主角最後朝左（-1）或朝右（1）；側面圖朝上、朝下時沿用
+var _cat_side := -1
+var _time := 0.0
+var _returning_from_cat := false  # 附身被強制甩回本體，那段旁白播完要接「回到本體」的劇情
+var _area_changed_in_event := false  # 劇情中「換場」過，劇情結束後要跑新地圖的進入劇情
+var _shake_left := 0.0
+var _busy := false  # 正在換地圖
+var _stage := StageActions.new()  # 劇本「動作」的演出狀態
+var _barks := Barks.new()  # 走過村民身邊時頭上的短句
+var _path: Array = []  # 滑鼠點地走路：還要走的方向
+var _path_goal := Vector2i(-1, -1)  # 點的那一格（畫目的地記號）
+var _path_then := Vector2i(-1, -1)  # 走到後要面向並交談／調查的格子
+var _cam_active := false  # 劇本「鏡頭」接管時，鏡頭不跟著主角
+var _cam_pos := Vector2.ZERO
+var _cam_zoom := 1.0
+
+## 畫面上的位置（畫素）。邏輯格子一變，這裡在 MOVE_TIME 內追上去。
+var _player_pos := Vector2.ZERO
+var _cat_pos := Vector2.ZERO
+var _move_from := Vector2.ZERO
+var _move_to := Vector2.ZERO
+var _move_t := 1.0
+var _step_count := 0
+var _queued := Vector2i.ZERO
+
+@onready var _dialogue = $DialogueBox
+@onready var _hud = $Hud
+
+
+func _ready() -> void:
+	var state := GameState.data
+	if state.town_area.is_empty():
+		state.town_area = FIRST_AREA if GameState.get_flag("prologue_seen") else DREAM_AREA
+		state.hero_area = state.town_area
+	if state.hero_area.is_empty():
+		state.hero_area = state.town_area
+	_possession.resume(state)
+	_camera = Camera2D.new()
+	add_child(_camera)
+	_camera.make_current()
+	_dialogue.finished.connect(_on_dialogue_finished)
+	_dialogue.director = self
+	_enter(state.town_area, state.town_cat_cell if _possession.active else state.town_player_cell)
+	var won := GameState.take_battle_won()
+	if not won.is_empty() and not Story.find_event("battle_won", won).is_empty():
+		_try_event("battle_won", won)
+	else:
+		_try_event("enter_area", _area_id)
+	_refresh()
+
+
+## 現在的時段（光影、人的站位都看它）。
+func time_of_day() -> String:
+	return str(GameState.get_flag("time_of_day", DEFAULT_TIME))
+
+
+## 換到某張地圖。cell 是被控制的角色（主角或附身的貓）要站的格子；NO_CELL 用地圖的出生點。
+func _enter(area_id: String, cell: Vector2i, facing := Vector2i.ZERO) -> void:
+	var state := GameState.data
+	_area_id = area_id
+	_area = Area.load_area(area_id)
+	state.town_area = area_id
+	_map = Area.build_map(_area)
+	_npc_overrides.clear()
+	_barks.clear()
+	var start := cell if cell != state.NO_CELL else Area.cell(_area.get("spawn", [1, 1]))
+	if _possession.active:
+		_cat_cell = start
+		state.cat_area = area_id
+		state.town_cat_cell = start
+		_player_cell = state.town_player_cell
+	else:
+		_player_cell = start
+		state.hero_area = area_id
+		state.town_player_cell = start
+	if facing != Vector2i.ZERO:
+		_facing = facing
+	_place_npcs()
+	_player_pos = _cell_pos(_player_cell)
+	_cat_pos = _cell_pos(_cat_cell)
+	_move_t = 1.0
+	_ground = Art.background(area_id)
+	_ground_is_art = _ground != null
+	if not _ground_is_art:
+		_ground = ImageTexture.create_from_image(Painter.ground_image(_area, CELL_SIZE))
+	_props = Painter.props(_area, CELL_SIZE)
+	_setup_camera()
+	_setup_lighting()
+	Game.set_mood("possess" if _possession.active else "day")
+	_refresh()
+
+
+## 這張地圖上該站哪些人：照地圖資料的作息（時段、旗標），再套上演出搬動過的位置。
+func _place_npcs() -> void:
+	for c: Vector2i in _map.npc_cells().keys():
+		_map.remove_npc(c)
+	var state := GameState.data
+	for npc: Dictionary in Area.npcs_for(_area, time_of_day(), Story.conditions_hold):
+		if npc["id"] == CAT_ID and (_possession.active or not state.cat_area.is_empty()):
+			continue
+		if _npc_overrides.has(npc["id"]) or _occupied(npc["cell"]):
+			continue
+		_map.place_npc(npc["id"], npc["cell"])
+	for npc_id: String in _npc_overrides:
+		var cell: Variant = _npc_overrides[npc_id]
+		if cell != null:
+			_map.place_npc(npc_id, cell)
+	# 附身過的貓留在附身結束的地方（同一張地圖才放）；被附身中的貓由玩家控制，不算 NPC
+	if not _possession.active and state.cat_area == _area_id and _map.npc_at(state.town_cat_cell).is_empty():
+		_map.place_npc(CAT_ID, state.town_cat_cell)
+	var cat_cell: Variant = _map.cell_of_npc(CAT_ID)
+	if cat_cell != null:
+		_cat_cell = cat_cell
+		_cat_pos = _cell_pos(_cat_cell)
+
+
+func _occupied(cell: Vector2i) -> bool:
+	return _hero_here() and cell == _player_cell
+
+
+## 主角本體在不在現在這張地圖（附身的貓跑到別張地圖時不在）。
+func _hero_here() -> bool:
+	return GameState.data.hero_area == _area_id and not _area.get("cutscene", false)
+
+
+func _setup_camera() -> void:
+	var map_px := Vector2(Area.size_of(_area) * CELL_SIZE)
+	var margin := (Screen.SIZE - map_px).max(Vector2.ZERO) / 2.0
+	_camera.limit_left = int(-margin.x)
+	_camera.limit_top = int(-margin.y)
+	_camera.limit_right = int(map_px.x + margin.x)
+	_camera.limit_bottom = int(map_px.y + margin.y)
+	_update_camera()
+	_camera.reset_smoothing()
+
+
+func _update_camera() -> void:
+	var focus := _cat_pos if _possession.active else _player_pos
+	_camera.position = (focus + Vector2(CELL_SIZE, CELL_SIZE) / 2.0).round()
+	if _cam_active:
+		_camera.position = _cam_pos.round()
+	_camera.zoom = Vector2(_cam_zoom, _cam_zoom)
+	if _shake_left > 0.0:
+		_camera.offset = Vector2(randf_range(-6, 6), randf_range(-4, 4)).round()
+	else:
+		_camera.offset = Vector2.ZERO
+
+
+## 光影層：燈籠、窗光、整體色調。每換一張地圖重建一次。
+func _setup_lighting() -> void:
+	if _lighting != null:
+		_lighting.queue_free()
+	var lanterns: Array = []
+	var sea_lanterns: Array = []
+	for c: Variant in _area.get("lanterns", []):
+		var cell := Area.cell(c)
+		var world := Vector2(cell * CELL_SIZE) + Vector2(CELL_SIZE / 2.0, CELL_SIZE * 0.3)
+		lanterns.append(world)
+		if Area.char_at(_area, cell + Vector2i.DOWN) in "~=":
+			sea_lanterns.append(world)
+	var windows: Array = []
+	for prop: Dictionary in _props:
+		if prop["kind"] == "building":
+			windows.append_array(Painter.window_centers(prop, CELL_SIZE))
+	var map_px := Vector2(Area.size_of(_area) * CELL_SIZE)
+	var sea_line := float(_area.get("sea_line", -100))
+	_lighting = Lighting.new()
+	add_child(_lighting)
+	_lighting.setup(lanterns, sea_lanterns, windows, map_px, sea_line * CELL_SIZE, CELL_SIZE / 32.0)
+	_lighting.apply(time_of_day())
+	_lighting.set_fog_visible(not _area.get("indoor", false))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _busy or _dialogue.is_playing() or Game.is_changing_scene or _area.get("cutscene", false):
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		click_cell(Vector2i((get_global_mouse_position() / CELL_SIZE).floor()))
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		open_menu()
+		return
+	for action: String in MOVES:
+		if event.is_action_pressed(action) and not event.is_echo():
+			_stop_path()
+			if _is_moving():
+				_queued = MOVES[action]
+			else:
+				_move(MOVES[action])
+			return
+	if event.is_action_pressed("ui_accept"):
+		_interact_front()
+	elif event.is_action_pressed("ui_cancel") and not _is_moving():
+		open_menu()
+	elif event.is_action_pressed("possess"):
+		if _possession.active:
+			_release()
+		elif _hero_here() and _map.npc_at(_player_cell + _facing) == CAT_ID and GameState.get_flag("possession_awakened") \
+				and not GameState.get_flag("carrying_clams", false):
+			_possess()
+
+
+## 面前有人就交談、有東西就調查（Enter 和滑鼠點都走這裡）。
+func _interact_front() -> void:
+	var front := _controlled_cell() + _facing
+	var npc := _map.npc_at(front)
+	if not npc.is_empty():
+		_npc_facing[npc] = -_facing  # 被搭話的人轉過來面對你
+		_try_event("talk", npc)
+	elif not _map.object_at(front).is_empty():
+		_try_event("inspect", _map.object_at(front))
+
+
+## 滑鼠點了地圖上一格：點空地就走過去；點人或東西就走到旁邊、轉過去、交談或調查。
+func click_cell(cell: Vector2i) -> void:
+	if not _map.in_bounds(cell):
+		return
+	_stop_path()
+	var me := _controlled_cell()
+	var small := _possession.active
+	var avoid: Array = [_player_cell] if _possession.active and _hero_here() else []
+	var target_thing := not _map.npc_at(cell).is_empty() or not _map.object_at(cell).is_empty()
+	if target_thing:
+		var best: Array = []
+		var found := false
+		for dir: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+			var beside := cell + dir
+			if beside == me:
+				best = []
+				found = true
+				break
+			var p := _map.path(me, beside, small, avoid)
+			if not p.is_empty() and (not found or p.size() < best.size()):
+				best = p
+				found = true
+		if not found:
+			return
+		_path = best
+		_path_then = cell
+		_path_goal = cell
+	else:
+		_path = _map.path(me, cell, small, avoid)
+		if _path.is_empty():
+			return
+		_path_goal = cell
+	if not _is_moving():
+		_continue_walking()
+
+
+func _stop_path() -> void:
+	_path.clear()
+	_path_goal = Vector2i(-1, -1)
+	_path_then = Vector2i(-1, -1)
+
+
+## 存檔前把現在站的位置寫回狀態（平常只有換地圖、開戰時才寫）。
+func sync_to_state() -> void:
+	var state := GameState.data
+	if _hero_here():
+		state.town_player_cell = _player_cell
+	if _possession.active:
+		state.town_cat_cell = _cat_cell
+
+
+## Esc 打開選單：背包、人物、存檔、讀檔、難度、回標題。
+func open_menu() -> void:
+	sync_to_state()
+	var menu := GameMenu.new()
+	add_child(menu)
+	menu.open(GameMenu.TOWN_TABS)
+	_busy = true
+	await menu.closed
+	_busy = false
+	_refresh()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_shake_left = maxf(0.0, _shake_left - delta)
+	if _is_moving():
+		# 搬蛤蜊筐時走得慢一半（村務，設計書 5.1）
+		var slow := 2.0 if GameState.get_flag("carrying_clams", false) and not _possession.active else 1.0
+		_move_t = minf(1.0, _move_t + delta / (MOVE_TIME * slow))
+		var pos := _move_from.lerp(_move_to, _move_t)
+		if _possession.active:
+			_cat_pos = pos
+		else:
+			_player_pos = pos
+		if not _is_moving():
+			_arrived()
+	_update_camera()
+	queue_redraw()
+
+
+func _is_moving() -> bool:
+	return _move_t < 1.0
+
+
+## 走完一格：踩到門或貓洞就換地圖；否則有排隊的方向就走那邊，按住方向鍵就繼續走。
+func _arrived() -> void:
+	var here := _controlled_cell()
+	if not _possession.active and not _dialogue.is_playing():
+		_barks.on_step(here, _map.npc_cells(), _time, Story.conditions_hold)
+	var link := Area.crawl_at(_area, here) if _possession.active else Area.door_at(_area, here)
+	if not link.is_empty() and not _dialogue.is_playing():
+		_go_through(link)
+		return
+	if _possession.active:
+		var listened := Area.listen_at(_area, here)
+		if not listened.is_empty() and _map.cell_of_npc(listened) != null:
+			_try_event("talk", listened)
+			if _dialogue.is_playing():
+				_queued = Vector2i.ZERO
+				return
+	_continue_walking()
+
+
+func _continue_walking() -> void:
+	if _dialogue.is_playing() or Game.is_changing_scene or _busy:
+		_queued = Vector2i.ZERO
+		_stop_path()
+		return
+	var next := _queued
+	_queued = Vector2i.ZERO
+	if next == Vector2i.ZERO:
+		for action: String in MOVES:
+			if Input.is_action_pressed(action):
+				next = MOVES[action]
+				break
+	if next != Vector2i.ZERO:
+		_stop_path()
+		_move(next)
+		return
+	if not _path.is_empty():
+		var before := _controlled_cell()
+		_move(_path.pop_front())
+		if _controlled_cell() == before:
+			_stop_path()  # 路上被人擋住了
+		return
+	if _path_then.x >= 0:
+		var d := _path_then - _controlled_cell()
+		if absi(d.x) + absi(d.y) == 1:
+			_facing = d
+			if d.x != 0:
+				if _possession.active:
+					_cat_side = d.x
+				else:
+					_hero_side = d.x
+			_stop_path()
+			_interact_front()
+			return
+	_stop_path()
+
+
+## 穿過門（主角）或鑽過縫（附身的貓）到另一張地圖，進去後跑那張地圖的「進入」劇情。
+func _go_through(link: Dictionary) -> void:
+	_busy = true
+	_queued = Vector2i.ZERO
+	_stop_path()
+	await Game.fade_to(1.0, 0.25)
+	var facing: Vector2i = Area.FACINGS.get(link.get("facing", ""), _facing)
+	_enter(link["to"], Area.cell(link["at"]), facing)
+	await Game.fade_to(0.0, 0.25)
+	_busy = false
+	_try_event("enter_area", _area_id)
+
+
+func _controlled_cell() -> Vector2i:
+	return _cat_cell if _possession.active else _player_cell
+
+
+func _move(direction: Vector2i) -> void:
+	_facing = direction
+	if direction.x != 0:
+		if _possession.active:
+			_cat_side = direction.x
+		else:
+			_hero_side = direction.x
+	var from_cell := _controlled_cell()
+	if _possession.active:
+		var target := _cat_cell + direction
+		if not (_hero_here() and target == _player_cell) and _map.npc_at(target).is_empty() and _map.can_enter(target, true):
+			_cat_cell = target
+			GameState.data.town_cat_cell = target
+			GameState.set_flag("cat_high", _is_high(target))
+			_start_tween(from_cell, target)
+			if _possession.take_step(GameState.data):
+				_overrun()
+	else:
+		var target := _player_cell + direction
+		if _map.can_enter(target):
+			_player_cell = target
+			GameState.data.town_player_cell = target
+			_start_tween(from_cell, target)
+	_refresh()
+
+
+## 貓站在高處（木箱、屋簷）：劇本用旗標 cat_high 判斷偷聽成不成立（設計書 1.4）。
+func _is_high(cell: Vector2i) -> bool:
+	for c: Variant in _area.get("high_cells", []):
+		if Area.cell(c) == cell:
+			return true
+	return false
+
+
+func _start_tween(from_cell: Vector2i, to_cell: Vector2i) -> void:
+	_move_from = _cell_pos(from_cell)
+	_move_to = _cell_pos(to_cell)
+	_move_t = 0.0
+	_step_count += 1
+
+
+func _possess() -> void:
+	_map.remove_npc(_cat_cell)
+	_possession.start(GameState.data)
+	GameState.data.cat_area = _area_id
+	GameState.data.town_cat_cell = _cat_cell
+	_facing = _npc_facing.get(CAT_ID, _facing)
+	Game.set_mood("possess")
+	_refresh()
+
+
+func _release() -> void:
+	_possession.release(GameState.data)
+	await _back_to_body()
+	_try_event("return_body", "")
+
+
+## 步數用完被甩回本體：先回本體，播反噬旁白，旁白結束再接「回到本體」的劇情。
+func _overrun() -> void:
+	_queued = Vector2i.ZERO
+	await _back_to_body()
+	_returning_from_cat = true
+	_dialogue.play(OVERRUN_EVENT)
+
+
+## 附身結束：鏡頭回到主角。貓在只有貓能去的地方、或主角走不到牠身邊，就讓牠回作息的位置，之後還能再附身。
+func _back_to_body() -> void:
+	var state := GameState.data
+	_move_t = 1.0
+	_npc_facing[CAT_ID] = _facing
+	var stranded: bool = _area.get("cat_only", false) or _map.is_crawl(_cat_cell) or state.hero_area != _area_id \
+			or not _map.can_reach_beside(_player_cell, _cat_cell)
+	if stranded:
+		state.cat_area = ""
+		state.town_cat_cell = state.NO_CELL
+	_facing = Vector2i.DOWN
+	GameState.set_flag("cat_high", false)
+	if state.hero_area != _area_id:
+		_busy = true
+		await Game.fade_to(1.0, 0.25)
+		_enter(state.hero_area, state.town_player_cell)
+		await Game.fade_to(0.0, 0.25)
+		_busy = false
+	else:
+		_place_npcs()
+	Game.set_mood("day")
+	_refresh()
+
+
+## 劇本演出裡跟場景有關的部分（DialogueBox 交過來的，ADR 0015）。
+func perform_direction(step: Dictionary) -> void:
+	match step["direct"]:
+		"time":
+			_npc_overrides.clear()
+			GameState.data.cat_area = ""
+			_lighting.apply(step["value"])
+			_place_npcs()
+			await get_tree().create_timer(0.3).timeout
+		"shake":
+			_shake_left = step["seconds"]
+			await get_tree().create_timer(step["seconds"]).timeout
+		"appear", "walk":
+			var target := Vector2i(int(step["cell"][0]), int(step["cell"][1]))
+			if step["actor"] == HERO_ID:
+				_player_cell = target
+				_player_pos = _cell_pos(target)
+				GameState.data.town_player_cell = target
+			else:
+				_npc_overrides[step["actor"]] = target
+				_place_npcs()
+			if step["direct"] == "walk":
+				await get_tree().create_timer(MOVE_TIME * 2).timeout
+		"leave":
+			_npc_overrides[step["actor"]] = null
+			_place_npcs()
+		"face":
+			var facing: Vector2i = Area.FACINGS[step["facing"]]
+			if step["actor"] == HERO_ID:
+				_facing = facing
+				_hero_side = facing.x if facing.x != 0 else _hero_side
+			else:
+				_npc_facing[step["actor"]] = facing
+		"area":
+			await Game.fade_to(1.0, 0.3)
+			if _possession.active:
+				_possession.release(GameState.data)
+			var cell: Vector2i = GameState.data.NO_CELL
+			if step.has("cell"):
+				cell = Vector2i(int(step["cell"][0]), int(step["cell"][1]))
+			GameState.data.hero_area = step["area"]
+			_enter(step["area"], cell)
+			_area_changed_in_event = true
+			await Game.fade_to(0.0, 0.3)
+		"heal":
+			GameState.heal_hero()
+		"sound":
+			pass  # 音效素材還沒進來（設計書第 6 節）；有了以後由 Game 播；字幕由對話框顯示
+		"camera":
+			await _direct_camera(step)
+		"shop":
+			var panel := ShopPanel.new()
+			add_child(panel)
+			panel.open(step["id"])
+			await panel.closed
+		"seaview":
+			var view := SeaView.new()
+			add_child(view)
+			await view.play(float(step["seconds"]), time_of_day())
+		"minigame":
+			var game := FishFlip.new()
+			add_child(game)
+			game.start()
+			var won: bool = await game.finished
+			GameState.set_flag("minigame_" + String(step["id"]), "won" if won else "quit")
+		"act":
+			await _direct_act(step)
+	_refresh()
+
+
+## 劇本的「鏡頭」：推近（到人物或格子）、拉遠、平移（幾格）、回來。事件結束時自動回到主角身上。
+func _direct_camera(step: Dictionary) -> void:
+	var seconds: float = step.get("seconds", 1.0)
+	var from_pos := _camera.position if _cam_active else _camera.get_screen_center_position()
+	var from_zoom := _cam_zoom
+	var to_pos := from_pos
+	var to_zoom := from_zoom
+	var target: Variant = null
+	if step.has("actor"):
+		target = _actor_pixel(step["actor"])
+	elif step.has("cell"):
+		target = _cell_pos(Vector2i(int(step["cell"][0]), int(step["cell"][1])))
+	match step["mode"]:
+		"push":
+			to_zoom = 1.6
+			if target is Vector2:
+				to_pos = target + Vector2(CELL_SIZE / 2.0, -CELL_SIZE * 0.5)
+		"pull":
+			to_zoom = 0.75
+			if target is Vector2:
+				to_pos = target
+		"pan":
+			var cells: Array = step.get("cell", [0, 0])
+			to_pos = from_pos + Vector2(cells[0], cells[1]) * CELL_SIZE
+		"reset":
+			var focus := _cat_pos if _possession.active else _player_pos
+			to_pos = focus + Vector2(CELL_SIZE, CELL_SIZE) / 2.0
+			to_zoom = 1.0
+		"overview":
+			# 整張地圖的遠景（彩蛋 E2：坐在舢板上看海）
+			var map_px := Vector2(Area.size_of(_area) * CELL_SIZE)
+			to_pos = map_px / 2.0
+			to_zoom = minf(Screen.SIZE.x / map_px.x, Screen.SIZE.y / map_px.y)
+			_camera.limit_left = -100000
+			_camera.limit_top = -100000
+			_camera.limit_right = 100000
+			_camera.limit_bottom = 100000
+	_cam_active = true
+	_cam_pos = from_pos
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_method(func(t: float) -> void:
+		_cam_pos = from_pos.lerp(to_pos, t)
+		_cam_zoom = lerpf(from_zoom, to_zoom, t), 0.0, 1.0, seconds)
+	await tween.finished
+	if step["mode"] == "reset":
+		_cam_active = false
+
+
+## 劇本的「動作」：人不在這張地圖上就略過。
+func _direct_act(step: Dictionary) -> void:
+	var actor_id: String = step["actor"]
+	var pos: Variant = _actor_pixel(actor_id)
+	if pos == null:
+		return
+	var target: Variant = _actor_pixel(step["target"]) if step.has("target") else null
+	var action: String = step["action"]
+	if target is Vector2 and action in ["look", "turn_away", "block", "throw", "hand", "support", "nuzzle"]:
+		var d: Vector2 = (target as Vector2) - (pos as Vector2)
+		var face := Vector2i(signi(roundi(d.x)), 0) if absf(d.x) >= absf(d.y) else Vector2i(0, signi(roundi(d.y)))
+		if action == "turn_away":
+			face = -face
+		_set_facing(actor_id, face)
+	elif action == "turn":
+		_set_facing(actor_id, -_facing_of(actor_id))
+	if action == "draw_blade" and actor_id == HERO_ID:
+		GameState.set_flag("pose_hero", "blade")
+	var seconds := _stage.start(actor_id, action, pos, target, _time)
+	await get_tree().create_timer(seconds).timeout
+
+
+## 劇本事件結束：鏡頭回到主角、演出位移與姿勢還原（對話框呼叫）。
+func end_directions() -> void:
+	_stage.clear()
+	_cam_active = false
+	_cam_zoom = 1.0
+	_setup_camera()
+
+
+func _actor_pixel(actor_id: String) -> Variant:
+	if actor_id == HERO_ID:
+		return _player_pos if _hero_here() else null
+	if actor_id == CAT_ID and _possession.active:
+		return _cat_pos
+	var cell: Variant = _map.cell_of_npc(actor_id)
+	return _cell_pos(cell) if cell is Vector2i else null
+
+
+func _facing_of(actor_id: String) -> Vector2i:
+	if actor_id == HERO_ID:
+		return _facing if _facing.x != 0 else Vector2i(_hero_side, 0)
+	var f: Vector2i = _npc_facing.get(actor_id, Vector2i.DOWN)
+	return f if f.x != 0 else Vector2i.LEFT
+
+
+func _set_facing(actor_id: String, face: Vector2i) -> void:
+	if actor_id == HERO_ID:
+		_facing = face
+		_hero_side = face.x if face.x != 0 else _hero_side
+	elif actor_id == CAT_ID and _possession.active:
+		_cat_side = face.x if face.x != 0 else _cat_side
+	else:
+		_npc_facing[actor_id] = face
+
+
+func _try_event(trigger_type: String, key: String) -> void:
+	var event := Story.find_event(trigger_type, key)
+	if not event.is_empty():
+		_area_changed_in_event = false
+		_dialogue.play(event)
+		_hud.set_keys_visible(false)
+
+
+func _on_dialogue_finished(battle_id: String) -> void:
+	_place_npcs()
+	_hud.set_keys_visible(true)
+	_refresh()
+	if not battle_id.is_empty():
+		GameState.data.town_area = _area_id
+		GameState.request_battle(battle_id, _player_cell, _cat_cell)
+		SaveSystem.autosave()
+		Game.go_to(BATTLE_SCENE)
+		return
+	if _returning_from_cat:
+		_returning_from_cat = false
+		_try_event("return_body", "")
+	elif _area_changed_in_event:
+		_area_changed_in_event = false
+		_try_event("enter_area", _area_id)
+
+
+func _refresh() -> void:
+	if _hud == null:
+		return
+	var ally := Party.ally_name()
+	var hint := "方向鍵／滑鼠 走動　Enter 交談／調查　Esc 選單"
+	var steps := -1
+	if _possession.active:
+		hint = "方向鍵／滑鼠 走動　Q 回本體"
+		steps = _possession.steps_left
+	elif GameState.get_flag("possession_awakened"):
+		hint += "　Q 附身（面對花奴）"
+	_hud.show_status(GameState.data.hero_hp, GameState.data.hero_max_hp, ally, hint, steps)
+	_hud.visible = not _area.get("cutscene", false)
+
+
+func _draw() -> void:
+	var map_px := Vector2(Area.size_of(_area) * CELL_SIZE)
+	draw_rect(Rect2(-Screen.SIZE, map_px + Screen.SIZE * 2.0), Pal.INK)
+	if _area.get("cutscene", false):
+		return
+	draw_texture(_ground, Vector2.ZERO)
+	if not _ground_is_art:
+		_draw_waves()
+	# 房子、樹、物件和人一起照腳的位置由上往下畫，站在下面的擋住上面的
+	var items: Array = []
+	for prop: Dictionary in _props:
+		# 整張地圖有正式背景圖時，房子樹木都畫在圖上了，只補會隨劇情出現、換樣子的物件
+		if _ground_is_art and not (prop.has("when") or prop.has("art_variants")):
+			continue
+		if prop.has("when") and not Story.conditions_hold(prop["when"]):
+			continue
+		items.append({"prop": prop, "y": prop["sort_y"]})
+	var npcs: Dictionary = _map.npc_cells()
+	for cell: Vector2i in npcs:
+		var npc_id: String = npcs[cell]
+		var pos := _cell_pos(cell)
+		items.append({"actor": {"id": npc_id, "pos": pos, "facing": _npc_facing.get(npc_id, Vector2i.DOWN), "frame": 0}, "y": pos.y + CELL_SIZE})
+	var walking_frame := 1 + _step_count % 2 if _is_moving() else 0
+	if _possession.active:
+		if _hero_here():
+			items.append({"actor": {"id": HERO_ID, "pos": _player_pos, "facing": Vector2i.DOWN, "frame": 0, "dim": true, "side": _hero_side}, "y": _player_pos.y + CELL_SIZE})
+		items.append({"actor": {"id": CAT_ID, "pos": _cat_pos, "facing": _facing, "frame": walking_frame, "spirit": true, "side": _cat_side}, "y": _cat_pos.y + CELL_SIZE})
+	elif _hero_here():
+		items.append({"actor": {"id": HERO_ID, "pos": _player_pos, "facing": _facing, "frame": walking_frame, "side": _hero_side}, "y": _player_pos.y + CELL_SIZE})
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
+	for item: Dictionary in items:
+		if item.has("actor"):
+			_draw_shadow(item["actor"]["pos"])
+	var focus := _cat_pos if _possession.active else _player_pos
+	for item: Dictionary in items:
+		if item.has("prop"):
+			Painter.draw_prop(self, item["prop"], CELL_SIZE, _time, _prop_art(item["prop"]), _roof_alpha(item["prop"], focus))
+		else:
+			_draw_actor(item["actor"])
+	_draw_lanterns()
+	_draw_path_goal()
+	_draw_stage_marks()
+	_draw_barks()
+	_draw_name_tag()
+
+
+## 海面上一道道浪光，只畫鏡頭看得到的格子。
+func _draw_waves() -> void:
+	var view := Rect2(_camera.get_screen_center_position() - Screen.SIZE / 2.0, Screen.SIZE)
+	var from := Vector2i((view.position / CELL_SIZE).floor()).max(Vector2i.ZERO)
+	var to := Vector2i((view.end / CELL_SIZE).ceil()).min(Area.size_of(_area))
+	for y in range(from.y, to.y):
+		for x in range(from.x, to.x):
+			if Area.char_at(_area, Vector2i(x, y)) != "~":
+				continue
+			var shine := sin(_time * 1.2 + x * 0.9 + y * 1.7)
+			if shine < 0.55:
+				continue
+			var p := Vector2(x * CELL_SIZE + fposmod(x * 13.0 + _time * 6.0, CELL_SIZE - 12), y * CELL_SIZE + 10 + (x * 7 + y * 5) % 14)
+			draw_rect(Rect2(p.round(), Vector2(10, 2)), Color(Pal.FOAM, (shine - 0.55) * 1.6))
+
+
+func _draw_shadow(pos: Vector2) -> void:
+	var foot := pos + Vector2(CELL_SIZE / 2.0, CELL_SIZE - 3)
+	draw_set_transform(foot, 0.0, Vector2(1.0, 0.4))
+	draw_circle(Vector2.ZERO, CELL_SIZE * 0.6, Color(0.1, 0.08, 0.06, 0.28))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_actor(actor: Dictionary) -> void:
+	var pos: Vector2 = actor["pos"]
+	var bob := 0.0
+	if actor["frame"] == 0 and actor["id"] != CAT_ID and not Art.has_anim(actor["id"]):
+		bob = roundf(sin(_time * 2.0 + pos.x * 0.1) * 0.5)  # 站著也微微起伏，看起來是活的
+	var modulate := Color(0.55, 0.55, 0.62) if actor.get("dim", false) else Color.WHITE
+	var actor_id: String = actor["id"]
+	# 劇本動作：動作圖裡有這個動作就播圖（倒地、坐下、忙、跛行、持刀……），沒有才用位移和旋轉代替
+	var act := _stage.current(actor_id)
+	var pose := ""
+	var pose_time := -1.0
+	if not act.is_empty() and Art.has_pose(actor_id, act["action"]):
+		pose = act["action"]
+		pose_time = _time - float(act["t0"])
+	modulate *= _stage.tint(actor_id, _time)
+	var moved := _stage.offset(actor_id, _time, CELL_SIZE)
+	if pose == "" or not StageActions.DRAWN_BY_ART.has(pose):
+		pos += moved
+	var rect := Art.actor_rect(actor_id, CELL_SIZE)
+	rect.position = (pos + rect.position + Vector2(0, bob)).round()
+	var turn := 0.0 if pose == "fall" else _stage.rotation(actor_id, _time)
+	if turn != 0.0:
+		# 倒地：以腳底為軸轉過去（沒有倒地圖時的替代）
+		var foot := pos + Vector2(CELL_SIZE / 2.0, CELL_SIZE)
+		draw_set_transform(foot, turn)
+		Drawer.draw(self, actor_id, Rect2(rect.position - foot, rect.size), Vector2i.RIGHT, 1, 0, false, _time, modulate, foot)
+		draw_set_transform(Vector2.ZERO)
+		return
+	if actor_id == CAT_ID and actor.get("spirit", false):
+		var pulse := 0.25 + 0.15 * sin(_time * 5.0)
+		draw_circle(rect.get_center() + Vector2(0, 4), CELL_SIZE * 0.7, Color(0.7, 0.6, 1.0, pulse))
+	var facing: Vector2i = actor["facing"]
+	var side: int = actor.get("side", facing.x if facing.x != 0 else 1)
+	var carrying: bool = actor_id == HERO_ID and not actor.get("dim", false) and GameState.get_flag("carrying_clams", false)
+	if pose == "" and carrying:
+		pose = "carry"
+	Drawer.draw(self, actor_id, rect, facing, side, actor["frame"], actor["frame"] > 0, _time, modulate, Vector2.ZERO,
+			pose, pose_time)
+	if carrying and not Art.has_pose(HERO_ID, "carry"):
+		_draw_clam_basket(rect, actor["frame"])
+
+
+## 主角（附身時是貓）走到房子後面、身體被屋頂擋住時，屋頂畫成半透明，看得到人在哪。
+func _roof_alpha(prop: Dictionary, focus: Vector2) -> float:
+	if prop["kind"] != "building":
+		return 1.0
+	var place := Painter.building_sprite_rect(prop)
+	if not place.has_area():
+		return 1.0
+	var body := focus + Vector2(CELL_SIZE / 2.0, CELL_SIZE * 0.5)
+	return 0.35 if place.has_point(body) and focus.y + CELL_SIZE < float(prop["sort_y"]) else 1.0
+
+
+## 物件換樣子：地圖資料的 art_variants 裡第一個條件成立的圖名（例如修好的舢板），都不成立就用物件 id。
+func _prop_art(prop: Dictionary) -> String:
+	for v: Dictionary in prop.get("art_variants", []):
+		if Story.conditions_hold(v.get("when", [])):
+			return v["art"]
+	return ""
+
+
+## 扛蛤蜊筐的替代畫法（主角動畫圖還沒有 carry 動作時）：肩上一個竹筐，走路時跟著晃。
+func _draw_clam_basket(rect: Rect2, frame: int) -> void:
+	var bob := 1.0 if frame % 2 == 1 else 0.0
+	var top := Vector2(rect.get_center().x + 6, rect.position.y + rect.size.y * 0.22 + bob)
+	var basket := Rect2(top + Vector2(-10, -12), Vector2(20, 12))
+	draw_rect(basket, Pal.WOOD)
+	for k in 4:
+		draw_line(basket.position + Vector2(2 + k * 5, 0), basket.position + Vector2(2 + k * 5, 12), Pal.WOOD_DARK, 1.0)
+	draw_rect(basket, Pal.INK, false, 1.0)
+	for k in 3:
+		draw_circle(basket.position + Vector2(5 + k * 5, -1), 2.5, Color8(214, 200, 176))
+
+
+## 動作的小符號（……、♪、鏘）和丟出去的東西。
+func _draw_stage_marks() -> void:
+	var font := Game.ui_font()
+	for actor_id: String in _stage.acts.keys():
+		var pos: Variant = _actor_pixel(actor_id)
+		if pos == null:
+			continue
+		var top: Vector2 = pos + Vector2(CELL_SIZE / 2.0, -Art.actor_rect(actor_id, CELL_SIZE).size.y + CELL_SIZE - 6)
+		var text := _stage.mark(actor_id, _time)
+		if text != "":
+			var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+			draw_string_outline(font, top - Vector2(w / 2.0, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Pal.INK)
+			draw_string(font, top - Vector2(w / 2.0, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.PAPER)
+		var fly: Variant = _stage.flying(actor_id, _time, pos + Vector2(CELL_SIZE / 2.0, -CELL_SIZE * 0.6))
+		if fly is Vector2:
+			draw_rect(Rect2(fly - Vector2(4, 3), Vector2(8, 6)), Pal.WOOD)
+			draw_rect(Rect2(fly - Vector2(4, 3), Vector2(8, 6)), Pal.INK, false, 1.0)
+
+
+## 滑鼠點地走路的目的地：一個金色的小菱形，一閃一閃。
+func _draw_path_goal() -> void:
+	if _path_goal.x < 0 or _path_then.x >= 0:
+		return
+	var c := _cell_pos(_path_goal) + Vector2(CELL_SIZE / 2.0, CELL_SIZE * 0.75)
+	var r := 9.0 + sin(_time * 8.0) * 1.5
+	var pts := PackedVector2Array([c + Vector2(0, -r * 0.6), c + Vector2(r, 0), c + Vector2(0, r * 0.6), c + Vector2(-r, 0), c + Vector2(0, -r * 0.6)])
+	draw_polyline(pts, Color(Pal.GOLD, 0.9), 2.0)
+
+
+## 冒泡：白底圓角的對話框加一個小尾巴，太長就斷成兩行；劇情進行中不畫。
+func _draw_barks() -> void:
+	if _dialogue.is_playing():
+		_barks.clear()
+		return
+	var font := Game.ui_font()
+	var shown := _barks.visible(_time)
+	for npc_id: String in shown:
+		var cell: Variant = _map.cell_of_npc(npc_id)
+		if cell == null:
+			continue
+		var text: String = shown[npc_id]["text"]
+		var alpha: float = shown[npc_id]["alpha"]
+		var rows: Array = [text]
+		if text.length() > 11:
+			var cut := text.length() / 2
+			rows = [text.substr(0, cut), text.substr(cut)]
+		var width := 0.0
+		for row: String in rows:
+			width = maxf(width, font.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
+		var head := _cell_pos(cell) + Vector2(CELL_SIZE / 2.0, Art.actor_rect(npc_id, CELL_SIZE).position.y - 8)
+		var box := Rect2(head - Vector2(width / 2.0 + 7, 9 + rows.size() * 16 + 6), Vector2(width + 14, rows.size() * 16 + 6))
+		box.position = box.position.round()
+		draw_colored_polygon(PackedVector2Array([head + Vector2(-5, -10), head + Vector2(5, -10), head + Vector2(0, -3)]), Color(Pal.PAPER, alpha))
+		# 有 assets/ui/bark_bubble.png（九宮格，四邊留 6 像素）就用圖，淡入淡出照樣用 alpha
+		if not Art.draw_nine(self, "bark_bubble", box, 6, Color(1, 1, 1, alpha)):
+			draw_rect(box, Color(Pal.PAPER, alpha))
+			draw_rect(box, Color(Pal.INK, alpha * 0.8), false, 1.0)
+		for r in rows.size():
+			draw_string(font, box.position + Vector2(7, 15 + r * 16), rows[r], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Pal.INK, alpha))
+
+
+## 地圖資料裡的燈籠：燈柱、碼頭、屋簷。黃昏以後光影層會讓它們亮起來。
+func _draw_lanterns() -> void:
+	var lanterns: Array = _area.get("lanterns", [])
+	for i in lanterns.size():
+		var p := Vector2(Area.cell(lanterns[i]) * CELL_SIZE) + Vector2(CELL_SIZE / 2.0, CELL_SIZE * 0.3)
+		var flicker := 0.85 + 0.15 * sin(_time * 7.0 + i * 1.7)
+		draw_circle(p + Vector2(0, 6), 18.0, Color(1.0, 0.6, 0.3, 0.06 * flicker))
+		draw_line(p + Vector2(0, -6), p, Pal.INK, 1.0)
+		draw_rect(Rect2(p + Vector2(-5, 0), Vector2(10, 13)), Pal.CINNABAR)
+		draw_rect(Rect2(p + Vector2(-3, 2), Vector2(6, 9)), Color8(220, 96, 60))
+		draw_rect(Rect2(p + Vector2(-5, 0), Vector2(10, 2)), Pal.INK)
+		draw_rect(Rect2(p + Vector2(-5, 11), Vector2(10, 2)), Pal.INK)
+
+
+## 面對人時在他頭上顯示名字；面對隱藏要素時在自己頭上冒問號（設計書 1.1）。
+func _draw_name_tag() -> void:
+	if _dialogue.is_playing() or _is_moving() or _busy:
+		return
+	var front := _controlled_cell() + _facing
+	var npc_id := _map.npc_at(front)
+	if npc_id.is_empty():
+		var object_id := _map.object_at(front)
+		if not object_id.is_empty() and Area.object_info(_area, object_id).get("hidden", false):
+			var me := CAT_ID if _possession.active else HERO_ID
+			var top := Art.actor_rect(me, CELL_SIZE).position.y
+			_draw_bubble(_cell_pos(_controlled_cell()) + Vector2(CELL_SIZE / 2.0, top - 2), "？")
+		return
+	var top := Art.actor_rect(npc_id, CELL_SIZE).position.y
+	_draw_bubble(_cell_pos(front) + Vector2(CELL_SIZE / 2.0, top - 2), Story.speaker_name(npc_id))
+
+
+func _draw_bubble(head: Vector2, label: String) -> void:
+	var font := Game.ui_font()
+	var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	var box := Rect2(head - Vector2(width / 2.0 + 4, 14), Vector2(width + 8, 14)).abs()
+	box.position = box.position.round()
+	draw_rect(box, Color(Pal.INK, 0.85))
+	draw_rect(box, Pal.GOLD, false, 1.0)
+	draw_string(font, box.position + Vector2(4, 11), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Pal.PAPER)
+
+
+func _cell_pos(cell: Vector2i) -> Vector2:
+	return Vector2(cell * CELL_SIZE)

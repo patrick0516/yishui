@@ -1,0 +1,34 @@
+{
+	"id": "cat_flee",
+	"trigger": {
+		"type": "talk",
+		"npc": "cat"
+	},
+	"conditions": [
+		{
+			"flag": "possession_awakened",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "act",
+			"actor": "cat",
+			"action": "hop_away",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "cat",
+			"action": "look",
+			"target": "hero"
+		},
+		{
+			"say": "narrator",
+			"text": "花奴一溜煙跑了。"
+		},
+		{
+			"end": true
+		}
+	]
+}

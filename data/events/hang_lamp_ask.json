@@ -1,0 +1,31 @@
+{
+	"id": "hang_lamp_ask",
+	"trigger": {
+		"type": "talk",
+		"npc": "fisher_wife"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "lamp_called",
+			"equals": true
+		},
+		{
+			"flag": "lamp_hung",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "fisher_wife",
+			"text": "來，搭把手。燈要掛高，船才看得見家。"
+		},
+		{
+			"say": "narrator",
+			"text": "（走到燈柱前按確認鍵掛燈。）"
+		},
+		{
+			"end": true
+		}
+	]
+}

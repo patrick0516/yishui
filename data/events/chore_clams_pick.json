@@ -1,0 +1,43 @@
+{
+	"id": "chore_clams_pick",
+	"trigger": {
+		"type": "inspect",
+		"object": "clam_basket"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "clams_started",
+			"equals": true
+		},
+		{
+			"flag": "carrying_clams",
+			"equals": false
+		},
+		{
+			"flag": "clams_done",
+			"equals": false
+		},
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "你把蛤蜊筐扛上肩。比看起來重得多。"
+		},
+		{
+			"direct": "toast",
+			"text": "扛著蛤蜊：走得慢，也不能奪舍"
+		},
+		{
+			"set_flag": "carrying_clams",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,155 @@
+{
+	"id": "harbor_wake_up",
+	"trigger": {
+		"type": "enter_area",
+		"area": "house_zheng"
+	},
+	"conditions": [
+		{
+			"flag": "woke_up",
+			"equals": false
+		},
+		{
+			"flag": "robe_on",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "cg",
+			"id": "act1_wake",
+			"seconds": 2.0
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"direct": "face",
+			"actor": "hero",
+			"facing": "down"
+		},
+		{
+			"say": "narrator",
+			"text": "鹹腥的海風從窗縫灌進來。你睜開眼，頭痛得像被人用船槳敲過。"
+		},
+		{
+			"expression": "fisher_wife",
+			"face": "笑"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "醒了？兩天了，再不醒我就要去請廟祝了。"
+		},
+		{
+			"choice": [
+				{
+					"text": "我是誰？",
+					"goto": "ask_identity"
+				},
+				{
+					"text": "（沉默）",
+					"goto": "silent"
+				}
+			]
+		},
+		{
+			"label": "ask_identity"
+		},
+		{
+			"expression": "fisher_wife",
+			"face": "擔心"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "這要問你自己了。"
+		},
+		{
+			"say": "narrator",
+			"text": "她想了想。"
+		},
+		{
+			"expression": "fisher_wife",
+			"face": "笑"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "總得有個稱呼。海裡撈上來的，就叫你海生吧。"
+		},
+		{
+			"change": "favor",
+			"actor": "fisher_wife",
+			"amount": 5
+		},
+		{
+			"set_flag": "named_haisheng",
+			"value": true
+		},
+		{
+			"goto": "robe"
+		},
+		{
+			"label": "silent"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "不想說也罷。這漁村裡，誰沒有幾件不想提的事。"
+		},
+		{
+			"goto": "robe"
+		},
+		{
+			"label": "robe"
+		},
+		{
+			"direct": "cg",
+			"id": "act1_patch",
+			"seconds": 1.5
+		},
+		{
+			"say": "narrator",
+			"text": "床邊疊著一件深青袍子，是你的。洗過，晾乾了，袖口用粗麻線補了幾針，針腳和衣料格格不入。"
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"say": "hero",
+			"text": "……多謝。"
+		},
+		{
+			"expression": "fisher_wife",
+			"face": "強忍"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "補的時候我摸過那料子。這不是打漁人穿的布。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "我不問，你也別說。"
+		},
+		{
+			"direct": "fade",
+			"seconds": 0.8
+		},
+		{
+			"say": "narrator",
+			"text": "你穿上袍子，用一條麻繩束了腰。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "灶上有粥，先吃。"
+		},
+		{
+			"direct": "toast",
+			"text": "靠近人或物件，按確認鍵說話、調查"
+		},
+		{
+			"set_flag": "robe_on",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

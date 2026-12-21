@@ -1,0 +1,108 @@
+{
+	"id": "prologue_lantern_market",
+	"trigger": {
+		"type": "enter_area",
+		"area": "dream_market"
+	},
+	"conditions": [
+		{
+			"flag": "prologue_seen",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "black",
+			"seconds": 2.0
+		},
+		{
+			"direct": "sound",
+			"id": "crowd_festival",
+			"caption": "人聲、鼓樂、爆竹"
+		},
+		{
+			"direct": "cg",
+			"id": "prologue_1_lanterns",
+			"seconds": 2.0
+		},
+		{
+			"direct": "camera",
+			"mode": "pan",
+			"seconds": 6.0,
+			"on": "cg"
+		},
+		{
+			"say": "narrator",
+			"text": "上元夜。長寧的燈，一條街接一條街，亮到天邊。"
+		},
+		{
+			"direct": "cg",
+			"id": "prologue_2_shoulders"
+		},
+		{
+			"say": "unknown",
+			"text": "坐穩了。看見沒有？那盞走馬燈，轉的是十二個月。"
+		},
+		{
+			"direct": "sound",
+			"id": "crowd_scream",
+			"caption": "遠處騷動、人群尖叫"
+		},
+		{
+			"direct": "vista",
+			"id": "prologue_lanterns_burn",
+			"seconds": 3.0,
+			"caption": "畫面上方的燈籠，一盞一盞燒起來"
+		},
+		{
+			"direct": "cg",
+			"id": "prologue_3_fire"
+		},
+		{
+			"say": "narrator",
+			"text": "遠處有人喊：燭司拿人。"
+		},
+		{
+			"direct": "cg",
+			"id": "prologue_4_hand"
+		},
+		{
+			"say": "unknown",
+			"text": "從今天起，你叫燼。"
+		},
+		{
+			"direct": "vista",
+			"id": "prologue_water_reflect",
+			"seconds": 2.0,
+			"caption": "燈火化成水面的反光"
+		},
+		{
+			"direct": "sound",
+			"id": "water_rush",
+			"caption": "水聲淹過一切"
+		},
+		{
+			"direct": "flash",
+			"seconds": 0.6
+		},
+		{
+			"set_flag": "prologue_seen",
+			"value": true
+		},
+		{
+			"direct": "time",
+			"value": "dawn"
+		},
+		{
+			"direct": "area",
+			"area": "house_zheng",
+			"cell": [
+				4,
+				3
+			]
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,66 @@
+{
+	"id": "harbor_raid_aftermath",
+	"trigger": {
+		"type": "battle_won",
+		"battle": "harbor_raid"
+	},
+	"steps": [
+		{
+			"direct": "vista",
+			"id": "act4_boat_hits_lamp",
+			"seconds": 2.0,
+			"caption": "吳三的船撞翻了燈柱"
+		},
+		{
+			"direct": "shake",
+			"seconds": 0.3
+		},
+		{
+			"direct": "cg",
+			"id": "act4_lamp_sea",
+			"seconds": 3.0
+		},
+		{
+			"say": "wu_san",
+			"text": "有人花錢買這村子的命，你擋得了一次，擋不了第二次！"
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"direct": "time",
+			"value": "night"
+		},
+		{
+			"change": "favor",
+			"actor": "fisher_wife",
+			"amount": 10
+		},
+		{
+			"change": "tag",
+			"actor": "fisher_wife",
+			"text": "救命之恩"
+		},
+		{
+			"change": "tag",
+			"actor": "lookout",
+			"text": "見過你出手"
+		},
+		{
+			"change": "add",
+			"flag": "rep_baisha",
+			"amount": 100
+		},
+		{
+			"direct": "area",
+			"area": "house_zheng",
+			"cell": [
+				9,
+				3
+			]
+		},
+		{
+			"end": true
+		}
+	]
+}

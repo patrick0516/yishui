@@ -1,0 +1,238 @@
+{
+	"_說明": "裝備、消耗品、劇情物（docs/design/09 第 5.2–5.4 節）。",
+	"old_ring_blade": {
+		"kind": "equipment",
+		"name": "舊環首橫刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 8,
+		"quality": "good"
+	},
+	"patched_robe": {
+		"kind": "equipment",
+		"name": "深青圓領袍（補過）",
+		"slot": "body",
+		"armor": 1,
+		"quality": "common"
+	},
+	"faded_headcloth": {
+		"kind": "equipment",
+		"name": "褪色素布幞頭",
+		"slot": "head",
+		"quality": "common"
+	},
+	"hemp_rope": {
+		"kind": "equipment",
+		"name": "舊麻繩",
+		"slot": "waist",
+		"quality": "common"
+	},
+	"straw_sandals": {
+		"kind": "equipment",
+		"name": "草鞋",
+		"slot": "feet",
+		"quality": "common"
+	},
+	"bamboo_pole": {
+		"kind": "equipment",
+		"name": "竹篙",
+		"slot": "weapon",
+		"type": "pole",
+		"attack": 5,
+		"quality": "common"
+	},
+	"pirate_saber": {
+		"kind": "equipment",
+		"name": "海寇彎刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 3,
+		"quality": "common",
+		"price": 150
+	},
+	"pirate_saber_fine": {
+		"kind": "equipment",
+		"name": "吳三的彎刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 8,
+		"quality": "good"
+	},
+	"fishing_fork": {
+		"kind": "equipment",
+		"name": "漁叉",
+		"slot": "weapon",
+		"type": "pole",
+		"attack": 4,
+		"quality": "common"
+	},
+	"pirate_bow": {
+		"kind": "equipment",
+		"name": "海寇短弓",
+		"slot": "weapon",
+		"type": "bow",
+		"attack": 4,
+		"quality": "common",
+		"price": 200
+	},
+	"zhusi_blade": {
+		"kind": "equipment",
+		"name": "燭司橫刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 10,
+		"quality": "good"
+	},
+	"zhusi_blade_plain": {
+		"kind": "equipment",
+		"name": "燭司橫刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 8,
+		"quality": "common"
+	},
+	"long_staff": {
+		"kind": "equipment",
+		"name": "長棍",
+		"slot": "weapon",
+		"type": "pole",
+		"attack": 6,
+		"quality": "common"
+	},
+	"fish_knife": {
+		"kind": "equipment",
+		"name": "魚刀",
+		"slot": "weapon",
+		"type": "blade",
+		"attack": 4,
+		"quality": "common"
+	},
+	"leather_vest": {
+		"kind": "equipment",
+		"name": "皮背心",
+		"slot": "body",
+		"armor": 3,
+		"quality": "common"
+	},
+	"cloth_shirt": {
+		"kind": "equipment",
+		"name": "布衣",
+		"slot": "body",
+		"armor": 2,
+		"quality": "common"
+	},
+	"shark_leather": {
+		"kind": "equipment",
+		"name": "鯊皮甲",
+		"slot": "body",
+		"armor": 5,
+		"quality": "good"
+	},
+	"zhusi_coat_armored": {
+		"kind": "equipment",
+		"name": "燭紋袍襲甲",
+		"slot": "body",
+		"armor": 6,
+		"quality": "good"
+	},
+	"zhusi_coat": {
+		"kind": "equipment",
+		"name": "燭紋袍",
+		"slot": "body",
+		"armor": 4,
+		"quality": "common"
+	},
+	"jinchuang_yao": {
+		"name": "金創藥",
+		"kind": "consumable",
+		"heal_ratio": 0.35,
+		"cure": [
+			"bleed"
+		],
+		"battle": true,
+		"recovery": "item",
+		"price": 120,
+		"desc": "回 35% 氣血上限，解除流血。戰鬥中能用。",
+		"town_use": true
+	},
+	"dried_fish": {
+		"name": "魚乾",
+		"kind": "consumable",
+		"heal": 20,
+		"battle": false,
+		"desc": "阿蘭嫂曬的魚乾，鹹得剛好。吃一條回 20 氣血；也可以賣給何四娘，一條 2 文。",
+		"sell": 2,
+		"town_use": true
+	},
+	"broken_rope": {
+		"name": "斷繩（回燈結）",
+		"kind": "story",
+		"desc": "繩頭的結，你叫不出名字，手卻記得。"
+	},
+	"bamboo_whistle": {
+		"name": "竹哨",
+		"kind": "story",
+		"desc": "小六教的。一長一短是有船，兩長是起風，三短是出事。"
+	},
+	"zhao_token": {
+		"name": "銅令牌（篆書「照」）",
+		"kind": "story",
+		"desc": "令牌上刻著一個篆字：照。"
+	},
+	"family_jade": {
+		"name": "家紋玉珮（燭火銜環）",
+		"kind": "story",
+		"desc": "燭火銜環的家紋。"
+	},
+	"shen_tag": {
+		"name": "沈鐸的銅腰牌",
+		"kind": "story",
+		"desc": "沈鐸的銅腰牌。"
+	},
+	"tung_oil": {
+		"name": "桐油",
+		"kind": "material",
+		"desc": "一小罐桐油。修舢板最後一道要塗它。"
+	},
+	"hemp_cord": {
+		"name": "麻繩",
+		"kind": "material",
+		"desc": "你打了一個結，又拆掉。"
+	},
+	"lamp_oil": {
+		"name": "燈油",
+		"kind": "gift",
+		"desc": "王婆家的燈快沒油了。"
+	},
+	"new_sandals": {
+		"name": "新草鞋",
+		"kind": "equipment",
+		"slot": "feet",
+		"desc": "換掉腳上的破草鞋。何四娘說：「這雙配你那身袍子，一樣不搭。」"
+	},
+	"faded_charm": {
+		"name": "褪色香囊",
+		"kind": "story",
+		"desc": "字條上「平安」兩個字寫得歪歪扭扭。"
+	},
+	"rusty_trident": {
+		"name": "銹魚叉",
+		"kind": "story",
+		"desc": "石縫下撿到的魚叉，銹得厲害。"
+	},
+	"drift_letter": {
+		"name": "漂流瓶的信",
+		"kind": "story",
+		"desc": "「秋汛完了就回，勿念。」"
+	},
+	"drawing_haisheng": {
+		"name": "阿柚的畫",
+		"kind": "collection",
+		"desc": "阿柚畫的「海生和花奴」。貓比人大。"
+	},
+	"song_baisha": {
+		"name": "白沙澳漁歌",
+		"kind": "collection",
+		"desc": "潮來潮去　不問來客／燈滅燈明　總有人歸"
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"id": "old_fisher_night_repeat",
+	"trigger": {
+		"type": "talk",
+		"npc": "old_fisher"
+	},
+	"conditions": [
+		{
+			"flag": "harbor_raid_won",
+			"equals": true
+		},
+		{
+			"flag": "showed_token_chen",
+			"equals": false
+		},
+		{
+			"flag": "saw_raider_token",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "old_fisher",
+			"text": "燈柱倒了，明天再扶。你手上有傷，回去歇著。"
+		},
+		{
+			"end": true
+		}
+	]
+}

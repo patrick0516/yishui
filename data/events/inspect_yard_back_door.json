@@ -1,0 +1,16 @@
+{
+	"id": "inspect_yard_back_door",
+	"trigger": {
+		"type": "inspect",
+		"object": "yard_back_door"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "後門從裡面上了鎖。"
+		},
+		{
+			"end": true
+		}
+	]
+}

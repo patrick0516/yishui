@@ -1,0 +1,46 @@
+{
+	"id": "knot_post",
+	"trigger": {
+		"type": "inspect",
+		"object": "knot_post"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "陳家後牆的木樁上，練滿了同一種繩結。"
+		},
+		{
+			"say": "narrator",
+			"text": "和你手裡那截斷繩的結，一模一樣。",
+			"conditions": [
+				{
+					"flag": "got_rope",
+					"equals": true
+				}
+			]
+		},
+		{
+			"say": "hero",
+			"text": "……回燈結。",
+			"conditions": [
+				{
+					"flag": "harbor_raid_won",
+					"equals": true
+				}
+			]
+		},
+		{
+			"say": "narrator",
+			"text": "你不知道自己怎麼知道這三個字。",
+			"conditions": [
+				{
+					"flag": "harbor_raid_won",
+					"equals": true
+				}
+			]
+		},
+		{
+			"end": true
+		}
+	]
+}

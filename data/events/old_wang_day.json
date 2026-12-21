@@ -1,0 +1,46 @@
+{
+	"id": "old_wang_day",
+	"trigger": {
+		"type": "talk",
+		"npc": "old_wang"
+	},
+	"conditions": [
+		{
+			"flag": "lamp_called",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "old_wang",
+			"text": "（哼著歌，蹲在一筐蛤蜊旁邊捶腰）"
+		},
+		{
+			"say": "old_wang",
+			"text": "後生，力氣借一下？村口那筐蛤蜊，幫我扛回家，就在南邊那間掛貝殼風鈴的。",
+			"conditions": [
+				{
+					"flag": "clams_started",
+					"equals": false
+				}
+			]
+		},
+		{
+			"say": "old_wang",
+			"text": "扛重的時候走不快，貓也別逗了。",
+			"conditions": [
+				{
+					"flag": "clams_started",
+					"equals": false
+				}
+			]
+		},
+		{
+			"set_flag": "clams_started",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

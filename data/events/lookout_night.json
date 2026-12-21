@@ -1,0 +1,26 @@
+{
+	"id": "lookout_night",
+	"trigger": {
+		"type": "talk",
+		"npc": "lookout"
+	},
+	"conditions": [
+		{
+			"flag": "saw_raider_token",
+			"equals": true
+		},
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "lookout",
+			"text": "你教我那一下好不好？就一下！"
+		},
+		{
+			"end": true
+		}
+	]
+}

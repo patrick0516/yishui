@@ -1,0 +1,30 @@
+{
+	"id": "drift_bottle",
+	"trigger": {
+		"type": "inspect",
+		"object": "drift_bottle"
+	},
+	"conditions": [
+		{
+			"flag": "got_bottle",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "礁石縫裡卡著一隻漂流瓶。裡面是一封信，外島漁民寫給家裡的：「秋汛完了就回，勿念。」"
+		},
+		{
+			"say": "narrator",
+			"text": "秋汛的人，都想回家。"
+		},
+		{
+			"set_flag": "got_bottle",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

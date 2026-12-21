@@ -1,0 +1,51 @@
+{
+	"id": "laobing_gun",
+	"name": "老兵棍法",
+	"category": "pole",
+	"tier": "advanced",
+	"max_cheng": 10,
+	"skills": [
+		{
+			"id": "chenggao",
+			"name": "撐篙",
+			"shape": "line2",
+			"power": 1.0,
+			"inner": 0,
+			"hit": 88,
+			"crit_bonus": 0,
+			"mp": 0,
+			"cooldown": 0,
+			"speed": "mid",
+			"weapon": "pole",
+			"unlock": {
+				"cheng": 1
+			},
+			"vfx": "vfx_pole_thrust",
+			"anim": "thrust"
+		},
+		{
+			"id": "saotang",
+			"name": "掃堂",
+			"shape": "around8",
+			"power": 0.75,
+			"inner": 0,
+			"hit": 85,
+			"crit_bonus": 0,
+			"mp": 8,
+			"cooldown": 2,
+			"speed": "mid",
+			"weapon": "pole",
+			"unlock": {
+				"cheng": 2
+			},
+			"effects": [
+				{
+					"status": "knockback",
+					"chance": 40
+				}
+			],
+			"vfx": "vfx_pole_sweep",
+			"anim": "sweep"
+		}
+	]
+}

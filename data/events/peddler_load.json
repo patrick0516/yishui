@@ -1,0 +1,34 @@
+{
+	"id": "peddler_load",
+	"trigger": {
+		"type": "inspect",
+		"object": "peddler_load"
+	},
+	"conditions": [
+		{
+			"flag": "overheard_stranger",
+			"equals": false
+		},
+		{
+			"flag": "possession_awakened",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "兩簍鹽，扁擔磨得發亮。"
+		},
+		{
+			"say": "narrator",
+			"text": "挑鹽的人，手倒是乾淨。"
+		},
+		{
+			"set_flag": "noticed_clean_hands",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

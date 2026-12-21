@@ -1,0 +1,26 @@
+{
+	"id": "cat_again",
+	"trigger": {
+		"type": "talk",
+		"npc": "cat"
+	},
+	"conditions": [
+		{
+			"flag": "possession_awakened",
+			"equals": true
+		}
+	],
+	"steps": [
+		{
+			"say": "cat",
+			"text": "喵。"
+		},
+		{
+			"say": "narrator",
+			"text": "（面對花奴按 Q 奪舍。）"
+		},
+		{
+			"end": true
+		}
+	]
+}

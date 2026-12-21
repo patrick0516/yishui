@@ -1,0 +1,129 @@
+{
+	"id": "chore_sampan",
+	"trigger": {
+		"type": "inspect",
+		"object": "leaky_sampan"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "sampan_fixed",
+			"equals": false
+		},
+		{
+			"flag": "xiaoqi_arrived",
+			"equals": false
+		},
+		{
+			"flag": "item_tung_oil",
+			"op": ">=",
+			"value": 1
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "船底的縫塞著破布。破布拿掉，水就滲上來。"
+		},
+		{
+			"say": "narrator",
+			"text": "要補，得一樣一樣來。先做什麼？"
+		},
+		{
+			"choice": [
+				{
+					"text": "塞麻絮",
+					"goto": "s1_ok"
+				},
+				{
+					"text": "敲木釘",
+					"goto": "wrong"
+				},
+				{
+					"text": "塗桐油",
+					"goto": "wrong"
+				}
+			]
+		},
+		{
+			"label": "s1_ok"
+		},
+		{
+			"say": "narrator",
+			"text": "你把麻絮一點一點塞進縫裡。接下來？"
+		},
+		{
+			"choice": [
+				{
+					"text": "敲木釘",
+					"goto": "s2_ok"
+				},
+				{
+					"text": "塗桐油",
+					"goto": "wrong"
+				}
+			]
+		},
+		{
+			"label": "s2_ok"
+		},
+		{
+			"say": "narrator",
+			"text": "木釘敲進去，麻絮壓實了。最後？"
+		},
+		{
+			"choice": [
+				{
+					"text": "塗桐油",
+					"goto": "done"
+				}
+			]
+		},
+		{
+			"label": "wrong"
+		},
+		{
+			"say": "narrator",
+			"text": "水又滲上來了。順序不對，從頭來。"
+		},
+		{
+			"end": true
+		},
+		{
+			"label": "done"
+		},
+		{
+			"say": "narrator",
+			"text": "桐油抹勻，船底不再滲水了。"
+		},
+		{
+			"change": "item",
+			"item": "tung_oil",
+			"amount": -1
+		},
+		{
+			"direct": "toast",
+			"text": "舢板修好了，可以坐"
+		},
+		{
+			"say": "old_fisher",
+			"text": "（遠遠地）……手倒是巧。"
+		},
+		{
+			"change": "favor",
+			"actor": "old_fisher",
+			"amount": 3
+		},
+		{
+			"change": "exp",
+			"amount": 10
+		},
+		{
+			"set_flag": "sampan_fixed",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,222 @@
+{
+	"_說明": "白沙澳夜襲（docs/design/09 第 4.3、7.7 節）。地形一個字元一格；legend 說明每個字元。",
+	"id": "harbor_raid",
+	"title": "白沙澳　夜襲",
+	"lighting": "night",
+	"dark_rule": true,
+	"map": {
+		"area": "harbor",
+		"origin": [
+			36,
+			18
+		],
+		"_說明": "棋盤 (0,0) 對到白沙澳地圖的哪一格；戰鬥畫面直接畫在這一塊地圖上（設計書 4.3、4.4：碼頭）。"
+	},
+	"terrain": [
+		",,........~~",
+		",,........BB",
+		",,...N....BB",
+		",,...N....~~",
+		",,........~~",
+		",,....K...BB",
+		",,.L......~~",
+		",,........~~"
+	],
+	"legend": {
+		",": "dirt",
+		".": "stone",
+		"~": "shallow",
+		"B": "deck",
+		"N": "net_rack",
+		"K": "basket_pile",
+		"L": {
+			"tile": "lamp_post",
+			"light_radius": 2
+		}
+	},
+	"units": [
+		{
+			"actor": "hero",
+			"team": "player",
+			"cell": [
+				2,
+				3
+			],
+			"facing": "right"
+		},
+		{
+			"actor": "old_fisher",
+			"team": "player",
+			"cell": [
+				1,
+				5
+			],
+			"facing": "right"
+		},
+		{
+			"actor": "pirate_blade",
+			"id": "blade_a",
+			"team": "enemy",
+			"cell": [
+				8,
+				2
+			],
+			"facing": "left"
+		},
+		{
+			"actor": "pirate_blade",
+			"id": "blade_b",
+			"team": "enemy",
+			"cell": [
+				8,
+				4
+			],
+			"facing": "left"
+		},
+		{
+			"actor": "pirate_fork",
+			"id": "fork_a",
+			"team": "enemy",
+			"cell": [
+				9,
+				6
+			],
+			"facing": "left"
+		}
+	],
+	"items": {
+		"hero": {
+			"jinchuang_yao": 3
+		},
+		"old_fisher": {
+			"jinchuang_yao": 1
+		}
+	},
+	"locked_skills": {
+		"hero": [
+			"jianzhu"
+		]
+	},
+	"triggers": [
+		{
+			"when": {
+				"actor_actions": [
+					"hero",
+					2
+				]
+			},
+			"do": [
+				{
+					"event": "alan_hostage"
+				},
+				{
+					"set_flag": "jianzhu_awakened"
+				},
+				{
+					"hostage": {
+						"taker_actor": "pirate_blade",
+						"victim": "fisher_wife"
+					}
+				},
+				{
+					"force_next_skill": [
+						"hero",
+						"jianzhu",
+						"sure_hit_and_effect"
+					]
+				}
+			]
+		},
+		{
+			"when": {
+				"defeated_all": [
+					"blade_a",
+					"blade_b",
+					"fork_a"
+				]
+			},
+			"do": [
+				{
+					"spawn_wave": "wave2"
+				}
+			]
+		}
+	],
+	"waves": {
+		"wave2": {
+			"light": [
+				{
+					"cell": [
+						10,
+						1
+					],
+					"radius": 1
+				}
+			],
+			"units": [
+				{
+					"actor": "wu_san",
+					"id": "wu_san",
+					"team": "enemy",
+					"cell": [
+						10,
+						2
+					],
+					"facing": "left"
+				},
+				{
+					"actor": "pirate_blade",
+					"id": "blade_c",
+					"team": "enemy",
+					"cell": [
+						10,
+						1
+					],
+					"facing": "left",
+					"skip_if_flag": "warned_villagers"
+				},
+				{
+					"actor": "pirate_bow",
+					"id": "bow_a",
+					"team": "enemy",
+					"cell": [
+						11,
+						1
+					],
+					"facing": "left"
+				}
+			]
+		}
+	},
+	"victory": {
+		"retreated": "wu_san"
+	},
+	"defeat": {
+		"down": "hero"
+	},
+	"on_victory": {
+		"harbor_raid_won": true
+	},
+	"on_defeat": {
+		"raid_started": false
+	},
+	"texts": {
+		"_說明": "戰鬥中的提示字（佔位，劇情組可改）。intro 是開場橫幅副標，tutorial 第一波開打時依序出現。",
+		"intro": "擋住海寇，打到吳三退走",
+		"tutorial": [
+			"方向鍵選格子，Enter 走過去；站好以後再選招式。",
+			"上方是接下來輪到誰。快招收招快，你會早一點再動。",
+			"繞到敵人背後出手：傷害 ×1.3，而且他擋不了。"
+		],
+		"alan_hostage": [
+			"阿蘭嫂從村裡跑來，被一名刀手一把抓住！",
+			"身體先動了——「剪燭」：這一刀必中，斷他的兵器。"
+		],
+		"wave2": [
+			"第二條船靠岸了。翻江鷂吳三跳上碼頭。"
+		],
+		"wusan_retreat": [
+			"吳三吹了聲哨子，退回船上。"
+		]
+	}
+}

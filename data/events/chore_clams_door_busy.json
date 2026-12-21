@@ -1,0 +1,27 @@
+{
+	"id": "chore_clams_door_busy",
+	"trigger": {
+		"type": "inspect",
+		"object": "door_wang"
+	},
+	"priority": 15,
+	"conditions": [
+		{
+			"flag": "clams_started",
+			"equals": true
+		},
+		{
+			"flag": "clams_done",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "門口掛著一串貝殼風鈴。王婆的蛤蜊筐還在村口。"
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,73 @@
+{
+	"id": "stranger_overheard",
+	"trigger": {
+		"type": "talk",
+		"npc": "stranger"
+	},
+	"priority": 10,
+	"conditions": [
+		{
+			"flag": "possessing",
+			"equals": true
+		},
+		{
+			"flag": "overheard_stranger",
+			"equals": false
+		},
+		{
+			"flag": "cat_high",
+			"equals": true
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "院子裡蹲著一個戴斗笠的人，正對著一張紙條喃喃自語。他沒把一隻貓放在眼裡。"
+		},
+		{
+			"say": "stranger",
+			"text": "……屍首沒撈到。上頭說了，活要見人，死要見屍。"
+		},
+		{
+			"say": "stranger",
+			"text": "海寇那邊收了銀子，鬧一場就走。趁亂把漁村翻一遍，看那人是不是真沉了海。"
+		},
+		{
+			"say": "narrator",
+			"text": "他收起紙條。紙角上壓著一方小印，像是某個衙門的私記。"
+		},
+		{
+			"direct": "cg",
+			"id": "act3_mirror",
+			"seconds": 1.0
+		},
+		{
+			"say": "narrator",
+			"text": "衣領裡有東西閃了一下，是一面圓圓的小銅鏡。"
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"direct": "act",
+			"actor": "stranger",
+			"action": "turn"
+		},
+		{
+			"direct": "sound",
+			"id": "door_back",
+			"caption": "後門一開一關"
+		},
+		{
+			"direct": "leave",
+			"actor": "stranger"
+		},
+		{
+			"set_flag": "overheard_stranger",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

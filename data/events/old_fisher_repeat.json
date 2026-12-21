@@ -1,0 +1,31 @@
+{
+	"id": "old_fisher_repeat",
+	"trigger": {
+		"type": "talk",
+		"npc": "old_fisher"
+	},
+	"conditions": [
+		{
+			"flag": "met_old_fisher",
+			"equals": true
+		},
+		{
+			"flag": "raid_started",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "old_fisher",
+			"text": "網破了要補，人破了也要補。去走走。"
+		},
+		{
+			"change": "add",
+			"flag": "chen_repeat",
+			"amount": 1
+		},
+		{
+			"end": true
+		}
+	]
+}

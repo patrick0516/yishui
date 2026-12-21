@@ -1,0 +1,27 @@
+{
+	"id": "zhou_sao_dusk",
+	"trigger": {
+		"type": "talk",
+		"npc": "zhou_sao"
+	},
+	"priority": 1,
+	"conditions": [
+		{
+			"flag": "lamp_called",
+			"equals": true
+		},
+		{
+			"flag": "lamp_hung",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "zhou_sao",
+			"text": "海生，燈給我，你手抖。"
+		},
+		{
+			"end": true
+		}
+	]
+}

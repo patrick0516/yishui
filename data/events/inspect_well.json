@@ -1,0 +1,31 @@
+{
+	"id": "inspect_well",
+	"trigger": {
+		"type": "inspect",
+		"object": "well"
+	},
+	"conditions": [
+		{
+			"flag": "drank_well",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "井水很涼，映出一張你不認得的臉。"
+		},
+		{
+			"set_flag": "drank_well",
+			"value": true
+		},
+		{
+			"change": "add",
+			"flag": "well_count",
+			"amount": 1
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,45 @@
+{
+	"id": "egg_sampan_sit",
+	"trigger": {
+		"type": "inspect",
+		"object": "leaky_sampan"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "sampan_fixed",
+			"equals": true
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "你在舢板上坐下。"
+		},
+		{
+			"direct": "camera",
+			"mode": "overview",
+			"seconds": 4.0
+		},
+		{
+			"direct": "wait",
+			"seconds": 2.0
+		},
+		{
+			"direct": "seaview",
+			"seconds": 4.0
+		},
+		{
+			"say": "narrator",
+			"text": "潮水一下一下推著船，什麼都不用想。"
+		},
+		{
+			"direct": "camera",
+			"mode": "reset",
+			"seconds": 1.0
+		},
+		{
+			"end": true
+		}
+	]
+}

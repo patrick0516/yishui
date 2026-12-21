@@ -1,0 +1,139 @@
+{
+	"id": "zhumen_dao",
+	"name": "燭門刀法（殘）",
+	"category": "blade",
+	"tier": "juexue",
+	"max_cheng": 10,
+	"cap_by_trait": {
+		"fengdeng_poison": 3
+	},
+	"cheng_attr_bonus": {
+		"2": {
+			"bili": 1
+		},
+		"3": {
+			"shenfa": 1
+		}
+	},
+	"skills": [
+		{
+			"id": "tiaodeng",
+			"name": "挑燈",
+			"shape": "single",
+			"power": 1.3,
+			"inner": 0.2,
+			"hit": 90,
+			"crit_bonus": 10,
+			"mp": 0,
+			"cooldown": 0,
+			"speed": "mid",
+			"weapon": "blade",
+			"unlock": {
+				"cheng": 1
+			},
+			"effects": [
+				{
+					"status": "bleed",
+					"chance": 50,
+					"when": "back"
+				}
+			],
+			"vfx": "vfx_tiaodeng",
+			"anim": "slash"
+		},
+		{
+			"id": "jianzhu",
+			"name": "剪燭",
+			"shape": "single",
+			"power": 0.8,
+			"inner": 0.2,
+			"hit": 95,
+			"crit_bonus": 0,
+			"mp": 10,
+			"cooldown": 3,
+			"speed": "mid",
+			"weapon": "blade",
+			"unlock": {
+				"flag": "jianzhu_awakened"
+			},
+			"effects": [
+				{
+					"status": "broken_weapon",
+					"chance": 70,
+					"chance_vs": {
+						"elite": 40,
+						"boss": 40
+					},
+					"back_bonus": 20
+				}
+			],
+			"vfx": "vfx_jianzhu_cut",
+			"anim": "jianzhu"
+		},
+		{
+			"id": "jinyu",
+			"name": "燼餘",
+			"shape": "single",
+			"power": 1.6,
+			"inner": 0.3,
+			"hit": 95,
+			"crit_bonus": 30,
+			"mp": 12,
+			"cooldown": 3,
+			"speed": "mid",
+			"weapon": "blade",
+			"unlock": {
+				"cheng": 1
+			},
+			"require": {
+				"hp_ratio_max": 0.4
+			},
+			"vfx": "vfx_jinyu",
+			"anim": "slash_heavy"
+		},
+		{
+			"id": "yandeng",
+			"name": "掩燈",
+			"shape": "self",
+			"power": 0,
+			"inner": 0,
+			"hit": 0,
+			"crit_bonus": 0,
+			"mp": 8,
+			"cooldown": 3,
+			"speed": "fast",
+			"weapon": "blade",
+			"unlock": {
+				"cheng": 2
+			},
+			"blink": 2,
+			"self_status": "yandeng",
+			"vfx": "vfx_yandeng",
+			"anim": "dodge"
+		},
+		{
+			"id": "zhumie",
+			"name": "燭滅",
+			"shape": "row3",
+			"power": 2.0,
+			"inner": 0.3,
+			"hit": "sure",
+			"crit_bonus": 0,
+			"mp": 20,
+			"cooldown": 0,
+			"speed": "slow",
+			"weapon": "blade",
+			"unlock": {
+				"cheng": 1
+			},
+			"ultimate": true,
+			"qi": 100,
+			"bonus_vs_status": {
+				"bleed": 1.3
+			},
+			"vfx": "vfx_zhumie_slash",
+			"anim": "zhumie",
+			"cutin": "vfx_zhumie_cutin"
+		}
+	]
+}

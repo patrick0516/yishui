@@ -1,0 +1,16 @@
+{
+	"id": "a_you_morning",
+	"trigger": {
+		"type": "talk",
+		"npc": "a_you"
+	},
+	"steps": [
+		{
+			"say": "a_you",
+			"text": "哥哥，你要走了嗎？"
+		},
+		{
+			"end": true
+		}
+	]
+}

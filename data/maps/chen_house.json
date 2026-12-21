@@ -1,0 +1,56 @@
+{
+	"_說明": "陳老漢家（設計書 1.3），只有附身的花奴進得來。",
+	"id": "chen_house",
+	"name": "陳老漢家",
+	"rows": [
+		"##########",
+		"##########",
+		"#oo.o.o..#",
+		"#oo......#",
+		"#!.....o.#",
+		"#........#",
+		"####+###C#"
+	],
+	"spawn": [8, 5],
+	"indoor": true,
+	"cat_only": true,
+	"doors": [],
+	"crawls": [
+		{
+			"cell": [8, 6],
+			"to": "harbor",
+			"at": [29, 10],
+			"facing": "down"
+		}
+	],
+	"buildings": [],
+	"objects": [
+		{
+			"id": "chen_bed",
+			"cells": [[1, 2], [2, 2], [1, 3], [2, 3]]
+		},
+		{
+			"id": "chen_bed_under",
+			"cells": [[1, 4]],
+			"hidden": true
+		},
+		{
+			"id": "chen_candlestick",
+			"cells": [[4, 2]]
+		},
+		{
+			"id": "chen_crutches",
+			"cells": [[6, 2]]
+		},
+		{
+			"id": "chen_wine",
+			"cells": [[7, 4]]
+		},
+		{
+			"id": "chen_door",
+			"cells": [[4, 6]]
+		}
+	],
+	"lanterns": [],
+	"npcs": []
+}

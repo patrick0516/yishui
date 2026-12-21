@@ -1,0 +1,204 @@
+{
+	"id": "ending_fight",
+	"trigger": {
+		"type": "battle_won",
+		"battle": "xiaoqi_fight"
+	},
+	"steps": [
+		{
+			"direct": "act",
+			"actor": "xiaoqi",
+			"action": "fall"
+		},
+		{
+			"direct": "act",
+			"actor": "zhu_liu",
+			"action": "support",
+			"target": "xiaoqi"
+		},
+		{
+			"direct": "act",
+			"actor": "ma_ping",
+			"action": "block",
+			"target": "hero"
+		},
+		{
+			"expression": "old_fisher",
+			"face": "嚴肅"
+		},
+		{
+			"say": "old_fisher",
+			"text": "你打了燭司的人……他醒過來，不出三天，緝拿的文書就會貼滿沿海。"
+		},
+		{
+			"expression": "lookout",
+			"face": "倔強"
+		},
+		{
+			"say": "lookout",
+			"text": "我認得走私船的路子！翁山那邊的船，我幫他們看過潮！"
+		},
+		{
+			"change": "favor",
+			"actor": "xiaoqi",
+			"amount": -30
+		},
+		{
+			"change": "tag",
+			"actor": "xiaoqi",
+			"text": "結仇"
+		},
+		{
+			"change": "add",
+			"flag": "rep_zhusi",
+			"amount": -200
+		},
+		{
+			"change": "favor",
+			"actor": "lookout",
+			"amount": 10
+		},
+		{
+			"change": "add",
+			"flag": "xinmo",
+			"amount": 10
+		},
+		{
+			"choice": [
+				{
+					"text": "拿走沈鐸的銅腰牌",
+					"goto": "take_tag"
+				},
+				{
+					"text": "不拿",
+					"goto": "leave_tag"
+				}
+			]
+		},
+		{
+			"label": "take_tag"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得「燭司銅腰牌」"
+		},
+		{
+			"change": "item",
+			"item": "shen_tag",
+			"amount": 1
+		},
+		{
+			"change": "add",
+			"flag": "xinmo",
+			"amount": 5
+		},
+		{
+			"change": "favor",
+			"actor": "xiaoqi",
+			"amount": -10
+		},
+		{
+			"set_flag": "took_shen_tag",
+			"value": true
+		},
+		{
+			"goto": "dawn"
+		},
+		{
+			"label": "leave_tag"
+		},
+		{
+			"goto": "dawn"
+		},
+		{
+			"label": "dawn"
+		},
+		{
+			"direct": "fade",
+			"seconds": 1.0
+		},
+		{
+			"direct": "vista",
+			"id": "end_fight_pack",
+			"seconds": 2.0,
+			"caption": "黎明前，小六偷偷收拾包袱"
+		},
+		{
+			"direct": "vista",
+			"id": "end_fight_knife",
+			"seconds": 3.0,
+			"caption": "阿蘭嫂其實醒著。她沒有攔，從牆上取下鄭海的魚刀塞給小六"
+		},
+		{
+			"expression": "fisher_wife",
+			"face": "強忍"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "把他帶回來。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "（把大郎的香囊塞進小六懷裡）你哥哥的平安，你也帶著。",
+			"conditions": [
+				{
+					"flag": "charm_given",
+					"equals": true
+				}
+			]
+		},
+		{
+			"direct": "toast",
+			"text": "花奴跳上了走私船",
+			"conditions": [
+				{
+					"flag": "fed_kittens",
+					"equals": true
+				}
+			]
+		},
+		{
+			"direct": "vista",
+			"id": "end_fight_lamp",
+			"seconds": 3.0,
+			"caption": "阿蘭嫂在扶起的燈柱上點起引潮燈；走私船的綠燈離岸"
+		},
+		{
+			"direct": "cg",
+			"id": "end_fight_caves"
+		},
+		{
+			"direct": "camera",
+			"mode": "push",
+			"seconds": 2.0,
+			"on": "cg"
+		},
+		{
+			"direct": "flash",
+			"seconds": 0.3
+		},
+		{
+			"direct": "shake",
+			"seconds": 0.3
+		},
+		{
+			"say": "unknown",
+			"text": "活下去。"
+		},
+		{
+			"direct": "fade",
+			"seconds": 1.0
+		},
+		{
+			"direct": "card",
+			"text": "清晏二十一年秋。海生帶著小六，搭走私船往翁山去。"
+		},
+		{
+			"set_flag": "chapter_end",
+			"value": "fight"
+		},
+		{
+			"end": true
+		}
+	]
+}

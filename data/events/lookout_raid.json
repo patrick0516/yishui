@@ -1,0 +1,114 @@
+{
+	"id": "lookout_raid",
+	"trigger": {
+		"type": "talk",
+		"npc": "lookout"
+	},
+	"priority": 30,
+	"conditions": [
+		{
+			"flag": "lamp_hung",
+			"equals": true
+		},
+		{
+			"flag": "raid_started",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"expression": "lookout",
+			"face": "害怕"
+		},
+		{
+			"say": "lookout",
+			"text": "你、你看那邊！兩條小船靠岸了，船上的人拿著彎刀！"
+		},
+		{
+			"choice": [
+				{
+					"text": "跟我去擋住他們",
+					"goto": "fight"
+				},
+				{
+					"text": "快去叫人",
+					"goto": "warn"
+				}
+			]
+		},
+		{
+			"label": "warn"
+		},
+		{
+			"say": "lookout",
+			"text": "來不及了，他們已經上碼頭了！"
+		},
+		{
+			"goto": "blade"
+		},
+		{
+			"label": "fight"
+		},
+		{
+			"goto": "blade"
+		},
+		{
+			"label": "blade"
+		},
+		{
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "limp"
+		},
+		{
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "throw",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "hero",
+			"action": "catch"
+		},
+		{
+			"say": "old_fisher",
+			"text": "接著。別問。"
+		},
+		{
+			"direct": "act",
+			"actor": "hero",
+			"action": "draw_blade"
+		},
+		{
+			"direct": "sound",
+			"id": "blade_draw",
+			"caption": "刀出鞘"
+		},
+		{
+			"say": "narrator",
+			"text": "刀一入手，你的肩沉了下來，腳自己站成了一個你不記得學過的架勢。"
+		},
+		{
+			"say": "hero",
+			"text": "（這把刀，剛才在床底見過。）",
+			"conditions": [
+				{
+					"flag": "saw_bed_blade",
+					"equals": true
+				}
+			]
+		},
+		{
+			"set_flag": "got_blade",
+			"value": true
+		},
+		{
+			"set_flag": "raid_started",
+			"value": true
+		},
+		{
+			"start_battle": "harbor_raid"
+		}
+	]
+}

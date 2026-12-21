@@ -1,0 +1,16 @@
+{
+	"id": "zhu_liu_talk",
+	"trigger": {
+		"type": "talk",
+		"npc": "zhu_liu"
+	},
+	"steps": [
+		{
+			"say": "zhu_liu",
+			"text": "看什麼看？火長問話，先去那邊等著。"
+		},
+		{
+			"end": true
+		}
+	]
+}

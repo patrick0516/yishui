@@ -1,0 +1,71 @@
+{
+	"_說明": "狀態（docs/design/09 第 3.6、7.4 節）。duration 是中狀態的人自己的行動次數，-1 是整場；until next_turn 是到下次輪到時解除。",
+	"bleed": {
+		"name": "流血",
+		"icon": "st_bleed",
+		"duration": 3,
+		"stack": "refresh",
+		"dot_ratio": 0.04,
+		"dot_min": 2
+	},
+	"burn": {
+		"name": "燒傷",
+		"icon": "st_burn",
+		"duration": 2,
+		"stack": "refresh",
+		"dot_ratio": 0.05,
+		"dot_min": 2
+	},
+	"exposed": {
+		"name": "破綻",
+		"icon": "st_exposed",
+		"duration": 2,
+		"stack": "refresh",
+		"mods": {
+			"outer_defense_mult": 0.7
+		}
+	},
+	"slow": {
+		"name": "減速",
+		"icon": "st_slow",
+		"duration": 2,
+		"stack": "refresh",
+		"mods": {
+			"speed_mult": 0.7,
+			"move_add": -1
+		}
+	},
+	"broken_weapon": {
+		"name": "斷兵",
+		"icon": "st_broken",
+		"duration": -1,
+		"mods": {
+			"weapon_disabled": true,
+			"block_mult": 0
+		}
+	},
+	"stun": {
+		"name": "眩暈",
+		"icon": "st_stun",
+		"duration": 1,
+		"skip_turn": true
+	},
+	"guard": {
+		"name": "守勢",
+		"icon": "st_guard",
+		"until": "next_turn",
+		"mods": {
+			"evasion_add": 10,
+			"block_add": 25
+		}
+	},
+	"yandeng": {
+		"name": "掩燈",
+		"icon": "st_yandeng",
+		"until": "next_turn",
+		"mods": {
+			"evasion_add": 30,
+			"immune_back": true
+		}
+	}
+}

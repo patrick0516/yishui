@@ -1,0 +1,37 @@
+{
+	"id": "stranger_cat_again",
+	"trigger": {
+		"type": "talk",
+		"npc": "stranger"
+	},
+	"conditions": [
+		{
+			"flag": "possessing",
+			"equals": true
+		}
+	],
+	"steps": [
+		{
+			"say": "stranger",
+			"text": "去去去，哪來的野貓。"
+		},
+		{
+			"direct": "act",
+			"actor": "stranger",
+			"action": "wave"
+		},
+		{
+			"direct": "act",
+			"actor": "cat",
+			"action": "hop_away",
+			"target": "stranger"
+		},
+		{
+			"say": "narrator",
+			"text": "（從高處的木箱上靠近，他才不會發現你。）"
+		},
+		{
+			"end": true
+		}
+	]
+}

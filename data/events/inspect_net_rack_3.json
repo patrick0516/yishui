@@ -1,0 +1,34 @@
+{
+	"id": "inspect_net_rack_3",
+	"trigger": {
+		"type": "inspect",
+		"object": "net_rack_3"
+	},
+	"conditions": [
+		{
+			"flag": "got_net_coins",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "網眼裡卡著幾枚舊銅錢。"
+		},
+		{
+			"direct": "toast",
+			"text": "獲得 3 文"
+		},
+		{
+			"change": "money",
+			"amount": 3
+		},
+		{
+			"set_flag": "got_net_coins",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"id": "inspect_chen_crutches",
+	"trigger": {
+		"type": "inspect",
+		"object": "chen_crutches"
+	},
+	"steps": [
+		{
+			"say": "narrator",
+			"text": "兩根拐杖，一根新、一根磨到發亮。"
+		},
+		{
+			"end": true
+		}
+	]
+}

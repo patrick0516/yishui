@@ -1,0 +1,45 @@
+{
+	"id": "possession_backlash",
+	"trigger": {
+		"type": "return_body"
+	},
+	"conditions": [
+		{
+			"flag": "backlash_memory_seen",
+			"equals": false
+		}
+	],
+	"steps": [
+		{
+			"direct": "shake",
+			"seconds": 0.5
+		},
+		{
+			"direct": "cg",
+			"id": "act3_interrogation",
+			"seconds": 1.5
+		},
+		{
+			"expression": "hero",
+			"face": "痛苦"
+		},
+		{
+			"say": "unknown",
+			"text": "最後一次。誰給你的信？"
+		},
+		{
+			"say": "narrator",
+			"text": "那是你自己的聲音。"
+		},
+		{
+			"direct": "cg_off"
+		},
+		{
+			"set_flag": "backlash_memory_seen",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

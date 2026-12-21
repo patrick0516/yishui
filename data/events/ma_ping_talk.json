@@ -1,0 +1,16 @@
+{
+	"id": "ma_ping_talk",
+	"trigger": {
+		"type": "talk",
+		"npc": "ma_ping"
+	},
+	"steps": [
+		{
+			"say": "ma_ping",
+			"text": "是。"
+		},
+		{
+			"end": true
+		}
+	]
+}

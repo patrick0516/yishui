@@ -1,0 +1,47 @@
+{
+	"_說明": "掉落表（docs/design/09 第 5.5 節）。機率乘上 (1 + 福緣 ÷ 100)。",
+	"pirate_blade": {
+		"coins": [
+			20,
+			40
+		],
+		"rolls": [
+			{
+				"item": "pirate_saber",
+				"chance": 30
+			},
+			{
+				"item": "jinchuang_yao",
+				"chance": 10
+			}
+		]
+	},
+	"pirate_fork": {
+		"coins": [
+			20,
+			40
+		],
+		"rolls": [
+			{
+				"item": "fishing_fork",
+				"chance": 30
+			}
+		]
+	},
+	"pirate_bow": {
+		"coins": [
+			10,
+			30
+		],
+		"rolls": [
+			{
+				"item": "pirate_bow",
+				"chance": 30
+			},
+			{
+				"item": "jinchuang_yao",
+				"chance": 15
+			}
+		]
+	}
+}

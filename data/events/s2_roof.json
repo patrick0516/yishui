@@ -1,0 +1,44 @@
+{
+	"id": "s2_roof",
+	"trigger": {
+		"type": "inspect",
+		"object": "netshed_roof"
+	},
+	"priority": 20,
+	"conditions": [
+		{
+			"flag": "s2_started",
+			"equals": true
+		},
+		{
+			"flag": "s2_roof",
+			"equals": false
+		},
+		{
+			"flag": "possessing",
+			"equals": true
+		},
+		{
+			"flag": "saw_hidden_boats",
+			"equals": true
+		}
+	],
+	"steps": [
+		{
+			"direct": "sound",
+			"id": "cat_meow",
+			"caption": "喵——"
+		},
+		{
+			"say": "narrator",
+			"text": "貓吹不了哨子。花奴對著海，長長地喵了一聲。"
+		},
+		{
+			"set_flag": "s2_roof",
+			"value": true
+		},
+		{
+			"end": true
+		}
+	]
+}

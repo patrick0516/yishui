@@ -1,0 +1,108 @@
+{
+	"_說明": "刀指燭司，只在動手路線（docs/design/09 第 4.4 節）。清晨，沒有亮暗規則。",
+	"id": "xiaoqi_fight",
+	"title": "刀指燭司",
+	"lighting": "dawn2",
+	"dark_rule": false,
+	"map": {
+		"area": "harbor",
+		"origin": [
+			34,
+			18
+		],
+		"_說明": "棋盤 (0,0) 對到白沙澳地圖的哪一格；戰鬥畫面直接畫在這一塊地圖上（設計書 4.3、4.4：碼頭）。"
+	},
+	"terrain": [
+		",,..........",
+		",,..N.......",
+		",,..N.......",
+		",,..........",
+		",,..........",
+		",,.....X....",
+		",,.....X....",
+		",,.........."
+	],
+	"legend": {
+		",": "dirt",
+		".": "stone",
+		"N": "net_rack",
+		"X": "fallen_post"
+	},
+	"units": [
+		{
+			"actor": "hero",
+			"team": "player",
+			"cell": [
+				1,
+				4
+			],
+			"facing": "right"
+		},
+		{
+			"actor": "old_fisher",
+			"team": "player",
+			"cell": [
+				1,
+				6
+			],
+			"facing": "right"
+		},
+		{
+			"actor": "xiaoqi",
+			"id": "xiaoqi",
+			"team": "enemy",
+			"cell": [
+				10,
+				3
+			],
+			"facing": "left"
+		},
+		{
+			"actor": "zhu_liu",
+			"id": "zhu_liu",
+			"team": "enemy",
+			"cell": [
+				9,
+				5
+			],
+			"facing": "left"
+		},
+		{
+			"actor": "ma_ping",
+			"id": "ma_ping",
+			"team": "enemy",
+			"cell": [
+				10,
+				1
+			],
+			"facing": "left"
+		}
+	],
+	"items": {
+		"hero": {
+			"jinchuang_yao": 4
+		},
+		"old_fisher": {
+			"jinchuang_yao": 1
+		}
+	},
+	"victory": {
+		"down": "xiaoqi"
+	},
+	"defeat": {
+		"down": "hero"
+	},
+	"on_victory": {
+		"xiaoqi_resolved": true,
+		"branch": "fight",
+		"party_ally": "lookout"
+	},
+	"on_defeat": {},
+	"texts": {
+		"_說明": "戰鬥中的提示字（佔位，劇情組可改）。",
+		"intro": "打倒沈鐸（他不會死）",
+		"tutorial": [
+			"燭司的人會兩面夾你（合圍），別讓自己站在兩人中間。"
+		]
+	}
+}
