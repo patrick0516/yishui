@@ -194,3 +194,20 @@ func test_ground_image_cached() -> String:
 	if Painter.ground_image(data, 32) == Painter.ground_image(data, 48):
 		return "不同格子大小不能共用"
 	return ""
+
+
+func test_actor_art_wiring() -> String:
+	var Battle: GDScript = load("res://scenes/battle/battle.gd")
+	if Battle.art_variant("pirate_blade", "blade_a") != "pirate_blade" or Battle.art_variant("pirate_blade", "blade_b") != "pirate_blade_b":
+		return "第二個刀手要用第二配色"
+	if Battle.art_variant("pirate_fork", "fork_b") != "pirate_fork":
+		return "沒有第二配色的人照原圖"
+	# 劇本動作做完留著的姿勢，要記得是哪個動作、什麼時候開始（倒地圖才知道播到哪）
+	var stage := StageActions.new()
+	stage.start("old_fisher", "fall", Vector2.ZERO, null, 1.0)
+	if stage.current("old_fisher") != {"action": "fall", "t0": 1.0}:
+		return "倒地進行中要回報動作"
+	stage.offset("old_fisher", 5.0, 32)
+	if stage.current("old_fisher").get("action", "") != "fall":
+		return "倒地做完要留著，動作圖才會停在最後一格"
+	return ""

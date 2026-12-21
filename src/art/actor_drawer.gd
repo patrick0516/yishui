@@ -9,13 +9,14 @@ const Art := preload("res://src/art/art_library.gd")
 ## frame：四方向圖用的幀（0 站立，1 以後走路）。moving、time：側面動畫用。
 ## canvas_offset：呼叫的人已經用 draw_set_transform 加上的位移（例如戰鬥的畫面震動），畫完會還原成它。
 ## pose：特殊動作名（carry、attack、hit……），動畫圖裡有才播，沒有就照舊。
+## pose_time：這個動作開始後過了幾秒（一次性的動作照它播、播完停在最後一格；-1 表示照 time 循環）。
 static func draw(canvas: CanvasItem, actor_id: String, rect: Rect2, facing: Vector2i, side: int, frame: int,
-		moving: bool, time: float, modulate: Color, canvas_offset := Vector2.ZERO, pose := "") -> void:
+		moving: bool, time: float, modulate: Color, canvas_offset := Vector2.ZERO, pose := "", pose_time := -1.0) -> void:
 	if not Art.has_anim(actor_id):
 		canvas.draw_texture_rect(Art.actor_frame(actor_id, facing, frame), rect, false, modulate)
 		return
-	var texture := Art.anim_frame(actor_id, moving, time, pose)
-	if side >= 0:
+	var texture := Art.anim_frame(actor_id, moving, time, pose, facing, pose_time)
+	if side >= 0 or Art.anim_is_frontal(Art.anim_name(Art.anim_info(actor_id), moving, pose, facing)):
 		canvas.draw_texture_rect(texture, rect, false, modulate)
 		return
 	canvas.draw_set_transform(canvas_offset + Vector2(rect.end.x, rect.position.y), 0.0, Vector2(-1, 1))

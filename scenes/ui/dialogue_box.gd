@@ -67,6 +67,8 @@ func _ready() -> void:
 	_bust.custom_minimum_size = BUST_SIZE
 	_bust.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_bust.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	# 立繪是手繪大圖（512×768）縮到框裡，用平滑縮放；遊戲其他地方是像素圖，照舊不平滑
+	_bust.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_bust_frame.add_child(_bust)
 	_bust_frame.hide()
 	_root.add_child(_panel)

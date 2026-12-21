@@ -60,9 +60,13 @@ func test_actor_stands_on_cell_bottom() -> String:
 
 
 func test_placeholder_used_when_no_art() -> String:
-	if Art.has_sheet("old_fisher"):
-		return "repo 裡還沒有陳老漢的正式圖，這個測試要更新"
-	if Art.actor_frame("old_fisher", Vector2i.DOWN, 0) == null or Art.actor_frame("cat", Vector2i.LEFT, 1) == null:
+	# 第一批正式動作圖（12/21）之後，主要角色都有圖；劇本裡只出聲音的倭寇甲還沒有，要退回佔位圖
+	for id in ["hero", "old_fisher", "fisher_wife", "lookout", "stranger", "xiaoqi", "pirate_blade", "cat"]:
+		if not Art.has_anim(id):
+			return "%s 的正式動作圖沒有載入" % id
+	if Art.has_sheet("wokou_a"):
+		return "倭寇甲還沒有正式圖，這個測試要更新"
+	if Art.actor_frame("wokou_a", Vector2i.DOWN, 0) == null:
 		return "沒有正式圖時要回傳佔位圖"
 	if Art.background("harbor") != null:
 		return "沒有正式背景時應回傳 null"
@@ -93,26 +97,36 @@ func test_round2_hero_art_is_wired() -> String:
 		return "主角動畫圖 assets/sprites/actors/hero.png 與 hero.json 沒有載入"
 	if Art.bust("hero") == null or Art.portrait("hero") == null or Art.cg("harbor_dusk") == null:
 		return "主角立繪、頭像或開場漁港插圖沒有載入"
-	if Art.bust("old_fisher") != null or Art.has_anim("old_fisher"):
-		return "沒有立繪或動畫的人應回傳 null／false"
+	if Art.bust("old_fisher") != null:
+		return "陳老漢還沒有立繪，應回傳 null（對話框改用頭像）"
 	return ""
 
 
 func test_anim_frames_follow_json() -> String:
+	# 第一批正式圖的 hero.json：待機兩格每秒 3 格、走路在第 2 列每秒 8 格，三方向各一組，倒地只播一次
 	var info := Art.anim_info("hero")
 	if Art.anim_frame_rect(info, false, 0.0) != Rect2i(0, 0, 64, 96):
 		return "待機第 0 格應在左上角"
-	if Art.anim_frame_rect(info, false, 0.26) != Rect2i(64, 0, 64, 96):
-		return "待機每秒 4 格，0.26 秒應是第 1 格"
+	if Art.anim_frame_rect(info, false, 0.34) != Rect2i(64, 0, 64, 96):
+		return "待機每秒 3 格，0.34 秒應是第 1 格"
 	if Art.anim_frame_rect(info, true, 0.0) != Rect2i(0, 96, 64, 96):
 		return "走路第 0 格應在第 2 列開頭（第 8 格）"
-	if Art.anim_frame_rect(info, true, 0.75) != Rect2i(448, 96, 64, 96):
-		return "走路每秒 10 格，0.75 秒應是走路第 7 格"
-	if Art.anim_frame_rect(info, true, 0.85) != Rect2i(0, 96, 64, 96):
-		return "走路 8 格播完要從頭"
+	if Art.anim_frame_rect(info, true, 0.5) != Rect2i(0, 96, 64, 96):
+		return "走路 4 格每秒 8 格，0.5 秒要從頭"
+	if Art.anim_name(info, true, "", Vector2i.DOWN) != "walk_down" or Art.anim_name(info, false, "", Vector2i.UP) != "idle_up":
+		return "朝下、朝上要用正面、背面那組"
+	if not Art.anim_is_frontal("walk_down") or Art.anim_is_frontal("walk"):
+		return "只有正面、背面不翻轉"
+	var down: Dictionary = info["animations"]["down"]
+	var last_frame := int(down["frames"][-1])
+	var last := Rect2i(Vector2i(last_frame % 8, last_frame / 8) * Vector2i(64, 96), Vector2i(64, 96))
+	if Art.anim_frame_rect(info, false, 0.0, "down", Vector2i.RIGHT, 30.0) != last:
+		return "倒地（loop false）播完要停在最後一格"
+	if Art.anim_frame_rect(info, false, 0.0, "down", Vector2i.RIGHT, 0.0) == last:
+		return "倒地剛開始不該已經是最後一格"
+	if absf(Art.anim_seconds("hero", "down") - 0.5) > 0.01:
+		return "倒地 3 格每秒 6 格，墊長的重複格不算，要 0.5 秒"
 	return ""
-
-
 
 
 ## 每一支遊戲腳本都要能載入（測試不一定會跑到場景腳本，打錯字要在這裡就抓到）。
