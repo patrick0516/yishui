@@ -132,7 +132,7 @@ SPEC = dict(
     wu_san=dict(top=HIDE, leg=("23242a", "34373e", "4a4f56", "666c70"), bare=1, sleeve=0, open=1, kind="bigdao", big=3, rise=6, sash=REDC),
     pirate_blade=dict(top=SLATE, leg=DUSK, bare=1, sleeve=0, open=1, kind="dao", sash=REDC),
     pirate_fork=dict(top=CLAY, leg=DUSK, bare=1, sleeve=0, kind="fork", big=1, sash=("4a3b2a", "66523a", "8d816c", "ab9d84")),
-    hero_prime=dict(top=("101219", "1b1f2b", "283044", "3a4560"), leg=("15151a", "1b1f2b", "283044", "3a4560"), boot=("0f0f13", "15151a", "23242a", "34373e"), belt="dieyie", cuff=8, kind="sabre", lapel="e0a348"),
+    hero_prime=dict(top=("2a0d12", "4a141c", "6c1f26", "8e2e2e"), leg=("15151a", "1b1f2b", "283044", "3a4560"), boot=("0f0f13", "15151a", "23242a", "34373e"), belt="dieyie", cuff=8, kind="sabre", lapel="e0a348"),
     hero_night=dict(top=("15171d", "222733", "323a4c", "48536b"), leg=("15171d", "222733", "323a4c", "48536b"), bare=0, sleeve=1, kind="sabre", sash=("15171d", "3a4050", "6b7891", "a9b4c4"),
                     wrap=("15171d", "222733", "2b3140", "3a4357"), shoe=("0f0f13", "15151a", "23242a", "34373e")),
     peddler=dict(top=HEMP, leg=BROWN, bare=0, sleeve=1, kind=None, sash=("23160f", "3a2418", "553724", "744d32")))
@@ -151,7 +151,7 @@ def girdle(c, x0, x1, y, kx, lag, d, sp):
     if sp["belt"] == "cloth": tie(c, x0, x1, y, sp["sash"]); (seg(c, kx, y + 3, kx - 1, y + 8, sp["sash"][2]), seg(c, kx + 2, y + 3, kx + 2, y + 7, sp["sash"][1])) if d != "up" else (seg(c, 24, y + 3, 23, y + 9, sp["sash"][2]), seg(c, 26, y + 3, 26, y + 8, sp["sash"][1])); return
     if sp["belt"] == "sash": belt(c, x0, x1, y, kx, lag, d); return
     if sp["belt"] == "dieyie":                                                                        # black leather belt with gold plaques; thin straps hang from rings: pouch, knife, flint
-        seg(c, x0, y - 1, x1, y - 1, INK); seg(c, x0, y, x1, y, "23242a"); seg(c, x0, y + 1, x1, y + 1, "15151a"); seg(c, x0, y + 2, x1, y + 2, INK); dot(c, "e0a348", *[(x, y) for x in range(x0 + 1, x1, 2)]); dot(c, "98591c", *[(x, y + 1) for x in range(x0 + 1, x1, 2)])
+        seg(c, x0, y - 1, x1, y - 1, INK); seg(c, x0, y, x1, y, "23242a"); seg(c, x0, y + 1, x1, y + 1, "15151a"); seg(c, x0, y + 2, x1, y + 2, INK); dot(c, "ffd36b", *[(x, y) for x in range(x0 + 1, x1, 2)]); dot(c, "e0a348", *[(x, y + 1) for x in range(x0 + 1, x1, 2)]); dot(c, "fff1c0", *[(x, y) for x in range(x0 + 1, x1, 6)])
         for i, (dx, L, end) in enumerate(((2, 5, "pouch"), (5, 7, "knife"), (x1 - x0 - 3, 4, "flint")) if d != "up" else ((3, 4, "flint"), (x1 - x0 - 4, 6, "knife"))):
             x = x0 + dx + (lag if i else 0) // 2; seg(c, x, y + 3, x, y + 2 + L, "34373e"); dot(c, "c77f2c", (x, y + 3))
             if end == "pouch": art(c, x - 1, y + 3 + L, "kkk\nkAk\nkkk", dict(k=INK, A="553724"))
@@ -169,6 +169,7 @@ def flame(c, x, y): art(c, x - 3, y, "...r...\n..rR...\n..rRr..\n.rRlRr.\n.rRlRr
 def robe_side(c, n, P):
     sp = SPEC[n]; sk = SK[n]; T = sp["top"]; b = P["b"]; X = lambda y: lean(P, y); hold = P["W"] is not None; w0, w1 = P["w"]; k = P["k"]; q = P.get("sit")
     g = sp.get("big", 0); ln = sp.get("long", 0); pole = sp["kind"] == "staff"
+    if n in UNDER: UNDER[n](c, "side", P, X, b)
     if q: scab(c, n, P, 26, 70, 6, 77)
     elif not P.get("lie"): scab(c, n, P, 31 + X(48) * .5, 48 + b, 7, min(76, 61 + b))
     for i, (h, kn, a, kd) in enumerate(P["L"]):
@@ -268,6 +269,7 @@ def robe_front(c, n, P, up):
     if up: P = mirror(P)
     b = P["b"]; X = lambda y: lean(P, y); w = P["w"]; k = P["k"]; s = P["sp"]; wi = 1 if up else 0; pole = sp["kind"] == "staff"; two = pole or P.get("two"); behind = ([0, 1] if two else [wi]) if P.get("back") else []; g_ = sp.get("big", 0); ln = sp.get("long", 0)
     def sleeve(c, i, p): r = T if i == 0 else shade(T); limb(c, p, (4, 6, sp["cuff"] - 1), r); seg(c, round(B.sq(p[1][0])), round(p[1][1]) - 2, round(B.sq(p[2][0])), round(p[2][1]) - 1, r[1]); cuffs(c, n, *p) if n != "hero" else None
+    if n in UNDER and not up: UNDER[n](c, "down", P, X, b)
     arms_front(c, n, P, up, sleeve, behind)
     if not up and not P.get("lie"): scab(c, n, P, 31 + s // 2, 50 + b, 40 + s // 2, min(77, 69 + b))
     if not P.get("sit") and not P.get("kneel"):
@@ -285,7 +287,7 @@ def robe_front(c, n, P, up):
     q = round(X(38))
     if up: seg(c, 24 + q, 39 + b, 24 + round(X(48)), 48 + b, T[1]); seg(c, 24, 53 + b, 24 + k, bt - 1, T[0]); seg(c, 25, 54 + b, 25 + k, bt - 1, T[3])
     elif n == "hero": art(c, 19 + q, 35 + b, "Dkwwwvukd\nDkwwwvukd\nDdkwwvkcd\nDdkwvkcbd\n.bkwkcbb.\n.bkkcbb..\n.bkcbb...\n.kcbb....", dict(k=T[0], w="ded3b7", v="c7ba9d", u="8d816c", c=T[3], d=T[2], D=T[3], b=T[1]))
-    elif n == "hero_prime": art(c, 19 + q, 34 + b, "..GGGGG..\nGGgkkkgGG\nGgk...kgG\n.Gk...kG.", dict(G="e0a348", g="98591c", k="101219"))
+    elif n == "hero_prime": art(c, 19 + q, 34 + b, "..GGGGG..\nGGgkkkgGG\nGgk...kgG\n.Gk...kG.", dict(G="e0a348", g="98591c", k=T[0]))
     elif n == "xiaoqi": seg(c, 20 + q, 36 + b, 27 + q, 36 + b, "a04534"); seg(c, 20 + q, 37 + b, 28 + q, 37 + b, "0f0f13"); flame(c, 24 + q, 39 + b)
     g = round(X(49)); girdle(c, round(B.sq(19 - g_)) + g, round(B.sq(29 + g_)) + g, 49 + b, (22 if n == "hero" else 27) + g, k, "up" if up else "down", sp)
     if n == "hero": mend(c, 28, bt - 7)
@@ -295,6 +297,7 @@ def robe_front(c, n, P, up):
     if n != "hero": badge(c, n, "up" if up else "down", P, X, b, bt)
     if up and not P.get("lie"): scab(c, n, P, 17, 51 + b, 8, min(77, 69 + b))
     if P.get("load"): head(c, n, "up" if up else "down", 24, 16 + b); P["load"](c, 30 if up else 3, 25 + b)
+    if n in UNDER and up: UNDER[n](c, "up", P, X, b)
     arms_front(c, n, P, up, sleeve, [i for i in (0, 1) if i not in behind])
     if two and P["W"] and not P.get("gx") and not behind: e, wr = P["A"][0 if up else 1]; hand(c, round(wr[0]), round(wr[1] + b + (3 if wr[1] >= e[1] else -1)), sk_)
     if not P.get("load"): head(c, n, ("up" if up else "down") + ("_shut" if P.get("shut") else ""), 24 + round(X(30)) + P["hd"][0], 16 + b + P["hd"][1])
@@ -411,9 +414,17 @@ HAWK = "#.....#\n##...##\n###.###\n.#####.\n..###..\n...#..."
 def damask(c, b, bt, x0, x1, X, front=False):
     """the full-dress robe: a gold-thread hem and a faint woven roundel pattern, one shade lighter than the cloth"""
     seg(c, x0, bt - 1, x1, bt - 1, "c77f2c"); seg(c, x0, bt - 2, x1, bt - 2, "6e4a20")
-    for y in range(41 + b, bt - 4, 5):
-        for x in range(x0 + 2 + (y // 5 % 2) * 2, x1 - 1, 5):
-            if c[y, x, 3] and tuple(c[y, x, :3]) in [B.H2(v) for v in SPEC["hero_prime"]["top"][1:3]]: c[y, x, :3] = B.H2("3a4560"); c[y + 1, x, :3] = B.H2("283044") if c[y + 1, x, 3] else c[y + 1, x, :3]
+    cloth = [tuple(B.H2(v)) for v in SPEC["hero_prime"]["top"]]
+    ok = lambda u, v: 0 <= v < c.shape[0] and 0 <= u < c.shape[1] and c[v, u, 3] and tuple(c[v, u, :3]) in cloth
+    RING = [(0, -2), (-1, -1), (1, -1), (-2, 0), (2, 0), (-1, 1), (1, 1), (0, 2)]                     # a gold-thread roundel, 5 across
+    for r, y0 in enumerate(range(40 + b, bt - 3, 7)):
+        if 46 + b <= y0 <= 53 + b: continue                                                          # not on the belt
+        for x0_ in range(x0 + 2 + (r % 2) * 4, x1 - 1, 8):
+            for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0)):
+                x, y = x0_ + dx, y0 + dy
+                if ok(x, y) and sum(ok(x + u, y + v) for u, v in RING) >= 7:
+                    for u, v in RING: ok(x + u, y + v) and c.__setitem__((y + v, x + u, slice(0, 3)), B.H2("e0a348"))
+                    c[y, x, :3] = B.H2("fff1c0"); break
 
 
 def hawk(c, s, e, w):
@@ -463,7 +474,24 @@ def backsheath(c, d, P, X, b):
     bar(c, [p1, (p1[0] + 6 * u[0], p1[1] + 6 * u[1])], .5, ("23160f", "3a2418", "553724", "744d32")); x, y = round(p1[0] + 8 * u[0]), round(p1[1] + 8 * u[1]); dot(c, INK, (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)); dot(c, "868b89", (x, y))
 
 
-UNDER = dict(wu_san=cloak, pirate_bow=quiver, hero_night=backsheath)
+MANTLE = ("0c0b10", "17151d", "25212c", "363040")
+
+
+def mantle(c, d, P, X, b):
+    """hero_prime: a near-black knee-length cape with a gold hem; it flies back with the stride, so it swings when he walks and opens in a move"""
+    if P.get("lie") or P.get("sit") or P.get("kneel"): return
+    if d == "side": st = abs(P["L"][0][2][0] - P["L"][1][2][0]); a = min(6, max(0, (st - 6) / 3)) + (2 if P.get("wind") else 0)
+    else: a = min(3, max(0, P["sp"])) + (1 if P.get("wind") else 0)
+    end = min(72, 66 + max(0, b))
+    if d == "side": K = [(36 + b, 16 + X(36), 23 + X(36)), (42 + b, 12 + X(42), 23 + X(42)), (54 + b, 10 + X(54) - a * .5, 22 + X(54)), (end, 8 - a, 21 + X(60))]
+    else: K = [(35 + b, 19 + X(35), 29 + X(35)), (38 + b, 15 + X(38), 33 + X(38)), (50 + b, 14 + X(50) - a * .3, 34 + X(50) + a * .3), (end, 12 - a, 36 + a)]
+    form(c, K, MANTLE, [(44 + b, v, end, v * 1.06 - .03, -1 if i % 2 else 1) for i, v in enumerate((.18, .4, .62, .84))], 0, 0)
+    y = int(end); x0, x1 = round(B.sq(K[-1][1])), round(B.sq(K[-1][2])); seg(c, x0, y - 1, x1, y - 1, "c77f2c"); seg(c, x0, y, x1, y, "98591c"); dot(c, "e0a348", *[(x, y - 1) for x in range(x0 + 1, x1, 3)])
+    if d == "up":                                                                                    # the gold candle-flame of the Candle Office on the back
+        q = round(X(42)); art(c, 22 + q, 40 + b, "..Y..\n.YyY.\n.yWy.\nYyWyY\n.ccc.", dict(Y="c77f2c", y="e0a348", W="fff1c0", c="98591c")); seg(c, round(B.sq(19)) + round(X(36)), 36 + b, round(B.sq(29)) + round(X(36)), 36 + b, "c77f2c")
+
+
+UNDER = dict(wu_san=cloak, pirate_bow=quiver, hero_night=backsheath, hero_prime=mantle)
 
 
 def dress(c, n, d, P):
