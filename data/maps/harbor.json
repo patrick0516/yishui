@@ -432,7 +432,7 @@
 		},
 		{
 			"id": "fishing_boat_a",
-			"cells": [[54, 21], [58, 21]],
+			"cells": [[54, 23], [58, 23]],
 			"art": "fishing_boat_a",
 			"bob": true,
 			"_說明": "秋汛時留在港裡的兩條漁船",

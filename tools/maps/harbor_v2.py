@@ -205,7 +205,7 @@ OBJECTS = [
     {"id": "pirate_boat_landed", "cells": [[52, 25], [55, 25]], "art": "pirate_boat_b", "bob": True, "scenery": True,
      "when": [{"flag": "raid_started", "equals": True}, {"flag": "harbor_raid_won", "equals": False}],
      "_說明": "夜襲時在南灘靠岸的海寇船，戰鬥一的棋盤右下看得到"},
-    {"id": "fishing_boat_a", "cells": [[54, 21], [58, 21]], "art": "fishing_boat_a", "bob": True, "scenery": True,
+    {"id": "fishing_boat_a", "cells": [[54, 23], [58, 23]], "art": "fishing_boat_a", "bob": True, "scenery": True,
      "_說明": "秋汛時留在港裡的兩條漁船"},
     {"id": "fishing_boat_b", "cells": [[55, 16], [59, 16]], "art": "fishing_boat_b", "bob": True, "scenery": True},
     {"id": "sea_lantern", "cells": [[62, 17]], "art": "tide_lantern_flame", "bob": True, "scenery": True,
