@@ -300,25 +300,59 @@ static func _terrain(data: Dictionary, here: Vector2i) -> String:
 static func _paint_outdoor(image: Image, data: Dictionary, here: Vector2i, mark: String, origin: Vector2i, cell: int, rng: RandomNumberGenerator) -> void:
 	match mark:
 		"\"", "#":
-			_fill(image, origin, cell, Pal.GRASS)
-			for i in 10:
+			_toned_fill(image, origin, cell, [Pal.GRASS_DARK.lerp(Pal.GRASS, 0.45), Pal.GRASS, Pal.GRASS.lightened(0.07)], 0x1c3)
+			for i in 6:
 				var p := origin + Vector2i(rng.randi_range(1, cell - 3), rng.randi_range(2, cell - 2))
 				image.fill_rect(Rect2i(p, Vector2i(1, 2)), Pal.GRASS_DARK if i % 3 else Pal.LEAF)
-			if rng.randf() < 0.12:
-				image.fill_rect(Rect2i(origin + Vector2i(rng.randi_range(4, cell - 8), rng.randi_range(4, cell - 8)), Vector2i(2, 2)), Pal.GOLD)
+			# 草叢：一小撮 V 字草葉，深色葉身、亮色葉尖
+			for i in rng.randi_range(0, 2):
+				var tuft := origin + Vector2i(rng.randi_range(3, cell - 7), rng.randi_range(5, cell - 3))
+				for blade in 3:
+					var bx := tuft.x + blade * 2
+					var tall := 3 if blade == 1 else 2
+					image.fill_rect(Rect2i(bx, tuft.y - tall, 1, tall), Pal.LEAF_DARK)
+					image.set_pixel(bx, tuft.y - tall, Pal.LEAF)
+			if rng.randf() < 0.10:
+				var f := origin + Vector2i(rng.randi_range(4, cell - 8), rng.randi_range(4, cell - 8))
+				image.set_pixel(f.x, f.y + 1, Pal.LEAF_DARK)
+				image.fill_rect(Rect2i(f, Vector2i(2, 1)), Pal.GOLD if rng.randf() < 0.6 else Color8(232, 226, 210))
 		".":
-			_fill(image, origin, cell, Pal.PATH)
-			for i in 6:
+			_toned_fill(image, origin, cell, [Pal.PATH.darkened(0.06), Pal.PATH, Pal.PATH.lightened(0.05)], 0x2d7)
+			for i in 5:
 				var p := origin + Vector2i(rng.randi_range(1, cell - 4), rng.randi_range(1, cell - 4))
 				image.fill_rect(Rect2i(p, Vector2i(rng.randi_range(2, 3), 2)), Pal.SAND_DARK if i % 2 else Pal.SHADOW)
+			# 小石子：亮的上緣、暗的下緣
+			if rng.randf() < 0.35:
+				var stone := origin + Vector2i(rng.randi_range(2, cell - 5), rng.randi_range(2, cell - 5))
+				image.fill_rect(Rect2i(stone, Vector2i(3, 2)), Pal.PATH.lightened(0.18))
+				image.fill_rect(Rect2i(stone + Vector2i(0, 2), Vector2i(3, 1)), Pal.PATH.darkened(0.25))
 		",":
-			_fill(image, origin, cell, Pal.SAND)
+			_toned_fill(image, origin, cell, [Pal.SAND.lerp(Pal.SAND_DARK, 0.45), Pal.SAND, Pal.SAND.lerp(Pal.SAND_LIGHT, 0.5)], 0x3a1)
+			# 被風吹出的細沙紋：一兩條斷續的淺色短橫線，下緣一條暗線
+			if rng.randf() < 0.55:
+				var ry := origin.y + rng.randi_range(4, cell - 5)
+				var rx := origin.x + rng.randi_range(0, cell / 3)
+				var length := rng.randi_range(cell / 3, cell / 2)
+				image.fill_rect(Rect2i(rx, ry, length, 1), Pal.SAND_LIGHT)
+				image.fill_rect(Rect2i(rx + 2, ry + 1, length - 3, 1), Pal.SAND_DARK)
+			# 碎貝殼
+			if rng.randf() < 0.18:
+				var shell := origin + Vector2i(rng.randi_range(3, cell - 6), rng.randi_range(3, cell - 5))
+				image.fill_rect(Rect2i(shell, Vector2i(3, 2)), Color8(236, 228, 214))
+				image.set_pixel(shell.x + 1, shell.y + 2, Pal.SAND_DARK)
 			for i in 8:
 				var p := origin + Vector2i(rng.randi_range(0, cell - 2), rng.randi_range(0, cell - 2))
 				image.fill_rect(Rect2i(p, Vector2i(1, 1)), Pal.SAND_LIGHT if i % 2 else Pal.SAND_DARK)
 		"=":
 			_fill(image, origin, cell, DOCK_STONE)
 			var half := cell / 2
+			# 每塊石板深淺略有不同，像一塊塊鋪上去的
+			for q in 4:
+				var qx := (q % 2) * half + (half / 2 if here.y % 2 and q < 2 else 0)
+				var qy := (q / 2) * half
+				var v := _hash01(here.x * 4 + q, here.y * 7)
+				var tint := DOCK_STONE.darkened(0.07) if v < 0.33 else (DOCK_STONE.lightened(0.05) if v > 0.7 else DOCK_STONE)
+				image.fill_rect(Rect2i(origin + Vector2i(qx % cell, qy), Vector2i(mini(half, cell - qx % cell), half)), tint)
 			image.fill_rect(Rect2i(origin + Vector2i(0, half - 1), Vector2i(cell, 1)), DOCK_STONE_DARK)
 			var shift := half if here.y % 2 else 0
 			image.fill_rect(Rect2i(origin + Vector2i(shift, 0), Vector2i(1, half)), DOCK_STONE_DARK)
@@ -384,18 +418,64 @@ static func _paint_wall(image: Image, data: Dictionary, here: Vector2i, origin: 
 		image.fill_rect(Rect2i(origin + Vector2i(0, cell - 4), Vector2i(cell, 4)), Pal.STONE_DARK)
 
 
+## 大塊明暗：每 4×4 像素一塊，照低頻雜訊分成暗、中、亮三階，看起來是一片片深淺不同的草地或路面，
+## 不會一格一格同一個顏色。tones 是 [暗, 中, 亮]；salt 讓草地和路面的花紋不一樣。
+static func _toned_fill(image: Image, origin: Vector2i, cell: int, tones: Array, salt: int) -> void:
+	const BLOCK := 4
+	for by in range(0, cell, BLOCK):
+		for bx in range(0, cell, BLOCK):
+			var px := origin.x + bx
+			var py := origin.y + by
+			var v := _macro(px, py, 72, salt) * 0.75 + _hash01(px + salt, py) * 0.25
+			var tone: Color = tones[0] if v < 0.36 else (tones[2] if v > 0.64 else tones[1])
+			image.fill_rect(Rect2i(px, py, BLOCK, BLOCK), tone)
+
+
+## 低頻雜訊：scale 像素一格的格點隨機值，雙線性內插，0 到 1。
+static func _macro(px: int, py: int, scale: int, salt: int) -> float:
+	var gx := float(px) / scale
+	var gy := float(py) / scale
+	var ix := int(gx)
+	var iy := int(gy)
+	var fx := smoothstep(0.0, 1.0, gx - ix)
+	var fy := smoothstep(0.0, 1.0, gy - iy)
+	var top := lerpf(_hash01(ix + salt, iy), _hash01(ix + 1 + salt, iy), fx)
+	var bottom := lerpf(_hash01(ix + salt, iy + 1), _hash01(ix + 1 + salt, iy + 1), fx)
+	return lerpf(top, bottom, fy)
+
+
 static func _fill(image: Image, origin: Vector2i, cell: int, color: Color) -> void:
 	image.fill_rect(Rect2i(origin, Vector2i(cell, cell)), color)
 
 
 static func _blob(image: Image, origin: Vector2i, cell: int, color: Color, light: Color, rng: RandomNumberGenerator) -> void:
-	var center := Vector2(cell / 2.0 + rng.randf_range(-3, 3), cell / 2.0 + rng.randf_range(-2, 2))
-	var radius := cell * rng.randf_range(0.42, 0.55)
+	# 礁石：不規則的圓（半徑隨角度起伏），深色外框、左上亮面、右下暗面，水邊一圈浪花
+	var center := Vector2(cell / 2.0 + rng.randf_range(-3, 3), cell / 2.0 + rng.randf_range(-1, 3))
+	var radius := cell * rng.randf_range(0.36, 0.5)
+	var bumps := [rng.randf_range(0.85, 1.1), rng.randf_range(0.85, 1.1), rng.randf_range(0.85, 1.1), rng.randf_range(0.85, 1.1)]
+	var phase := rng.randf() * TAU
+	var outline := color.darkened(0.45)
+	var shade := color.darkened(0.18)
 	for y in cell:
 		for x in cell:
-			var d := Vector2(x, y).distance_to(center)
-			if d < radius:
-				image.set_pixel(origin.x + x, origin.y + y, light if y < center.y - radius * 0.35 and d < radius * 0.8 else color)
+			var offset := Vector2(x, y) - center
+			var seg := fposmod(offset.angle() + phase, TAU) / (TAU / 4.0)
+			var i := int(seg)
+			var k := lerpf(float(bumps[i % 4]), float(bumps[(i + 1) % 4]), seg - i)
+			var r := radius * k
+			var d := offset.length()
+			if d < r:
+				var px := Vector2i(origin.x + x, origin.y + y)
+				var c := color
+				if d > r - 1.5:
+					c = outline
+				elif offset.x + offset.y < -r * 0.45:
+					c = light
+				elif offset.x + offset.y > r * 0.5:
+					c = shade
+				image.set_pixelv(px, c)
+			elif d < r + 1.5 and offset.y > 0:
+				image.set_pixel(origin.x + x, origin.y + y, Pal.FOAM if image.get_pixel(origin.x + x, origin.y + y).b > 0.45 else outline.lightened(0.2))
 
 
 static func _near(data: Dictionary, here: Vector2i, marks: String) -> bool:
@@ -485,6 +565,7 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: flo
 			var place := building_sprite_rect(prop)
 			var roof := Art.building_image(String(prop["id"]) + "_roof")
 			var wall := Art.building_image(String(prop["id"]) + "_wall")
+			_contact_shadow(canvas, place.position.x, place.end.x, rect.end.y, 4.0)
 			if roof_alpha < 1.0 and roof != null and wall != null:
 				canvas.draw_texture_rect(wall, place, false)
 				canvas.draw_texture_rect(roof, place, false, Color(1, 1, 1, roof_alpha))
@@ -495,6 +576,7 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: flo
 		var tex := Art.prop_image(art_name if art_name != "" else String(prop["id"]))
 		if tex != null:
 			var size := Vector2(tex.get_size())
+			_contact_shadow(canvas, rect.get_center().x - size.x * 0.42, rect.get_center().x + size.x * 0.42, rect.end.y, 2.0)
 			canvas.draw_texture_rect(tex, Rect2(rect.get_center().x - size.x / 2.0, rect.end.y - size.y, size.x, size.y), false)
 			return
 	match prop["kind"]:
@@ -504,6 +586,15 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: flo
 			_draw_tree(canvas, prop["rect"], prop["seed"], time)
 		"object":
 			_draw_object(canvas, prop["id"], prop["rect"], cell, time)
+
+
+## 正式圖底下的接地陰影：從底邊往下、往右下淡出的幾層半透明深色，讓房子和物件不像貼在地上。
+## depth 是陰影往下延伸的層數（每層 2 像素）。光從左上來，所以陰影往右偏。
+static func _contact_shadow(canvas: CanvasItem, x0: float, x1: float, base_y: float, depth: float) -> void:
+	var layers := int(depth)
+	for i in layers:
+		var grow := float(i) * 2.0
+		canvas.draw_rect(Rect2(x0 + 2.0 + grow * 0.5, base_y - 4.0, x1 - x0 + grow, 4.0 + grow), Color(0.02, 0.03, 0.05, 0.13))
 
 
 ## 有正式建築圖時，圖畫在畫面上的範圍：寬度對齊占地，底邊對齊，高度照圖的比例（屋頂可以高出去）。沒有圖回傳空的 Rect2。
@@ -576,11 +667,23 @@ static func _draw_building(canvas: CanvasItem, prop: Dictionary, cell: int) -> v
 				canvas.draw_circle(Vector2(sx, roof.position.y + roof.size.y * 0.45), 4.0, Pal.STONE)
 
 
+static func _ellipse(canvas: CanvasItem, center: Vector2, radius: Vector2, color: Color) -> void:
+	var points := PackedVector2Array()
+	for i in 20:
+		var a := TAU * i / 20.0
+		points.append(center + Vector2(cos(a) * radius.x, sin(a) * radius.y))
+	canvas.draw_colored_polygon(points, color)
+
+
 static func _draw_tree(canvas: CanvasItem, rect: Rect2, seed_value: int, time: float) -> void:
 	var foot := Vector2(rect.get_center().x, rect.end.y - 4)
+	# 樹冠投在地上的影子（光從左上來，影子往右下）
+	_ellipse(canvas, foot + Vector2(8, 2), Vector2(26, 7), Color(0.02, 0.03, 0.05, 0.22))
 	canvas.draw_rect(Rect2(foot.x - 4, foot.y - 30, 8, 30), Pal.WOOD_DARK)
+	canvas.draw_rect(Rect2(foot.x - 4, foot.y - 30, 3, 30), Pal.WOOD_DARK.lightened(0.15))
 	var sway := sin(time * 0.8 + seed_value) * 1.5
 	var crown := foot + Vector2(sway, -50)
+	canvas.draw_circle(crown + Vector2(0, 6), 28.0, Color(0.1, 0.14, 0.08))
 	canvas.draw_circle(crown + Vector2(0, 6), 26.0, Pal.LEAF_DARK)
 	canvas.draw_circle(crown + Vector2(-12, 0), 17.0, Pal.LEAF)
 	canvas.draw_circle(crown + Vector2(11, -6), 16.0, Pal.LEAF)
@@ -646,8 +749,17 @@ static func _draw_object(canvas: CanvasItem, object_id: String, rect: Rect2, cel
 		for k in 4:
 			canvas.draw_circle(c + Vector2((k % 2) * 10 - 5, -6 - k * 6), 6.0, Pal.CINNABAR)
 	elif object_id in ["mooring_stone", "knot_post"]:
-		canvas.draw_rect(Rect2(c.x - 8, bottom - 22, 16, 20), Pal.STONE)
-		canvas.draw_rect(Rect2(c.x - 9, bottom - 14, 18, 3), Pal.SAND_DARK)
+		# 繫船石：上窄下寬的石墩，左邊受光、右邊背光，腰上纏兩圈麻繩
+		_ellipse(canvas, Vector2(c.x + 3, bottom - 2), Vector2(13, 4), Color(0.02, 0.03, 0.05, 0.25))
+		var body := PackedVector2Array([Vector2(c.x - 10, bottom - 2), Vector2(c.x - 7, bottom - 22), Vector2(c.x + 7, bottom - 22), Vector2(c.x + 10, bottom - 2)])
+		canvas.draw_colored_polygon(body, Pal.STONE)
+		canvas.draw_colored_polygon(PackedVector2Array([Vector2(c.x + 2, bottom - 2), Vector2(c.x + 2, bottom - 22), Vector2(c.x + 7, bottom - 22), Vector2(c.x + 10, bottom - 2)]), Pal.STONE_DARK)
+		canvas.draw_rect(Rect2(c.x - 7, bottom - 24, 14, 3), Pal.STONE.lightened(0.15))
+		canvas.draw_polyline(body + PackedVector2Array([body[0]]), Color(0.12, 0.11, 0.1), 1.0)
+		for k in 2:
+			var y := bottom - 13 + k * 3
+			canvas.draw_line(Vector2(c.x - 9, y), Vector2(c.x + 9, y + 1), Pal.SAND_DARK, 2.0)
+			canvas.draw_line(Vector2(c.x - 9, y - 1), Vector2(c.x + 9, y), Pal.SAND_LIGHT, 1.0)
 	elif object_id == "oar_zheng":
 		canvas.draw_line(Vector2(c.x - 6, bottom - 4), Vector2(c.x + 8, bottom - 52), Pal.WOOD, 3.0)
 	elif object_id == "peddler_load":
