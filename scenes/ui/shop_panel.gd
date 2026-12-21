@@ -7,6 +7,7 @@ signal closed
 
 const Pal := preload("res://src/art/palette.gd")
 const Screen := preload("res://src/core/screen.gd")
+const Art := preload("res://src/art/art_library.gd")
 const ROW_H := 26
 
 var shop: Dictionary = {}
@@ -109,8 +110,9 @@ func _draw_panel() -> void:
 	var font := Game.ui_font()
 	var r := _panel_rect()
 	_canvas.draw_rect(Rect2(Vector2.ZERO, Vector2(Screen.SIZE)), Color(0, 0, 0, 0.35))
-	_canvas.draw_rect(r, Color(Pal.INK, 0.92))
-	_canvas.draw_rect(r, Color(Pal.GOLD, 0.7), false, 1.0)
+	if not Art.draw_panel(_canvas, r):
+		_canvas.draw_rect(r, Color(Pal.INK, 0.92))
+		_canvas.draw_rect(r, Color(Pal.GOLD, 0.7), false, 1.0)
 	_canvas.draw_string(font, r.position + Vector2(16, 30), shop.get("name", "店"), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Pal.GOLD)
 	var money_text := "身上 %d 文" % int(GameState.get_flag("money", 0))
 	_canvas.draw_string(font, Vector2(r.end.x - 130, r.position.y + 30), money_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Pal.PAPER)
@@ -127,7 +129,13 @@ func _draw_panel() -> void:
 			right = "%d 文" % row["price"]
 			if row["kind"] == "sell":
 				right += "（有 %d）" % StateChanges.item_count(GameState.data, row["item"])
-		_canvas.draw_string(font, Vector2(r.position.x + 20, y + 19), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Pal.PAPER)
+		var text_x := 20.0
+		if row["kind"] != "leave":
+			var icon := Art.item_icon(row["item"])
+			if icon != null:
+				_canvas.draw_texture_rect(icon, Rect2(r.position.x + 14, y + 1, 22, 22), false)
+				text_x = 42.0
+		_canvas.draw_string(font, Vector2(r.position.x + text_x, y + 19), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Pal.PAPER)
 		_canvas.draw_string(font, Vector2(r.end.x - 150, y + 19), right, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.PAPER_DARK)
 	var desc := ""
 	if rows[index]["kind"] != "leave":

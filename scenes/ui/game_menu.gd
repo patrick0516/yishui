@@ -8,6 +8,7 @@ signal closed
 
 const Pal := preload("res://src/art/palette.gd")
 const Screen := preload("res://src/core/screen.gd")
+const Art := preload("res://src/art/art_library.gd")
 const TITLE_SCENE := "res://scenes/title/title.tscn"
 const TOWN_TABS := ["bag", "people", "save", "load", "difficulty", "title"]
 const BATTLE_TABS := ["difficulty", "load", "title"]
@@ -309,9 +310,10 @@ func _row_rect(i: int) -> Rect2:
 func _draw_menu() -> void:
 	var font := Game.ui_font()
 	_canvas.draw_rect(Rect2(Vector2.ZERO, Vector2(Screen.SIZE)), Color(0, 0, 0, 0.45))
-	_canvas.draw_rect(PANEL, Color(Pal.INK, 0.95))
-	_canvas.draw_rect(PANEL, Color(Pal.GOLD, 0.75), false, 1.0)
-	_canvas.draw_rect(PANEL.grow(-4), Color(Pal.GOLD, 0.25), false, 1.0)
+	if not Art.draw_panel(_canvas, PANEL):
+		_canvas.draw_rect(PANEL, Color(Pal.INK, 0.95))
+		_canvas.draw_rect(PANEL, Color(Pal.GOLD, 0.75), false, 1.0)
+		_canvas.draw_rect(PANEL.grow(-4), Color(Pal.GOLD, 0.25), false, 1.0)
 	for i in tabs.size():
 		var r := _tab_rect(i)
 		var on := i == tab
@@ -331,7 +333,13 @@ func _draw_menu() -> void:
 		if i == index:
 			_canvas.draw_rect(r, Color(Pal.GOLD, 0.25))
 		var color: Color = Pal.PAPER if row["enabled"] or current_tab() == "bag" else Color(Pal.PAPER_DARK, 0.5)
-		_canvas.draw_string(font, r.position + Vector2(10, 19), row["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
+		var text_x := 10.0
+		if row.has("item"):
+			var icon := Art.item_icon(row["item"])
+			if icon != null:
+				_canvas.draw_texture_rect(icon, Rect2(r.position + Vector2(6, 1), Vector2(24, 24)), false)
+				text_x = 36.0
+		_canvas.draw_string(font, r.position + Vector2(text_x, 19), row["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
 		if current_tab() == "bag" and row.has("kind"):
 			_canvas.draw_string(font, r.position + Vector2(200, 19), row["kind"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.PAPER_DARK)
 		var right_w := font.get_string_size(String(row["right"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
