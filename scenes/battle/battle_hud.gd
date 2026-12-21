@@ -1,185 +1,205 @@
 extends CanvasLayer
-## 戰鬥畫面的介面（ADR 0008）：左邊行動順序、右邊目前角色、下面戰鬥紀錄、中間的開場與結果橫幅。
-## 只負責顯示，戰鬥邏輯在 battle.gd。
+## 戰鬥介面（docs/design/09 第 6 節的版位，ADR 0017）：
+## 上方時間軸（接下來 8 次輪到誰）、左邊目前角色、右邊招式選單或出招預估、下方戰鬥紀錄、中間橫幅與提示。
+## 只負責畫，戰鬥邏輯在 battle.gd 和 src/combat/。
 
-const Unit := preload("res://src/battle/battle_unit.gd")
 const Pal := preload("res://src/art/palette.gd")
 const Art := preload("res://src/art/art_library.gd")
 const Screen := preload("res://src/core/screen.gd")
-const SIDE_WIDTH := 148  # 左右兩欄的寬度
+const SIDE := 180
 const LOG_LINES := 3
 
-var _order_rows: VBoxContainer
-var _title: Label
-var _title_panel: PanelContainer
-var _portrait: TextureRect
-var _name: Label
-var _hp_text: Label
-var _hp_bar: ProgressBar
-var _stats: Label
-var _hint: Label
-var _log: Label
-var _log_lines: Array[String] = []
-var _banner: PanelContainer
-var _banner_title: Label
-var _banner_sub: Label
+var _canvas := Control.new()
+var _portrait := TextureRect.new()
+var timeline: Array = []          # [{name, team}]
+var active: Fighter = null
+var active_name := ""
+var menu: Array = []              # [{label, sub, enabled}]
+var menu_index := 0
+var menu_title := ""
+var preview_lines: Array = []
+var hint := ""
+var _log: Array = []
+var _banner_title := ""
+var _banner_sub := ""
+var _story_lines: Array = []
 
 
 func _ready() -> void:
 	layer = 5
-	_title_panel = _panel(Vector2(0, 12), Vector2(0, 0))
-	_title = Label.new()
-	_title.add_theme_color_override("font_color", Pal.GOLD)
-	_title_panel.add_child(_title)
-
-	var order_panel := _panel(Vector2(12, 56), Vector2(SIDE_WIDTH, 0))
-	var order_box := VBoxContainer.new()
-	order_box.add_theme_constant_override("separation", 2)
-	order_panel.add_child(order_box)
-	var order_title := Label.new()
-	order_title.text = "行動順序"
-	order_title.add_theme_color_override("font_color", Pal.GOLD)
-	order_box.add_child(order_title)
-	_order_rows = VBoxContainer.new()
-	_order_rows.add_theme_constant_override("separation", 1)
-	order_box.add_child(_order_rows)
-
-	var info_panel := _panel(Vector2(Screen.SIZE.x - SIDE_WIDTH - 12, 56), Vector2(SIDE_WIDTH, 0))
-	var info := VBoxContainer.new()
-	info.add_theme_constant_override("separation", 3)
-	info_panel.add_child(info)
-	var frame := PanelContainer.new()
-	frame.theme_type_variation = &"PortraitFrame"
-	frame.custom_minimum_size = Vector2(72, 72)
-	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	info.add_child(frame)
-	_portrait = TextureRect.new()
+	_canvas.size = Vector2(Screen.SIZE)
+	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.draw.connect(_draw_all)
+	add_child(_canvas)
+	# 頭像用 TextureRect：直接在 _draw 裡畫匯入的圖，在相容渲染器上會變成白框
+	_portrait.position = Vector2(16, 68)
+	_portrait.size = Vector2(48, 48)
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	frame.add_child(_portrait)
-	_name = Label.new()
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info.add_child(_name)
-	_hp_bar = _bar(Vector2(SIDE_WIDTH - 16, 5))
-	info.add_child(_hp_bar)
-	_hp_text = Label.new()
-	_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info.add_child(_hp_text)
-	_stats = Label.new()
-	_stats.add_theme_color_override("font_color", Pal.PAPER_DARK)
-	info.add_child(_stats)
-	_hint = Label.new()
-	_hint.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	_hint.custom_minimum_size = Vector2(SIDE_WIDTH - 16, 0)
-	_hint.add_theme_color_override("font_color", Pal.GOLD)
-	info.add_child(_hint)
-
-	var log_panel := _panel(Vector2(roundf((Screen.SIZE.x - 480) / 2.0), Screen.SIZE.y - 76), Vector2(480, 0))
-	_log = Label.new()
-	_log.add_theme_color_override("font_color", Pal.PAPER_DARK)
-	log_panel.add_child(_log)
-
-	_banner = PanelContainer.new()
-	_banner.theme_type_variation = &"PaperPanel"
-	add_child(_banner)
-	var banner_box := VBoxContainer.new()
-	banner_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	_banner.add_child(banner_box)
-	_banner_title = Label.new()
-	_banner_title.theme_type_variation = &"InkText"
-	_banner_title.add_theme_font_size_override("font_size", 24)
-	_banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	banner_box.add_child(_banner_title)
-	_banner_sub = Label.new()
-	_banner_sub.theme_type_variation = &"InkText"
-	_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	banner_box.add_child(_banner_sub)
-	_banner.hide()
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(_portrait)
 
 
-func set_title(text: String) -> void:
-	_title.text = text
-	_title_panel.reset_size()
-	_title_panel.position.x = roundf((Screen.SIZE.x - _title_panel.size.x) / 2.0)
-	_title_panel.visible = not text.is_empty()
-
-
-func show_units(order: Array, active: Unit, names: Callable) -> void:
-	for child in _order_rows.get_children():
-		_order_rows.remove_child(child)
-		child.queue_free()
-	for unit: Unit in order:
-		var row := VBoxContainer.new()
-		row.add_theme_constant_override("separation", 0)
-		var label := Label.new()
-		var marker := "▶" if unit == active else "　"
-		label.text = marker + names.call(unit)
-		var color := Pal.PAPER if unit.team == Unit.Team.PLAYER else Color8(232, 150, 130)
-		if not unit.is_alive():
-			label.text += " 倒下"
-			color = Pal.STONE
-		elif unit == active:
-			color = Pal.GOLD
-		label.add_theme_color_override("font_color", color)
-		row.add_child(label)
-		var bar := _bar(Vector2(SIDE_WIDTH - 24, 3))
-		bar.max_value = unit.max_hp
-		bar.value = unit.hp
-		bar.size_flags_horizontal = Control.SIZE_SHRINK_END
-		row.add_child(bar)
-		_order_rows.add_child(row)
-
-
-func show_active(unit: Unit, unit_name: String, hint: String) -> void:
-	_portrait.texture = Art.portrait(unit.id)
-	_name.text = unit_name
-	_name.add_theme_color_override("font_color", Pal.GOLD if unit.team == Unit.Team.PLAYER else Color8(232, 150, 130))
-	_hp_bar.max_value = unit.max_hp
-	_hp_bar.value = unit.hp
-	_hp_text.text = "氣血 %d/%d" % [unit.hp, unit.max_hp]
-	_stats.text = "攻 %d　防 %d\n身法 %d　走 %d" % [unit.attack, unit.defense, unit.shenfa, unit.move_range]
-	_hint.text = hint
+func refresh() -> void:
+	_portrait.visible = active != null
+	if active != null:
+		_portrait.texture = Art.portrait(active.actor_id)
+	_canvas.queue_redraw()
 
 
 func add_log(line: String) -> void:
-	_log_lines.append(line)
-	while _log_lines.size() > LOG_LINES:
-		_log_lines.pop_front()
-	_log.text = "\n".join(_log_lines)
+	_log.append(line)
+	while _log.size() > LOG_LINES:
+		_log.pop_front()
+	refresh()
 
 
-func show_banner(title: String, subtitle: String) -> void:
-	_banner_title.text = title
-	_banner_sub.text = subtitle
-	_banner_sub.visible = not subtitle.is_empty()
-	_banner.custom_minimum_size = Vector2(240, 0)
-	_banner.show()
-	_banner.reset_size()
-	_banner.position = ((Screen.SIZE - _banner.size) / 2.0).round() - Vector2(0, 20)
+func show_banner(t: String, sub: String) -> void:
+	_banner_title = t
+	_banner_sub = sub
+	refresh()
 
 
 func hide_banner() -> void:
-	_banner.hide()
+	_banner_title = ""
+	_banner_sub = ""
+	refresh()
 
 
-func _panel(pos: Vector2, min_size: Vector2) -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"InkPanel"
-	panel.position = pos
-	panel.custom_minimum_size = min_size
-	add_child(panel)
-	return panel
+## 劇情或教學的提示框，出現在棋盤上方中間。
+func show_story(lines: Array) -> void:
+	_story_lines = lines.duplicate()
+	refresh()
 
 
-func _bar(bar_size: Vector2) -> ProgressBar:
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.custom_minimum_size = bar_size
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color8(70, 30, 28)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Pal.CINNABAR
-	bar.add_theme_stylebox_override("background", back)
-	bar.add_theme_stylebox_override("fill", fill)
-	return bar
+func hide_story() -> void:
+	_story_lines.clear()
+	refresh()
+
+
+func _font() -> Font:
+	return Game.ui_font()
+
+
+func _panel(r: Rect2) -> void:
+	_canvas.draw_rect(r, Color(Pal.INK, 0.82))
+	_canvas.draw_rect(r, Color(Pal.GOLD, 0.55), false, 1.0)
+
+
+func _text(pos: Vector2, s: String, size: int = 16, color: Color = Pal.PAPER, width: float = -1.0) -> void:
+	_canvas.draw_string(_font(), pos.round(), s, HORIZONTAL_ALIGNMENT_LEFT, width, size, color)
+
+
+func _draw_all() -> void:
+	_draw_timeline()
+	_draw_active()
+	_draw_menu()
+	_draw_log()
+	if not _story_lines.is_empty():
+		_draw_story()
+	if _banner_title != "":
+		_draw_banner()
+
+
+func _draw_timeline() -> void:
+	if timeline.is_empty():
+		return
+	var r := Rect2(SIDE + 12, 8, Screen.SIZE.x - SIDE * 2 - 24, 44)
+	_panel(r)
+	_text(r.position + Vector2(8, 27), "順序", 14, Pal.GOLD)
+	var x := r.position.x + 48
+	var w := (r.size.x - 56) / 8.0
+	for i in mini(timeline.size(), 8):
+		var t: Dictionary = timeline[i]
+		var box := Rect2(x + i * w, r.position.y + 6, w - 4, 32)
+		var color: Color = Pal.GOLD if t["team"] == "player" else Pal.CINNABAR
+		_canvas.draw_rect(box, Color(color, 0.25 if i > 0 else 0.55))
+		_canvas.draw_rect(box, Color(color, 0.9), false, 2.0 if i == 0 else 1.0)
+		_text(box.position + Vector2(4, 22), t["name"], 13, Pal.PAPER, box.size.x - 6)
+
+
+func _draw_active() -> void:
+	if active == null:
+		return
+	var r := Rect2(8, 60, SIDE - 8, 196)
+	_panel(r)
+	var ring: Color = Pal.GOLD if active.team == "player" else Pal.CINNABAR
+	var y := r.position.y + 8
+	_text(Vector2(r.position.x + 62, y + 20), active_name, 18, ring, r.size.x - 66)
+	_text(Vector2(r.position.x + 62, y + 42), "Lv %d" % active.level, 13, Pal.PAPER_DARK)
+	y += 60
+	_bar(Vector2(r.position.x + 8, y), "氣血", active.hp, active.max_hp(), Pal.CINNABAR)
+	_bar(Vector2(r.position.x + 8, y + 36), "內力", active.mp, active.max_mp(), Color8(70, 120, 170))
+	if active.team == "player":
+		_bar(Vector2(r.position.x + 8, y + 72), "氣", active.qi, 100, Pal.GOLD)
+	var sts: Array = []
+	for st: String in active.statuses:
+		sts.append(DataLibrary.status(st).get("name", st))
+	if not sts.is_empty():
+		_text(Vector2(r.position.x + 8, r.end.y - 8), "、".join(sts), 13, Pal.PAPER_DARK, r.size.x - 16)
+	if hint != "":
+		var lines := hint.split("\n")
+		var hr := Rect2(8, 264, SIDE - 8, 14 + lines.size() * 20)
+		_panel(hr)
+		for i in lines.size():
+			_text(Vector2(hr.position.x + 8, hr.position.y + 22 + i * 20), lines[i], 14, Pal.PAPER_DARK, hr.size.x - 16)
+
+
+func _bar(pos: Vector2, label: String, value: int, max_value: int, color: Color) -> void:
+	_text(pos + Vector2(0, 14), label, 13, Pal.PAPER_DARK)
+	var b := Rect2(pos + Vector2(34, 4), Vector2(SIDE - 58, 10))
+	_canvas.draw_rect(b, Color(0.2, 0.15, 0.12))
+	_canvas.draw_rect(Rect2(b.position, Vector2(b.size.x * clampf(float(value) / maxf(1, max_value), 0, 1), b.size.y)), color)
+	_text(pos + Vector2(34, 30), "%d / %d" % [value, max_value], 11, Pal.PAPER_DARK)
+
+
+func _draw_menu() -> void:
+	if menu.is_empty() and preview_lines.is_empty():
+		return
+	var x := Screen.SIZE.x - SIDE
+	var h := 36 + menu.size() * 24 + (preview_lines.size() * 20 + 12 if not preview_lines.is_empty() else 0)
+	var r := Rect2(x, 60, SIDE - 8, h)
+	_panel(r)
+	_text(r.position + Vector2(10, 24), menu_title, 15, Pal.GOLD, r.size.x - 20)
+	var y := r.position.y + 34
+	for i in menu.size():
+		var m: Dictionary = menu[i]
+		var color: Color = Pal.PAPER if m.get("enabled", true) else Color(Pal.PAPER_DARK, 0.45)
+		if i == menu_index:
+			_canvas.draw_rect(Rect2(r.position.x + 4, y, r.size.x - 8, 22), Color(Pal.GOLD, 0.25))
+		_text(Vector2(r.position.x + 12, y + 17), m["label"], 15, color)
+		if m.get("sub", "") != "":
+			_text(Vector2(r.end.x - 56, y + 17), m["sub"], 12, Color(color, 0.8))
+		y += 24
+	if not preview_lines.is_empty():
+		y += 6
+		for line: String in preview_lines:
+			_text(Vector2(r.position.x + 10, y + 16), line, 13, Pal.PAPER_DARK, r.size.x - 16)
+			y += 20
+
+
+func _draw_log() -> void:
+	if _log.is_empty():
+		return
+	var r := Rect2(SIDE + 12, Screen.SIZE.y - 70, Screen.SIZE.x - SIDE * 2 - 24, 62)
+	_panel(r)
+	for i in _log.size():
+		_text(Vector2(r.position.x + 10, r.position.y + 19 + i * 19), _log[i], 14, Pal.PAPER, r.size.x - 20)
+
+
+func _draw_story() -> void:
+	var w := 560.0
+	var r := Rect2((Screen.SIZE.x - w) / 2.0, 60, w, 16 + _story_lines.size() * 24)
+	_panel(r)
+	for i in _story_lines.size():
+		_text(Vector2(r.position.x + 14, r.position.y + 28 + i * 24), _story_lines[i], 16, Pal.PAPER, w - 28)
+
+
+func _draw_banner() -> void:
+	var r := Rect2(0, Screen.SIZE.y / 2.0 - 54, Screen.SIZE.x, 96)
+	_canvas.draw_rect(r, Color(Pal.INK, 0.8))
+	var f := _font()
+	var tw := f.get_string_size(_banner_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+	_canvas.draw_string(f, Vector2((Screen.SIZE.x - tw) / 2.0, r.position.y + 50).round(), _banner_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Pal.GOLD)
+	var sw := f.get_string_size(_banner_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	_canvas.draw_string(f, Vector2((Screen.SIZE.x - sw) / 2.0, r.position.y + 80).round(), _banner_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Pal.PAPER)

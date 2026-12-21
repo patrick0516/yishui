@@ -169,3 +169,48 @@ func test_xiaoqi_fight_finishes() -> String:
 	if r["win"] < 55.0:
 		return "動手預設難度勝率 %.1f%% 太低" % r["win"]
 	return ""
+
+
+## 設計書第 1 節的升級表：40、121、232、368、525。
+func test_exp_curve_matches_design() -> String:
+	var want := [40, 121, 232, 368, 525]
+	for i in want.size():
+		if CombatProgress.exp_to_next(i + 1) != want[i]:
+			return "Lv%d 升級需要 %d，得到 %d" % [i + 1, want[i], CombatProgress.exp_to_next(i + 1)]
+	if CombatProgress.art_exp_to_next("zhumen_dao", 1) != 150 or CombatProgress.art_exp_to_next("zhumen_dao", 2) != 424:
+		return "燭門刀法 1→2 成要 150、2→3 成要 424"
+	return ""
+
+
+## 夜襲全部打倒是 360 經驗，裴燼從 Lv1 升到 Lv3；倒下的同伴拿一半。
+func test_raid_rewards_and_level_up() -> String:
+	var c := Combat.new()
+	c.setup(DataLibrary.battle("harbor_raid"), {}, {}, 3)
+	c._spawn_wave("wave2")
+	for f: Fighter in c.living("enemy"):
+		f.hp = 0
+	c.find("old_fisher").hp = 0
+	if c.exp_reward() != 360:
+		return "夜襲經驗應為 360，得到 %d" % c.exp_reward()
+	var res := CombatProgress.apply(c, {})
+	var hero: Dictionary = res["party"]["hero"]
+	if int(hero["level"]) != 3 or int(hero["exp"]) != 360 - 40 - 121:
+		return "裴燼應升到 Lv3、剩 199 經驗，得到 Lv%d、%d" % [hero["level"], hero["exp"]]
+	if int(res["party"]["old_fisher"]["exp"]) != 180:
+		return "倒下的陳老漢應拿一半 180"
+	return ""
+
+
+## 封燈餘毒：燭門刀法最多 3 成，多的經驗存著。
+func test_fengdeng_caps_art_at_three() -> String:
+	var c := Combat.new()
+	c.setup(DataLibrary.battle("harbor_raid"), {}, {}, 3)
+	for i in 200:
+		c.events.append({"type": "skill", "actor": "hero", "skill": "tiaodeng", "targets": []})
+	var res := CombatProgress.apply(c, {})
+	var hero: Dictionary = res["party"]["hero"]
+	if int(hero["arts"]["zhumen_dao"]) != 3:
+		return "燭門刀法應停在 3 成，得到 %d" % hero["arts"]["zhumen_dao"]
+	if float(hero["art_exp"]["zhumen_dao"]) <= 0.0:
+		return "超過上限的經驗應該存著"
+	return ""

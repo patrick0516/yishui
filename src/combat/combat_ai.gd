@@ -259,8 +259,23 @@ func _focus_target(f: Fighter, prof: Dictionary) -> Fighter:
 ## 打得死人就先打氣血最低的那個；打不死就打氣血最低的目標；氣血低於 40% 吃金創藥；
 ## 不守勢、不刻意繞背（docs/design/09 第 3.9 節）。
 func play_greedy(f: Fighter) -> float:
+	var c := greedy_choice(f)
+	match c["kind"]:
+		"item":
+			return combat.use_item(f, c["item"])
+		"attack":
+			return _execute(f, c["option"])
+		"move":
+			combat.move_to(f, c["cell"])
+			combat.face_nearest_foe(f)
+			return combat.wait(f) if c["cell"] == c["from"] else float(DataLibrary.balance()["recovery"]["move_only"])
+	return combat.wait(f)
+
+
+## 貪婪打法要做什麼，不執行：{kind: item|attack|move|wait, ...}。自動試打的工具也用它。
+func greedy_choice(f: Fighter) -> Dictionary:
 	if f.hp < 0.4 * f.max_hp() and int(f.items.get("jinchuang_yao", 0)) > 0 and f.forced_skill == "":
-		return combat.use_item(f, "jinchuang_yao")
+		return {"kind": "item", "item": "jinchuang_yao"}
 	var opts: Array = []
 	for o: Dictionary in options(f):
 		var from_cell: Vector2i = o["strike"]["land"] if Fighter.skill_data(o["skill"]).get("shape", "") == "dash" else o["cell"]
@@ -280,7 +295,7 @@ func play_greedy(f: Fighter) -> float:
 	if opts.is_empty():
 		var foes := combat.foes_of(f)
 		if foes.is_empty():
-			return combat.wait(f)
+			return {"kind": "wait"}
 		foes.sort_custom(func(a, b): return [CombatBoard.manhattan(a.cell, f.cell), a.id] < [CombatBoard.manhattan(b.cell, f.cell), b.id])
 		var tgt: Fighter = foes[0]
 		var reach := combat.board.reachable(f, combat.fighters)
@@ -292,9 +307,7 @@ func play_greedy(f: Fighter) -> float:
 			if key.is_empty() or k < key:
 				key = k
 				best = c
-		combat.move_to(f, best)
-		combat.face_nearest_foe(f)
-		return combat.wait(f) if best == f.cell else float(DataLibrary.balance()["recovery"]["move_only"])
+		return {"kind": "move", "cell": best, "from": f.cell}
 	var chosen: Dictionary = {}
 	var ck: Array = []
 	for o: Dictionary in opts:
@@ -306,4 +319,4 @@ func play_greedy(f: Fighter) -> float:
 		if ck.is_empty() or k < ck:
 			ck = k
 			chosen = o
-	return _execute(f, chosen)
+	return {"kind": "attack", "option": chosen}

@@ -87,7 +87,7 @@ static func art(id: String) -> Dictionary:
 
 
 static func battle(id: String) -> Dictionary:
-	return _folder_entry("battles_v2", id)
+	return _folder_entry("battles", id)
 
 
 ## 招式 id 對到招式資料，資料裡多一個 art 欄位指出屬於哪門武學。
