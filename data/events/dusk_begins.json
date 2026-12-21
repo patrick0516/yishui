@@ -68,6 +68,14 @@
 			"value": true
 		},
 		{
+			"say": "hero",
+			"text": "（活要見人，死要見屍……）"
+		},
+		{
+			"say": "hero",
+			"text": "（他們找的那個人，是不是我？）"
+		},
+		{
 			"direct": "time",
 			"value": "dusk"
 		},
@@ -78,6 +86,10 @@
 		{
 			"say": "narrator",
 			"text": "阿蘭嫂站在燈柱底下，朝你招手。"
+		},
+		{
+			"direct": "toast",
+			"text": "去碼頭盡頭的燈柱"
 		},
 		{
 			"set_flag": "lamp_called",

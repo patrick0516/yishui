@@ -34,6 +34,10 @@
 			"id": "act5_underwater"
 		},
 		{
+			"say": "narrator",
+			"text": "水很冷。有人抓住了你的手腕，不肯放。"
+		},
+		{
 			"say": "unknown",
 			"text": "……活下去。"
 		},

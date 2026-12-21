@@ -62,6 +62,10 @@
 			"text": "燈下歸。人在燈底下回來，就算平安。"
 		},
 		{
+			"say": "fisher_wife",
+			"text": "……那晚，你也是。"
+		},
+		{
 			"set_flag": "lamp_hung",
 			"value": true
 		},
@@ -86,6 +90,10 @@
 		{
 			"say": "narrator",
 			"text": "竹哨聲。一長，一短。"
+		},
+		{
+			"say": "narrator",
+			"text": "不是秋汛的船。秋汛的船，船頭有燈。"
 		},
 		{
 			"end": true

@@ -23,7 +23,7 @@
 		},
 		{
 			"say": "hero",
-			"text": "海寇身上掉下來的。"
+			"text": "海寇身上掉的。"
 		},
 		{
 			"direct": "act",
@@ -48,16 +48,28 @@
 			"text": "他把令牌塞回你手裡，沒再看第二眼。"
 		},
 		{
+			"say": "hero",
+			"text": "那是什麼？"
+		},
+		{
 			"expression": "old_fisher",
 			"face": "嚴肅"
 		},
 		{
 			"say": "old_fisher",
-			"text": "明早會有官差來。問什麼，你掂量著答。"
+			"text": "海上燒了那麼大一把火，明州那邊看得見。明早，會有官差來。"
+		},
+		{
+			"say": "old_fisher",
+			"text": "問什麼，你掂量著答。"
 		},
 		{
 			"say": "old_fisher",
 			"text": "回去睡。"
+		},
+		{
+			"direct": "toast",
+			"text": "回鄭家的竹床歇下"
 		},
 		{
 			"set_flag": "showed_token_chen",

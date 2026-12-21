@@ -26,7 +26,7 @@
 		},
 		{
 			"say": "lookout",
-			"text": "海寇身上掉了這個。上頭的字，我不認得。"
+			"text": "海寇跑的時候掉了這個。上頭的字，我不認得。"
 		},
 		{
 			"direct": "cg",
@@ -47,6 +47,14 @@
 			"change": "item",
 			"item": "zhao_token",
 			"amount": 1
+		},
+		{
+			"say": "lookout",
+			"text": "陳爺爺在碼頭扶燈柱。他識字，你拿去給他瞧瞧。"
+		},
+		{
+			"direct": "toast",
+			"text": "拿令牌去碼頭給陳老漢看"
 		},
 		{
 			"set_flag": "saw_raider_token",

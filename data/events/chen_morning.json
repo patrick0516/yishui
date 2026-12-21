@@ -159,11 +159,19 @@
 		},
 		{
 			"say": "old_fisher",
-			"text": "碼頭那頭來了三騎，穿燭司的公服，要查是誰擋的海寇。"
+			"text": "燭司的人。三騎，停在碼頭根。"
 		},
 		{
 			"say": "old_fisher",
-			"text": "你自己掂量著答。"
+			"text": "昨夜那把火，他們看見了。要找的，是擋海寇的人。"
+		},
+		{
+			"say": "old_fisher",
+			"text": "……你自己掂量著答。"
+		},
+		{
+			"direct": "toast",
+			"text": "去碼頭根見燭司的人"
 		},
 		{
 			"set_flag": "xiaoqi_arrived",

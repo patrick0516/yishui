@@ -97,7 +97,27 @@
 		},
 		{
 			"say": "fisher_wife",
-			"text": "今夜你護住的人，我都看見了。"
+			"text": "今夜你護住的人，我都看見了。",
+			"conditions": [
+				{
+					"flag": "warned_villagers",
+					"equals": false
+				}
+			]
+		},
+		{
+			"say": "fisher_wife",
+			"text": "要不是你先看見那兩條船，今夜祠堂裡，不知要少幾個人。",
+			"conditions": [
+				{
+					"flag": "warned_villagers",
+					"equals": true
+				}
+			]
+		},
+		{
+			"say": "fisher_wife",
+			"text": "這就夠了。"
 		},
 		{
 			"direct": "cg_off"

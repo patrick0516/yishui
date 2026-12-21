@@ -23,6 +23,10 @@
 			"target": "hero"
 		},
 		{
+			"say": "narrator",
+			"text": "馬平擋在前頭，褚六架起沈鐸。兩人一步一步退回馬邊，沒再出手。"
+		},
+		{
 			"expression": "old_fisher",
 			"face": "嚴肅"
 		},
@@ -36,7 +40,11 @@
 		},
 		{
 			"say": "lookout",
-			"text": "我認得走私船的路子！翁山那邊的船，我替他們看過潮！"
+			"text": "方才我拿石頭砸了那個姓褚的……他記得我的臉。"
+		},
+		{
+			"say": "lookout",
+			"text": "我認得走私船的路子！翁山的船，今夜就走，我替他們看過潮！"
 		},
 		{
 			"change": "favor",
@@ -66,7 +74,7 @@
 		{
 			"choice": [
 				{
-					"text": "拿走沈鐸的銅腰牌",
+					"text": "拿走沈鐸掉下的銅腰牌",
 					"goto": "take_tag"
 				},
 				{
@@ -121,13 +129,13 @@
 			"direct": "vista",
 			"id": "end_fight_pack",
 			"seconds": 2.0,
-			"caption": "黎明前，小六偷偷收拾包袱"
+			"caption": "入夜，小六收拾包袱"
 		},
 		{
 			"direct": "vista",
 			"id": "end_fight_knife",
 			"seconds": 3.0,
-			"caption": "阿蘭嫂其實醒著。她沒有攔，從牆上取下鄭海的魚刀塞給小六"
+			"caption": "阿蘭嫂沒有攔，從牆上取下鄭海的魚刀塞給小六"
 		},
 		{
 			"expression": "fisher_wife",
@@ -135,7 +143,11 @@
 		},
 		{
 			"say": "fisher_wife",
-			"text": "把他帶回來。"
+			"text": "大郎是叫海帶走的。這一個，我自己送。"
+		},
+		{
+			"say": "fisher_wife",
+			"text": "……把他帶回來。"
 		},
 		{
 			"say": "fisher_wife",
