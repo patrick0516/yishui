@@ -10,8 +10,12 @@ func _ready() -> void:
 	var yaw := f("YAW", 0); var pitch := f("PITCH", 35)
 	for s in OS.get_environment("PPL").split(",", false):
 		var a := s.split("@"); var sp := Sprite3D.new(); var im := Image.load_from_file(a[0]); sp.texture = ImageTexture.create_from_image(im); sp.pixel_size = 1.7 / 64.0; sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD; sp.shaded = true; sp.position = Vector3(float(a[1]), 0.85 * 80 / 64.0, float(a[2])); sp.rotation_degrees.y = yaw; sp.scale.y = 1.0 / cos(deg_to_rad(pitch)) if OS.get_environment("STRETCH") != "" else 1.0; add_child(sp)
-	var g := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(60, 60); g.mesh = pm; var gm := StandardMaterial3D.new(); gm.albedo_color = Color8(140, 118, 82); gm.roughness = 1; g.material_override = gm; add_child(g)
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD; sp.shaded = true; sp.position = Vector3(float(a[1]), 0.85 * 80 / 64.0 + (float(a[3]) if a.size() > 3 else 0.0), float(a[2])); sp.rotation_degrees.y = yaw; sp.scale.y = 1.0 / cos(deg_to_rad(pitch)) if OS.get_environment("STRETCH") != "" else 1.0; add_child(sp)
+	var g := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(120, 120); g.mesh = pm; var gm := StandardMaterial3D.new(); gm.albedo_color = Color8(140, 118, 82); gm.roughness = 1; g.material_override = gm; add_child(g)
+	g.position.y = f("GY", 0)
+	if OS.get_environment("GCOL") != "": gm.albedo_color = Color(OS.get_environment("GCOL"))
+	for k in OS.get_environment("LAND").split(",", false): # x0@z0@x1@z1@top@colour
+		var a := k.split("@"); var b := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(float(a[2]) - float(a[0]), 3, float(a[3]) - float(a[1])); b.mesh = bm; var mm := StandardMaterial3D.new(); mm.albedo_color = Color(a[5]); mm.roughness = 1; b.material_override = mm; b.position = Vector3((float(a[0]) + float(a[2])) / 2, float(a[4]) - 1.5, (float(a[1]) + float(a[3])) / 2); add_child(b)
 	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-46, -48, 0); sun.light_color = Color(1, .93, .8); sun.light_energy = 1.25; sun.shadow_enabled = true; sun.directional_shadow_max_distance = 80; add_child(sun)
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color8(92, 104, 62); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.62, .7, .86); e.ambient_light_energy = .62; e.ssao_enabled = true
 	var w := WorldEnvironment.new(); w.environment = e; add_child(w)

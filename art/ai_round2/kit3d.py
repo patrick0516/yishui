@@ -32,18 +32,18 @@ class Model:
         a, b = np.array(a, float), np.array(b, float); d = b - a; d /= np.linalg.norm(d); r = np.cross(d, up); r /= np.linalg.norm(r); u = np.cross(r, d); r *= w / 2; u *= h / 2; kw = {"along": 1, **kw}
         c = [(r, u), (-r, u), (-r, -u), (r, -u)]
         for i in range(4):
-            (r0, u0), (r1, u1) = c[i], c[(i + 1) % 4]; s.quad(a + r1 + u1, b + r1 + u1, b + r0 + u0, a + r0 + u0, mat, **kw)
-        s.quad(a + r - u, a - r - u, a - r + u, a + r + u, mat, **kw); s.quad(b - r - u, b + r - u, b + r + u, b - r + u, mat, **kw); return s
+            (r0, u0), (r1, u1) = c[i], c[(i + 1) % 4]; s.quad(a + r0 + u0, b + r0 + u0, b + r1 + u1, a + r1 + u1, mat, **kw)
+        s.quad(a - r - u, a + r - u, a + r + u, a - r + u, mat, **kw); s.quad(b + r - u, b - r - u, b - r + u, b + r + u, mat, **kw); return s
 
     def tube(s, pts, rad, mat, n=6, cap=True, end=None, squash=1.0, **kw):
         """round thing along a path; rad per point; texture column runs round, row runs along"""
         pts = np.asarray(pts, float); rad = np.broadcast_to(rad, len(pts)); T = np.gradient(pts, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); ref = np.array([0, 0, 1.]) if abs(T[0][2]) < .8 else np.array([1., 0, 0]); R = []
         for t in T:
             r = np.cross(t, ref); r /= np.linalg.norm(r); ref = np.cross(r, t); R.append((r, ref))
-        an = np.linspace(0, 2 * np.pi, n + 1); P = np.array([[p + q * (r * np.cos(a) + f * np.sin(a) * squash) for a in an] for p, q, (r, f) in zip(pts, rad, R)]); s.sheet(P[::-1] if True else P, mat, smooth=True, **kw)
+        an = np.linspace(0, 2 * np.pi, n + 1); P = np.array([[p + q * (r * np.cos(a) + f * np.sin(a) * squash) for a in an] for p, q, (r, f) in zip(pts, rad, R)]); s.sheet(P, mat, smooth=True, **kw)
         if cap:
             for e, k in ((0, 0), (-1, 1)):
-                if rad[e] > .012: s.disc(pts[e], P[e][:-1] if k else P[e][:-1][::-1], end or mat, **({} if end else kw))
+                if rad[e] > .012: s.disc(pts[e], P[e][:-1][::-1] if k else P[e][:-1], end or mat, **({} if end else kw))
         return s
 
     def disc(s, ctr, ring, mat, **kw):
@@ -58,7 +58,7 @@ class Model:
         items = []
         for q in s.S:
             if q["P"] is None:
-                c, ring = q["fan"]; n = np.cross(ring[1] - ring[0], ring[2] - ring[0]); n /= np.linalg.norm(n); u = ring[0] - c; u = u - n * (u @ n); L = np.linalg.norm(u); u /= max(L, 1e-6); v = np.cross(n, u); xy = np.array([((p - c) @ u, (p - c) @ v) for p in ring]); R = np.abs(xy).max() + 1e-6
+                c, ring = q["fan"]; n = np.cross(ring[1] - ring[0], ring[2] - ring[0]); n /= np.linalg.norm(n); u = ring[0] - c if abs(n[1]) > .5 or q['kw'].pop('radial', 0) else np.array([n[2], 0, -n[0]]); u = u - n * (u @ n); L = np.linalg.norm(u); u /= max(L, 1e-6); v = np.cross(n, u); xy = np.array([((p - c) @ u, (p - c) @ v) for p in ring]); R = np.abs(xy).max() + 1e-6
                 q["uv"] = np.vstack([[.5, .5], xy * [1, -1] / R / 2 + .5]); q["V"] = np.vstack([c, ring]); q["F"] = [(0, i + 1, (i + 1) % len(ring) + 1) for i in range(len(ring))]; q["Nv"] = np.tile(n, (len(ring) + 1, 1)); w = h = 2 * R; g = np.mgrid[0:1:2j, 0:1:2j]
                 q["P"] = np.array([[c + u * (x - .5) * 2 * R - v * (y - .5) * 2 * R for x in (0, 1)] for y in (0, 1)])
             else:
@@ -91,7 +91,7 @@ class Model:
             X, Y = q["at"]
             if fresh: A[Y - 1:Y + h + 1, X - 1:X + w + 1] = np.pad(T, ((1, 1), (1, 1), (0, 0)), mode="edge")
             uv = (q["uv"] * [w, h] + [X, Y]) / [width, Ht]; g = G.setdefault(q["group"], [[], [], [], [], 0]); g[0].append(q["V"]); g[1].append(q["Nv"]); g[2].append(uv); g[3].append(np.array(q["F"]) + g[4]); g[4] += len(q["V"])
-        im = Image.fromarray(np.clip(A, 0, 255).astype(np.uint8), "RGBA"); im = im if (A[..., 3] > 0).any() and any(g.startswith("leaf") for g in G) else im.convert("RGB"); parts = [(k, *(np.vstack(z) for z in g[:4]), im, dict(alpha=k.startswith("leaf"), double=k.startswith(("leaf", "cloth")))) for k, g in G.items()]
+        im = Image.fromarray(np.clip(A, 0, 255).astype(np.uint8), "RGBA"); im = im if (A[..., 3] > 0).any() and any(g.startswith("leaf") for g in G) else im.convert("RGB"); parts = [(k, *(np.vstack(z) for z in g[:4]), im, dict(alpha=k.startswith("leaf"), double=k.startswith(("leaf", "cloth")), glow=k.startswith("glow"))) for k, g in G.items()]
         glbio.write(f, parts, extras); tri = sum(len(p[4]) for p in parts); V = np.vstack([p[1] for p in parts]); print(s.name, "triangles", tri, "atlas", im.size, "size m", np.round(np.ptp(V, 0), 2)); return im, tri
 
     @staticmethod
@@ -118,7 +118,7 @@ def noise(W, f, seed=0, oct=2):
 def ramp(t, *cs): c = np.array([C3(x) for x in cs]); t = np.clip(t, 0, .999) * (len(cs) - 1); i = t.astype(int); return c[i] + (c[np.minimum(i + 1, len(cs) - 1)] - c[i]) * (t - i)[..., None]
 
 
-def plain(W, u, v, rng, c="8d816c", k=.08, f=4): return C3(c) * (1 + k * noise(W, f))[..., None]
+def plain(W, u, v, rng, c="8d816c", k=.08, f=4, **_): return C3(c) * (1 + k * noise(W, f))[..., None]
 
 
 def wood(W, u, v, rng, along=1, tone=0., c=("3a2418", "553724", "744d32", "946a46")):

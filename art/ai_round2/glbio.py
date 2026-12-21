@@ -31,6 +31,7 @@ def write(f, parts, extras=None):
             s = io.BytesIO(); im.save(s, "PNG", optimize=True); j["images"].append(dict(bufferView=view(s.getvalue()), mimeType="image/png", name=name)); j["textures"].append(dict(sampler=0, source=len(j["images"]) - 1)); seen[id(im)] = len(j["textures"]) - 1
         m = dict(name=name, pbrMetallicRoughness=dict(baseColorTexture=dict(index=seen[id(im)]), metallicFactor=0, roughnessFactor=1), doubleSided=o.get("double", False))
         if o.get("alpha"): m.update(alphaMode="MASK", alphaCutoff=.5)
+        if o.get("glow"): m.update(emissiveTexture=dict(index=seen[id(im)]), emissiveFactor=[.9, .9, .9])
         j["materials"].append(m)
         at = dict(POSITION=acc(np.asarray(V, np.float32), "VEC3", 5126, 34962, True), NORMAL=acc(np.asarray(N, np.float32), "VEC3", 5126, 34962), TEXCOORD_0=acc(np.asarray(UV, np.float32), "VEC2", 5126, 34962))
         j["meshes"].append(dict(name=name, primitives=[dict(attributes=at, indices=acc(np.asarray(F, np.uint32).ravel(), "SCALAR", 5125, 34963), material=i)])); j["nodes"].append(dict(name=name, mesh=i))
