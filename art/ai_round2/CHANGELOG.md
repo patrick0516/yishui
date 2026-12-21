@@ -154,3 +154,13 @@
 - `sprites/actors/horse_{brown,black,grey}.png/.json`：96×96 格，程式繪製的像素馬（紅鞍布、轡頭、鬃毛、尾巴；黑馬有白襪）。
   - 動畫：`walk_side/down/up` 各 4 格、`idle_*` 2 格、`snort` 2 格，另有 `walk`/`idle` 別名；pivot (48, 92)。
   - 背高約為主角身高的 0.75 倍。正面和背面比較簡略。
+
+## 第 8 批：道具圖示、騎馬、貓頭像、持刀待機
+
+- `icons/items/<id>.png`：20 個道具圖示，32×32 透明背景。FLUX 生成後去白底，再用 `unshadow()` 從透明區往內吃掉灰色接地陰影；白玉、海寇刀本身是灰白色，跳過這一步。
+  - 細長物件（漁叉、三叉、弓）降低 alpha 門檻，避免桿子或弓弦縮到消失。
+- `sprites/actors/{xiaoqi,zhu_liu,ma_ping}_ride.png/.json`：騎馬圖，格子 96×128，因為人坐在馬上會比 96 高。
+  - 動畫：`ride_side/down/up` 各 4 格、`ride_idle_*` 各 2 格，另有 `ride`/`ride_idle` 別名；pivot (48, 124) 在馬蹄。
+  - 每格依紅鞍布自動對位，人會跟著馬上下晃。沈鐸騎黑馬、褚六騎棕馬、馬平騎灰馬。
+- `portraits/cat.png`：花奴頭像 128×128，右耳缺角是手補的。
+- `sprites/actors/hero_blade_sheet_64x96.png`：持刀待機 4 格，由 `hero.json` 的 `blade_idle` 匯出。遊戲目前讀的是 json 裡的 `blade_idle`，這張是照清單給的獨立檔。

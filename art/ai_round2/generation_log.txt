@@ -3921,3 +3921,363 @@ sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
 prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a neat coil of hemp cord
 negative: (none; FLUX dev ignores negative at cfg 1.0)
 
+=== raw/i_lamp_oil_s7701.png
+date: 2026-12-21 18:29  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a small clay oil pot with a spout for filling lanterns
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_new_sandals_s7701.png
+date: 2026-12-21 18:29  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a pair of new woven straw sandals
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_faded_charm_s7701.png
+date: 2026-12-21 18:30  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a small faded embroidered silk sachet charm with a tassel
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_rusty_trident_s7701.png
+date: 2026-12-21 18:31  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a short rusty three-pronged fishing trident head on a broken pole
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_hero_pain_s7901.png
+date: 2026-12-21 18:31  (39s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_hero.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a handsome young Chinese man in his mid twenties wearing a black futou silk cap and a deep teal Tang round-collar robe. Facial expression: wincing in pain, brows knit tightly, eyes squeezed half shut, teeth clenched. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_drift_letter_s7701.png
+date: 2026-12-21 18:32  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a rolled paper letter tied with string next to a small corked glass bottle
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_silhouette_shoulders_s7811.png
+date: 2026-12-21 18:32  (93s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7811
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: dreamlike silhouette illustration, dark figure against glowing warm lantern light, soft blurred bokeh of red and gold lanterns, no face visible, painterly, muted, the bottom quarter of the image is simple and dark, no text, seen from behind, the shoulders and back of the head of a young man wearing a black Tang futou cap, dark silhouette only
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_hero_faint_smile_s7901.png
+date: 2026-12-21 18:33  (114s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_hero.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a handsome young Chinese man in his mid twenties wearing a black futou silk cap and a deep teal Tang round-collar robe. Facial expression: a very faint, barely visible smile at one corner of the lips, softened eyes. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_drawing_haisheng_s7701.png
+date: 2026-12-21 18:34  (114s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a child's simple ink drawing of a young man on a sheet of rough paper
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_silhouette_father_s7811.png
+date: 2026-12-21 18:34  (114s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7811
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: dreamlike silhouette illustration, dark figure against glowing warm lantern light, soft blurred bokeh of red and gold lanterns, no face visible, painterly, muted, the bottom quarter of the image is simple and dark, no text, the dark silhouette of a tall man in a Tang robe and futou cap turning to look back over his shoulder, his face lost in blinding light
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_hero_cold_s7901.png
+date: 2026-12-21 18:35  (117s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_hero.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a handsome young Chinese man in his mid twenties wearing a black futou silk cap and a deep teal Tang round-collar robe. Facial expression: cold emotionless stare, slightly narrowed eyes, flat closed mouth. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_song_baisha_s7701.png
+date: 2026-12-21 18:36  (114s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a folded sheet of paper with lines of handwritten Chinese characters, a fishing song
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_silhouette_hand_s7811.png
+date: 2026-12-21 18:36  (114s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7811
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: dreamlike silhouette illustration, dark figure against glowing warm lantern light, soft blurred bokeh of red and gold lanterns, no face visible, painterly, muted, the bottom quarter of the image is simple and dark, no text, a dark silhouette of a man's hand wearing a pale jade thumb ring, the ring the only lit detail
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_hero_pain_s7901.png
+date: 2026-12-21 18:38  (144s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_hero.png (hand-made PIL shape guide), denoise 0.78
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a handsome young Chinese man in his mid twenties wearing a black futou silk cap and a deep teal Tang round-collar robe. Facial expression: wincing in pain, brows knit tightly, eyes squeezed half shut, teeth clenched. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_pirate_saber_s7701.png
+date: 2026-12-21 18:38  (153s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a curved single-edged sea raider sabre with a wrapped grip
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/n_cat_s7421.png
+date: 2026-12-21 18:39  (153s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7421
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: portrait of a small calico cat for a Chinese wuxia RPG, refined painterly illustration, head and shoulders, three-quarter view to the right, bright yellow eyes, the tip of its right ear missing, black tail tip, white chest, plain warm parchment background, single animal
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_hero_calm_s7901.png
+date: 2026-12-21 18:39  (114s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_hero.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a handsome young Chinese man in his mid twenties wearing a black futou silk cap and a deep teal Tang round-collar robe. Facial expression: calm relaxed neutral expression, closed mouth. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_fishing_fork_s7701.png
+date: 2026-12-21 18:40  (114s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a long fishing fork spear with two barbed prongs
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_hero_frown_s7901.png
+date: 2026-12-21 18:41  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_hero.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a handsome young Chinese man in his mid twenties wearing a black futou silk cap and a deep teal Tang round-collar robe. Facial expression: frowning, brows drawn together, mouth slightly turned down. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_pirate_bow_s7701.png
+date: 2026-12-21 18:41  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, a short recurved horn bow with a frayed string
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_fisher_wife_holding_back_s7901.png
+date: 2026-12-21 18:42  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_fisher_wife.png (hand-made PIL shape guide), denoise 0.78
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a sturdy sun-tanned fisherwoman in her mid-thirties. Facial expression: holding back tears, lips pressed tightly together, glistening eyes, brave restrained expression. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/i_old_ring_blade_s7701.png
+date: 2026-12-21 18:43  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1024x1024
+seed: 7701
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: single inventory item icon for a Chinese wuxia pixel art RPG, Tang dynasty inspired, one object only, seen at a slight angle, bold simple shape that reads at small size, clean dark outline, flat colors with simple cel shading, muted colors, plain white background, centered, an old straight Tang ring-pommel sword in a worn dark scabbard
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_fisher_wife_smile_s7901.png
+date: 2026-12-21 18:43  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_fisher_wife.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a sturdy sun-tanned fisherwoman in her mid-thirties. Facial expression: warm open smile, eyes slightly crinkled. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_prologue_1_lanterns_s7801.png
+date: 2026-12-21 18:44  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, lantern festival street at night seen from a child's eye level, crowds of legs, endless red and gold lanterns, warm
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_fisher_wife_calm_s7901.png
+date: 2026-12-21 18:45  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_fisher_wife.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a sturdy sun-tanned fisherwoman in her mid-thirties. Facial expression: calm relaxed neutral expression, closed mouth. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_prologue_2_shoulders_s7801.png
+date: 2026-12-21 18:45  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, a child riding on a man's shoulders seen from behind, only the man's black futou hat and shoulders visible, lantern festival, warm
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_fisher_wife_worried_s7901.png
+date: 2026-12-21 18:46  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_fisher_wife.png (hand-made PIL shape guide), denoise 0.78
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a sturdy sun-tanned fisherwoman in her mid-thirties. Facial expression: worried expression, inner eyebrows raised, lips slightly parted. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_prologue_3_fire_s7801.png
+date: 2026-12-21 18:46  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, lanterns catching fire one by one, a man in the crowd turning back, his face lost in blinding light, red and orange
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_old_fisher_stern_s7901.png
+date: 2026-12-21 18:47  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_old_fisher.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a lean weathered old fisherman around sixty. Facial expression: stern hard look, brows lowered, mouth set in a straight line. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_prologue_4_hand_s7801.png
+date: 2026-12-21 18:48  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, close-up of a man's hand with a jade thumb ring resting on a child's shoulder, firelight
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_old_fisher_shaken_s7901.png
+date: 2026-12-21 18:48  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_old_fisher.png (hand-made PIL shape guide), denoise 0.78
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a lean weathered old fisherman around sixty. Facial expression: shaken and stunned, eyes wide, lips parted. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_prologue_lanterns_burn_s7801.png
+date: 2026-12-21 18:49  (78s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, lanterns above a festival crowd catching fire one after another, the crowd in panic, colors turning from warm to red
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_old_fisher_gentle_s7901.png
+date: 2026-12-21 18:50  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_old_fisher.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a lean weathered old fisherman around sixty. Facial expression: gentle kind expression, soft eyes, slight smile. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_prologue_water_reflect_s7801.png
+date: 2026-12-21 18:50  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, burning lantern lights dissolving into reflections on dark water, cold blue
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/x_old_fisher_calm_s7901.png
+date: 2026-12-21 18:51  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 832x1248
+seed: 7901
+mode: img2img from sketches/po_x_old_fisher.png (hand-made PIL shape guide), denoise 0.62
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: Elegant refined Chinese historical game character illustration, delicate gongbi-inspired linework, soft painterly shading, muted jade, ink and warm ivory palette, beautiful and graceful, high detail on fabric and face. Close-up of the face of a lean weathered old fisherman around sixty. Facial expression: calm relaxed neutral expression, closed mouth. Same character, same face shape, same hair and headwear, same lighting, plain warm parchment background
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+
+=== raw/c_act1_wake_s7801.png
+date: 2026-12-21 18:51  (75s)
+model: flux1-dev-fp8.safetensors (FLUX.1 dev fp8, no LoRA)
+size: 1344x768
+seed: 7801
+mode: txt2img
+sampler: euler / simple, 28 steps, cfg 1.0, flux guidance 3.5
+prompt: cinematic story illustration for a Chinese wuxia RPG, fictional Tang-dynasty inspired fishing village, painterly, soft light, muted colors, strong simple composition with the main subject in the upper center, the bottom quarter of the image is simple and dark, no text, a pale young man in a faded dark ink-green robe with coarse hemp patches on the sleeves waking on a bamboo bed in a dim fisherman's hut, morning light through a window crack
+negative: (none; FLUX dev ignores negative at cfg 1.0)
+

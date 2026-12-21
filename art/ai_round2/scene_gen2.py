@@ -144,6 +144,19 @@ CG = {
 for k, d in CG.items():
     JOBS["c_" + k] = dict(w=1344, h=768, seeds=[7801], prompt=CGP + d)
 
+# P2 dream silhouettes (no faces) and the cat's portrait
+SIL = ("dreamlike silhouette illustration, dark figure against glowing warm lantern light, soft blurred bokeh of red and gold lanterns, "
+       "no face visible, painterly, muted, the bottom quarter of the image is simple and dark, no text, ")
+for k, d in {
+    "silhouette_shoulders": "seen from behind, the shoulders and back of the head of a young man wearing a black Tang futou cap, dark silhouette only",
+    "silhouette_father": "the dark silhouette of a tall man in a Tang robe and futou cap turning to look back over his shoulder, his face lost in blinding light",
+    "silhouette_hand": "a dark silhouette of a man's hand wearing a pale jade thumb ring, the ring the only lit detail",
+}.items():
+    JOBS["c_" + k] = dict(w=1344, h=768, seeds=[7811], prompt=SIL + d)
+JOBS["n_cat"] = dict(w=1024, h=1024, seeds=[7421], prompt=(
+    "portrait of a small calico cat for a Chinese wuxia RPG, refined painterly illustration, head and shoulders, three-quarter view to the right, "
+    "bright yellow eyes, the tip of its right ear missing, black tail tip, white chest, plain warm parchment background, single animal"))
+
 if __name__ == "__main__":
     names = [n for n in JOBS if any(n.startswith(a) for a in sys.argv[1:])] if sys.argv[1:] else list(JOBS)
     for n in names:
