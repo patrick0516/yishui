@@ -414,24 +414,25 @@ func _hit(id: String, n: int, die := false) -> void:
 
 ## 弓手放箭：圖上第 3 格放箭後就沒有箭，飛行的箭由這裡畫（一張 18×5 的像素箭，沿拋物線飛）。
 func _arrow(from: Actor3D, to: Actor3D) -> void:
-	var img := Image.create(18, 5, false, Image.FORMAT_RGBA8)  # 放大 1.6 倍畫
-	var shaft := Color(0.72, 0.54, 0.34)
-	var tip := Color(0.78, 0.8, 0.82)
-	var feather := Color(0.88, 0.84, 0.74)
-	for x in range(3, 15):
-		img.set_pixel(x, 2, shaft)
-	for p: Vector2i in [Vector2i(15, 2), Vector2i(16, 2), Vector2i(17, 2), Vector2i(15, 1), Vector2i(15, 3), Vector2i(16, 1), Vector2i(16, 3)]:
-		img.set_pixel(p.x, p.y, tip if p.x > 15 or p.y == 2 else Color(tip, 0.0))
-	img.set_pixel(17, 2, tip)
-	img.set_pixel(16, 2, tip)
-	for p: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, 1), Vector2i(0, 4), Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]:
+	# 20×7 的像素箭：箭桿兩像素粗、三角箭頭、兩側羽毛
+	var img := Image.create(20, 7, false, Image.FORMAT_RGBA8)
+	var shaft := Color(0.74, 0.56, 0.36)
+	var shade := Color(0.5, 0.36, 0.22)
+	var tip := Color(0.86, 0.88, 0.9)
+	var feather := Color(0.92, 0.88, 0.78)
+	for x in range(3, 16):
+		img.set_pixel(x, 3, shaft)
+		img.set_pixel(x, 4, shade)
+	for p: Vector2i in [Vector2i(16, 2), Vector2i(16, 3), Vector2i(16, 4), Vector2i(16, 5), Vector2i(17, 2), Vector2i(17, 3), Vector2i(17, 4), Vector2i(18, 3), Vector2i(18, 4), Vector2i(19, 3)]:
+		img.set_pixel(p.x, p.y, tip)
+	for p: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, 1), Vector2i(2, 2), Vector2i(3, 2), Vector2i(0, 6), Vector2i(1, 6), Vector2i(1, 5), Vector2i(2, 5), Vector2i(3, 5), Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(0, 4), Vector2i(1, 4), Vector2i(2, 4)]:
 		img.set_pixel(p.x, p.y, feather)
 	var holder := Node3D.new()
 	holder.rotation.y = deg_to_rad(YAW)
 	add_child(holder)
 	var s := Sprite3D.new()
 	s.texture = ImageTexture.create_from_image(img)
-	s.pixel_size = 1.6 / 32.0
+	s.pixel_size = 1.8 / 32.0
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	s.modulate = Color(1.5, 1.4, 1.25)  # 月光下木色太暗，箭稍微提亮
 	s.shaded = true
@@ -471,7 +472,7 @@ func _run() -> void:
 	_redraw_grid()
 	await _wait(0.4)
 	for c in _reach(_cursor, 6):
-		_marks[c] = Color(0.32, 0.58, 0.92, 0.42)
+		_marks[c] = Color(0.32, 0.58, 0.92, 0.3)
 	print("reach ", _marks.size())
 	_redraw_grid()
 	if _args.has("probe"):

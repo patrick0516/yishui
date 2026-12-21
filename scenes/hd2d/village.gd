@@ -1010,6 +1010,20 @@ func _apply_preset(id: String) -> void:
 	_sea_mat.set_shader_parameter("sun_dir", -sun_dir.normalized())
 	_sea_mat.set_shader_parameter("glint", float(p.get("sea_glint", 0.6)))
 	_sea_mat.set_shader_parameter("glint_color", _col(sun["color"]))
+	var gr: Dictionary = p.get("ground", {})
+	_ground_mat.set_shader_parameter("ground_mul", _col(gr.get("mul", [1, 1, 1])))
+	_ground_mat.set_shader_parameter("grass_mul", _col(gr.get("grass", [1, 1, 1])))
+	_ground_mat.set_shader_parameter("sand_mul", _col(gr.get("sand", [1, 1, 1])))
+	# 草叢、灌木模型跟草地一起調（清晨別太綠）
+	var fol := _col(gr.get("foliage", [1, 1, 1]))
+	for n: Node in get_children():
+		var f := (n as Node3D).scene_file_path if n is Node3D else ""
+		if "grass" in f or "bush" in f or "tree_" in f or "banyan" in f or "bamboo" in f:
+			for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+				for i in mi.mesh.get_surface_count():
+					var bm := mi.get_surface_override_material(i) as BaseMaterial3D
+					if bm != null:
+						bm.albedo_color = Color(fol, bm.albedo_color.a)
 	_build_particles(float(p.get("particles", 0.5)))
 	var lan: Dictionary = p["lantern"]
 	for l in _lanterns:

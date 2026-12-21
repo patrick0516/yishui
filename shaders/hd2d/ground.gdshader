@@ -22,6 +22,9 @@ uniform bool use_tex = true;
 uniform sampler2DArray ground_tex : filter_nearest, repeat_enable;
 uniform vec2 rut_road = vec2(10.0, 21.5);   // 官道：x 小於這個值、中線 z
 uniform float wet_cells = 2.8;              // 離水線幾格內是濕沙
+uniform vec3 ground_mul = vec3(1.0);        // 時段整體地面亮度與色偏（夜晚壓暗、別讓月光把沙地照成雪）
+uniform vec3 grass_mul = vec3(1.0);         // 時段草地（清晨降綠降亮）
+uniform vec3 sand_mul = vec3(1.0);          // 時段沙地、濕沙（夜晚保持暖灰）
 
 const int MAT_GRASS = 0;
 const int MAT_PATH = 1;
@@ -353,7 +356,9 @@ void fragment() {
 		else if (layer >= 9) c *= vec3(0.66, 0.6, 0.52);
 		else if (layer >= 6) c *= vec3(1.02, 0.96, 0.86);
 		else c *= 0.9;
-		ALBEDO = c;
+		if (layer >= 9) c *= sand_mul;
+		else if (layer <= 2) c *= grass_mul;
+		ALBEDO = c * ground_mul;
 		ROUGHNESS = layer >= 12 ? 0.6 : 0.95;
 		SPECULAR = layer >= 12 ? 0.3 : 0.15;
 	} else {
