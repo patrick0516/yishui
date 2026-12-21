@@ -158,9 +158,55 @@ static func anim_info(actor_id: String) -> Dictionary:
 static func anim_frame(actor_id: String, moving: bool, time: float, pose := "", facing := Vector2i.RIGHT, pose_time := -1.0) -> AtlasTexture:
 	var info := anim_info(actor_id)
 	var atlas := AtlasTexture.new()
-	atlas.atlas = _sheet(actor_id)
+	atlas.atlas = _anim_sheet(actor_id, anim_name(info, moving, pose, facing))
 	atlas.region = Rect2(anim_frame_rect(info, moving, time, pose, facing, pose_time))
 	return atlas
+
+
+## 一段動畫可以有自己的格子大小（例如躺平的倒地 96×64，比一般 64×96 寬）。json 的動畫裡可以寫：
+##   frame_width、frame_height：這一段每格多大（沒寫就跟整張一樣）
+##   image：這一段放在另一張圖（同一個資料夾，例如 "hero_wide.png"；沒寫就是角色本身那張）
+##   origin：[x, y]，這一段在圖裡從哪個像素開始排（沒寫是 [0, 0]），格子由左到右、再往下
+##   hframes：這一段一排幾格（沒寫時：有自己格子大小的排成一排，否則跟整張一樣）
+##   pivot：{x, y}，腳底在這一段格子裡的位置（沒寫：有自己格子大小的放底邊中間，否則跟整張一樣）
+## 畫的時候把這一段的腳底對到一般格子的腳底，所以躺平的圖會往兩邊伸出去。
+static func anim_layout(info: Dictionary, anim: String) -> Dictionary:
+	var a: Dictionary = info.get("animations", {}).get(anim, {})
+	var base := Vector2i(int(info.get("frame_width", 64)), int(info.get("frame_height", 96)))
+	var own := a.has("frame_width") or a.has("frame_height")
+	var size := Vector2i(int(a.get("frame_width", base.x)), int(a.get("frame_height", base.y)))
+	var base_pivot := _pivot_of(info.get("pivot", {}), base)
+	var pivot := _pivot_of(a["pivot"], size) if a.has("pivot") else (_pivot_of({}, size) if own else base_pivot)
+	var origin_list: Array = a.get("origin", [0, 0])
+	var columns := int(a.get("hframes", 1 << 16 if own else int(info.get("hframes", 1))))
+	return {"size": size, "pivot": pivot, "base_size": base, "base_pivot": base_pivot,
+		"origin": Vector2i(int(origin_list[0]), int(origin_list[1])), "columns": maxi(1, columns)}
+
+
+static func _pivot_of(p: Dictionary, size: Vector2i) -> Vector2:
+	return Vector2(float(p.get("x", size.x / 2.0)), float(p.get("y", size.y - 1)))
+
+
+## 這一段動畫畫在哪：rect 是一般格子（64×96 那種）在畫面上的位置；回傳這一段實際要畫的範圍（腳底對齊）。
+static func anim_place(info: Dictionary, anim: String, rect: Rect2) -> Rect2:
+	var lay := anim_layout(info, anim)
+	var k := rect.size / Vector2(lay["base_size"])
+	return Rect2(rect.position + (Vector2(lay["base_pivot"]) - Vector2(lay["pivot"])) * k, Vector2(lay["size"]) * k)
+
+
+## 腳底那條直線在畫面上的 x（左右翻轉以它為軸）。
+static func anim_pivot_x(info: Dictionary, rect: Rect2) -> float:
+	var base := Vector2(float(info.get("frame_width", 64)), float(info.get("frame_height", 96)))
+	return rect.position.x + _pivot_of(info.get("pivot", {}), Vector2i(base)).x * rect.size.x / base.x
+
+
+static func _anim_sheet(actor_id: String, anim: String) -> Texture2D:
+	var a: Dictionary = anim_info(actor_id).get("animations", {}).get(anim, {})
+	if a.has("image"):
+		var own := _extra(ACTOR_DIR.path_join(String(a["image"])))
+		if own != null:
+			return own
+	return _sheet(actor_id)
 
 
 ## 這個角色的動畫圖有沒有某個特殊動作。
@@ -218,9 +264,10 @@ static func anim_frame_rect(info: Dictionary, moving: bool, time: float, pose :=
 		index = int(once[mini(int(floorf(pose_time * fps)), once.size() - 1)])
 	else:
 		index = int(frames[int(floorf(maxf(time, 0.0) * fps)) % frames.size()])
-	var columns := int(info.get("hframes", 1))
-	var size := Vector2i(int(info["frame_width"]), int(info["frame_height"]))
-	return Rect2i(Vector2i(index % columns, index / columns) * size, size)
+	var lay := anim_layout(info, picked)
+	var columns: int = lay["columns"]
+	var size: Vector2i = lay["size"]
+	return Rect2i(Vector2i(lay["origin"]) + Vector2i(index % columns, index / columns) * size, size)
 
 
 static func has_sheet(actor_id: String) -> bool:

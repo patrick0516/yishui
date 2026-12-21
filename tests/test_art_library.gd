@@ -144,3 +144,37 @@ func test_every_script_compiles() -> String:
 					if script == null or not script.can_instantiate():
 						bad.append(dir.path_join(file))
 	return "" if bad.is_empty() else "載不進來：%s" % [bad]
+
+
+## 一段動畫可以有自己的格子大小：躺平的倒地 96×64，腳底對到一般 64×96 格子的腳底。
+func test_wide_frame_animation() -> String:
+	var info := {"frame_width": 64, "frame_height": 96, "hframes": 8, "pivot": {"x": 32, "y": 95},
+		"animations": {"idle": {"frames": [0, 1], "fps": 3},
+			"fall": {"frame_width": 96, "frame_height": 64, "origin": [0, 864], "frames": [0, 1, 2, 2, 2], "fps": 6,
+				"loop": false, "pivot": {"x": 48, "y": 60}}}}
+	if Art.anim_frame_rect(info, false, 0.0, "fall", Vector2i.RIGHT, 0.4) != Rect2i(192, 864, 96, 64):
+		return "倒地第 3 格應在 (192, 864)、96×64"
+	if Art.anim_frame_rect(info, false, 0.0, "fall", Vector2i.RIGHT, 9.0) != Rect2i(192, 864, 96, 64):
+		return "播完停在最後一格"
+	if Art.anim_place(info, "fall", Rect2(100, 200, 64, 96)) != Rect2(84, 235, 96, 64):
+		return "躺平的圖腳底要對到一般格子的腳底：%s" % str(Art.anim_place(info, "fall", Rect2(100, 200, 64, 96)))
+	if Art.anim_place(info, "idle", Rect2(100, 200, 64, 96)) != Rect2(100, 200, 64, 96):
+		return "一般動畫位置不變"
+	if Art.anim_frame_rect(info, false, 0.0) != Rect2i(0, 0, 64, 96):
+		return "一般動畫的格子不變"
+	if absf(Art.anim_pivot_x(info, Rect2(100, 200, 64, 96)) - 132.0) > 0.01:
+		return "左右翻的軸在腳底"
+	return ""
+
+
+## 戰鬥的教學提示框：上方會蓋到人就放到下方。
+func test_story_bar_avoids_units() -> String:
+	var Hud: GDScript = load("res://scenes/battle/battle_hud.gd")
+	var free: Rect2 = Hud.story_rect(1, 560, [Rect2(400, 300, 48, 96)])
+	if free.position.y != 60:
+		return "上方沒人時放上方"
+	var top_unit := Rect2(600, 40, 48, 96)
+	var moved: Rect2 = Hud.story_rect(1, 560, [top_unit])
+	if moved.intersects(top_unit) or moved.position.y <= 60:
+		return "上方有人時要移到下方"
+	return ""
