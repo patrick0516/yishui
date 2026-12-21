@@ -19,7 +19,7 @@ T = 32
 
 
 # FLUX sometimes painted the texture as one framed tile (darker border, corner bushes, vignette): use only the inside
-CROP = {"dock_stone": (0.14, 0.14, 0.86, 0.86), "grass": (0.22, 0.22, 0.78, 0.78), "path": (0.32, 0.08, 0.68, 0.92),
+CROP = {"floor_wood": (0.12, 0.12, 0.88, 0.88), "wall_inner": (0.2, 0.2, 0.8, 0.8), "dock_stone": (0.14, 0.14, 0.86, 0.86), "grass": (0.22, 0.22, 0.78, 0.78), "path": (0.32, 0.08, 0.68, 0.92),
         "sand": (0.26, 0.26, 0.74, 0.74), "water_shallow": (0.24, 0.24, 0.76, 0.76)}
 
 
@@ -166,6 +166,30 @@ def slabs(tex, tones, rng, n=4, courses=False):
     return cells
 
 
+def planks(tex, tones, rng, n=4):
+    """floor boards: 4 boards of 8 px per cell, butt joints at random places, grain streaks; colour from the FLUX wood"""
+    ts = sorted(tones, key=_lum); cells = []
+    for i in range(n):
+        c = Image.new("RGBA", (T, T)); px = c.load()
+        for b in range(4):
+            base = rng.choice((3, 3, 2, 4))
+            for y in range(8):
+                for x in range(T):
+                    px[x, b * 8 + y] = ts[base] + (255,)
+            for _ in range(rng.randint(2, 4)):              # grain streak
+                x0, y0, ln = rng.randrange(T), b * 8 + rng.randint(2, 6), rng.randint(6, 16)
+                d = rng.choice((-1, 1))
+                for k in range(ln): px[(x0 + k) % T, y0] = ts[max(0, min(len(ts) - 1, base + d))] + (255,)
+            for x in range(T): px[x, b * 8] = ts[0] + (255,); px[x, b * 8 + 1] = ts[min(len(ts) - 1, base + 1)] + (255,)
+            if rng.random() < 0.7:                          # butt joint
+                jx = rng.randrange(T)
+                for y in range(1, 8): px[jx, b * 8 + y] = ts[0] + (255,)
+            if rng.random() < 0.5:                          # nail heads
+                nx = rng.randrange(T); px[nx, b * 8 + 3] = ts[1] + (255,); px[nx, b * 8 + 5] = ts[1] + (255,)
+        cells.append(c)
+    return cells
+
+
 def _lum(c): return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
 
 
@@ -179,6 +203,7 @@ DETAIL = {   # (count range, kind) of hand-placed pixel details per 32x32 cell
     "rock": [((2, 4), "crack"), ((2, 5), "pebble")],
     "dock_stone": [((1, 3), "pebble")],
     "earth_wall": [((3, 6), "straw"), ((1, 2), "crack")],
+    "wall_inner": [((0, 2), "crack"), ((1, 3), "pebble")],
 }
 
 
@@ -227,7 +252,7 @@ def quant(img, tones):
     return snap(img, tones)
 
 
-def corner_mask(bits, rng, rough=3.0, r=11):
+def corner_mask(bits, rng, rough=1.25, r=11):
     """alpha mask of a 32x32 cell: this ground covers the corners in bits (TL1 TR2 BL4 BR8), rounded convex corners,
     irregular rim; cell aligned on the 4-tile meeting point, so each corner is a 16x16 quadrant"""
     S = 4; big = Image.new("L", (T * S, T * S), 0); d = ImageDraw.Draw(big)
@@ -237,15 +262,22 @@ def corner_mask(bits, rng, rough=3.0, r=11):
             d.rectangle([qx * 16 * S, qy * 16 * S, (qx + 1) * 16 * S - 1, (qy + 1) * 16 * S - 1], fill=255)
     # round the shape: blur + threshold = rounded convex corners and filled concave joins
     big = big.filter(ImageFilter.GaussianBlur(r * S / 3))
-    # irregular rim from value noise
-    noise = Image.new("L", (8, 8)); noise.putdata([rng.randrange(0, 255) for _ in range(64)])
-    noise = noise.resize((T * S, T * S), Image.BICUBIC)
-    big = Image.merge("L", [ImageChops.add(ImageChops.multiply(big, Image.new("L", big.size, 255)),
-                                         noise.point(lambda v: int((v - 128) * rough / 10)), 1, 0)])
+    # irregular rim: two octaves of value noise (wobble a few px + small bumps), faded to zero at the cell border so
+    # neighbouring edge cells always meet at the same point and the rim never steps at a grid line
+    import numpy as np
+    def octave(n, amp):
+        g = Image.new("L", (n, n)); g.putdata([rng.randrange(0, 255) for _ in range(n * n)])
+        return (np.asarray(g.resize((T * S, T * S), Image.BICUBIC), dtype=float) - 128) * amp
+    noise = octave(5, rough) + octave(12, rough * 0.45)
+    u = np.linspace(0, 1, T * S); w1 = np.sin(np.pi * u) ** 0.6
+    noise *= w1[None, :] * w1[:, None]
+    big = Image.fromarray(np.clip(np.asarray(big, dtype=float) + noise, 0, 255).astype(np.uint8), "L")
     if bits == 15: return Image.new("L", (T, T), 255)
     if bits == 0: return Image.new("L", (T, T), 0)
     m = big.resize((T, T), Image.BOX).point(lambda v: 255 if v > 128 else 0)
-    return m
+    from pixelize import drop_specks                       # no lone specks of either ground
+    m = drop_specks(m, 8)
+    return ImageChops.invert(drop_specks(ImageChops.invert(m), 8))
 
 
 def edges_sheet(tile, tones, rim_dark=True, foam=None, seed=3):
@@ -278,10 +310,10 @@ def ripple_frames(tile, n=4, amp=1):
 
 
 # FLUX's centre crops of sand / shallow water are almost white: move the median to a readable game colour first
-TARGET = {"sand": (222, 200, 156), "water_shallow": (122, 178, 178)}
+TARGET = {"floor_wood": (124, 88, 62), "wall_inner": (226, 212, 184), "sand": (222, 200, 156), "water_shallow": (122, 178, 178)}
 USE_T2 = set()   # the t2_ retries (grass, path) came out photographic and too coarse; kept the t_ originals
 STRETCH = {"path": 1.6, "hill": 1.25, "rock": 1.2, "earth_wall": 1.4, "floor_wood": 1.3, "wall_inner": 1.6}
-MOTTLE = {"grass": 18, "sand": 18, "water_shallow": 16, "water_deep": 12, "path": 14}
+MOTTLE = {"wall_inner": 10, "grass": 18, "sand": 18, "water_shallow": 16, "water_deep": 12, "path": 14}
 SLABS = {"dock_stone", "earth_wall"}
 COURSES = {"earth_wall"}   # rammed earth: horizontal layers, no vertical joints
 
@@ -311,7 +343,9 @@ def build(name):
     load_texture_cached = tex0
     tex = mottle(stretch(load_texture_cached, STRETCH.get(name, 2.2)), MOTTLE.get(name, 14), rng.randrange(1 << 30))
     tones = ramp_palette(tex)
-    if name in SLABS:
+    if name == "floor_wood":
+        cells = planks(tex, tones, rng)
+    elif name in SLABS:
         cells = slabs(tex, tones, rng, courses=name in COURSES)
     else:
         cells = normalize_cells(variants(tex, 4, rng))
