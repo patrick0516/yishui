@@ -92,6 +92,22 @@ FLUX.1 dev 不吃負面提示詞，所以全部用正面寫法。每張圖都是
 | `end_hide_boat` | 結尾 | 隱瞞：夜裡小船，整段對話在這張上 | |
 | `end_fight_caves` | 結尾 | 動手：翁山石窟 | |
 
+**再加 9 張遠景**（2026-12-21，程式線把劇本 38 處演出做進遊戲時新增；規格同上。遊戲用「遠景」播：淡入、慢慢放大 6%、淡出，所以四邊留一點餘裕。缺圖時現在是黑底字卡）：
+
+| 檔名 | 第幾幕 | 畫什麼 | 備註 |
+| --- | --- | --- | --- |
+| `prologue_lanterns_burn` | 序 | 燈市上方的燈籠一盞一盞燒起來，人群騷動 | 接在 `prologue_2_shoulders` 後面，色調從暖轉紅 |
+| `prologue_water_reflect` | 序 | 燈火化成水面的反光 | 接著白閃進第一幕，偏冷 |
+| `act4_birds` | 四 | 遠處海面，海鳥一起飛散 | 黃昏，竹哨一長一短 |
+| `act4_boat_hits_lamp` | 五 | 吳三的船撞翻碼頭燈柱 | 夜，接在 `act4_lamp_sea` 前 |
+| `end_lamp_lookback` | 結尾 | 碼頭盡頭的引潮燈下，主角回頭看一眼 | 三條結尾共用的收尾鏡頭；主角穿開場的深青補丁袍 |
+| `end_hide_rope` | 結尾 | 小船上，陳老漢解下斷繩細看 | 夜，接 `end_hide_boat` |
+| `end_fight_pack` | 結尾 | 黎明前的鄭家，小六偷偷收拾包袱 | 很暗 |
+| `end_fight_knife` | 結尾 | 阿蘭嫂從牆上取下鄭海的魚刀，塞給小六 | 同一個房間 |
+| `end_fight_lamp` | 結尾 | 阿蘭嫂在扶起的燈柱上點引潮燈，遠處一點綠燈離岸 | 黎明前 |
+
+**持刀待機圖**：第四幕「握刀那一刻站姿整個改變」，遊戲會記旗標 `pose_hero = blade`。需要主角持刀待機的側面動畫（同 `hero_sheet_64x96` 的規格，待機 4 格），檔名 `hero_blade_sheet_64x96.png`；沒有圖之前用閃光代替。
+
 **立繪的表情檔名**：劇本寫「表情：阿蘭嫂＝笑」時，遊戲找 `assets/busts/<人物id>_<英文>.png`（例如 `fisher_wife_smile.png`），中英對照在 repo 的 `data/art/expressions.json`：笑 smile、擔心 worried、生氣 angry、強忍 holding_back、平靜 calm、皺眉 frown、冷峻 cold、痛苦 pain、極淡的笑 faint_smile、興奮 excited、害怕 scared、崇拜 admiring、倔強 stubborn、嚴肅 stern、震動 shaken、溫和 gentle、狐疑 suspicious、震驚 shocked、殺氣 menacing、獰笑 sneer、不耐 impatient、驚 startled。用中文後綴（`fisher_wife_笑.png`）也讀得到。找不到表情圖時用 `<人物id>.png`。
 
 **人物 id**（角色圖、頭像、立繪檔名都用這個；海寇是 pirate_blade 刀手、pirate_fork 叉手、pirate_bow 弓手）：hero（裴燼）、fisher_wife（阿蘭嫂）、old_fisher（陳老漢）、lookout（小六）、cat（花奴）、stranger（斗笠人）、peddler（鹽販，同一個人挑擔時）、xiaoqi（沈鐸）、zhu_liu（褚六）、ma_ping（馬平）、wu_san（吳三）、he_siniang（何四娘）、a_you（阿柚）、old_wang（王婆）、zhou_sao（周嫂）。
