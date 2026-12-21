@@ -164,3 +164,18 @@
   - 每格依紅鞍布自動對位，人會跟著馬上下晃。沈鐸騎黑馬、褚六騎棕馬、馬平騎灰馬。
 - `portraits/cat.png`：花奴頭像 128×128，右耳缺角是手補的。
 - `sprites/actors/hero_blade_sheet_64x96.png`：持刀待機 4 格，由 `hero.json` 的 `blade_idle` 匯出。遊戲目前讀的是 json 裡的 `blade_idle`，這張是照清單給的獨立檔。
+
+## 第 9 批：表情立繪 23 張
+
+- `busts/<id>_<expr>.png`（512×768）：照清單「同一張底圖只改臉」。`expr.py` 用 FLUX inpaint 只重畫手動框出的臉部橢圓，再羽化貼回原圖，保留原本的去背。
+  - 溫和的表情用 denoise 0.62，強烈的表情用 0.78。
+  - 表情是照劇本實際用到的（`表情：X＝Y`），每人補到清單規定的數量：
+    - hero：pain、faint_smile、cold、calm、frown
+    - fisher_wife：holding_back、smile、calm、worried
+    - old_fisher：stern、shaken、gentle、calm
+    - lookout：scared、excited、admiring、stubborn
+    - xiaoqi：shocked、suspicious、menacing、calm
+    - stranger：calm
+    - wu_san：sneer
+  - `stranger_calm` 直接用底圖：重繪版多出耳環，眼睛也露出來，不符合「斗笠壓到鼻樑」的設定。
+  - 已知問題：主角、阿蘭嫂、陳老漢、沈鐸的變化比較含蓄，側臉能表現的幅度有限；重繪後的臉比底圖略柔。小六和吳三的差別最明顯。
