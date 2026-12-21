@@ -101,7 +101,9 @@ M = {
 
 def own(n, a, d, f, common):
     """the bow arm and the blade on the shoulder are the same in all walking frames, only the legs and the body change"""
-    q = (n, a, d); P = M[q](f) if q in M else None
+    q = (n, a, d)
+    if q in M and n in ("hero_prime", "hero_night") and a.startswith("skill_"): return M[q](f)
+    P = M[q](f) if q in M else M[("hero", a, d)](f) if n in ("hero_prime", "hero_night") and ("hero", a, d) in M else None
     if P: return P
     if a in ("idle", "walk") and n in ("pirate_bow", "wu_san") and d != "side":
         A = list(common["A"])
