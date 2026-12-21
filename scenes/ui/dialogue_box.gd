@@ -61,7 +61,8 @@ func _ready() -> void:
 	_panel.position = BOX_RECT.position
 	_panel.size = BOX_RECT.size
 	_bust_frame = PanelContainer.new()
-	_bust_frame.theme_type_variation = &"PortraitFrame"
+	# 立繪是去背的半身像（設計書 7.x：透明背景），直接站在畫面上、下半身藏在對話框後面，不另外加底框
+	_bust_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_root.add_child(_bust_frame)
 	_bust = TextureRect.new()
 	_bust.custom_minimum_size = BUST_SIZE
