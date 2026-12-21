@@ -22,7 +22,7 @@
 		{
 			"cell": [15, 5],
 			"to": "harbor",
-			"at": [43, 6],
+			"at": [58, 6],
 			"facing": "right"
 		}
 	],
@@ -53,15 +53,12 @@
 			"cells": [[1, 9], [2, 9]]
 		}
 	],
-	"high_cells": [
-		[13, 2],
-		[13, 3],
-		[9, 2],
-		[10, 2],
-		[11, 2]
-	],
+	"high_cells": [[13, 2], [13, 3], [9, 2], [10, 2], [11, 2]],
 	"listen_spots": [
-		{"cells": [[9, 2], [10, 2], [11, 2]], "npc": "stranger"}
+		{
+			"cells": [[9, 2], [10, 2], [11, 2]],
+			"npc": "stranger"
+		}
 	],
 	"lanterns": [],
 	"npcs": [
@@ -70,7 +67,10 @@
 			"cell": [8, 5],
 			"times": ["dawn", "day"],
 			"conditions": [
-				{"flag": "overheard_stranger", "equals": false}
+				{
+					"flag": "overheard_stranger",
+					"equals": false
+				}
 			]
 		}
 	]

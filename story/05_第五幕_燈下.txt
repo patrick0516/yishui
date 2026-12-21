@@ -113,7 +113,7 @@
 演出：收插圖
 設定 dream_two_seen = 是
 演出：時段 第二天清晨
-演出：換場 harbor 17,25
+演出：換場 harbor 22,25
 結束
 
 # 事件 bed_rest

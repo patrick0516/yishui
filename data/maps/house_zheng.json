@@ -19,7 +19,7 @@
 		{
 			"cells": [[6, 8], [7, 8]],
 			"to": "harbor",
-			"at": [17, 25],
+			"at": [22, 25],
 			"facing": "down"
 		}
 	],
@@ -64,10 +64,7 @@
 			"hidden": true
 		}
 	],
-	"lanterns": [
-		[6, 2],
-		[10, 2]
-	],
+	"lanterns": [[6, 2], [10, 2]],
 	"npcs": [
 		{
 			"id": "fisher_wife",

@@ -39,7 +39,7 @@ func test_rows_are_rectangular() -> String:
 
 
 func test_design_sizes() -> String:
-	var sizes := {"harbor": Vector2i(56, 34), "house_zheng": Vector2i(14, 9), "chen_house": Vector2i(10, 7), "net_yard": Vector2i(16, 10)}
+	var sizes := {"harbor": Vector2i(71, 34), "house_zheng": Vector2i(14, 9), "chen_house": Vector2i(10, 7), "net_yard": Vector2i(16, 10)}
 	for id: String in sizes:
 		if Area.size_of(Area.load_area(id)) != sizes[id]:
 			return "%s 應是 %s（設計書第 1 節）" % [id, sizes[id]]
@@ -75,7 +75,7 @@ func test_people_reachable_and_objects_facable() -> String:
 func test_lookout_rock_reachable() -> String:
 	var data := Area.load_area("harbor")
 	var reached := _reach(Area.build_map(data), Area.cell(data["spawn"]), false)
-	if not _beside(reached, Vector2i(45, 1)):
+	if not _beside(reached, Vector2i(60, 1)):
 		return "望潮石頂的小六走不到"
 	return ""
 
@@ -98,10 +98,10 @@ func test_cat_reaches_stranger_but_hero_does_not() -> String:
 	var harbor := Area.load_area("harbor")
 	var map = Area.build_map(harbor)
 	var hero := _reach(map, Area.cell(harbor["spawn"]), false)
-	if hero.has(Vector2i(42, 6)):
+	if hero.has(Vector2i(57, 6)):
 		return "主角不該鑽得過網寮的籬笆縫"
-	var cat := _reach(map, Vector2i(37, 10), true)
-	if not cat.has(Vector2i(42, 6)) or not cat.has(Vector2i(29, 9)):
+	var cat := _reach(map, Vector2i(52, 10), true)
+	if not cat.has(Vector2i(57, 6)) or not cat.has(Vector2i(38, 9)):
 		return "花奴到不了籬笆縫或陳家狗洞"
 	var yard := Area.load_area("net_yard")
 	var inside := _reach(Area.build_map(yard), Vector2i(14, 5), true)
