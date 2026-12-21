@@ -1,6 +1,13 @@
 # art/ai_round2 CHANGELOG（美術決策與待辦，給程式組看）
 
-## 2026-12-22 HD-2D 第三批：陳老漢家、周嫂家、王婆家、竹叢、樹、鄭家點燈版（等審）
+## 2026-12-22 HD-2D 第四批：地面貼圖、礁石、村口牌樓、望潮石（等審）
+
+- 地面貼圖 14 張在 `assets/textures/ground/`，礁石 5 種、`tide_rock`、`village_gate` 在 `assets/models/`。用法、擺放座標在 `docs/art/3D場景素材紀錄.md`。
+- 預覽 `preview_ground.png`、`preview_ground_close.png`、`preview_map.png`（全村更新，網寮已東移 1 格）。
+- **網寮東移要注意**：旁邊的沙灘只剩 1 格寬，浮標堆若跟著移會堵住往望潮石的路。請補一欄沙灘 (52,9–15)，或把浮標堆移開。
+- 牌樓在地圖上要轉 90 度。望潮石不要旋轉，頂面 y＝4.30。海面和地形網格由原型那邊做。
+
+## 2026-12-22 HD-2D 第三批：陳老漢家、周嫂家、王婆家、竹叢、樹、鄭家點燈版（已通過）
 
 - 15 個新 glb 在 `assets/models/<id>/`，預覽 `preview_houses.png`、`preview_houses_close.png`、`preview_map.png`（全村照地圖格子擺）。清單與擺放注意在 `docs/art/3D場景素材紀錄.md`。
 - 鄭家點燈：把 `zheng` 換成 `zheng_lit`，位置不變。前兩批的檔案都沒有改。

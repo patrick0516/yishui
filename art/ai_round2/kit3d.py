@@ -58,9 +58,11 @@ class Model:
         items = []
         for q in s.S:
             if q["P"] is None:
-                c, ring = q["fan"]; n = np.cross(ring[1] - ring[0], ring[2] - ring[0]); n /= np.linalg.norm(n); u = ring[0] - c if abs(n[1]) > .5 or q['kw'].pop('radial', 0) else np.array([n[2], 0, -n[0]]); u = u - n * (u @ n); L = np.linalg.norm(u); u /= max(L, 1e-6); v = np.cross(n, u); xy = np.array([((p - c) @ u, (p - c) @ v) for p in ring]); R = np.abs(xy).max() + 1e-6
+                c, ring = q["fan"]; n = q['kw'].pop('nrm', None); tight = n is not None; n = np.cross(ring[1] - ring[0], ring[2] - ring[0]) if n is None else np.array(n, float); n /= np.linalg.norm(n); u = ring[0] - c if abs(n[1]) > .5 or q['kw'].pop('radial', 0) else np.array([n[2], 0, -n[0]]); u = np.array([1., 0, 0]) if q['kw'].pop('flat', 0) else u; u = u - n * (u @ n); L = np.linalg.norm(u); u /= max(L, 1e-6); v = np.cross(n, u); xy = np.array([((p - c) @ u, (p - c) @ v) for p in ring]); R = np.abs(xy).max() + 1e-6
                 q["uv"] = np.vstack([[.5, .5], xy * [1, -1] / R / 2 + .5]); q["V"] = np.vstack([c, ring]); q["F"] = [(0, i + 1, (i + 1) % len(ring) + 1) for i in range(len(ring))]; q["Nv"] = np.tile(n, (len(ring) + 1, 1)); w = h = 2 * R; g = np.mgrid[0:1:2j, 0:1:2j]
                 q["P"] = np.array([[c + u * (x - .5) * 2 * R - v * (y - .5) * 2 * R for x in (0, 1)] for y in (0, 1)])
+                if tight:                                                                                  # patch cut to the outline of the face
+                    lo, hi = np.minimum(xy.min(0), 0), np.maximum(xy.max(0), 0) + 1e-6; w, h = hi - lo; q["uv"] = np.vstack([[0., 0.], xy]); q["uv"] = np.stack([(q["uv"][:, 0] - lo[0]) / w, (hi[1] - q["uv"][:, 1]) / h], 1); q["P"] = np.array([[c + u * x + v * y for x in (lo[0], hi[0])] for y in (hi[1], lo[1])])
             else:
                 P = q["P"]; m, n = P.shape[:2]; w = np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1).max(); h = np.linalg.norm(np.diff(P, axis=0), axis=2).sum(0).max(); q["V"] = P.reshape(-1, 3)
                 du = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2).max(0))]; dv = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2).max(1))]; q["uv"] = np.array([[a, b] for b in dv / max(dv[-1], 1e-9) for a in du / max(du[-1], 1e-9)])
