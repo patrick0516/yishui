@@ -864,8 +864,10 @@ func _draw_barks() -> void:
 		var box := Rect2(head - Vector2(width / 2.0 + 7, 9 + rows.size() * 16 + 6), Vector2(width + 14, rows.size() * 16 + 6))
 		box.position = box.position.round()
 		draw_colored_polygon(PackedVector2Array([head + Vector2(-5, -10), head + Vector2(5, -10), head + Vector2(0, -3)]), Color(Pal.PAPER, alpha))
-		draw_rect(box, Color(Pal.PAPER, alpha))
-		draw_rect(box, Color(Pal.INK, alpha * 0.8), false, 1.0)
+		# 有 assets/ui/bark_bubble.png（九宮格，四邊留 6 像素）就用圖，淡入淡出照樣用 alpha
+		if not Art.draw_nine(self, "bark_bubble", box, 6, Color(1, 1, 1, alpha)):
+			draw_rect(box, Color(Pal.PAPER, alpha))
+			draw_rect(box, Color(Pal.INK, alpha * 0.8), false, 1.0)
 		for r in rows.size():
 			draw_string(font, box.position + Vector2(7, 15 + r * 16), rows[r], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Pal.INK, alpha))
 

@@ -4,6 +4,7 @@ extends Node2D
 
 const Pal := preload("res://src/art/palette.gd")
 const Screen := preload("res://src/core/screen.gd")
+const Art := preload("res://src/art/art_library.gd")
 const TOWN_SCENE := "res://scenes/town/town.tscn"
 const BACKDROP := "res://assets/cg/harbor_dusk.png"
 const MENU_TOP := 300.0
@@ -148,11 +149,16 @@ func _draw() -> void:
 		var glow := 0.75 + 0.25 * sin(_time * 3.0 + l["phase"])
 		draw_circle(p, l["size"] * 3.0, Color(1.0, 0.55, 0.25, 0.08 * glow))
 		draw_rect(Rect2(p - Vector2(l["size"] / 2.0, l["size"] * 0.7), Vector2(l["size"], l["size"] * 1.4)), Color(0.95, 0.45, 0.25, 0.85 * glow))
-	var title := "燈下歸"
-	var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x
-	var tp := Vector2(Screen.SIZE.x / 2.0 - tw / 2.0, 170)
-	draw_string_outline(font, tp, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 64, 6, Color(Pal.INK, 0.9))
-	draw_string(font, tp, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 64, Pal.GOLD)
+	# 有書法標題圖（assets/ui/title_logo.png，480×160，去背）就用圖，沒有就用字型寫
+	var logo := Art.ui_image("title_logo")
+	if logo != null:
+		draw_texture_rect(logo, Rect2(Screen.SIZE.x / 2.0 - 240, 40, 480, 160), false)
+	else:
+		var title := "燈下歸"
+		var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x
+		var tp := Vector2(Screen.SIZE.x / 2.0 - tw / 2.0, 170)
+		draw_string_outline(font, tp, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 64, 6, Color(Pal.INK, 0.9))
+		draw_string(font, tp, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 64, Pal.GOLD)
 	var sub := "第一章　白沙澳"
 	var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 	draw_string(font, Vector2(Screen.SIZE.x / 2.0 - sw / 2.0, 210), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Pal.PAPER_DARK)

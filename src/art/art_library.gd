@@ -12,6 +12,11 @@ const PORTRAIT_DIR := "res://assets/portraits"
 const BUST_DIR := "res://assets/busts"
 const CG_DIR := "res://assets/cg"
 const EXPRESSIONS_PATH := "res://data/art/expressions.json"
+const ICON_DIR := "res://assets/icons/items"
+const UI_DIR := "res://assets/ui"
+const PROP_DIR := "res://assets/sprites/props"
+## 選單框九宮格四邊留的像素（assets/ui/panel_menu.png 照這個畫）。
+const PANEL_MARGIN := 24
 const ANIMALS := ["cat"]
 ## 走路圖每一列的面向順序：下、左、右、上。
 const ROW_OF_FACING := {Vector2i.DOWN: 0, Vector2i.LEFT: 1, Vector2i.RIGHT: 2, Vector2i.UP: 3}
@@ -23,6 +28,8 @@ static var _config: Dictionary = {}
 static var _sheets: Dictionary = {}  # 角色 id -> Texture2D 或 null（找過沒有）
 static var _expressions: Dictionary = {}  # 中文表情名 -> 檔名後綴（第一次用到才讀）
 static var _anims: Dictionary = {}  # 角色 id -> 動畫說明（hero.json 的內容）或空字典
+static var _extras: Dictionary = {}  # 路徑 -> Texture2D 或 null（找過沒有）
+static var _nine: Dictionary = {}  # 九宮格圖名 -> StyleBoxTexture 或 null
 
 
 static func config() -> Dictionary:
@@ -171,3 +178,49 @@ static func _load_if_exists(path: String) -> Texture2D:
 	if ResourceLoader.exists(path):
 		return load(path) as Texture2D
 	return null
+
+
+## 道具圖示（assets/icons/items/<物品id>.png，32×32）。沒有就回傳 null，介面只寫名字。
+static func item_icon(item_id: String) -> Texture2D:
+	return _extra(ICON_DIR.path_join(item_id + ".png"))
+
+
+## 介面用圖（assets/ui/<名字>.png），例如標題字 title_logo、冒泡框 bark_bubble。
+static func ui_image(image_name: String) -> Texture2D:
+	return _extra(UI_DIR.path_join(image_name + ".png"))
+
+
+## 小物件圖（assets/sprites/props/<名字>.png），例如翻魚乾用的魚。
+static func prop_image(image_name: String) -> Texture2D:
+	return _extra(PROP_DIR.path_join(image_name + ".png"))
+
+
+## 選單、商店、小遊戲共用的底框：有 assets/ui/panel_menu.png 就照九宮格畫上去並回傳 true；
+## 沒有圖時回傳 false，由呼叫的介面自己用程式畫框。
+static func draw_panel(canvas: CanvasItem, rect: Rect2) -> bool:
+	return draw_nine(canvas, "panel_menu", rect, PANEL_MARGIN)
+
+
+## 把 assets/ui/<名字>.png 當九宮格畫進 rect（四邊各留 margin 像素不拉伸，tint 可以帶透明度）；沒有圖回傳 false。
+static func draw_nine(canvas: CanvasItem, image_name: String, rect: Rect2, margin: int, tint := Color.WHITE) -> bool:
+	if not _nine.has(image_name):
+		var tex := ui_image(image_name)
+		var style: StyleBoxTexture = null
+		if tex != null:
+			style = StyleBoxTexture.new()
+			style.texture = tex
+			for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+				style.set_texture_margin(side, margin)
+		_nine[image_name] = style
+	var found: StyleBoxTexture = _nine[image_name]
+	if found == null:
+		return false
+	found.modulate_color = tint
+	found.draw(canvas.get_canvas_item(), rect)
+	return true
+
+
+static func _extra(path: String) -> Texture2D:
+	if not _extras.has(path):
+		_extras[path] = _load_if_exists(path)
+	return _extras[path]

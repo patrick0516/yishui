@@ -8,6 +8,7 @@ signal finished(won: bool)
 
 const Pal := preload("res://src/art/palette.gd")
 const Screen := preload("res://src/core/screen.gd")
+const Art := preload("res://src/art/art_library.gd")
 const ARROWS := {"ui_up": "↑", "ui_down": "↓", "ui_left": "←", "ui_right": "→"}
 const COUNT := 6
 
@@ -75,8 +76,9 @@ func _draw_game() -> void:
 	var font := Game.ui_font()
 	var r := Rect2(Screen.SIZE.x / 2.0 - 300, 110, 600, 250)
 	_canvas.draw_rect(Rect2(Vector2.ZERO, Vector2(Screen.SIZE)), Color(0, 0, 0, 0.35))
-	_canvas.draw_rect(r, Color(Pal.INK, 0.92))
-	_canvas.draw_rect(r, Color(Pal.GOLD, 0.7), false, 1.0)
+	if not Art.draw_panel(_canvas, r):
+		_canvas.draw_rect(r, Color(Pal.INK, 0.92))
+		_canvas.draw_rect(r, Color(Pal.GOLD, 0.7), false, 1.0)
 	_canvas.draw_string(font, r.position + Vector2(16, 30), "翻魚乾", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Pal.GOLD)
 	_canvas.draw_string(font, r.position + Vector2(110, 30), "照箭頭按方向鍵，一條一條翻面", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.PAPER_DARK)
 	# 竹架：兩根橫竿，魚乾一條一條掛在下面
@@ -106,6 +108,19 @@ func _draw_game() -> void:
 
 ## 一條魚乾，頭朝上掛著。曬過的一面（翻好的）是深一點的金褐色，還沒翻的是淡的魚肚白。
 func _draw_fish(top: Vector2, done: bool, current: bool, on_ground: bool) -> void:
+	# 有美術圖就用圖：assets/sprites/props/fish_flip_fresh.png（還沒翻）和 fish_flip_dried.png（翻好），各 32×64、頭朝上
+	var tex := Art.prop_image("fish_flip_dried" if done else "fish_flip_fresh")
+	if tex != null:
+		var rect := Rect2(top + Vector2(-16, 0), Vector2(32, 64))
+		if on_ground:
+			_canvas.draw_set_transform(top + Vector2(0, 33), PI / 2.0)
+			_canvas.draw_texture_rect(tex, Rect2(Vector2(-16, -32), Vector2(32, 64)), false, Color(0.85, 0.85, 0.85))
+			_canvas.draw_set_transform(Vector2.ZERO)
+		else:
+			_canvas.draw_texture_rect(tex, rect, false)
+		if current:
+			_canvas.draw_rect(rect.grow(2), Pal.GOLD, false, 1.5)
+		return
 	var belly: Color = Color8(196, 150, 92) if done else Color8(226, 214, 184)
 	var back: Color = belly.darkened(0.28)
 	if on_ground:
