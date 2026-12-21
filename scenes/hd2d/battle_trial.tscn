@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/hd2d/battle_trial.gd" id="1_battle"]
+[ext_resource type="Script" path="res://scenes/ui/dialogue_box.gd" id="2_dialogue"]
+
+[node name="BattleTrial" type="Node3D"]
+script = ExtResource("1_battle")
+
+[node name="DialogueBox" type="CanvasLayer" parent="."]
+script = ExtResource("2_dialogue")

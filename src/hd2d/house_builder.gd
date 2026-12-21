@@ -1,5 +1,5 @@
 extends RefCounted
-## HD-2D 原型（docs/design/12）：用程式搭簡單的唐風房子當灰模，等桌機的 glb 模型（assets/models/<id>/）來了就換掉。
+## HD-2D 原型（docs/design/14）：用程式搭簡單的唐風房子當灰模，等桌機的 glb 模型（assets/models/<id>/）來了就換掉。
 ## - 牆身：方盒，側面和背面貼程式產生的白灰牆＋木框（顏色取自那棟房子的牆圖層）。
 ## - 正面：直接貼 2D 版的牆圖層（assets/sprites/buildings/<id>_wall.png），門窗、盆栽都是畫好的像素。
 ## - 屋頂：懸山頂，坡面微凹，瓦頂屋角微微翹起（茅草頂不翹），貼屋頂圖層中段裁出來的瓦／草。

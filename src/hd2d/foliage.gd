@@ -1,5 +1,5 @@
 extends RefCounted
-## HD-2D 原型（docs/design/12）：程式產生的立體樹。樹冠是幾團變形的球（shaders/hd2d/foliage.gdshader 畫像素葉子），
+## HD-2D 原型（docs/design/14）：程式產生的立體樹。樹冠是幾團變形的球（shaders/hd2d/foliage.gdshader 畫像素葉子），
 ## 樹幹、氣根是收尖的圓柱（shaders/hd2d/bark.gdshader）。等美術有正式模型再換。
 
 const FOLIAGE := preload("res://shaders/hd2d/foliage.gdshader")

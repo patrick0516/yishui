@@ -1,5 +1,5 @@
 extends Node3D
-## HD-2D 原型：白沙澳村中心（docs/design/12 HD-2D 原型評估.md）。
+## HD-2D 原型：白沙澳村中心（docs/design/14 HD-2D 原型評估.md）。
 ## 3D 地形＋程式灰模房子＋像素紙片（人物、樹、擺件），斜俯視窄角鏡頭＋景深＝移軸感，真實光影、體積霧、燈籠點光源、調色表。
 ## 地面、房子占地、擺件位置都直接讀白沙澳 2D 地圖（data/maps/harbor.json），兩版位置一致，方便對照。
 ##
@@ -179,6 +179,8 @@ const SHOTS := [
 	{"name": "07_村中心到碼頭", "focus": Vector2(41.0, 18.0), "hero": Vector2(36.5, 18.4), "face": Vector2(1, 0), "dist": 1.7},
 	{"name": "08_祠堂與鄭家", "focus": Vector2(17.5, 25.5), "hero": Vector2(17.5, 27.6), "face": Vector2(0, -1)},
 	{"name": "09_對照_格子28_17", "focus": Vector2(28.0, 15.5), "hero": Vector2(28.5, 17.5), "face": Vector2(0, 1)},
+	{"name": "11_鄭家正面", "focus": Vector2(23.5, 26.3), "hero": Vector2(25.6, 28.3), "face": Vector2(0, -1)},
+	{"name": "12_周嫂家正面", "focus": Vector2(34.5, 25.6), "hero": Vector2(35.8, 27.3), "face": Vector2(0, -1)},
 	{"name": "10_人物一覽", "focus": Vector2(27.0, 16.6), "hero": Vector2(21.0, 17.6), "face": Vector2(1, 0), "dist": 0.75},
 	{"name": "05_對話", "focus": Vector2(26.0, 16.6), "hero": Vector2(26.0, 17.7), "face": Vector2(-1, 0), "talk": true},
 ]
@@ -484,7 +486,9 @@ func _build_models() -> void:
 	for entry: Array in PLACE:
 		var id: String = entry[0]
 		var when: String = entry[3]
-		if not when.is_empty() and not preset_id.begins_with(when):
+		# "dusk" 的擺設（點燈的燈柱、亮窗的鄭家）晚上也用；"dawn" 的是白天版
+		var lit := preset_id.begins_with("dusk") or preset_id.begins_with("night")
+		if (when == "dusk" and not lit) or (when == "dawn" and lit):
 			continue
 		var path := "res://assets/models/%s/%s.glb" % [id, id]
 		if not ResourceLoader.exists(path):
@@ -1186,15 +1190,25 @@ func _fade_houses() -> void:
 		var box := AABB(Vector3(r.position.x + 1.0, 0.0, r.position.y + 1.0), Vector3(r.size.x - 2.0, top, r.size.y - 2.0 + 1.0))
 		var hit := box.intersects_segment(head, _cam.global_position) != null
 		HouseBuilder.set_faded(h, hit)
+	var fwd := -_cam.global_transform.basis.z
+	var focus_depth := (Vector3(_cam_focus.x, 0.0, _cam_focus.y) - _cam.global_position).dot(fwd)
+	var vp := get_viewport().get_visible_rect().size
 	for f: Array in _fade_models:
 		var box: AABB = f[1]
-		var hit := box.intersects_segment(head, _cam.global_position) != null
+		var target := 1.0
+		if _blocks_foreground(box, fwd, focus_depth, vp):
+			target = 0.22  # 鏡頭前的前景房子：只留一點邊
+		elif box.intersects_segment(head, _cam.global_position) != null:
+			target = 0.45
 		var node: Node3D = f[0]
-		if bool(node.get_meta("faded", false)) != hit:
-			node.set_meta("faded", hit)
-			for m: BaseMaterial3D in f[2]:
-				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH if hit else int(m.get_meta("base_transparency"))
-				m.albedo_color.a = 0.45 if hit else 1.0
+		var cur := float(node.get_meta("fade_a", 1.0))
+		var a := target if _args.has("shot") else move_toward(cur, target, get_process_delta_time() * 2.5)
+		if is_equal_approx(a, cur) and node.has_meta("fade_a"):
+			continue
+		node.set_meta("fade_a", a)
+		for m: BaseMaterial3D in f[2]:
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH if a < 0.999 else int(m.get_meta("base_transparency"))
+			m.albedo_color.a = a
 	# 榕樹樹冠擋住主角時半透明（樹冠在 2.5 單位以上，主角站在冠下或冠後）
 	if _models.has("banyan"):
 		var b: Node3D = _models["banyan"]
@@ -1205,6 +1219,36 @@ func _fade_houses() -> void:
 			for m in _banyan_fade:
 				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH if under else BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 				m.albedo_color.a = 0.4 if under else 1.0
+
+
+## 房子在主角（鏡頭焦點）前方、投影後蓋住畫面下緣中段一大塊時，算前景遮擋。
+func _blocks_foreground(box: AABB, fwd: Vector3, focus_depth: float, vp: Vector2) -> bool:
+	var near_depth := INF
+	var r := Rect2()
+	var first := true
+	for i in 8:
+		var c := box.get_endpoint(i)
+		var d := (c - _cam.global_position).dot(fwd)
+		near_depth = minf(near_depth, d)
+		if d < 0.1:
+			continue
+		var sp := _cam.unproject_position(c) / vp
+		if first:
+			r = Rect2(sp, Vector2.ZERO)
+			first = false
+		else:
+			r = r.expand(sp)
+	# 整棟房子（地面上的四個角）都要在焦點前面，中景的房子不算
+	var far_depth := -INF
+	for c: Vector3 in [box.position, box.position + Vector3(box.size.x, 0, 0), box.position + Vector3(0, 0, box.size.z), box.position + Vector3(box.size.x, 0, box.size.z)]:
+		far_depth = maxf(far_depth, (Vector3(c.x, 0.0, c.z) - _cam.global_position).dot(fwd))
+	if first or far_depth > focus_depth - 0.5:
+		return false
+	var zone := Rect2(0.18, 0.62, 0.64, 0.38)
+	var hit := r.intersection(zone)
+	if _args.has("fadedbg"):
+		print("fg ", box, " ", r, " ", hit.get_area() / zone.get_area())
+	return hit.get_area() > zone.get_area() * 0.12
 
 
 # ---------- 自動走一圈（錄影） ----------
