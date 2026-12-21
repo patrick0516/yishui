@@ -1,0 +1,22 @@
+{
+	"_說明": "冒泡：走過村民身邊時頭上冒的短句，玩家不用停下來（漁港開場設計書 2.3）。由上往下找第一條條件成立的；同一條第二次經過換 again 那句，之後兩句輪流。條件寫法和事件一樣。",
+	"radius": 2,
+	"show_seconds": 3.5,
+	"cooldown_seconds": 20,
+	"lines": [
+		{"npc": "fisher_wife", "when": [{"flag": "woke_up", "equals": true}, {"flag": "lamp_called", "equals": false}, {"flag": "fish_flipped", "equals": false}],
+			"first": "魚再不翻就臭了。", "again": "我家那口子出秋汛，三天就回。三天。"},
+		{"npc": "fisher_wife", "when": [{"flag": "woke_up", "equals": true}, {"flag": "lamp_called", "equals": false}],
+			"first": "我家那口子出秋汛，三天就回。三天。"},
+		{"npc": "fisher_wife", "when": [{"flag": "lamp_called", "equals": true}, {"flag": "lamp_hung", "equals": false}],
+			"first": "燈要掛高，船才看得見。"},
+		{"npc": "lookout", "when": [{"flag": "lamp_called", "equals": false}],
+			"first": "海鳥今天飛得好低。", "again": "我長大要跑船，跑到翁山再過去！"},
+		{"npc": "he_siniang", "when": [{"flag": "lamp_called", "equals": false}],
+			"first": "新到的鹽，便宜賣！"},
+		{"npc": "old_wang", "when": [{"flag": "lamp_called", "equals": false}],
+			"first": "♪ 潮來潮去……", "again": "♪ 燈滅燈明……"},
+		{"npc": "zhou_sao", "when": [{"flag": "lamp_called", "equals": false}],
+			"first": "三個猴崽子，沒一個省心。"}
+	]
+}
