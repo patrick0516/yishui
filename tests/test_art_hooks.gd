@@ -90,3 +90,83 @@ func test_tile_table_covers_map_terrain() -> String:
 		if not table["outdoor"].has(mark):
 			return "戶外地面「%s」沒有對應圖塊名" % mark
 	return ""
+
+
+func test_path_pieces_pick_and_rotate() -> String:
+	var Battle: GDScript = load("res://scenes/battle/battle.gd")
+	var got: Array = Battle.path_pieces([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(2, 1)])
+	var want := [["start", 0], ["straight", 0], ["turn", 0], ["head", 1]]
+	for i in want.size():
+		if got[i]["piece"] != want[i][0] or got[i]["turns"] != want[i][1]:
+			return "第 %d 格應該是 %s 轉 %d，結果 %s 轉 %d" % [i, want[i][0], want[i][1], got[i]["piece"], got[i]["turns"]]
+	var up: Array = Battle.path_pieces([Vector2i(0, 2), Vector2i(0, 1), Vector2i(0, 0)])
+	if up[0]["turns"] != 3 or up[1]["turns"] != 1 or up[2]["turns"] != 3:
+		return "往上走：起點和箭頭要轉 3 次、直線轉 1 次"
+	# 四種轉彎：轉完的圖（接左邊和下面）要剛好接到這格的兩邊
+	for path: Array in [[Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, 0)], [Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, 1)],
+			[Vector2i(2, 1), Vector2i(1, 1), Vector2i(1, 2)], [Vector2i(1, 2), Vector2i(1, 1), Vector2i(0, 1)]]:
+		var turn: Dictionary = Battle.path_pieces(path)[1]
+		var a: Vector2i = Battle._rotate_cw(Vector2i.LEFT, turn["turns"])
+		var b: Vector2i = Battle._rotate_cw(Vector2i.DOWN, turn["turns"])
+		if turn["piece"] != "turn" or not (turn["links"].has(a) and turn["links"].has(b)):
+			return "轉彎 %s 轉 %d 次接不上" % [str(path), turn["turns"]]
+	return ""
+
+
+func test_blend_layers_and_corners() -> String:
+	if Painter.blend_layers([3, 3, 4, 4]) != [[4, 12]]:
+		return "上兩格泥路、下兩格草：草這層的位元要是 4+8"
+	if not Painter.blend_layers([-1, 2, 2, 2]).is_empty():
+		return "只有一種會交界的地面時不用畫"
+	if Painter.blend_layers([0, 1, 2, 2]) != [[1, 14], [2, 12]]:
+		return "三種地面要從下往上一層一層畫"
+	if Painter.blend_value(12, 0.3, 0.0) != 0.0 or Painter.blend_value(12, 0.3, 1.0) != 1.0 or Painter.blend_value(15, 0.5, 0.5) != 1.0:
+		return "交界內插算錯"
+	return ""
+
+
+func test_blend_hides_grid_seam() -> String:
+	# 上兩排泥路、下兩排草：交界那一排像素不該是一條直線，也不能動到格子中間
+	var data := {"rows": ["....", "....", "\"\"\"\"", "\"\"\"\""]}
+	var img := Painter.ground_image(data, 32)
+	var greens := 0
+	var heights := {}
+	for x in img.get_width():
+		var top := 64
+		for y in range(48, 72):
+			var c := img.get_pixel(x, y)
+			if c.g > c.r + 0.02 or c.v < 0.42:   # 草色或交界的暗線
+				top = y
+				break
+		heights[top] = true
+		for y in range(8, 24):
+			var c := img.get_pixel(x, y)
+			if c.g > c.r + 0.02:
+				greens += 1
+	if heights.size() < 3:
+		return "草和泥路的交界還是一條直線"
+	if greens > 0:
+		return "交界畫到格子中間去了"
+	# 碼頭石不參加交界：旁邊是草也不能長進去
+	var pier := {"rows": ["\"=", "\"="]}
+	var p_img := Painter.ground_image(pier, 32)
+	for y in 64:
+		for x in range(32, 64):
+			var c := p_img.get_pixel(x, y)
+			if c.g > c.r + 0.05:
+				return "草長進碼頭石裡了"
+	return ""
+
+
+func test_preview_card_stays_off_fighters() -> String:
+	var Hud: GDScript = load("res://scenes/battle/battle_hud.gd")
+	var size := Vector2(220, 110)
+	for anchor: Vector2 in [Vector2(576, 144), Vector2(240, 300), Vector2(720, 420), Vector2(400, 96)]:
+		var avoid := Rect2(anchor + Vector2(-48, -48), Vector2(48, 96))   # 出手的人站在目標左邊
+		var at: Vector2 = Hud.card_position(anchor, size, [avoid])
+		var r := Rect2(at, size)
+		if r.intersects(avoid) or r.intersects(Rect2(anchor + Vector2(0, -48), Vector2(48, 96))):
+			return "目標在 %s 時，預覽卡蓋到人了" % str(anchor)
+		if r.position.x < 188 or r.end.x > 772 or r.end.y > 464:
+			return "目標在 %s 時，預覽卡跑出棋盤中間" % str(anchor)
+	return ""

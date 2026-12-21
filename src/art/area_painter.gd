@@ -51,6 +51,8 @@ static func ground_image(data: Dictionary, cell: int) -> Image:
 				_paint_wall(image, data, here, origin, cell)
 			else:
 				_paint_outdoor(image, data, here, mark, origin, cell, rng)
+	if not indoor:
+		_blend(image, data, covered, cell)
 	return image
 
 
@@ -82,11 +84,145 @@ static func _paint_tile(image: Image, data: Dictionary, here: Vector2i, mark: St
 		return false
 	var one: Image = variants[rng.randi_range(0, variants.size() - 1)]
 	image.blit_rect(one, Rect2i(Vector2i.ZERO, one.get_size()), origin)
-	if not indoor and mark == ".":
-		_soften_edge(image, data, here, origin, cell, "\"", Pal.GRASS_DARK)
-	elif not indoor and mark == ",":
-		_soften_edge(image, data, here, origin, cell, "~", Pal.FOAM)
 	return true
+
+
+## 地面交界（漁港開場設計書 7.4 的轉角組）：每四格交會的點上看四個角各是什麼地面，
+## 照 data/art/tiles.json 的 blend.order，排在後面的地面蓋到前面的地面上（草蓋過泥路、泥路蓋過沙、沙蓋過水）。
+## 有 assets/tiles/<名字>_edges.png 就貼那一格（圖裡透明的地方露出下一層，所以凸角可以畫成圓的）；沒有就用程式算一條不規則的邊，邊上的顏色從旁邊那格同種地面借，
+## 所以不管地面是正式圖塊還是程式畫的，交界都不會是一條直的格子線。碼頭石、土牆、礁石不參加，邊保持俐落。
+static func _blend(image: Image, data: Dictionary, covered: Dictionary, cell: int) -> void:
+	var order: Array = _tile_table().get("blend", {}).get("order", [])
+	if order.is_empty():
+		return
+	var size := Area.size_of(data)
+	var prio := {}   # 格子 -> 排序（-1 表示不參加）
+	var keys := {}
+	for y in size.y:
+		for x in size.x:
+			var here := Vector2i(x, y)
+			var key := blend_key(data, here, covered)
+			keys[here] = key
+			prio[here] = order.find(key)
+	var source: Image = image.duplicate()
+	var half := cell / 2
+	for cy in size.y + 1:
+		for cx in size.x + 1:
+			var corner := Vector2i(cx, cy)
+			var cells: Array = []
+			var ranks: Array = []
+			for d: Vector2i in CORNER_CELLS:
+				var c: Vector2i = (corner + d).clamp(Vector2i.ZERO, size - Vector2i.ONE)
+				cells.append(c)
+				ranks.append(int(prio[c]))
+			for layer: Array in blend_layers(ranks):
+				var rank: int = layer[0]
+				var bits: int = layer[1]
+				var tile_name := String(order[rank])
+				var from: Vector2i = cells[ranks.find(rank)]
+				var art := Art.tile_edges(tile_name, cell)
+				var edge := String(_tile_table()["blend"].get("edge", {}).get(tile_name, ""))
+				# 往下一層：四角裡比這層低、最接近這層的那種地面（轉角被削圓時用它的顏色）
+				var below := -1
+				for r: int in ranks:
+					if r >= 0 and r < rank and r > below:
+						below = r
+				var low_cell: Vector2i = cells[ranks.find(below)]
+				var low_water := String(keys[low_cell]).begins_with("water")
+				for q in 4:
+					if ranks[q] < 0 or ranks[q] > rank:
+						continue   # 不參加的地面，或更上層的地面，不動
+					var mine := int(ranks[q]) == rank
+					var q_origin := corner * cell - Vector2i(half, half) + Vector2i((q % 2) * half, (q / 2) * half)
+					for py in half:
+						for px in half:
+							var at := q_origin + Vector2i(px, py)
+							if at.x < 0 or at.y < 0 or at.x >= image.get_width() or at.y >= image.get_height():
+								continue
+							var local := at - corner * cell + Vector2i(half, half)
+							if not art.is_empty():
+								# 交界圖：這層自己那幾角，透明的地方露出下一層；別的角疊在原本的地面上
+								var c: Color = (art[bits] as Image).get_pixel(local.x, local.y)
+								var under: Color = source.get_pixel(at.x + (low_cell.x - cells[q].x) * cell, at.y + (low_cell.y - cells[q].y) * cell) \
+									if mine else image.get_pixel(at.x, at.y)
+								image.set_pixel(at.x, at.y, under.blend(c))
+								continue
+							var value := blend_value(bits, (local.x + 0.5) / cell, (local.y + 0.5) / cell) + BLEND_NOISE * _noise(at)
+							if value >= BLEND_EDGE:
+								var c: Color = image.get_pixel(at.x, at.y) if mine else \
+									source.get_pixel(at.x + (from.x - cells[q].x) * cell, at.y + (from.y - cells[q].y) * cell)
+								if edge == "dark" and value < BLEND_EDGE + 0.07:
+									c = c.darkened(0.22)
+								image.set_pixel(at.x, at.y, c)
+								continue
+							var c: Color = image.get_pixel(at.x, at.y)
+							if mine:   # 這層自己的凸角被削圓，露出下一層
+								c = source.get_pixel(at.x + (low_cell.x - cells[q].x) * cell, at.y + (low_cell.y - cells[q].y) * cell)
+							if edge == "foam" and low_water and value >= BLEND_EDGE - 0.07:
+								c = c.lerp(Pal.FOAM, 0.65)
+							image.set_pixel(at.x, at.y, c)
+
+
+## 交會點四周的四格（左上、右上、左下、右下），順序對應交界組的位元 1、2、4、8。
+const CORNER_CELLS := [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
+const BLEND_EDGE := 0.36    # 小於 0.5：上層地面會往下層多蓋幾個像素；只有一角是上層時，那一角會被削圓
+const BLEND_NOISE := 0.15
+
+
+## 這格參加交界時算哪一種地面（圖塊名）；不參加回傳空字串。
+static func blend_key(data: Dictionary, here: Vector2i, covered: Dictionary) -> String:
+	var table: Dictionary = _tile_table().get("outdoor", {})
+	var mark := _terrain(data, here)
+	if mark == "#" and covered.has(here):
+		mark = "\""
+	if mark == "~" and _water_depth(data, here) >= 3.0 and not Art.tile_variants(String(table.get("~deep", "")), 32).is_empty():
+		return String(table["~deep"])   # 深水有正式圖才和淺水分開；程式畫的海本來就有漸層
+	return String(table.get(mark, ""))
+
+
+## 四個角的地面排序 -> 要畫的層：[[排序, 位元]]，從下往上。只有一種地面時不用畫。
+static func blend_layers(ranks: Array) -> Array:
+	var kinds: Array = []
+	for r: int in ranks:
+		if r >= 0 and not kinds.has(r):
+			kinds.append(r)
+	kinds.sort()
+	var out: Array = []
+	for i in range(1, kinds.size()):
+		var bits := 0
+		for q in 4:
+			if int(ranks[q]) >= int(kinds[i]):
+				bits |= 1 << q
+		out.append([kinds[i], bits])
+	return out
+
+
+## 交界組裡 (u, v) 這一點有多「像」上層地面：四個角的位元做雙線性內插，0 到 1。
+static func blend_value(bits: int, u: float, v: float) -> float:
+	var nw := float(bits & 1)
+	var ne := float((bits >> 1) & 1)
+	var sw := float((bits >> 2) & 1)
+	var se := float((bits >> 3) & 1)
+	return lerpf(lerpf(nw, ne, u), lerpf(sw, se, u), v)
+
+
+## 平滑的雜訊（-1 到 1），用絕對像素座標，相鄰兩個交界格接得起來。
+static func _noise(at: Vector2i) -> float:
+	var gx := at.x / 9.0
+	var gy := at.y / 9.0
+	var ix := floori(gx)
+	var iy := floori(gy)
+	var fx := smoothstep(0.0, 1.0, gx - ix)
+	var fy := smoothstep(0.0, 1.0, gy - iy)
+	var a := _hash01(ix, iy)
+	var b := _hash01(ix + 1, iy)
+	var c := _hash01(ix, iy + 1)
+	var d := _hash01(ix + 1, iy + 1)
+	return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fy) * 2.0 - 1.0
+
+
+static func _hash01(x: int, y: int) -> float:
+	return float(posmod(hash(Vector2i(x, y)), 1000)) / 999.0
 
 
 ## 物件、門、人物站位底下是什麼地面：看四周最多的地面字元。
@@ -124,13 +260,11 @@ static func _paint_outdoor(image: Image, data: Dictionary, here: Vector2i, mark:
 			for i in 6:
 				var p := origin + Vector2i(rng.randi_range(1, cell - 4), rng.randi_range(1, cell - 4))
 				image.fill_rect(Rect2i(p, Vector2i(rng.randi_range(2, 3), 2)), Pal.SAND_DARK if i % 2 else Pal.SHADOW)
-			_soften_edge(image, data, here, origin, cell, "\"", Pal.GRASS_DARK)
 		",":
 			_fill(image, origin, cell, Pal.SAND)
 			for i in 8:
 				var p := origin + Vector2i(rng.randi_range(0, cell - 2), rng.randi_range(0, cell - 2))
 				image.fill_rect(Rect2i(p, Vector2i(1, 1)), Pal.SAND_LIGHT if i % 2 else Pal.SAND_DARK)
-			_soften_edge(image, data, here, origin, cell, "~", Pal.FOAM)
 		"=":
 			_fill(image, origin, cell, DOCK_STONE)
 			var half := cell / 2
@@ -211,16 +345,6 @@ static func _blob(image: Image, origin: Vector2i, cell: int, color: Color, light
 			var d := Vector2(x, y).distance_to(center)
 			if d < radius:
 				image.set_pixel(origin.x + x, origin.y + y, light if y < center.y - radius * 0.35 and d < radius * 0.8 else color)
-
-
-## 和另一種地面相鄰的邊，點幾個那種地面的顏色，讓交界不那麼硬。
-static func _soften_edge(image: Image, data: Dictionary, here: Vector2i, origin: Vector2i, cell: int, other: String, color: Color) -> void:
-	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-		if Area.char_at(data, here + d) != other:
-			continue
-		for i in range(0, cell, 3):
-			var edge := Vector2i(i, 0 if d == Vector2i.UP else cell - 2) if d.y != 0 else Vector2i(0 if d == Vector2i.LEFT else cell - 2, i)
-			image.fill_rect(Rect2i(origin + edge, Vector2i(2, 2)), color)
 
 
 static func _near(data: Dictionary, here: Vector2i, marks: String) -> bool:

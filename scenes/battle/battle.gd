@@ -204,6 +204,7 @@ func _enter_move() -> void:
 	cursor = active.cell
 	hud.menu = []
 	hud.preview_lines = []
+	hud.preview_cards = []
 	hud.hint = "方向鍵或滑鼠選格子\nEnter 或左鍵 走過去\n（原地也可以）"
 	_update_hud()
 
@@ -253,6 +254,7 @@ func _enter_menu() -> void:
 			break
 	hud.menu_title = "剪燭！" if forced else "要做什麼"
 	hud.preview_lines = []
+	hud.preview_cards = []
 	hud.hint = "上下或滑鼠選\nEnter 或左鍵 確定\nEsc 或右鍵 重走"
 	_update_hud()
 
@@ -273,20 +275,37 @@ func _enter_target(s: String) -> void:
 	_show_preview()
 
 
+const EFFECT_NAMES := {"knockback": "擊退"}   # 不在 statuses.json 裡的效果
+
+
 func _show_preview() -> void:
 	var st: Dictionary = strikes[strike_index]
-	var lines: Array = []
+	var cards: Array = []
 	var from_cell: Vector2i = st["land"]
-	var side_names := {"front": "正面", "side": "側面", "back": "背面"}
+	var sk := Fighter.skill_data(chosen_skill)
+	var avoid: Array = [Rect2(_cell_pos(from_cell) + Vector2(0, -CELL), Vector2(CELL, CELL * 2))]
+	for f: Fighter in combat.fighters:
+		if f.alive() and f != active:
+			avoid.append(Rect2(_cell_pos(f.cell) + Vector2(0, -CELL), Vector2(CELL, CELL * 2)))
 	for t: Fighter in st["targets"]:
 		var p := CombatFormulas.preview(active, t, chosen_skill, from_cell, combat.ctx())
 		var d := float(p["damage"])
-		lines.append("%s（%s）" % [_name(t), side_names[p["side"]]])
-		lines.append("傷害 %d–%d　命中 %d%%" % [roundi(d * 0.95), roundi(d * 1.05), roundi(p["hit"])])
-		lines.append("暴擊 %d%%　被擋 %d%%" % [roundi(p["crit"]), roundi(p["block"])])
-	hud.menu_title = Fighter.skill_data(chosen_skill).get("name", chosen_skill)
+		var effects: Array = []
+		for e: Dictionary in sk.get("effects", []):
+			if e.get("when", "") == "back" and p["side"] != "back":
+				continue
+			var status_id := String(e["status"])
+			effects.append({"name": String(DataLibrary.status(status_id).get("name", EFFECT_NAMES.get(status_id, status_id))),
+				"chance": roundi(CombatFormulas.status_chance(e, t, p["side"]))})
+		cards.append({"skill": chosen_skill, "skill_name": String(sk.get("name", chosen_skill)),
+			"target": _name(t), "side": p["side"], "flanked": p["flanked"],
+			"low": roundi(d * 0.95), "high": roundi(d * 1.05), "hit": roundi(p["hit"]),
+			"crit": roundi(p["crit"]), "block": roundi(p["block"]), "effects": effects,
+			"anchor": _cell_pos(t.cell), "avoid": avoid})
+	hud.menu_title = String(sk.get("name", chosen_skill))
 	hud.menu = []
-	hud.preview_lines = lines
+	hud.preview_lines = []
+	hud.preview_cards = cards
 	_update_hud()
 
 
@@ -298,6 +317,7 @@ func _enter_facing(recovery: float) -> void:
 	phase = Phase.FACING
 	hud.menu = []
 	hud.preview_lines = []
+	hud.preview_cards = []
 	hud.hint = "方向鍵或點一邊定面向\nEnter 結束\n（背對敵人會被背擊）"
 	_update_hud()
 
@@ -487,6 +507,7 @@ func _choose(action: Dictionary) -> void:
 func _do_attack() -> void:
 	phase = Phase.BUSY
 	hud.preview_lines = []
+	hud.preview_cards = []
 	var r := combat.attack(active, chosen_skill, strikes[strike_index])
 	await _play_events()
 	_enter_facing(r)
@@ -758,6 +779,7 @@ func _finish() -> void:
 	hud.active = null
 	hud.menu = []
 	hud.preview_lines = []
+	hud.preview_cards = []
 	hud.hint = ""
 	hud.timeline = []
 	hud.hide_story()
@@ -865,6 +887,7 @@ func _draw() -> void:
 		Phase.BLINK:
 			for c: Vector2i in blink_cells:
 				draw_rect(_cell_rect(c).grow(-2), Color(0.5, 0.4, 0.8, 0.3))
+	_draw_move_path(shake)
 	var drawn: Array = combat.fighters.filter(func(f): return _alpha.get(f.id, 0.0) > 0.0)
 	drawn.sort_custom(func(a, b): return _pos[a.id].y < _pos[b.id].y)
 	for f: Fighter in drawn:
@@ -985,7 +1008,16 @@ func _draw_status_icons(f: Fighter, bar: Rect2, alpha: float) -> void:
 		shown += 1
 
 
+## 游標（docs/design/09 第 6.5 節）：assets/ui/battle/cursor.png 是一排 48×48 的格子（設計是 4 幀墨點呼吸），
+## 一秒換 6 幀；沒有圖就用程式畫四個角。
 func _draw_cursor(rect: Rect2, inset: float) -> void:
+	var art := Art.ui_image("battle/cursor")
+	if art != null:
+		var h := float(art.get_height())
+		var frames := maxi(1, int(art.get_width() / h))
+		var frame := int(_time * 6.0) % frames
+		draw_texture_rect_region(art, rect, Rect2(frame * h, 0, h, h))
+		return
 	var r := rect.grow(-inset + 1.0)
 	var arm := 9.0
 	var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
@@ -995,6 +1027,98 @@ func _draw_cursor(rect: Rect2, inset: float) -> void:
 		var d: Vector2 = dirs[i]
 		draw_line(c, c + Vector2(d.x * arm, 0), Pal.PAPER, 2.0)
 		draw_line(c, c + Vector2(0, d.y * arm), Pal.PAPER, 2.0)
+
+
+## 走位時從自己到游標（選目標時到出手的位置）的路線。
+func _draw_move_path(shake: Vector2) -> void:
+	var to := Vector2i(-1, -1)
+	if phase == Phase.MOVE and reach.has(cursor):
+		to = cursor
+	elif phase == Phase.TARGET and strikes[strike_index]["land"] != active.cell:
+		to = strikes[strike_index]["land"]
+	if to.x < 0 or to == active.cell:
+		return
+	var cells: Array = [active.cell]
+	cells.append_array(_path(active.cell, to))
+	var arts := {}
+	for piece: String in PATH_PIECES:
+		arts[piece] = Art.ui_image("battle/path_" + piece)
+	for p: Dictionary in path_pieces(cells):
+		var center := _cell_pos(p["cell"]) + Vector2(CELL, CELL) / 2.0
+		var art: Texture2D = arts[p["piece"]]
+		if art != null:
+			draw_set_transform(shake + center, p["turns"] * PI / 2.0)
+			draw_texture_rect(art, Rect2(-Vector2(CELL, CELL) / 2.0, Vector2(CELL, CELL)), false)
+			continue
+		draw_set_transform(shake)
+		_draw_path_fallback(p, center)
+	draw_set_transform(shake)
+
+
+## 沒有路徑圖時：格子中心連一串墨點，最後一格畫箭頭。
+func _draw_path_fallback(p: Dictionary, center: Vector2) -> void:
+	var color := Color(Pal.PAPER, 0.85)
+	for d: Vector2i in p["links"]:
+		for i in 3:
+			draw_circle(center + Vector2(d) * CELL * (0.12 + 0.16 * i), 2.5, color)
+	if p["piece"] == "head":
+		var dir := Vector2.RIGHT.rotated(p["turns"] * PI / 2.0)
+		var side := Vector2(-dir.y, dir.x)
+		draw_colored_polygon(PackedVector2Array([center + dir * 11, center - dir * 7 + side * 9, center - dir * 7 - side * 9]), color)
+
+
+## 路徑圖（docs/design/09 第 6.5 節，48×48 × 4 張，程式旋轉）：
+## start 起點（朝右出去）、straight 直線（左右通）、turn 轉彎（接左邊和下面）、head 箭頭（從左邊來、尖端朝右）。
+## cells 第一格是自己站的位置。回傳每格 {cell, piece, turns（順時針轉幾個 90 度）, links（這格往哪幾個方向接）}。
+const PATH_PIECES := ["start", "straight", "turn", "head"]
+
+
+static func path_pieces(cells: Array) -> Array:
+	var out: Array = []
+	for i in cells.size():
+		var c: Vector2i = cells[i]
+		var links: Array = []
+		if i > 0:
+			links.append(Vector2i(cells[i - 1]) - c)
+		if i < cells.size() - 1:
+			links.append(Vector2i(cells[i + 1]) - c)
+		var piece := "straight"
+		var turns := 0
+		if links.size() == 1 and i == 0:
+			piece = "start"
+			turns = _turns_of(links[0])
+		elif links.size() == 1:
+			piece = "head"
+			turns = _turns_of(-Vector2i(links[0]))
+		elif links.size() == 2 and Vector2i(links[0]) == -Vector2i(links[1]):
+			turns = 0 if Vector2i(links[0]).y == 0 else 1
+		elif links.size() == 2:
+			piece = "turn"
+			# 轉彎圖接左邊和下面；順時針轉 k 次後接的兩邊要等於這格的兩邊
+			for k in 4:
+				var a := _rotate_cw(Vector2i.LEFT, k)
+				var b := _rotate_cw(Vector2i.DOWN, k)
+				if (a == links[0] and b == links[1]) or (a == links[1] and b == links[0]):
+					turns = k
+					break
+		else:
+			continue
+		out.append({"cell": c, "piece": piece, "turns": turns, "links": links})
+	return out
+
+
+static func _turns_of(dir: Vector2i) -> int:
+	for k in 4:
+		if _rotate_cw(Vector2i.RIGHT, k) == dir:
+			return k
+	return 0
+
+
+static func _rotate_cw(v: Vector2i, k: int) -> Vector2i:
+	var out := v
+	for i in k:
+		out = Vector2i(-out.y, out.x)
+	return out
 
 
 ## 傷害數字字型（docs/design/09 第 6.5 節）：assets/ui/digits.png 每字 12×16、assets/ui/digits_crit.png 每字 16×20，
