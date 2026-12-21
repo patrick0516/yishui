@@ -58,6 +58,9 @@ var _shake_left := 0.0
 var _busy := false  # 正在換地圖
 var _stage := StageActions.new()  # 劇本「動作」的演出狀態
 var _barks := Barks.new()  # 走過村民身邊時頭上的短句
+var _path: Array = []  # 滑鼠點地走路：還要走的方向
+var _path_goal := Vector2i(-1, -1)  # 點的那一格（畫目的地記號）
+var _path_then := Vector2i(-1, -1)  # 走到後要面向並交談／調查的格子
 var _cam_active := false  # 劇本「鏡頭」接管時，鏡頭不跟著主角
 var _cam_pos := Vector2.ZERO
 var _cam_zoom := 1.0
@@ -222,21 +225,22 @@ func _setup_lighting() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _busy or _dialogue.is_playing() or Game.is_changing_scene or _area.get("cutscene", false):
 		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		click_cell(Vector2i((get_global_mouse_position() / CELL_SIZE).floor()))
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		open_menu()
+		return
 	for action: String in MOVES:
 		if event.is_action_pressed(action) and not event.is_echo():
+			_stop_path()
 			if _is_moving():
 				_queued = MOVES[action]
 			else:
 				_move(MOVES[action])
 			return
 	if event.is_action_pressed("ui_accept"):
-		var front := _controlled_cell() + _facing
-		var npc := _map.npc_at(front)
-		if not npc.is_empty():
-			_npc_facing[npc] = -_facing  # 被搭話的人轉過來面對你
-			_try_event("talk", npc)
-		elif not _map.object_at(front).is_empty():
-			_try_event("inspect", _map.object_at(front))
+		_interact_front()
 	elif event.is_action_pressed("ui_cancel") and not _is_moving():
 		open_menu()
 	elif event.is_action_pressed("possess"):
@@ -245,6 +249,59 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _hero_here() and _map.npc_at(_player_cell + _facing) == CAT_ID and GameState.get_flag("possession_awakened") \
 				and not GameState.get_flag("carrying_clams", false):
 			_possess()
+
+
+## 面前有人就交談、有東西就調查（Enter 和滑鼠點都走這裡）。
+func _interact_front() -> void:
+	var front := _controlled_cell() + _facing
+	var npc := _map.npc_at(front)
+	if not npc.is_empty():
+		_npc_facing[npc] = -_facing  # 被搭話的人轉過來面對你
+		_try_event("talk", npc)
+	elif not _map.object_at(front).is_empty():
+		_try_event("inspect", _map.object_at(front))
+
+
+## 滑鼠點了地圖上一格：點空地就走過去；點人或東西就走到旁邊、轉過去、交談或調查。
+func click_cell(cell: Vector2i) -> void:
+	if not _map.in_bounds(cell):
+		return
+	_stop_path()
+	var me := _controlled_cell()
+	var small := _possession.active
+	var avoid: Array = [_player_cell] if _possession.active and _hero_here() else []
+	var target_thing := not _map.npc_at(cell).is_empty() or not _map.object_at(cell).is_empty()
+	if target_thing:
+		var best: Array = []
+		var found := false
+		for dir: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+			var beside := cell + dir
+			if beside == me:
+				best = []
+				found = true
+				break
+			var p := _map.path(me, beside, small, avoid)
+			if not p.is_empty() and (not found or p.size() < best.size()):
+				best = p
+				found = true
+		if not found:
+			return
+		_path = best
+		_path_then = cell
+		_path_goal = cell
+	else:
+		_path = _map.path(me, cell, small, avoid)
+		if _path.is_empty():
+			return
+		_path_goal = cell
+	if not _is_moving():
+		_continue_walking()
+
+
+func _stop_path() -> void:
+	_path.clear()
+	_path_goal = Vector2i(-1, -1)
+	_path_then = Vector2i(-1, -1)
 
 
 ## 存檔前把現在站的位置寫回狀態（平常只有換地圖、開戰時才寫）。
@@ -312,6 +369,7 @@ func _arrived() -> void:
 func _continue_walking() -> void:
 	if _dialogue.is_playing() or Game.is_changing_scene or _busy:
 		_queued = Vector2i.ZERO
+		_stop_path()
 		return
 	var next := _queued
 	_queued = Vector2i.ZERO
@@ -321,13 +379,35 @@ func _continue_walking() -> void:
 				next = MOVES[action]
 				break
 	if next != Vector2i.ZERO:
+		_stop_path()
 		_move(next)
+		return
+	if not _path.is_empty():
+		var before := _controlled_cell()
+		_move(_path.pop_front())
+		if _controlled_cell() == before:
+			_stop_path()  # 路上被人擋住了
+		return
+	if _path_then.x >= 0:
+		var d := _path_then - _controlled_cell()
+		if absi(d.x) + absi(d.y) == 1:
+			_facing = d
+			if d.x != 0:
+				if _possession.active:
+					_cat_side = d.x
+				else:
+					_hero_side = d.x
+			_stop_path()
+			_interact_front()
+			return
+	_stop_path()
 
 
 ## 穿過門（主角）或鑽過縫（附身的貓）到另一張地圖，進去後跑那張地圖的「進入」劇情。
 func _go_through(link: Dictionary) -> void:
 	_busy = true
 	_queued = Vector2i.ZERO
+	_stop_path()
 	await Game.fade_to(1.0, 0.25)
 	var facing: Vector2i = Area.FACINGS.get(link.get("facing", ""), _facing)
 	_enter(link["to"], Area.cell(link["at"]), facing)
@@ -629,10 +709,10 @@ func _refresh() -> void:
 	if _hud == null:
 		return
 	var ally := Party.ally_name()
-	var hint := "方向鍵 走動　Enter 交談／調查"
+	var hint := "方向鍵／滑鼠 走動　Enter 交談／調查　Esc 選單"
 	var steps := -1
 	if _possession.active:
-		hint = "方向鍵 走動　Q 回本體"
+		hint = "方向鍵／滑鼠 走動　Q 回本體"
 		steps = _possession.steps_left
 	elif GameState.get_flag("possession_awakened"):
 		hint += "　Q 附身（面對花奴）"
@@ -675,6 +755,7 @@ func _draw() -> void:
 		else:
 			_draw_actor(item["actor"])
 	_draw_lanterns()
+	_draw_path_goal()
 	_draw_stage_marks()
 	_draw_barks()
 	_draw_name_tag()
@@ -747,6 +828,16 @@ func _draw_stage_marks() -> void:
 		if fly is Vector2:
 			draw_rect(Rect2(fly - Vector2(4, 3), Vector2(8, 6)), Pal.WOOD)
 			draw_rect(Rect2(fly - Vector2(4, 3), Vector2(8, 6)), Pal.INK, false, 1.0)
+
+
+## 滑鼠點地走路的目的地：一個金色的小菱形，一閃一閃。
+func _draw_path_goal() -> void:
+	if _path_goal.x < 0 or _path_then.x >= 0:
+		return
+	var c := _cell_pos(_path_goal) + Vector2(CELL_SIZE / 2.0, CELL_SIZE * 0.75)
+	var r := 9.0 + sin(_time * 8.0) * 1.5
+	var pts := PackedVector2Array([c + Vector2(0, -r * 0.6), c + Vector2(r, 0), c + Vector2(0, r * 0.6), c + Vector2(-r, 0), c + Vector2(0, -r * 0.6)])
+	draw_polyline(pts, Color(Pal.GOLD, 0.9), 2.0)
 
 
 ## 冒泡：白底圓角的對話框加一個小尾巴，太長就斷成兩行；劇情進行中不畫。

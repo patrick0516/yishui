@@ -106,3 +106,31 @@ func can_reach_beside(origin: Vector2i, cell: Vector2i) -> bool:
 		if walkable.has(cell + dir):
 			return true
 	return false
+
+
+## 從 origin 走到 goal 的最短路（滑鼠點地走路用）：回傳每一步的方向；走不到回傳空的。
+## small：貓的腳程（能鑽籬笆縫）；avoid：不能踩的格子（例如附身時主角站的地方）。
+func path(origin: Vector2i, goal: Vector2i, small: bool = false, avoid: Array = []) -> Array:
+	if origin == goal:
+		return []
+	var came: Dictionary = {origin: origin}
+	var frontier: Array[Vector2i] = [origin]
+	while not frontier.is_empty():
+		var current: Vector2i = frontier.pop_front()
+		if current == goal:
+			break
+		for dir in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next: Vector2i = current + dir
+			if came.has(next) or avoid.has(next) or not can_enter(next, small):
+				continue
+			came[next] = current
+			frontier.append(next)
+	if not came.has(goal):
+		return []
+	var steps: Array = []
+	var at := goal
+	while at != origin:
+		var prev: Vector2i = came[at]
+		steps.push_front(at - prev)
+		at = prev
+	return steps

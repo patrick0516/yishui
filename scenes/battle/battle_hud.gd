@@ -153,6 +153,17 @@ func _bar(pos: Vector2, label: String, value: int, max_value: int, color: Color)
 	_text(pos + Vector2(34, 30), "%d / %d" % [value, max_value], 11, Pal.PAPER_DARK)
 
 
+## 滑鼠在選單的第幾列；不在選單上回傳 -1（和 _draw_menu 用同一套位置）。
+func menu_row_at(pos: Vector2) -> int:
+	if menu.is_empty():
+		return -1
+	var x := Screen.SIZE.x - SIDE
+	for i in menu.size():
+		if Rect2(x + 4, 60 + 34 + i * 24, SIDE - 16, 22).has_point(pos):
+			return i
+	return -1
+
+
 func _draw_menu() -> void:
 	if menu.is_empty() and preview_lines.is_empty():
 		return

@@ -49,3 +49,22 @@ func test_can_reach_beside_respects_fences() -> String:
 	if not map.can_reach_beside(Vector2i(0, 0), Vector2i(2, 0)):
 		return "籬笆縫旁邊人走得到"
 	return ""
+
+
+func test_click_path_goes_around_blocks() -> String:
+	var map := TownMap.new(Vector2i(5, 3))
+	map.block_rect(Rect2i(2, 0, 1, 2))   # 中間一道牆，只有最下面一格能過
+	var steps := map.path(Vector2i(0, 0), Vector2i(4, 0))
+	if steps.size() != 8:
+		return "繞過牆應該走 8 步：%s" % [steps]
+	var at := Vector2i(0, 0)
+	for d: Vector2i in steps:
+		at += d
+		if map.is_blocked(at):
+			return "路徑踩到牆 %s" % at
+	if at != Vector2i(4, 0):
+		return "終點不對 %s" % at
+	map.block_rect(Rect2i(2, 2, 1, 1))
+	if not map.path(Vector2i(0, 0), Vector2i(4, 0)).is_empty():
+		return "完全擋住要回傳空的"
+	return ""
