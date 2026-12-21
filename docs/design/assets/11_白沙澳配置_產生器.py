@@ -59,13 +59,14 @@ B={}
 def bld(k,x0,y0,x1,y1,doors):
     rect(x0,y0,x1,y1,'#'); B[k]=(x0,y0,x1,y1)
     for d in doors: put(d,y1,'+')
-bld('shop',17,11,22,14,[19,20])     # 何四娘雜貨鋪, stall in front
-bld('chen',34,11,38,14,[36])        # 陳老漢家 (thatch), dog hole at 38
-put(38,14,'C')
-rect(36,15,36,17,'.')               # steps down to shore road
-bld('net',40,10,47,13,[43,44])       # 網寮, open front to yard
-for x in range(39,49): put(x,9,'#') # back-yard fence (yard is north, rows 6-8)
-put(48,9,'C')
+bld('shop',12,11,20,14,[15,16])     # 何四娘雜貨鋪 9 wide, stall in front
+rect(13,15,21,16,'.')               # shop front yard -> plaza
+bld('chen',34,11,40,14,[37])        # 陳老漢家 7 wide (thatch), dog hole at 40
+put(40,14,'C')
+rect(37,15,37,17,'.')               # steps down to shore road
+bld('net',42,10,49,13,[45,46])       # 網寮, open front to yard
+for x in range(41,50): put(x,9,'#') # back-yard fence (yard is north, rows 6-8)
+put(49,9,'C')
 bld('zheng',20,23,26,26,[23])       # 鄭家
 rect(20,27,26,27,'.')               # front yard strip -> cross street
 bld('zhou',32,23,36,25,[34])        # 周嫂家
@@ -86,7 +87,7 @@ for (x,y) in [(10,8),(13,6),(2,11),(1,26),(6,31),(14,32),(24,31),(36,32),(2,30),
 # rocks south beach
 rect(57,31,59,33,'%'); rect(46,31,48,32,'%')
 # NPC / object markers (filled later in table)
-for (x,y,c) in [(25,14,'o'),(31,18,'o'),(19,16,'o'),(41,15,'o'),(43,15,'o'),(45,15,'o'),(42,16,'@'),
+for (x,y,c) in [(25,14,'o'),(31,18,'o'),(18,16,'o'),(43,15,'o'),(45,15,'o'),(47,15,'o'),(44,16,'@'),
                 (47,19,'@'),(22,28,'o'),(27,28,'@'),(37,26,'o'),(38,26,'o'),(50,21,'o'),(35,27,'@'),(6,19,'@'),(7,20,'o'),
                 (24,19,'@'),(12,28,'o'),(14,28,'o'),(50,20,'o'),(55,30,'o'),(59,17,'o'),(30,14,'o')]:
     put(x,y,c)
