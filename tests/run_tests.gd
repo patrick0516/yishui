@@ -17,6 +17,7 @@ const TEST_SCRIPTS := [
 	"res://tests/test_combat_rules.gd",
 	"res://tests/test_village_content.gd",
 	"res://tests/test_barks.gd",
+	"res://tests/test_menus.gd",
 ]
 
 
