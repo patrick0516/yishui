@@ -202,7 +202,7 @@ func _enter_move() -> void:
 	cursor = active.cell
 	hud.menu = []
 	hud.preview_lines = []
-	hud.hint = "方向鍵選格子\nEnter 走過去\n（原地也可以）"
+	hud.hint = "方向鍵或滑鼠選格子\nEnter 或左鍵 走過去\n（原地也可以）"
 	_update_hud()
 
 
@@ -251,7 +251,7 @@ func _enter_menu() -> void:
 			break
 	hud.menu_title = "剪燭！" if forced else "要做什麼"
 	hud.preview_lines = []
-	hud.hint = "上下選擇，Enter 確定\nEsc 回去重走"
+	hud.hint = "上下或滑鼠選\nEnter 或左鍵 確定\nEsc 或右鍵 重走"
 	_update_hud()
 
 
@@ -267,7 +267,7 @@ func _enter_target(s: String) -> void:
 	strikes = _strikes_for(s)
 	strike_index = 0
 	phase = Phase.TARGET
-	hud.hint = "方向鍵換目標\nEnter 出招，Esc 返回"
+	hud.hint = "方向鍵或滑鼠換目標\nEnter 或左鍵 出招\nEsc 或右鍵 返回"
 	_show_preview()
 
 
@@ -296,7 +296,7 @@ func _enter_facing(recovery: float) -> void:
 	phase = Phase.FACING
 	hud.menu = []
 	hud.preview_lines = []
-	hud.hint = "方向鍵決定面向\n（背對敵人會被背擊）\nEnter 結束"
+	hud.hint = "方向鍵或點一邊定面向\nEnter 結束\n（背對敵人會被背擊）"
 	_update_hud()
 
 
@@ -313,7 +313,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			add_child(menu)
 			menu.open(GameMenu.BATTLE_TABS, "difficulty")
 		return
-	if phase == Phase.BUSY or not event.is_pressed():
+	if phase == Phase.BUSY:
+		return
+	if event is InputEventMouse:
+		_mouse(event)
+		return
+	if not event.is_pressed():
 		return
 	var dir := Vector2i.ZERO
 	for action: String in DIRECTIONS:
@@ -358,6 +363,80 @@ func _unhandled_input(event: InputEvent) -> void:
 				phase = Phase.BUSY
 				player_done.emit(pending_recovery)
 	get_viewport().set_input_as_handled()
+
+
+## 滑鼠：移過去時游標跟著、選單跟著、目標跟著；左鍵等於 Enter，右鍵等於取消。
+func _mouse(event: InputEventMouse) -> void:
+	var cell := Vector2i(((event.position - origin) / CELL).floor())
+	var on_board := combat.board.in_bounds(cell)
+	var row: int = hud.menu_row_at(event.position)
+	if event is InputEventMouseMotion:
+		match phase:
+			Phase.MOVE:
+				if on_board:
+					cursor = cell
+			Phase.BLINK:
+				if blink_cells.has(cell):
+					cursor = cell
+			Phase.MENU:
+				if row >= 0 and row != hud.menu_index:
+					hud.menu_index = row
+					hud.refresh()
+			Phase.TARGET:
+				var i := _strike_with(cell)
+				if i >= 0 and i != strike_index:
+					strike_index = i
+					_show_preview()
+		return
+	if not (event is InputEventMouseButton and event.pressed):
+		return
+	get_viewport().set_input_as_handled()
+	if event.button_index == MOUSE_BUTTON_RIGHT:
+		match phase:
+			Phase.MENU:
+				if active.cell != start_cell:
+					_undo_move()
+			Phase.TARGET, Phase.BLINK:
+				_enter_menu()
+		return
+	if event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	match phase:
+		Phase.MOVE:
+			if reach.has(cell):
+				cursor = cell
+				_confirm_move()
+		Phase.MENU:
+			if row >= 0 and hud.menu[row]["enabled"]:
+				hud.menu_index = row
+				_choose(menu_actions[row])
+		Phase.TARGET:
+			var i := _strike_with(cell)
+			if i >= 0:
+				strike_index = i
+				_do_attack()
+		Phase.BLINK:
+			if blink_cells.has(cell):
+				cursor = cell
+				_do_blink()
+		Phase.FACING:
+			if on_board and cell != active.cell:
+				var d := cell - active.cell
+				active.facing = Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y))
+				phase = Phase.BUSY
+				player_done.emit(pending_recovery)
+
+
+## 哪一個出招選項打得到這一格（點敵人或點範圍裡的格子都算）。
+func _strike_with(cell: Vector2i) -> int:
+	for i in strikes.size():
+		for t: Fighter in strikes[i]["targets"]:
+			if t.cell == cell:
+				return i
+	for i in strikes.size():
+		if strikes[i].get("aim", Vector2i(-99, -99)) == cell:
+			return i
+	return -1
 
 
 func _confirm_move() -> void:
@@ -424,7 +503,7 @@ func _enter_blink(s: String) -> void:
 	phase = Phase.BLINK
 	hud.menu = []
 	hud.preview_lines = ["閃避 +30，不會被背擊", "可以瞬移到 %d 格內" % n]
-	hud.hint = "方向鍵選位置\nEnter 確定，Esc 返回"
+	hud.hint = "方向鍵或滑鼠選位置\nEnter 或左鍵 確定\nEsc 或右鍵 返回"
 	_update_hud()
 
 

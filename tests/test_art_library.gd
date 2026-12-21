@@ -113,3 +113,20 @@ func test_anim_frames_follow_json() -> String:
 	return ""
 
 
+
+
+## 每一支遊戲腳本都要能載入（測試不一定會跑到場景腳本，打錯字要在這裡就抓到）。
+func test_every_script_compiles() -> String:
+	var bad: Array = []
+	for root: String in ["res://scenes", "res://src"]:
+		var dirs: Array = [root]
+		while not dirs.is_empty():
+			var dir: String = dirs.pop_back()
+			for sub: String in DirAccess.get_directories_at(dir):
+				dirs.append(dir.path_join(sub))
+			for file: String in DirAccess.get_files_at(dir):
+				if file.get_extension() == "gd":
+					var script := load(dir.path_join(file)) as GDScript
+					if script == null or not script.can_instantiate():
+						bad.append(dir.path_join(file))
+	return "" if bad.is_empty() else "載不進來：%s" % [bad]
