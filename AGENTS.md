@@ -62,7 +62,7 @@
 | `render/2d-lighting` | 做完（0.33.0），未合併 | 2D 渲染升級：法線貼圖與太陽光、影子獨立一層、水面倒影、黃昏水面反光、3D LUT、細泛光、空氣透視、17 個效果開關（`data/art/render.json`）、效能量測工具。正在跟 HD-2D 版比較，使用者還沒選。 |
 | `hd2d/prototype` | 進行中 | HD-2D 原型（Forward+ 渲染、3D 地面、Sprite3D 角色、傾斜鏡頭景深）。只做村中心。光影預設在 `data/art/hd2d.json`。最新進度可能還在負責的 AI 那邊、沒推上來。 |
 | `art/round2` | 美術線，持續更新 | 使用者 Windows 電腦上的美術 AI 推的分支：AI 生成的 2D 圖、人物動作圖、HD-2D 用的 3D 模型（`assets/models/<id>/`）、生成紀錄。 |
-| `prologue/martial` | 數值第一版做完（0.34.0），未合併 | 序章（皇城篇）全盛期武學、「畏懼」「封燈」等新規則、三場測試戰鬥和模擬工具，設計整理在 `docs/design/13 序章武學.md`。戰鬥畫面還沒接上。從 `release/opening-v1` 開出，不要把它的改動放回 `release/opening-v1`。 |
+| `prologue/martial` | 數值第二版（0.34.1），未合併 | 序章（皇城篇）全盛期武學、「畏懼」「封燈」等新規則、三場測試關（可以在現有戰鬥畫面打：`godot --path . -- --battle=pro_wei_manor`，Windows 用 `tools/windows/run_prologue_test.bat`）和模擬工具，設計整理在 `docs/design/13 序章武學.md`。從 `release/opening-v1` 開出，不要把它的改動放回 `release/opening-v1`。 |
 | `tang/01-…` 到 `tang/28-…`、`skeleton/first-playable` | 已併進 `release/opening-v1` | PR #2–#30，一層疊一層的舊開發分支，只當歷史紀錄，不要再在上面開發。 |
 
 **合併規則**：PR #2–#31 都刻意**不合併**，等使用者決定。外部貢獻者的 PR，合併前一定先問使用者。
@@ -88,13 +88,14 @@
    - 2D 版已經做完，截圖在使用者專案資料夾的 `yishui/screenshots/渲染升級_2D/`。
    - HD-2D 版正在重拍村中心，並試跑一場戰鬥。
    - 比較時排三欄：樣板、2D、HD-2D。
-2. **序章武學**（`prologue/martial`，數值第一版已完成，見 `docs/design/13 序章武學.md`）：
-   - 已做：三套全盛武學、殘招對照、斷浪資料、畏懼與潰逃、無燈、斃命、封燈逐回合封招、雷七一成血停手、三場測試戰鬥。
+2. **序章武學**（`prologue/martial`，數值第二版，見 `docs/design/13 序章武學.md`）：
+   - 已做：
+     - 三套全盛武學和殘招對照，斷浪在燭門刀法 2 成時學會。
+     - 畏懼與潰逃、無燈、斃命、封燈逐回合封招、雷七一成血停手。
+     - 三場測試關可以在現有戰鬥畫面打，打完回標題。
+     - 韋宅約 7 次行動：第一波鎖絕招，第二波有護院教頭。
    - 模擬工具：`tools/combat/simulate_prologue.gd`。
-   - 下一步：
-     - 序章戰鬥接進戰鬥畫面：新範圍的格子覆蓋、封燈熄火改名、畏懼與逃跑動作。
-     - 韋宅的教學順序要用提示和鎖招帶。
-     - 斷浪等「燭門刀法 2 成解鎖」的規則做好再放進白沙澳。
+   - 下一步：正式演出（封燈熄火改名、發抖逃跑動作）要等使用者選 2D 或 HD-2D；序章地圖做好後把棋盤換成真地圖。
    - 劇情台詞還在等使用者審，先不要接。
 3. **序章地圖**：六張地圖的配置稿已經由地圖那條線寫好，檔名 `docs/design/12 序章地圖.md`。
    - 第 9 節是約 75 件 3D 模型的清單。
@@ -179,6 +180,7 @@ godot --headless --path . -s res://tools/combat/simulate.gd -- 300
 
 | 日期 | 誰 | 做了什麼 | 下一步 |
 | --- | --- | --- | --- |
+| 2026-12-22 | Claude（程式線） | 序章測試關第二版：`prologue/martial` 879e912（0.34.1），韋宅拉長、斷浪 2 成學會、三場能在戰鬥畫面打，測試 146 項全過。 | 等 2D 或 HD-2D 定案後做序章戰鬥的正式演出。 |
 | 2026-12-22 | Claude（程式線） | 序章武學數值第一版：`prologue/martial` 6030334（0.34.0），測試 142 項全過，白沙澳勝率不變。 | 序章戰鬥接畫面，等 2D 或 HD-2D 定案與序章地圖。 |
 | 2026-12-22 | Claude（地圖與場景線） | 序章皇城篇六張地圖配置稿 `docs/design/12 序章地圖.md`（韋宅、安平王府、東宮角門、驛站、明州渡口、青雀號；12×8 棋盤、光源、約 75 件 3D 模型清單），預覽圖與產生器在 `docs/design/assets/12_*`。分支 `design/prologue-maps`（從 `release/opening-v1` 開）0ca52dc。設計文件編號：12 是序章地圖，HD-2D 原型評估改用 13。 | 等使用者審完序章劇情，再把第 9 節模型清單轉給桌機做；等 HD-2D thread 回覆第 10 節（剖面室內、屋頂可走帶、潛行視線判定、船身搖晃）。 |
 | 2026-12-22 | Claude（程式線） | 建立這份 AGENTS.md 與 CLAUDE.md；同步到 `release/opening-v1`、`render/2d-lighting`、`prologue/martial`。2D 渲染升級做完：`render/2d-lighting` f617998（0.33.0）。 | 序章武學數值與三場測試戰鬥（`prologue/martial`）；HD-2D 與 2D 的村中心比較圖。 |
