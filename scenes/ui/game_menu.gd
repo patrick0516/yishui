@@ -23,6 +23,7 @@ const PEOPLE := ["fisher_wife", "old_fisher", "lookout", "xiaoqi", "old_wang", "
 const PANEL := Rect2(100, 50, 760, 440)
 const TAB_H := 34
 const ROW_H := 30
+const PEOPLE_LIST_W := 400.0
 
 var tabs: Array = TOWN_TABS
 var tab := 0
@@ -82,6 +83,7 @@ func _build_bag() -> void:
 	var items := StateChanges.inventory(GameState.data)
 	for entry: Dictionary in items:
 		var it := DataLibrary.item(entry["id"])
+		Art.item_icon(entry["id"])  # 先載入，不要在繪製途中載圖
 		rows.append({"text": String(it.get("name", entry["id"])), "right": "×%d" % entry["count"],
 			"enabled": it.get("town_use", false), "action": "use", "item": entry["id"],
 			"kind": KIND_NAMES.get(it.get("kind", ""), ""), "desc": String(it.get("desc", ""))})
@@ -95,7 +97,7 @@ func _build_people() -> void:
 	var hero: Dictionary = CombatProgress.record_for(party, "hero")
 	var level := int(hero.get("level", 1))
 	rows.append({"text": "海生", "right": "第 %d 級　經驗 %d／%d　氣血 %d／%d" % [level, int(hero.get("exp", 0)),
-		CombatProgress.exp_to_next(level), state.hero_hp, state.hero_max_hp], "enabled": true, "action": "",
+		CombatProgress.exp_to_next(level), state.hero_hp, state.hero_max_hp], "enabled": true, "action": "", "actor": "hero",
 		"desc": "身上 %d 文。%s" % [int(state.get_flag("money", 0)), _ally_line()]})
 	for actor: String in PEOPLE:
 		if not _met(actor):
@@ -103,7 +105,12 @@ func _build_people() -> void:
 		var tags: Array = state.get_flag("tags_" + actor, [])
 		var value := StateChanges.favor(state, actor)
 		rows.append({"text": String(_speakers().get(actor, actor)), "right": StateChanges.favor_stage(value), "enabled": true, "action": "",
+			"actor": actor, "favor": value,
 			"desc": ("標籤：" + "、".join(tags)) if not tags.is_empty() else "還沒有標籤。"})
+	# 頭像在這裡先載入，人物卡畫的時候才不會在繪製途中載圖（Compatibility 渲染器那一幀會畫成白塊）
+	for row: Dictionary in rows:
+		if row.has("actor"):
+			row["portrait"] = Art.portrait(String(row["actor"]))
 	var factions: Dictionary = _relations().get("factions", {})
 	for flag: String in factions:
 		if state.flags.has(flag):
@@ -304,7 +311,54 @@ func _tab_rect(i: int) -> Rect2:
 
 
 func _row_rect(i: int) -> Rect2:
-	return Rect2(PANEL.position.x + 24, PANEL.position.y + 64 + i * ROW_H, PANEL.size.x - 48, ROW_H - 4)
+	var width := PANEL.size.x - 48
+	if current_tab() == "people":
+		width = PEOPLE_LIST_W  # 右邊留給人物卡
+	return Rect2(PANEL.position.x + 24, PANEL.position.y + 64 + i * ROW_H, width, ROW_H - 4)
+
+
+## 人物頁右邊的人物卡：頭像、名字、好感階段（六格刻度）、一兩句介紹、標籤。
+func _draw_person_card(font: Font, row: Dictionary) -> void:
+	var actor := String(row.get("actor", ""))
+	if actor.is_empty():
+		return
+	var card := Rect2(PANEL.position.x + 24 + PEOPLE_LIST_W + 16, PANEL.position.y + 64, PANEL.size.x - 48 - PEOPLE_LIST_W - 16, 268)
+	_canvas.draw_rect(card, Color(Pal.INK.lightened(0.06), 0.9))
+	_canvas.draw_rect(card, Color(Pal.GOLD, 0.35), false, 1.0)
+	var face := Rect2(card.position + Vector2(12, 12), Vector2(96, 96))
+	var tex: Texture2D = row.get("portrait")
+	_canvas.draw_rect(face.grow(2), Color(Pal.GOLD, 0.5), false, 1.0)
+	if tex != null:
+		_canvas.draw_texture_rect(tex, face, false)
+	var name_pos := Vector2(face.end.x + 14, face.position.y + 22)
+	_canvas.draw_string(font, name_pos, String(row["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Pal.GOLD)
+	if row.has("favor"):
+		var stage := StateChanges.favor_stage(int(row["favor"]))
+		_canvas.draw_string(font, name_pos + Vector2(0, 28), "好感：" + stage, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.PAPER)
+		# 六個階段的刻度，從仇視到生死之交，亮到目前這一格
+		var stages: Array = StateChanges.favor_stages()
+		var lit := 0
+		for k in stages.size():
+			if int(row["favor"]) >= int(stages[k]["min"]):
+				lit = stages.size() - k
+				break
+		for k in stages.size():
+			var tick := Rect2(name_pos + Vector2(k * 22, 40), Vector2(18, 6))
+			_canvas.draw_rect(tick, Pal.GOLD if k < lit else Color(Pal.PAPER_DARK, 0.3))
+	var bio := String(_bios().get(actor, ""))
+	var text_box := Rect2(card.position + Vector2(12, 124), Vector2(card.size.x - 24, 100))
+	_canvas.draw_multiline_string(font, text_box.position + Vector2(0, 16), bio, HORIZONTAL_ALIGNMENT_LEFT, text_box.size.x, 14, 5, Pal.PAPER)
+
+
+static var _bio_cache: Dictionary = {}
+
+
+static func _bios() -> Dictionary:
+	if _bio_cache.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json"))
+		if parsed is Dictionary:
+			_bio_cache = parsed
+	return _bio_cache
 
 
 func _draw_menu() -> void:
@@ -345,6 +399,8 @@ func _draw_menu() -> void:
 		var right_w := font.get_string_size(String(row["right"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		_canvas.draw_string(font, Vector2(r.end.x - 10 - right_w, r.position.y + 19), String(row["right"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
 			Pal.PAPER_DARK)
+	if current_tab() == "people" and not rows.is_empty():
+		_draw_person_card(font, rows[index])
 	var box := Rect2(PANEL.position.x + 24, PANEL.end.y - 76, PANEL.size.x - 48, 52)
 	_canvas.draw_line(box.position, box.position + Vector2(box.size.x, 0), Color(Pal.GOLD, 0.35), 1.0)
 	_canvas.draw_multiline_string(font, box.position + Vector2(4, 22), detail, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 8, 14, 2, Pal.PAPER_DARK)

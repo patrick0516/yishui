@@ -43,6 +43,11 @@ static func favor_stage(value: int) -> String:
 	return ""
 
 
+## 好感的六個階段（由高到低），給選單畫刻度用。
+static func favor_stages() -> Array:
+	return _relations().get("favor_stages", [])
+
+
 static var _relations_cache: Dictionary = {}
 
 

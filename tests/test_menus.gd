@@ -89,3 +89,24 @@ func test_menu_tabs_build() -> String:
 			problem = "難度頁選第三個要變武林高手"
 		menu.free()
 		return problem)
+
+
+## 人物頁右邊的人物卡：每個可能出現在人物頁的人（含海生）都有介紹，列上帶著頭像。
+func test_people_cards_have_bios_and_portraits() -> String:
+	var bios := GameMenu._bios()
+	for actor: String in ["hero"] + GameMenu.PEOPLE:
+		if String(bios.get(actor, "")).is_empty():
+			return "data/people.json 少了 %s 的介紹" % actor
+	return _with_state(func() -> String:
+		var s := GameState.data
+		s.set_flag("woke_up", true)
+		var menu := GameMenu.new()
+		menu.open(GameMenu.TOWN_TABS, "people")
+		var problem := ""
+		for row: Dictionary in menu.rows:
+			if row.has("actor") and row.get("portrait") == null:
+				problem = "%s 的列沒有先載入頭像" % row["actor"]
+		if menu.rows.is_empty() or menu.rows[0].get("actor", "") != "hero":
+			problem = "人物頁第一列要是海生"
+		menu.free()
+		return problem)
