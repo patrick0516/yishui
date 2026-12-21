@@ -877,16 +877,20 @@ func _draw() -> void:
 	match phase:
 		Phase.MOVE:
 			for c: Vector2i in reach:
-				draw_rect(_cell_rect(c).grow(-2), Color(0.28, 0.52, 0.78, 0.28 + 0.1 * pulse))
+				_draw_overlay(c, "move", Color(0.28, 0.52, 0.78, 0.28 + 0.1 * pulse), pulse)
 		Phase.TARGET:
 			var st: Dictionary = strikes[strike_index]
-			for t: Fighter in st["targets"]:
-				draw_rect(_cell_rect(t.cell).grow(-2), Color(0.85, 0.2, 0.15, 0.35 + 0.15 * pulse))
+			var now: Array = st["targets"].map(func(t): return t.cell)
+			for c: Vector2i in strike_cells(strikes):
+				if not now.has(c):
+					_draw_overlay(c, "attack", Color(0.85, 0.2, 0.15, 0.14), pulse)
+			for c: Vector2i in now:
+				_draw_overlay(c, "area", Color(0.85, 0.2, 0.15, 0.35 + 0.15 * pulse), pulse)
 			if st["land"] != active.cell:
 				draw_rect(_cell_rect(st["land"]).grow(-6), Color(Pal.GOLD, 0.35))
 		Phase.BLINK:
 			for c: Vector2i in blink_cells:
-				draw_rect(_cell_rect(c).grow(-2), Color(0.5, 0.4, 0.8, 0.3))
+				_draw_overlay(c, "move", Color(0.5, 0.4, 0.8, 0.3), pulse)
 	_draw_move_path(shake)
 	var drawn: Array = combat.fighters.filter(func(f): return _alpha.get(f.id, 0.0) > 0.0)
 	drawn.sort_custom(func(a, b): return _pos[a.id].y < _pos[b.id].y)
@@ -895,6 +899,8 @@ func _draw() -> void:
 	if _hostage_cell.x >= 0:
 		var p := _cell_pos(_hostage_cell) + Vector2(CELL * 0.7, -36)
 		draw_string(Game.ui_font(), p, "阿蘭嫂", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.PAPER)
+	if phase == Phase.FACING:
+		_draw_facing_choices(pulse, shake)
 	if phase in [Phase.MOVE, Phase.BLINK]:
 		_draw_cursor(_cell_rect(cursor), 1.0 + pulse * 1.5)
 	elif phase == Phase.TARGET:
@@ -961,14 +967,25 @@ func _draw_fighter(f: Fighter, shake: Vector2) -> void:
 	var alpha: float = _alpha[f.id]
 	var ring: Color = Pal.GOLD if f.team == "player" else Pal.CINNABAR
 	var foot := base + Vector2(CELL / 2.0, CELL - 8)
-	draw_set_transform(shake + foot, 0.0, Vector2(1.0, 0.4))
-	draw_circle(Vector2.ZERO, CELL * 0.4, Color(0.1, 0.08, 0.06, 0.3 * alpha))
-	draw_arc(Vector2.ZERO, CELL * 0.4, 0.0, TAU, 24, Color(ring, 0.9 * alpha), 2.0)
-	draw_set_transform(shake)
-	# 面向小箭頭
+	# 腳下圈（09 第 6.5 節，48×24）：我方、敵方、目前行動者三張圖，沒有圖就畫橢圓
+	var ring_art := Art.ui_image("battle/" + foot_ring_name(f.team, f == active and phase != Phase.OVER))
+	if ring_art != null:
+		draw_texture_rect(ring_art, Rect2(foot - Vector2(CELL / 2.0, CELL / 4.0), Vector2(CELL, CELL / 2.0)), false, Color(1, 1, 1, alpha))
+	else:
+		draw_set_transform(shake + foot, 0.0, Vector2(1.0, 0.4))
+		draw_circle(Vector2.ZERO, CELL * 0.4, Color(0.1, 0.08, 0.06, 0.3 * alpha))
+		draw_arc(Vector2.ZERO, CELL * 0.4, 0.0, TAU, 24, Color(ring, 0.9 * alpha), 2.0)
+		draw_set_transform(shake)
+	# 面向小箭頭：有 facing_arrow.png 就用圖（朝右，程式旋轉，畫小一點），沒有就畫三角形
 	var tip := foot + Vector2(f.facing) * CELL * 0.46
-	draw_colored_polygon(PackedVector2Array([tip, tip - Vector2(f.facing) * 6 + Vector2(f.facing.y, f.facing.x) * 4,
-		tip - Vector2(f.facing) * 6 - Vector2(f.facing.y, f.facing.x) * 4]), Color(ring, alpha))
+	var arrow_art := Art.ui_image("battle/facing_arrow")
+	if arrow_art != null:
+		draw_set_transform(shake + tip - Vector2(f.facing) * 5, Vector2(f.facing).angle())
+		draw_texture_rect(arrow_art, Rect2(-6, -6, 12, 12), false, Color(1, 1, 1, alpha))
+		draw_set_transform(shake)
+	else:
+		draw_colored_polygon(PackedVector2Array([tip, tip - Vector2(f.facing) * 6 + Vector2(f.facing.y, f.facing.x) * 4,
+			tip - Vector2(f.facing) * 6 - Vector2(f.facing.y, f.facing.x) * 4]), Color(ring, alpha))
 	var side := 1 if f.facing.x > 0 else (-1 if f.facing.x < 0 else (1 if f.team == "player" else -1))
 	var tint := Color(1, 1, 1, alpha)
 	if _flash.has(f.id) and int(_flash[f.id] * 20.0) % 2 == 0:
@@ -978,9 +995,12 @@ func _draw_fighter(f: Fighter, shake: Vector2) -> void:
 	var face := f.facing if f.facing.x != 0 else Vector2i(side, 0)
 	var pose: String = _pose[f.id]["name"] if _pose.has(f.id) else "battle_idle"
 	Drawer.draw(self, f.actor_id, rect, face, side, 0, false, _time, tint, shake, pose)
-	var bar := Rect2(base + Vector2(6, CELL - 4), Vector2(CELL - 12, 4))
-	draw_rect(bar, Color(0.27, 0.12, 0.11, alpha))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(_shown_hp.get(f.id, f.hp)) / f.max_hp(), 4)), Color(ring, alpha))
+	# 小血條 40×4、內力條 40×2（09 第 6.5 節），腳下，有圖就照九宮格拉長
+	var bar := Rect2(base + Vector2(4, CELL - 4), Vector2(CELL - 8, 4))
+	_draw_mini_bar(bar, float(_shown_hp.get(f.id, f.hp)) / f.max_hp(), "bar_hp_" + f.team, Color(ring, alpha), alpha)
+	if f.max_mp() > 0:
+		var mp_bar := Rect2(bar.position + Vector2(0, 5), Vector2(bar.size.x, 2))
+		_draw_mini_bar(mp_bar, float(f.mp) / f.max_mp(), "bar_mp", Color(Color8(70, 120, 170), alpha), alpha)
 	_draw_status_icons(f, bar, alpha)
 	if f == active and phase != Phase.OVER:
 		var arrow := base + Vector2(CELL / 2.0, rect.position.y - base.y - 4 + sin(_time * 6.0) * 2.0)
@@ -996,7 +1016,7 @@ func _draw_status_icons(f: Fighter, bar: Rect2, alpha: float) -> void:
 	for st: String in f.statuses.keys():
 		if shown >= 4:
 			break
-		var at := Vector2(bar.position.x + shown * 17, bar.position.y + 6)
+		var at := Vector2(bar.position.x + shown * 17, bar.position.y + 9)
 		var icon := Art.status_icon(st)
 		if icon != null:
 			draw_texture_rect(icon, Rect2(at, Vector2(16, 16)), false, Color(1, 1, 1, alpha))
@@ -1027,6 +1047,77 @@ func _draw_cursor(rect: Rect2, inset: float) -> void:
 		var d: Vector2 = dirs[i]
 		draw_line(c, c + Vector2(d.x * arm, 0), Pal.PAPER, 2.0)
 		draw_line(c, c + Vector2(0, d.y * arm), Pal.PAPER, 2.0)
+
+
+## 範圍覆蓋（09 第 6.5 節，48×48）：assets/ui/battle/overlay_<move|attack|area>.png，
+## move 可移動（青）、attack 這招打得到的格子（朱）、area 這一下會打到的格子（暗金）。
+## 有圖就照原本的明暗呼吸畫上去，沒有圖就畫 fallback 的半透明色塊。
+func _draw_overlay(c: Vector2i, kind: String, fallback: Color, pulse: float) -> void:
+	var art := Art.ui_image("battle/overlay_" + kind)
+	if art != null:
+		draw_texture_rect(art, _cell_rect(c), false, Color(1, 1, 1, 0.75 + 0.25 * pulse))
+	else:
+		draw_rect(_cell_rect(c).grow(-2), fallback)
+
+
+## 這招所有出手方式打得到的格子（去掉重複）。
+static func strike_cells(list: Array) -> Array:
+	var out: Array = []
+	for st: Dictionary in list:
+		for t in st["targets"]:
+			if not out.has(t.cell):
+				out.append(t.cell)
+	return out
+
+
+static func foot_ring_name(team: String, is_active: bool) -> String:
+	if is_active:
+		return "foot_active"
+	return "foot_player" if team == "player" else "foot_enemy"
+
+
+## 腳下小條：有 assets/ui/battle/bar_back.png（底）和 <fill>.png（滿格的樣子）就用圖，
+## 兩張都當九宮格拉長（左右各留 1 像素）；沒有圖就畫色塊。
+func _draw_mini_bar(r: Rect2, ratio: float, fill: String, color: Color, alpha: float) -> void:
+	ratio = clampf(ratio, 0.0, 1.0)
+	var back := Art.ui_image("battle/bar_back")
+	var full := Art.ui_image("battle/" + fill)
+	if back != null:
+		draw_texture_rect(back, r, false, Color(1, 1, 1, alpha))
+	else:
+		draw_rect(r, Color(0.27, 0.12, 0.11, alpha))
+	if ratio <= 0.0:
+		return
+	var filled := Rect2(r.position, Vector2(maxf(1.0, r.size.x * ratio), r.size.y))
+	if full != null:
+		var src := Rect2(Vector2.ZERO, Vector2(full.get_width() * ratio, full.get_height()))
+		draw_texture_rect_region(full, filled, src, Color(1, 1, 1, alpha))
+	else:
+		draw_rect(filled, color)
+
+
+## 結束行動選面向（09 第 6.5 節，24×24）：角色四邊各一個箭頭，現在的面向亮、其他暗。
+## 有 assets/ui/battle/facing_arrow.png（朝右）就旋轉來用，沒有就畫三角形。
+func _draw_facing_choices(pulse: float, shake: Vector2) -> void:
+	var art := Art.ui_image("battle/facing_arrow")
+	# 繞著腳下圈擺（上方那個會壓在腿上，所以畫在人物上面、加墨色描邊）
+	var foot: Vector2 = _pos[active.id] + _offset[active.id] + Vector2(CELL / 2.0, CELL - 8)
+	for d: Vector2i in CombatBoard.DIRS:
+		var on := d == active.facing
+		var at: Vector2 = foot + Vector2(d) * Vector2(CELL * 0.5 + 12, CELL * 0.4)
+		var tint := Color(1, 1, 1, 0.65 + 0.35 * pulse) if on else Color(1, 1, 1, 0.4)
+		if art != null:
+			draw_set_transform(shake + at, Vector2(d).angle())
+			draw_texture_rect(art, Rect2(-12, -12, 24, 24), false, tint)
+			draw_set_transform(shake)
+			continue
+		var dir := Vector2(d)
+		var side := Vector2(-dir.y, dir.x)
+		var color := Color(Pal.GOLD, tint.a) if on else Color(Pal.PAPER, tint.a)
+		var tri := PackedVector2Array([at + dir * 9, at - dir * 6 + side * 8, at - dir * 6 - side * 8])
+		draw_colored_polygon(tri, color)
+		tri.append(tri[0])
+		draw_polyline(tri, Color(Pal.INK, 0.8), 1.0)
 
 
 ## 走位時從自己到游標（選目標時到出手的位置）的路線。

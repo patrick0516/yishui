@@ -170,3 +170,27 @@ func test_preview_card_stays_off_fighters() -> String:
 		if r.position.x < 188 or r.end.x > 772 or r.end.y > 464:
 			return "目標在 %s 時，預覽卡跑出棋盤中間" % str(anchor)
 	return ""
+
+
+func test_battle_marks_helpers() -> String:
+	var Battle: GDScript = load("res://scenes/battle/battle.gd")
+	if Battle.foot_ring_name("player", false) != "foot_player" or Battle.foot_ring_name("enemy", false) != "foot_enemy" \
+			or Battle.foot_ring_name("enemy", true) != "foot_active":
+		return "腳下圈的圖名選錯"
+	var a := Fighter.new()
+	a.cell = Vector2i(2, 3)
+	var b := Fighter.new()
+	b.cell = Vector2i(4, 3)
+	var cells: Array = Battle.strike_cells([{"targets": [a]}, {"targets": [a, b]}])
+	if cells != [Vector2i(2, 3), Vector2i(4, 3)]:
+		return "招式範圍要列出所有打得到的格子、不重複：%s" % str(cells)
+	return ""
+
+
+func test_ground_image_cached() -> String:
+	var data := {"rows": ["..\"", "\"\".", ",,~"]}
+	if Painter.ground_image(data, 32) != Painter.ground_image(data, 32):
+		return "同一張地圖應該只算一次"
+	if Painter.ground_image(data, 32) == Painter.ground_image(data, 48):
+		return "不同格子大小不能共用"
+	return ""
