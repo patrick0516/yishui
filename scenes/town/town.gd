@@ -757,9 +757,10 @@ func _draw() -> void:
 	for item: Dictionary in items:
 		if item.has("actor"):
 			_draw_shadow(item["actor"]["pos"])
+	var focus := _cat_pos if _possession.active else _player_pos
 	for item: Dictionary in items:
 		if item.has("prop"):
-			Painter.draw_prop(self, item["prop"], CELL_SIZE, _time, _prop_art(item["prop"]))
+			Painter.draw_prop(self, item["prop"], CELL_SIZE, _time, _prop_art(item["prop"]), _roof_alpha(item["prop"], focus))
 		else:
 			_draw_actor(item["actor"])
 	_draw_lanterns()
@@ -832,6 +833,17 @@ func _draw_actor(actor: Dictionary) -> void:
 			pose, pose_time)
 	if carrying and not Art.has_pose(HERO_ID, "carry"):
 		_draw_clam_basket(rect, actor["frame"])
+
+
+## 主角（附身時是貓）走到房子後面、身體被屋頂擋住時，屋頂畫成半透明，看得到人在哪。
+func _roof_alpha(prop: Dictionary, focus: Vector2) -> float:
+	if prop["kind"] != "building":
+		return 1.0
+	var place := Painter.building_sprite_rect(prop)
+	if not place.has_area():
+		return 1.0
+	var body := focus + Vector2(CELL_SIZE / 2.0, CELL_SIZE * 0.5)
+	return 0.35 if place.has_point(body) and focus.y + CELL_SIZE < float(prop["sort_y"]) else 1.0
 
 
 ## 物件換樣子：地圖資料的 art_variants 裡第一個條件成立的圖名（例如修好的舢板），都不成立就用物件 id。

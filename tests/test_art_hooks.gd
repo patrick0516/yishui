@@ -211,3 +211,18 @@ func test_actor_art_wiring() -> String:
 	if stage.current("old_fisher").get("action", "") != "fall":
 		return "倒地做完要留著，動作圖才會停在最後一格"
 	return ""
+
+
+func test_building_art_and_roof_layers() -> String:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/harbor.json"))
+	for b: Dictionary in data["buildings"]:
+		var id: String = b["id"]
+		if Art.building_image(id) == null:
+			return "房子 %s 沒有正式圖" % id
+		if Art.building_image(id + "_roof") == null or Art.building_image(id + "_wall") == null:
+			return "房子 %s 少了屋頂或牆的分層圖" % id
+	var prop := {"kind": "building", "id": "zheng", "rect": Rect2(448, 640, 256, 160)}
+	var place := Painter.building_sprite_rect(prop)
+	if place.end != Vector2(704, 800) or place.size.x != 256:
+		return "房子的圖要寬度對齊占地、底邊對齊：%s" % str(place)
+	return ""

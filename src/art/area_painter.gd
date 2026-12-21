@@ -476,13 +476,20 @@ static func window_centers(prop: Dictionary, cell: int) -> Array:
 ## art_name：物件要用的圖名（換樣子時才給），沒給就用物件 id。
 ## 有正式圖就用圖：建築 assets/sprites/buildings/<id>.png（寬度對齊、底邊對齊），
 ## 樹和物件 assets/sprites/props/<名字>.png（原尺寸、底邊置中）；沒有圖才用程式畫。
-static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: float, art_name := "") -> void:
+## roof_alpha：主角走到房子後面被擋住時，屋頂畫成半透明（要有 <id>_roof.png 和 <id>_wall.png 兩張分層圖）。
+static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: float, art_name := "", roof_alpha := 1.0) -> void:
 	var rect: Rect2 = prop["rect"]
 	if prop["kind"] == "building":
 		var tex := Art.building_image(prop["id"])
 		if tex != null:
-			var h := rect.size.x * tex.get_height() / float(tex.get_width())
-			canvas.draw_texture_rect(tex, Rect2(rect.position.x, rect.end.y - h, rect.size.x, h), false)
+			var place := building_sprite_rect(prop)
+			var roof := Art.building_image(String(prop["id"]) + "_roof")
+			var wall := Art.building_image(String(prop["id"]) + "_wall")
+			if roof_alpha < 1.0 and roof != null and wall != null:
+				canvas.draw_texture_rect(wall, place, false)
+				canvas.draw_texture_rect(roof, place, false, Color(1, 1, 1, roof_alpha))
+			else:
+				canvas.draw_texture_rect(tex, place, false)
 			return
 	else:
 		var tex := Art.prop_image(art_name if art_name != "" else String(prop["id"]))
@@ -497,6 +504,16 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: flo
 			_draw_tree(canvas, prop["rect"], prop["seed"], time)
 		"object":
 			_draw_object(canvas, prop["id"], prop["rect"], cell, time)
+
+
+## 有正式建築圖時，圖畫在畫面上的範圍：寬度對齊占地，底邊對齊，高度照圖的比例（屋頂可以高出去）。沒有圖回傳空的 Rect2。
+static func building_sprite_rect(prop: Dictionary) -> Rect2:
+	var tex := Art.building_image(prop["id"])
+	if tex == null:
+		return Rect2()
+	var rect: Rect2 = prop["rect"]
+	var h := rect.size.x * tex.get_height() / float(tex.get_width())
+	return Rect2(rect.position.x, rect.end.y - h, rect.size.x, h)
 
 
 static func _draw_building(canvas: CanvasItem, prop: Dictionary, cell: int) -> void:

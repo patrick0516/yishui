@@ -97,35 +97,50 @@ func test_round2_hero_art_is_wired() -> String:
 		return "主角動畫圖 assets/sprites/actors/hero.png 與 hero.json 沒有載入"
 	if Art.bust("hero") == null or Art.portrait("hero") == null or Art.cg("harbor_dusk") == null:
 		return "主角立繪、頭像或開場漁港插圖沒有載入"
-	if Art.bust("old_fisher") != null:
-		return "陳老漢還沒有立繪，應回傳 null（對話框改用頭像）"
+	for id in ["fisher_wife", "old_fisher", "lookout", "stranger"]:
+		if Art.bust(id) == null or Art.portrait(id) == null:
+			return "%s 的立繪或頭像沒有載入" % id
+	if Art.bust("wokou_a") != null:
+		return "沒有立繪的人應回傳 null（對話框改用頭像）"
 	return ""
 
 
 func test_anim_frames_follow_json() -> String:
-	# 第一批正式圖的 hero.json：待機兩格每秒 3 格、走路在第 2 列每秒 8 格，三方向各一組，倒地只播一次
+	# 照 hero.json 自己寫的格子表驗算（美術每批都可能改格數、fps，測試不寫死排法）
 	var info := Art.anim_info("hero")
-	if Art.anim_frame_rect(info, false, 0.0) != Rect2i(0, 0, 64, 96):
-		return "待機第 0 格應在左上角"
-	if Art.anim_frame_rect(info, false, 0.34) != Rect2i(64, 0, 64, 96):
-		return "待機每秒 3 格，0.34 秒應是第 1 格"
-	if Art.anim_frame_rect(info, true, 0.0) != Rect2i(0, 96, 64, 96):
-		return "走路第 0 格應在第 2 列開頭（第 8 格）"
-	if Art.anim_frame_rect(info, true, 0.5) != Rect2i(0, 96, 64, 96):
-		return "走路 4 格每秒 8 格，0.5 秒要從頭"
+	var anims: Dictionary = info["animations"]
+	var cols := int(info["hframes"])
+	var size := Vector2i(int(info["frame_width"]), int(info["frame_height"]))
+	var at := func(index: int) -> Rect2i: return Rect2i(Vector2i(index % cols, index / cols) * size, size)
+	for anim_name: String in ["idle", "walk"]:
+		var a: Dictionary = anims[anim_name]
+		var frames: Array = a["frames"]
+		var step := 1.0 / float(a["fps"])
+		var moving := anim_name == "walk"
+		if Art.anim_frame_rect(info, moving, 0.0) != at.call(int(frames[0])):
+			return "%s 第 0 格位置不對" % anim_name
+		if Art.anim_frame_rect(info, moving, step * 1.5) != at.call(int(frames[1 % frames.size()])):
+			return "%s 每秒 %s 格，1.5 格的時間應是第 1 格" % [anim_name, a["fps"]]
+		if Art.anim_frame_rect(info, moving, step * (frames.size() + 0.5)) != at.call(int(frames[0])):
+			return "%s 播完要從頭" % anim_name
 	if Art.anim_name(info, true, "", Vector2i.DOWN) != "walk_down" or Art.anim_name(info, false, "", Vector2i.UP) != "idle_up":
 		return "朝下、朝上要用正面、背面那組"
 	if not Art.anim_is_frontal("walk_down") or Art.anim_is_frontal("walk"):
 		return "只有正面、背面不翻轉"
-	var down: Dictionary = info["animations"]["down"]
-	var last_frame := int(down["frames"][-1])
-	var last := Rect2i(Vector2i(last_frame % 8, last_frame / 8) * Vector2i(64, 96), Vector2i(64, 96))
+	# 倒地只播一次，停在最後一格（第三輪起是 96×64 的躺平寬格）
+	var down: Dictionary = anims["down"]
+	var lay := Art.anim_layout(info, "down")
+	var last_index := int(down["frames"][-1])
+	var cols_down: int = lay["columns"]
+	var wide: Vector2i = lay["size"]
+	var last := Rect2i(Vector2i(lay["origin"]) + Vector2i(last_index % cols_down, last_index / cols_down) * wide, wide)
 	if Art.anim_frame_rect(info, false, 0.0, "down", Vector2i.RIGHT, 30.0) != last:
 		return "倒地（loop false）播完要停在最後一格"
 	if Art.anim_frame_rect(info, false, 0.0, "down", Vector2i.RIGHT, 0.0) == last:
 		return "倒地剛開始不該已經是最後一格"
-	if absf(Art.anim_seconds("hero", "down") - 0.5) > 0.01:
-		return "倒地 3 格每秒 6 格，墊長的重複格不算，要 0.5 秒"
+	var expected := float(Art._distinct_frames(down["frames"]).size()) / float(down["fps"])
+	if absf(Art.anim_seconds("hero", "down") - expected) > 0.01:
+		return "倒地播一次的時間算錯"
 	return ""
 
 
