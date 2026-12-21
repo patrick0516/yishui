@@ -268,3 +268,41 @@ static func vfx_table() -> Dictionary:
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(VFX_PATH))
 		_vfx_cache = parsed if parsed is Dictionary else {"effects": {}, "skills": {}, "events": {}}
 	return _vfx_cache
+
+
+## 圖示（assets/icons/<相對路徑>.png），例如 skills/tiaodeng、actions/guard。
+static func icon(rel: String) -> Texture2D:
+	return _extra("res://assets/icons".path_join(rel + ".png"))
+
+
+## 遠景分層（assets/backgrounds/layers/<名字>.png，960×540，左右接得上），例如 sky_dusk、far、mist、near。
+static func layer(layer_name: String) -> Texture2D:
+	return _extra("res://assets/backgrounds/layers".path_join(layer_name + ".png"))
+
+
+static var _tiles: Dictionary = {}  # "名字@格子大小" -> Array[Image] 或空陣列
+
+
+## 地面圖塊（assets/tiles/<名字>.png）：一排 32×32 的變化格，切開並縮放成 cell 大小；沒有圖回傳空陣列。
+static func tile_variants(tile_name: String, cell: int) -> Array:
+	var key := "%s@%d" % [tile_name, cell]
+	if not _tiles.has(key):
+		var out: Array = []
+		var tex := _extra("res://assets/tiles".path_join(tile_name + ".png"))
+		if tex != null:
+			var sheet := tex.get_image()
+			sheet.decompress()
+			sheet.convert(Image.FORMAT_RGBA8)
+			var size := sheet.get_height()
+			for i in sheet.get_width() / size:
+				var one := sheet.get_region(Rect2i(i * size, 0, size, size))
+				if size != cell:
+					one.resize(cell, cell, Image.INTERPOLATE_NEAREST)
+				out.append(one)
+		_tiles[key] = out
+	return _tiles[key]
+
+
+## 戰鬥時間軸的小頭像（assets/ui/faces/<人物id>.png，32×32）。
+static func face(actor_id: String) -> Texture2D:
+	return _extra("res://assets/ui/faces".path_join(actor_id + ".png"))

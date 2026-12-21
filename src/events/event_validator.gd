@@ -13,7 +13,7 @@ const DIRECTION_FIELDS := {
 	"appear": ["actor", "cell"], "leave": ["actor"], "walk": ["actor", "cell"], "face": ["actor", "facing"],
 	"area": ["area"], "heal": [], "note": ["text"],
 	"camera": ["mode", "seconds"], "slowmo": ["seconds", "scale"], "act": ["actor", "action"], "vista": ["id", "seconds"],
-	"shop": ["id"], "minigame": ["id"],
+	"shop": ["id"], "minigame": ["id"], "seaview": ["seconds"],
 }
 
 

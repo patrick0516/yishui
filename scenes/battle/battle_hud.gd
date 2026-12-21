@@ -21,6 +21,7 @@ var preview_lines: Array = []
 var hint := ""
 var _log: Array = []
 var _banner_title := ""
+var _banner_image := ""   # 開戰標題、勝敗字的書法圖（assets/ui/<名字>.png），沒有圖就寫字
 var _banner_sub := ""
 var _story_lines: Array = []
 
@@ -54,8 +55,9 @@ func add_log(line: String) -> void:
 	refresh()
 
 
-func show_banner(t: String, sub: String) -> void:
+func show_banner(t: String, sub: String, image := "") -> void:
 	_banner_title = t
+	_banner_image = image
 	_banner_sub = sub
 	refresh()
 
@@ -81,7 +83,10 @@ func _font() -> Font:
 	return Game.ui_font()
 
 
-func _panel(r: Rect2) -> void:
+## 面板底框：有 assets/ui/battle_panel.png（九宮格，四邊 12 像素）就用圖。
+func _panel(r: Rect2, image := "battle_panel") -> void:
+	if Art.draw_nine(_canvas, image, r, 12):
+		return
 	_canvas.draw_rect(r, Color(Pal.INK, 0.82))
 	_canvas.draw_rect(r, Color(Pal.GOLD, 0.55), false, 1.0)
 
@@ -105,7 +110,7 @@ func _draw_timeline() -> void:
 	if timeline.is_empty():
 		return
 	var r := Rect2(SIDE + 12, 8, Screen.SIZE.x - SIDE * 2 - 24, 44)
-	_panel(r)
+	_panel(r, "battle_timeline" if Art.ui_image("battle_timeline") != null else "battle_panel")
 	_text(r.position + Vector2(8, 27), "順序", 14, Pal.GOLD)
 	var x := r.position.x + 48
 	var w := (r.size.x - 56) / 8.0
@@ -113,6 +118,18 @@ func _draw_timeline() -> void:
 		var t: Dictionary = timeline[i]
 		var box := Rect2(x + i * w, r.position.y + 6, w - 4, 32)
 		var color: Color = Pal.GOLD if t["team"] == "player" else Pal.CINNABAR
+		# 有小頭像就畫頭像加框（我方、敵方、首領三種框），沒有就畫名字方塊
+		var face := Art.face(String(t.get("actor", "")))
+		if face != null:
+			var kind := "boss" if t.get("boss", false) else String(t["team"])
+			var frame := Art.ui_image("battle_face_" + kind)
+			var fr := Rect2(box.position + Vector2((box.size.x - 36) / 2.0, -2), Vector2(36, 36))
+			_canvas.draw_texture_rect(face, Rect2(fr.position + Vector2(2, 2), Vector2(32, 32)), false)
+			if frame != null:
+				_canvas.draw_texture_rect(frame, fr, false)
+			else:
+				_canvas.draw_rect(fr, Color(color, 0.9), false, 2.0 if i == 0 else 1.0)
+			continue
 		_canvas.draw_rect(box, Color(color, 0.25 if i > 0 else 0.55))
 		_canvas.draw_rect(box, Color(color, 0.9), false, 2.0 if i == 0 else 1.0)
 		_text(box.position + Vector2(4, 22), t["name"], 13, Pal.PAPER, box.size.x - 6)
@@ -178,7 +195,12 @@ func _draw_menu() -> void:
 		var color: Color = Pal.PAPER if m.get("enabled", true) else Color(Pal.PAPER_DARK, 0.45)
 		if i == menu_index:
 			_canvas.draw_rect(Rect2(r.position.x + 4, y, r.size.x - 8, 22), Color(Pal.GOLD, 0.25))
-		_text(Vector2(r.position.x + 12, y + 17), m["label"], 15, color)
+		var text_x := 12.0
+		var icon: Texture2D = Art.icon(String(m["icon"])) if m.has("icon") else null
+		if icon != null:
+			_canvas.draw_texture_rect(icon, Rect2(r.position.x + 8, y + 1, 20, 20), false, Color(1, 1, 1, color.a))
+			text_x = 32.0
+		_text(Vector2(r.position.x + text_x, y + 17), m["label"], 15, color)
 		if m.get("sub", "") != "":
 			_text(Vector2(r.end.x - 56, y + 17), m["sub"], 12, Color(color, 0.8))
 		y += 24
@@ -208,8 +230,18 @@ func _draw_story() -> void:
 
 func _draw_banner() -> void:
 	var r := Rect2(0, Screen.SIZE.y / 2.0 - 54, Screen.SIZE.x, 96)
-	_canvas.draw_rect(r, Color(Pal.INK, 0.8))
 	var f := _font()
+	var art := Art.ui_image(_banner_image) if _banner_image != "" else null
+	if art != null:
+		# 書法圖：開戰標題 480×96、勝敗字 192×192，置中，副標寫在下面
+		var size := Vector2(art.get_size())
+		var at := Vector2((Screen.SIZE.x - size.x) / 2.0, Screen.SIZE.y / 2.0 - size.y / 2.0 - 16)
+		_canvas.draw_rect(Rect2(0, at.y - 8, Screen.SIZE.x, size.y + 48), Color(Pal.INK, 0.6))
+		_canvas.draw_texture_rect(art, Rect2(at, size), false)
+		var sw0 := f.get_string_size(_banner_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		_canvas.draw_string(f, Vector2((Screen.SIZE.x - sw0) / 2.0, at.y + size.y + 28).round(), _banner_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Pal.PAPER)
+		return
+	_canvas.draw_rect(r, Color(Pal.INK, 0.8))
 	var tw := f.get_string_size(_banner_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 	_canvas.draw_string(f, Vector2((Screen.SIZE.x - tw) / 2.0, r.position.y + 50).round(), _banner_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Pal.GOLD)
 	var sw := f.get_string_size(_banner_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x

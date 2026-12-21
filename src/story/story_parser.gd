@@ -31,11 +31,12 @@ const TRIGGERS := {"進入": "enter_area", "對話": "talk", "調查": "inspect"
 ##   出現 <人物> x,y、離開 <人物>、走到 <人物> x,y、面向 <人物> <上|下|左|右>、換場 <地圖id> [x,y]、回復、
 ##   鏡頭 <推近|拉遠|平移|回來> [人物|x,y|插圖|dx,dy] [秒]、慢動作 秒 [倍率]、動作 <人物> <動作> [對象人物]、
 ##   遠景 <插圖id> [秒] [沒有圖時顯示的字]、音效 <音效id> [字幕]（音效素材進來前，字幕當替代）
+##   看海 [秒]（整個畫面換成天空、遠海、外島、海霧分層慢慢飄的海景，時段跟著現在）
 const DIRECTIONS := {
 	"黑畫面": "black", "淡黑": "fade", "白閃": "flash", "晃動": "shake", "等待": "wait",
 	"插圖": "cg", "收插圖": "cg_off", "字卡": "card", "提示": "toast", "時段": "time", "音效": "sound",
 	"出現": "appear", "離開": "leave", "走到": "walk", "面向": "face", "換場": "area", "回復": "heal",
-	"鏡頭": "camera", "慢動作": "slowmo", "動作": "act", "遠景": "vista", "商店": "shop", "小遊戲": "minigame",
+	"鏡頭": "camera", "慢動作": "slowmo", "動作": "act", "遠景": "vista", "商店": "shop", "小遊戲": "minigame", "看海": "seaview",
 }
 ## 鏡頭的動作。
 const CAMERA_MODES := {"推近": "push", "拉遠": "pull", "平移": "pan", "回來": "reset", "全景": "overview"}
@@ -48,7 +49,7 @@ const ACTIONS := {
 	"一拐一拐": "limp", "倒地": "fall", "扶": "support", "擋": "block", "坐": "sit", "忙": "busy", "持刀": "draw_blade",
 }
 ## 各指令沒寫秒數時用多久。
-const DEFAULT_SECONDS := {"black": 1.0, "fade": 0.5, "flash": 0.25, "shake": 0.4, "wait": 1.0, "camera": 1.0, "slowmo": 0.5, "vista": 2.0}
+const DEFAULT_SECONDS := {"black": 1.0, "fade": 0.5, "flash": 0.25, "shake": 0.4, "wait": 1.0, "camera": 1.0, "slowmo": 0.5, "vista": 2.0, "seaview": 4.0}
 ## 時段的中文名 -> 光影預設 id（data/art/lighting.json）。
 const TIMES := {"清晨": "dawn", "白天": "day", "黃昏": "dusk", "夜": "night", "深夜": "night", "第二天清晨": "dawn2"}
 const FACINGS := {"上": "up", "下": "down", "左": "left", "右": "right"}
@@ -248,7 +249,7 @@ static func _direction(text: String, names: Dictionary, where: String, errors: A
 	var args := words.slice(1)
 	var step := {"direct": kind}
 	match kind:
-		"black", "fade", "flash", "shake", "wait":
+		"black", "fade", "flash", "shake", "wait", "seaview":
 			var seconds := _seconds(args[0] if not args.is_empty() else "", DEFAULT_SECONDS[kind])
 			if seconds < 0.0:
 				errors.append(where + "「%s」後面的秒數要寫數字" % words[0])
@@ -474,7 +475,7 @@ static func _direction_text(step: Dictionary, speakers: Dictionary) -> String:
 		return step["text"]
 	var word: String = DIRECTIONS.find_key(kind)
 	match kind:
-		"black", "fade", "flash", "shake", "wait":
+		"black", "fade", "flash", "shake", "wait", "seaview":
 			return "%s %s" % [word, _value_text(step["seconds"])]
 		"cg":
 			return "%s %s" % [word, step["id"]] + (" %s" % _value_text(step["seconds"]) if step.has("seconds") else "")

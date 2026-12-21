@@ -220,7 +220,8 @@
 		"zhaodan": "vfx_zhaodan",
 		"dianzhang": "vfx_dianzhang",
 		"hengsao": "vfx_hengsao",
-		"saotang": "vfx_hengsao"
+		"saotang": "vfx_hengsao",
+		"chenggao": "vfx_dianzhang"
 	},
 	"events": {
 		"hit": "vfx_hit",

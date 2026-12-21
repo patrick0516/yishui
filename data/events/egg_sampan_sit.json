@@ -23,7 +23,11 @@
 		},
 		{
 			"direct": "wait",
-			"seconds": 6.0
+			"seconds": 2.0
+		},
+		{
+			"direct": "seaview",
+			"seconds": 4.0
 		},
 		{
 			"say": "narrator",

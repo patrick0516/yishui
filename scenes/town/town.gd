@@ -564,6 +564,10 @@ func perform_direction(step: Dictionary) -> void:
 			add_child(panel)
 			panel.open(step["id"])
 			await panel.closed
+		"seaview":
+			var view := SeaView.new()
+			add_child(view)
+			await view.play(float(step["seconds"]), time_of_day())
 		"minigame":
 			var game := FishFlip.new()
 			add_child(game)

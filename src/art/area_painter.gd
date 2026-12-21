@@ -43,6 +43,8 @@ static func ground_image(data: Dictionary, cell: int) -> Image:
 			rng.seed = hash(here) ^ 0x5bd1
 			var mark := _terrain(data, here)
 			var origin := here * cell
+			if _paint_tile(image, data, here, mark, origin, cell, rng, indoor, covered):
+				continue
 			if indoor:
 				_paint_indoor(image, data, here, mark, origin, cell, rng)
 			elif mark == "#" and not covered.has(here):
@@ -50,6 +52,41 @@ static func ground_image(data: Dictionary, cell: int) -> Image:
 			else:
 				_paint_outdoor(image, data, here, mark, origin, cell, rng)
 	return image
+
+
+## 地面字元對應的圖塊名（data/art/tiles.json）。
+static var _tile_names: Dictionary = {}
+
+
+static func _tile_table() -> Dictionary:
+	if _tile_names.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/art/tiles.json"))
+		_tile_names = parsed if parsed is Dictionary else {"outdoor": {}, "indoor": {}}
+	return _tile_names
+
+
+## 有正式圖塊就貼圖塊（同一種地面隨機挑變化格），沙地、小路照舊在交界補一道柔邊；沒有圖回傳 false。
+static func _paint_tile(image: Image, data: Dictionary, here: Vector2i, mark: String, origin: Vector2i, cell: int,
+		rng: RandomNumberGenerator, indoor: bool, covered: Dictionary) -> bool:
+	var table: Dictionary = _tile_table().get("indoor" if indoor else "outdoor", {})
+	var key := mark
+	if not indoor and mark == "#" and covered.has(here):
+		key = "\""   # 房子底下畫草
+	var tile_name := String(table.get(key, ""))
+	if not indoor and mark == "~" and _water_depth(data, here) >= 3.0 and table.has("~deep"):
+		tile_name = String(table["~deep"])
+	if tile_name.is_empty():
+		return false
+	var variants := Art.tile_variants(tile_name, cell)
+	if variants.is_empty():
+		return false
+	var one: Image = variants[rng.randi_range(0, variants.size() - 1)]
+	image.blit_rect(one, Rect2i(Vector2i.ZERO, one.get_size()), origin)
+	if not indoor and mark == ".":
+		_soften_edge(image, data, here, origin, cell, "\"", Pal.GRASS_DARK)
+	elif not indoor and mark == ",":
+		_soften_edge(image, data, here, origin, cell, "~", Pal.FOAM)
+	return true
 
 
 ## 物件、門、人物站位底下是什麼地面：看四周最多的地面字元。
