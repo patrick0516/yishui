@@ -57,6 +57,7 @@ var _area_changed_in_event := false  # 劇情中「換場」過，劇情結束�
 var _shake_left := 0.0
 var _busy := false  # 正在換地圖
 var _stage := StageActions.new()  # 劇本「動作」的演出狀態
+var _barks := Barks.new()  # 走過村民身邊時頭上的短句
 var _cam_active := false  # 劇本「鏡頭」接管時，鏡頭不跟著主角
 var _cam_pos := Vector2.ZERO
 var _cam_zoom := 1.0
@@ -109,6 +110,7 @@ func _enter(area_id: String, cell: Vector2i, facing := Vector2i.ZERO) -> void:
 	state.town_area = area_id
 	_map = Area.build_map(_area)
 	_npc_overrides.clear()
+	_barks.clear()
 	var start := cell if cell != state.NO_CELL else Area.cell(_area.get("spawn", [1, 1]))
 	if _possession.active:
 		_cat_cell = start
@@ -268,6 +270,8 @@ func _is_moving() -> bool:
 ## 走完一格：踩到門或貓洞就換地圖；否則有排隊的方向就走那邊，按住方向鍵就繼續走。
 func _arrived() -> void:
 	var here := _controlled_cell()
+	if not _possession.active and not _dialogue.is_playing():
+		_barks.on_step(here, _map.npc_cells(), _time, Story.conditions_hold)
 	var link := Area.crawl_at(_area, here) if _possession.active else Area.door_at(_area, here)
 	if not link.is_empty() and not _dialogue.is_playing():
 		_go_through(link)
@@ -648,6 +652,7 @@ func _draw() -> void:
 			_draw_actor(item["actor"])
 	_draw_lanterns()
 	_draw_stage_marks()
+	_draw_barks()
 	_draw_name_tag()
 
 
@@ -718,6 +723,36 @@ func _draw_stage_marks() -> void:
 		if fly is Vector2:
 			draw_rect(Rect2(fly - Vector2(4, 3), Vector2(8, 6)), Pal.WOOD)
 			draw_rect(Rect2(fly - Vector2(4, 3), Vector2(8, 6)), Pal.INK, false, 1.0)
+
+
+## 冒泡：白底圓角的對話框加一個小尾巴，太長就斷成兩行；劇情進行中不畫。
+func _draw_barks() -> void:
+	if _dialogue.is_playing():
+		_barks.clear()
+		return
+	var font := Game.ui_font()
+	var shown := _barks.visible(_time)
+	for npc_id: String in shown:
+		var cell: Variant = _map.cell_of_npc(npc_id)
+		if cell == null:
+			continue
+		var text: String = shown[npc_id]["text"]
+		var alpha: float = shown[npc_id]["alpha"]
+		var rows: Array = [text]
+		if text.length() > 11:
+			var cut := text.length() / 2
+			rows = [text.substr(0, cut), text.substr(cut)]
+		var width := 0.0
+		for row: String in rows:
+			width = maxf(width, font.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
+		var head := _cell_pos(cell) + Vector2(CELL_SIZE / 2.0, Art.actor_rect(npc_id, CELL_SIZE).position.y - 8)
+		var box := Rect2(head - Vector2(width / 2.0 + 7, 9 + rows.size() * 16 + 6), Vector2(width + 14, rows.size() * 16 + 6))
+		box.position = box.position.round()
+		draw_colored_polygon(PackedVector2Array([head + Vector2(-5, -10), head + Vector2(5, -10), head + Vector2(0, -3)]), Color(Pal.PAPER, alpha))
+		draw_rect(box, Color(Pal.PAPER, alpha))
+		draw_rect(box, Color(Pal.INK, alpha * 0.8), false, 1.0)
+		for r in rows.size():
+			draw_string(font, box.position + Vector2(7, 15 + r * 16), rows[r], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Pal.INK, alpha))
 
 
 ## 地圖資料裡的燈籠：燈柱、碼頭、屋簷。黃昏以後光影層會讓它們亮起來。
