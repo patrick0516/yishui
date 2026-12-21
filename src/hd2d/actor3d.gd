@@ -24,10 +24,10 @@ func setup(sheet_png: String, sheet_json: String, pitch_deg: float) -> void:
 	var fh := float(anim_data["frame_height"])
 	var pivot: Dictionary = anim_data["pivot"]
 	offset = Vector2(0.0, fh / 2.0 - (fh - 1.0 - float(pivot["y"])))
-	texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	shaded = true
-	double_sided = false
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/hd2d/pixel_card.gdshader")
+	m.set_shader_parameter("tex", texture)
+	material_override = m
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	scale = Vector3(1.0, 1.0 / cos(deg_to_rad(pitch_deg)), 1.0)
 	_apply()

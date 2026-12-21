@@ -13,6 +13,15 @@ uniform sampler2D field_lin : filter_linear, repeat_disable;
 uniform vec2 map_px = vec2(2048.0, 1088.0);
 uniform float cell = 32.0;
 uniform float anim_time = 0.0;   // 由程式給（截圖、暫停時可以固定）
+// HD-2D：海和碼頭底下挖空，海面是另一片低 0.75 的水（shaders/hd2d/sea.gdshader），岸邊留一圈濕石的邊。
+uniform bool cut_sea = false;
+// 桌機第四批的像素地面貼圖（assets/textures/ground/，每張 128 px = 4 格），疊成一張陣列：
+// 0–2 草 a b c、3–5 泥路 a b 車轍、6–8 石板 a b c、9–11 沙 a b c、12–13 濕沙 a b。
+// 世界座標取樣、每 4×4 格隨機挑一張變體；交界照原本「扭過的格子遮罩」逐像素挑一種，不混色，像素留在色盤上。
+uniform bool use_tex = true;
+uniform sampler2DArray ground_tex : filter_nearest, repeat_enable;
+uniform vec2 rut_road = vec2(10.0, 21.5);   // 官道：x 小於這個值、中線 z
+uniform float wet_cells = 1.6;              // 離水線幾格內是濕沙
 
 const int MAT_GRASS = 0;
 const int MAT_PATH = 1;
@@ -316,8 +325,40 @@ void fragment() {
 	} else {
 		c = grass_color(p, wear, 1.0);
 	}
-	// 3D 的光會再照亮一次，底色壓一點，免得整片過曝
-	ALBEDO = c * 0.82;
-	ROUGHNESS = (m == MAT_WATER) ? 0.06 : ((m == MAT_DOCK || m == MAT_PLAZA) ? 0.75 : 0.95);
-	SPECULAR = (m == MAT_WATER) ? 0.7 : 0.3;
+	if (use_tex) {
+		vec2 cellp = world_pos.xz;
+		vec2 blk = floor(cellp / 4.0);
+		float r = hash(blk * 1.37 + float(m) * 7.1);
+		int layer = 0;
+		float d_cells = (0.5 - coast) * 12.0;   // 離水線多少格（陸上為正）
+		if (m == MAT_WATER || m == MAT_DOCK || m == MAT_ROCK || ((m == MAT_SAND || m == MAT_GRASS) && d_cells < wet_cells + (fbm(p / 11.0) - 0.5) * 1.2)) {
+			layer = r < 0.75 ? 12 : 13;
+		} else if (m == MAT_PLAZA) {
+			layer = r < 0.45 ? 6 : (r < 0.67 ? 7 : 8);
+		} else if (m == MAT_PATH || m == MAT_CROP) {
+			layer = r < 0.75 ? 3 : 4;
+			if (cellp.x < rut_road.x && abs(cellp.y - rut_road.y) < 1.3) layer = 5;
+		} else if (m == MAT_SAND) {
+			layer = r < 0.6 ? 9 : (r < 0.76 ? 10 : 11);
+		} else {
+			layer = r < 0.57 ? 0 : (r < 0.92 ? 1 : 2);
+		}
+		vec2 uvw = cellp;
+		if (layer == 5 || layer == 3 || layer == 4) uvw.y -= rut_road.y - 2.0;   // 車轍中線對準官道
+		ivec2 tx = ivec2(mod(floor(uvw * 32.0), 128.0));
+		c = texelFetch(ground_tex, ivec3(tx, layer), 0).rgb;
+		// 沙地在黃昏斜陽下容易整片發白，壓暗一點；濕沙再暗一點
+		ALBEDO = c * (layer >= 12 ? 0.72 : (layer >= 9 ? 0.74 : 0.88));
+		ROUGHNESS = layer >= 12 ? 0.6 : 0.95;
+		SPECULAR = layer >= 12 ? 0.3 : 0.15;
+	} else {
+		if (cut_sea) {
+			if (raw == MAT_DOCK || raw == MAT_ROCK || coast > 0.505) discard;   // 礁石先挖成海，等桌機的礁石模型
+			if (coast > 0.47) c = mix(c, vec3(0.30, 0.29, 0.26), 0.75);   // 岸邊濕石
+		}
+		// 3D 的光會再照亮一次，底色壓一點，免得整片過曝
+		ALBEDO = c * 0.82;
+		ROUGHNESS = (m == MAT_WATER) ? 0.06 : ((m == MAT_DOCK || m == MAT_PLAZA) ? 0.75 : 0.95);
+		SPECULAR = (m == MAT_WATER) ? 0.7 : 0.3;
+	}
 }
