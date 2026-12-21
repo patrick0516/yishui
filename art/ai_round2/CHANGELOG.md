@@ -1,5 +1,15 @@
 # art/ai_round2 CHANGELOG（美術決策與待辦，給程式組看）
 
+## 2026-12-22 人物重畫第 2 批：裴照、阿蘭嫂、陳老漢、小六的待機與走路（等審，先不要接進遊戲）
+
+- `out/actors/<id>.png` + `.json`：格子 48×80、一排 8 格、共 3 排。`idle_side`、`idle_down`、`idle_up`、`walk_side`、`walk_down`、`walk_up` 各 4 格（待機每秒 3 格、走路每秒 8 格）。側面只畫朝右，朝左翻轉（ADR 0014）。
+- 這份 json **只有待機和走路**。舊圖的 `carry_walk`、`battle_idle`、`attack`、`kneel` 等動作還沒重畫，直接蓋掉舊檔會讓那些動作消失，接圖前要先決定怎麼並存。
+- 第 1 批修正：陳老漢改成裹頭布（包住髮髻、額前打結、布尾垂在側邊）；小六重心放一腳、手插腰、另一手拿哨子；裴照衣服改手排像素，臉和身高不變。
+- 裴照的刀改成固定掛左腰：正面、背面、側面的刀鞘位置一致。
+- 陳老漢左腳瘸：左腳落地那格身體往下沉 1 px，竹篙跟著左腳一起往前。
+- 圖：`batch2_anim.gif`（六組動作循環）、`batch2_stand.png`、`batch2_walk.png`、`batch2_ingame.png`（0.31.0 暫存副本實拍，站位為拍照用）。
+- 程式：`people_anim.py`（姿勢）、`people_brush.py`（畫法）、`people_heads.py`（頭）。
+
 ## 2026-12-22 人物重畫第 1 批：阿蘭嫂、陳老漢、小六正面站姿（等審，先不要接進遊戲）
 
 - `out/people/<id>.png`，格子 48×80，腳底貼齊格子最下一列、左右置中：`hero`（已確認）、`fisher_wife` 高 64、`old_fisher` 高 60（駝背；竹篙另算）、`lookout` 高 53。
