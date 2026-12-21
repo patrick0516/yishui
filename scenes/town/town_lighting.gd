@@ -19,6 +19,9 @@ const FOG_SIZE := 512
 
 var _lanterns: Array[PointLight2D] = []
 var _reflections: Array[PointLight2D] = []
+var _fog_wanted := true
+var _glint := 0.0
+var _glint_color := Color(1.0, 0.86, 0.6)
 var _windows: Array[PointLight2D] = []
 var _modulate: CanvasModulate
 var _fog: Sprite2D
@@ -67,7 +70,8 @@ func setup(lanterns: Array, sea_lanterns: Array, windows: Array, map_size: Vecto
 
 ## 室內不要近景霧。
 func set_fog_visible(shown: bool) -> void:
-	_fog.visible = shown
+	_fog_wanted = shown
+	_fog.visible = shown and RenderSettings.on("fog")
 	_post_layer.visible = shown
 
 
@@ -94,14 +98,26 @@ func apply(preset_id: String) -> void:
 	var mat := _post.material as ShaderMaterial
 	mat.set_shader_parameter("sun", _vec3(post.get("sun", [1, 1, 1]), 1.0))
 	mat.set_shader_parameter("fog_color", _vec3(post.get("fog", [226, 214, 172]), 255.0))
-	mat.set_shader_parameter("fog_k", float(post.get("fog_k", 0.0)))
+	mat.set_shader_parameter("fog_k", float(post.get("fog_k", 0.0)) if RenderSettings.on("fog") else 0.0)
 	mat.set_shader_parameter("lo", _vec3(post.get("lo", [18, 28, 30]), 255.0))
 	mat.set_shader_parameter("hi", _vec3(post.get("hi", [250, 242, 214]), 255.0))
 	mat.set_shader_parameter("expo", float(post.get("exp", 1.0)))
 	mat.set_shader_parameter("sat", float(post.get("sat", 1.0)))
-	mat.set_shader_parameter("rays", float(post.get("rays", 0.0)))
+	mat.set_shader_parameter("rays", float(post.get("rays", 0.0)) if RenderSettings.on("light_rays") else 0.0)
 	mat.set_shader_parameter("crush", float(post.get("crush", 1.0)))
-	mat.set_shader_parameter("bloom", float(post.get("bloom", 0.0)))
+	mat.set_shader_parameter("bloom", float(post.get("bloom", 0.0)) if RenderSettings.on("bloom") else 0.0)
+	mat.set_shader_parameter("tilt", 1.0 if RenderSettings.on("depth_of_field") else 0.0)
+	mat.set_shader_parameter("aerial_k", float(post.get("aerial", 0.0)) if RenderSettings.on("aerial_perspective") else 0.0)
+	mat.set_shader_parameter("aerial_color", _vec3(post.get("aerial_color", [196, 212, 222]), 255.0))
+	var lut_path := "res://assets/lut/%s.png" % preset_id
+	var use_lut := RenderSettings.on("lut") and ResourceLoader.exists(lut_path)
+	mat.set_shader_parameter("use_lut", 1.0 if use_lut else 0.0)
+	if use_lut:
+		mat.set_shader_parameter("lut", load(lut_path))
+	_fog.visible = _fog_wanted and RenderSettings.on("fog")
+	_fg_root.visible = RenderSettings.on("foreground")
+	_glint = float(_preset.get("sun", {}).get("glint", 0.0)) if RenderSettings.on("sun_glint") else 0.0
+	_glint_color = _color(_preset.get("sun", {}).get("glint_color", [1.0, 0.86, 0.6]))
 	_night = preset_id == "night"
 	if _sun != null:
 		var sun: Dictionary = _preset.get("sun", {})
@@ -183,7 +199,14 @@ func _add_post() -> void:
 	_post_layer.add_child(_post)
 
 
+## 水面反光帶（黃昏太陽在左上，海面上一道金色碎光）：強度、顏色，給地面 shader。
+func glint() -> Dictionary:
+	return {"k": _glint, "color": _glint_color}
+
+
 func _draw() -> void:
+	if not RenderSettings.on("particles"):
+		return
 	# 光塵（白天、黃昏、清晨）或螢火蟲（夜裡）：在鏡頭看得到的範圍裡慢慢飄
 	if _view.size != Vector2.ZERO:
 		var count := 60 if not _night else 24
@@ -241,7 +264,7 @@ func _add_light(texture: Texture2D, pos: Vector2) -> PointLight2D:
 	light.position = pos
 	light.blend_mode = Light2D.BLEND_MODE_ADD
 	light.height = 24.0   # 燈籠離地一點高，法線貼圖朝燈的那一面才會被照亮
-	light.range_item_cull_mask = 1 | MASK_SUN
+	light.range_item_cull_mask = 1 | (MASK_SUN if RenderSettings.on("point_light_shading") else 0)
 	add_child(light)
 	return light
 

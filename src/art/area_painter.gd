@@ -8,6 +8,7 @@ extends RefCounted
 const Pal := preload("res://src/art/palette.gd")
 const Area := preload("res://src/town/area_data.gd")
 const Art := preload("res://src/art/art_library.gd")
+const RenderSettings := preload("res://src/art/render_settings.gd")
 
 const WATER := "~"
 const LAND := ".,\"=:v"
@@ -831,7 +832,7 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: flo
 			else:
 				_contact_shadow(canvas, rect.get_center().x - size.x * 0.42, rect.get_center().x + size.x * 0.42, rect.end.y, 2.0)
 			var place := Rect2(rect.get_center().x - size.x / 2.0, rect.end.y - size.y + lift - float(prop.get("lift", 0.0)), size.x, size.y)
-			if anim.is_empty() and prop.has("sway"):
+			if anim.is_empty() and prop.has("sway") and RenderSettings.on("leaf_sway"):
 				_draw_swaying(canvas, tex, place, prop["sway"], time, rect.position.x)
 			elif anim.is_empty():
 				canvas.draw_texture_rect(tex, place, false)
@@ -1209,3 +1210,39 @@ static func _draw_object(canvas: CanvasItem, object_id: String, rect: Rect2, cel
 		canvas.draw_rect(Rect2(rect.position.x + 3, bottom - 24, rect.size.x - 6, 22), Pal.WOOD)
 		canvas.draw_rect(Rect2(rect.position.x + 3, bottom - 24, rect.size.x - 6, 3), Pal.WOOD_DARK)
 		canvas.draw_rect(Rect2(rect.position.x + 3, bottom - 13, rect.size.x - 6, 2), Pal.WOOD_DARK)
+
+
+## 接觸陰影（物件）：腳下一圈很淡、邊緣柔的扁圓，寬度跟著圖寬。長影子之外再加這一圈，物件才像真的站在地上。
+static func draw_object_contact(canvas: CanvasItem, prop: Dictionary, cell: int) -> void:
+	if prop.get("bob", false) or prop.get("lift", 0.0) > 0.0 or prop.get("sort_y", 0.0) < -1000.0:
+		return
+	var image_name := String(prop.get("art", prop["id"]))
+	if image_name == "banyan_roots":
+		return
+	var tex := Art.prop_image(image_name)
+	if tex == null:
+		return
+	var rect: Rect2 = prop["rect"]
+	var w := minf(float(tex.get_width()) * float(prop.get("art_scale", 1.0)), rect.size.x + cell) * 0.42
+	var foot := Vector2(rect.get_center().x + 2.0, rect.end.y - 2.0)
+	_soft_ellipse(canvas, foot, w, w * 0.28, 0.34)
+
+
+## 牆腳暗帶（AO）：房子占地底邊貼地的一條深色帶，往下、往外淡出。分層房子跟單張圖都畫。
+static func draw_wall_ao(canvas: CanvasItem, prop: Dictionary) -> void:
+	var rect: Rect2 = prop["rect"]
+	var x0 := rect.position.x + 4.0
+	var x1 := rect.end.x - 4.0
+	var y := rect.end.y
+	for i in 5:
+		var g := float(i) * 1.6
+		canvas.draw_rect(Rect2(x0 - g, y - 3.0, x1 - x0 + g * 2.0 + 2.0, 3.0 + g * 1.3), Color(0.03, 0.03, 0.05, 0.09))
+
+
+## 邊緣柔的扁圓：幾層同心、由外往內加深。
+static func _soft_ellipse(canvas: CanvasItem, center: Vector2, rx: float, ry: float, alpha: float) -> void:
+	canvas.draw_set_transform(center, 0.0, Vector2(1.0, ry / maxf(1.0, rx)))
+	for i in 4:
+		var k := 1.0 - float(i) * 0.22
+		canvas.draw_circle(Vector2.ZERO, rx * k, Color(0.03, 0.03, 0.05, alpha * 0.3))
+	canvas.draw_set_transform(Vector2.ZERO)

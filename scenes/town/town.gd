@@ -13,6 +13,8 @@ const Painter := preload("res://src/art/area_painter.gd")
 const Art := preload("res://src/art/art_library.gd")
 const Lighting := preload("res://scenes/town/town_lighting.gd")
 const Drawer := preload("res://src/art/actor_drawer.gd")
+const RenderSettings := preload("res://src/art/render_settings.gd")
+const REFLECT_SHADER := preload("res://shaders/reflection.gdshader")
 const GroundField := preload("res://src/art/ground_field.gd")
 const GROUND_SHADER := preload("res://shaders/ground.gdshader")
 const Screen := preload("res://src/core/screen.gd")
@@ -53,7 +55,9 @@ var _lit_lanterns: Array = []  # 現在亮著的燈籠（_active_lanterns 的結
 var _npc_overrides: Dictionary = {}  # 演出搬動過的人：id -> 格子，或 null（離開）；換地圖、換時段就清掉
 var _ground: Texture2D
 var _ground_is_art := false
-var _ground_layer: ColorRect = null   # 室外地面用 shader 畫時的那一層（畫在 Town 自己的 _draw 底下）
+var _ground_layer: ColorRect = null
+var _shadow_layer: Node2D = null   # 地上的影子那一層（不吃光）
+var _reflect_layer: Node2D = null  # 水面倒影那一層（地面之上、影子之下）   # 室外地面用 shader 畫時的那一層（畫在 Town 自己的 _draw 底下）
 var _props: Array = []
 var _camera: Camera2D
 var _lighting: Lighting
@@ -235,7 +239,7 @@ func _setup_lighting() -> void:
 	var bird_line := float(_area.get("bird_line", -100))   # 海鳥飛過的高度（格）
 	_lighting = Lighting.new()
 	add_child(_lighting)
-	light_mask = 1 | Lighting.MASK_SUN   # 房子、物件、人吃太陽光；地面那層只吃燈籠（見 town_lighting.gd）
+	light_mask = (1 if RenderSettings.on("point_light_shading") else 0) | Lighting.MASK_SUN   # 房子、物件、人吃太陽光；地面那層只吃燈籠（見 town_lighting.gd）
 	_lighting.setup(lanterns, sea_lanterns, windows, map_px, bird_line * CELL_SIZE, CELL_SIZE / 32.0)
 	_lighting.apply(time_of_day())
 	_lighting.set_fog_visible(not _area.get("indoor", false))
@@ -348,7 +352,17 @@ func open_menu() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	if _ground_layer != null:
-		(_ground_layer.material as ShaderMaterial).set_shader_parameter("anim_time", _time)
+		var gmat := _ground_layer.material as ShaderMaterial
+		gmat.set_shader_parameter("anim_time", _time)
+		if _lighting != null:
+			var g: Dictionary = _lighting.glint()
+			gmat.set_shader_parameter("glint_k", g["k"])
+			gmat.set_shader_parameter("glint_color", Vector3(g["color"].r, g["color"].g, g["color"].b))
+			var view_left := (get_viewport().get_canvas_transform().affine_inverse() * Vector2.ZERO).x
+			gmat.set_shader_parameter("glint_x", view_left + Screen.SIZE.x * 0.68)
+	if _reflect_layer != null:
+		(_reflect_layer.material as ShaderMaterial).set_shader_parameter("anim_time", _time)
+		_reflect_layer.queue_redraw()
 	_shake_left = maxf(0.0, _shake_left - delta)
 	if _is_moving():
 		# 搬蛤蜊筐時走得慢一半（村務，設計書 5.1）
@@ -363,6 +377,8 @@ func _process(delta: float) -> void:
 			_arrived()
 	_update_camera()
 	queue_redraw()
+	if _shadow_layer != null:
+		_shadow_layer.queue_redraw()
 
 
 func _is_moving() -> bool:
@@ -839,35 +855,9 @@ func _draw() -> void:
 		if not _ground_is_art:
 			_draw_waves()
 	# 房子、樹、物件和人一起照腳的位置由上往下畫，站在下面的擋住上面的
-	var items: Array = []
-	for prop: Dictionary in _props:
-		# 整張地圖有正式背景圖時，房子樹木都畫在圖上了，只補會隨劇情出現、換樣子的物件
-		if _ground_is_art and not (prop.has("when") or prop.has("art_variants")):
-			continue
-		if prop.has("when") and not Story.conditions_hold(prop["when"]):
-			continue
-		items.append({"prop": prop, "y": prop["sort_y"]})
-	var npcs: Dictionary = _map.npc_cells()
-	for cell: Vector2i in npcs:
-		var npc_id: String = npcs[cell]
-		var pos := _npc_pos(npc_id, cell)
-		var frame := 1 if _slides.has(npc_id) else 0
-		items.append({"actor": {"id": npc_id, "pos": pos, "facing": _npc_facing.get(npc_id, Vector2i.DOWN), "frame": frame}, "y": pos.y + CELL_SIZE})
-	for horse: Dictionary in _horses:
-		var hpos := _cell_pos(horse["cell"])
-		items.append({"horse": horse, "pos": hpos, "y": hpos.y + CELL_SIZE - 1})
-	var walking_frame := 1 + _step_count % 2 if _is_moving() else 0
-	if _possession.active:
-		if _hero_here():
-			items.append({"actor": {"id": HERO_ID, "pos": _player_pos, "facing": Vector2i.DOWN, "frame": 0, "dim": true, "side": _hero_side}, "y": _player_pos.y + CELL_SIZE})
-		items.append({"actor": {"id": CAT_ID, "pos": _cat_pos, "facing": _facing, "frame": walking_frame, "spirit": true, "side": _cat_side}, "y": _cat_pos.y + CELL_SIZE})
-	elif _hero_here():
-		items.append({"actor": {"id": HERO_ID, "pos": _player_pos, "facing": _facing, "frame": walking_frame, "side": _hero_side}, "y": _player_pos.y + CELL_SIZE})
-	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
-	_draw_long_shadows(items)
-	for item: Dictionary in items:
-		if item.has("actor"):
-			_draw_shadow(item["actor"]["pos"])
+	var items := _scene_items()
+	if _shadow_layer == null:
+		_draw_ground_shadows(self, items)
 	var focus := _cat_pos if _possession.active else _player_pos
 	for item: Dictionary in items:
 		if item.has("prop"):
@@ -891,7 +881,7 @@ func _rim_color() -> Color:
 
 
 ## 樹影裡的光斑（樣板第四節第 4 項）：樹冠影子中間幾塊會慢慢晃的亮斑，像陽光從葉縫漏下來。
-func _draw_leaf_light(prop: Dictionary, length: float) -> void:
+func _draw_leaf_light(canvas: CanvasItem, prop: Dictionary, length: float) -> void:
 	if not prop.has("sway") or String(prop["sway"].get("mode", "crown")) != "crown":
 		return
 	var rect: Rect2 = prop["rect"]
@@ -903,19 +893,21 @@ func _draw_leaf_light(prop: Dictionary, length: float) -> void:
 		var wobble := Vector2(sin(_time * TAU / 4.0 + i) * 3.0, cos(_time * TAU / 4.0 + i * 1.7) * 2.0).round()
 		var at := foot + shear * height + Vector2(spread, fposmod(i * 13.0, 30.0) - 15.0) + wobble
 		var r := 5.0 + fposmod(i * 3.3, 6.0)
-		draw_set_transform(at, 0.0, Vector2(1.0, 0.55))
-		draw_circle(Vector2.ZERO, r, Color(1.0, 0.92, 0.66, 0.1))
-		draw_circle(Vector2.ZERO, r * 0.55, Color(1.0, 0.94, 0.7, 0.12))
-	draw_set_transform(Vector2.ZERO)
+		canvas.draw_set_transform(at, 0.0, Vector2(1.0, 0.55))
+		canvas.draw_circle(Vector2.ZERO, r, Color(1.0, 0.92, 0.66, 0.1))
+		canvas.draw_circle(Vector2.ZERO, r * 0.55, Color(1.0, 0.94, 0.7, 0.12))
+	canvas.draw_set_transform(Vector2.ZERO)
 
 
 ## 長影子：照時段的長度和濃淡（data/art/lighting.json 的 shadow），先全部畫在地上，再畫房子、物件、人。
-func _draw_long_shadows(items: Array) -> void:
+func _draw_long_shadows(canvas: CanvasItem, items: Array) -> void:
 	# 分層房子自己的地基陰影：每個時段、室內外都畫
 	for item: Dictionary in items:
 		if item.has("prop") and item["prop"]["kind"] == "building":
-			Painter.draw_building_base_shadow(self, item["prop"])
-	if _lighting == null or _area.get("indoor", false) or _ground_layer == null:
+			Painter.draw_building_base_shadow(canvas, item["prop"])
+			if RenderSettings.on("wall_ao") and _ground_layer != null:
+				Painter.draw_wall_ao(canvas, item["prop"])
+	if _lighting == null or _area.get("indoor", false) or _ground_layer == null or not RenderSettings.on("long_shadows"):
 		return
 	var params: Dictionary = _lighting.shadow_params()
 	var length := float(params.get("len", 0.0))
@@ -925,11 +917,11 @@ func _draw_long_shadows(items: Array) -> void:
 		return
 	for item: Dictionary in items:
 		if item.has("prop"):
-			Painter.draw_prop_shadow(self, item["prop"], CELL_SIZE, _prop_art(item["prop"]), length, color)
-			_draw_leaf_light(item["prop"], length)
+			Painter.draw_prop_shadow(canvas, item["prop"], CELL_SIZE, _prop_art(item["prop"]), length, color)
+			_draw_leaf_light(canvas, item["prop"], length)
 		elif item.has("actor"):
 			var foot: Vector2 = item["actor"]["pos"] + Vector2(CELL_SIZE / 2.0, CELL_SIZE - 2)
-			Painter.draw_figure_shadow(self, foot, _shown_rect(item["actor"]["id"]).size.y * 0.85, length, color)
+			Painter.draw_figure_shadow(canvas, foot, _shown_rect(item["actor"]["id"]).size.y * 0.85, length, color)
 
 
 ## 室外、沒有整張背景圖的地圖，地面改用 shader 畫（shaders/ground.gdshader）：不見格子、交界不規則、海會動。
@@ -937,6 +929,11 @@ func _draw_long_shadows(items: Array) -> void:
 func _setup_ground_layer() -> void:
 	if _ground_layer != null:
 		(_ground_layer.get_meta("ink") as Node).queue_free()
+		(_ground_layer.get_meta("shadows") as Node).queue_free()
+		_shadow_layer = null
+		if _ground_layer.has_meta("reflect"):
+			(_ground_layer.get_meta("reflect") as Node).queue_free()
+		_reflect_layer = null
 		_ground_layer.queue_free()
 		_ground_layer = null
 	var table: Dictionary = Painter._tile_table()
@@ -964,6 +961,24 @@ func _setup_ground_layer() -> void:
 	_ground_layer.material = mat
 	add_child(_ground_layer)
 	_ground_layer.set_meta("ink", ink)
+	if RenderSettings.on("reflections"):
+		_reflect_layer = Node2D.new()
+		_reflect_layer.show_behind_parent = true
+		_reflect_layer.light_mask = 1   # 只吃燈籠，不吃太陽
+		var rmat := ShaderMaterial.new()
+		rmat.shader = REFLECT_SHADER
+		rmat.set_shader_parameter("field_lin", field)
+		rmat.set_shader_parameter("map_px", map_px)
+		_reflect_layer.material = rmat
+		_reflect_layer.draw.connect(_on_reflect_layer_draw)
+		add_child(_reflect_layer)
+		_ground_layer.set_meta("reflect", _reflect_layer)
+	_shadow_layer = Node2D.new()
+	_shadow_layer.show_behind_parent = true
+	_shadow_layer.light_mask = 0
+	_shadow_layer.draw.connect(_on_shadow_layer_draw)
+	add_child(_shadow_layer)
+	_ground_layer.set_meta("shadows", _shadow_layer)
 
 
 ## 水面動畫：每 0.55 秒換一格、前後兩格交叉淡化，只畫鏡頭看得到的格子。
@@ -1007,11 +1022,124 @@ func _draw_waves() -> void:
 			draw_rect(Rect2(p.round(), Vector2(10, 2)), Color(Pal.FOAM, (shine - 0.55) * 1.6))
 
 
-func _draw_shadow(pos: Vector2) -> void:
+func _draw_shadow(canvas: CanvasItem, pos: Vector2) -> void:
 	var foot := pos + Vector2(CELL_SIZE / 2.0, CELL_SIZE - 3)
-	draw_set_transform(foot, 0.0, Vector2(1.0, 0.4))
-	draw_circle(Vector2.ZERO, CELL_SIZE * 0.6, Color(0.1, 0.08, 0.06, 0.28))
-	draw_set_transform(Vector2.ZERO)
+	canvas.draw_set_transform(foot, 0.0, Vector2(1.0, 0.4) * _actor_scale)
+	canvas.draw_circle(Vector2.ZERO, CELL_SIZE * 0.6, Color(0.1, 0.08, 0.06, 0.32))
+	canvas.draw_circle(Vector2.ZERO, CELL_SIZE * 0.36, Color(0.1, 0.08, 0.06, 0.22))
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## 地上的影子：地基陰影、牆腳暗帶、長影子、人和物件腳下的接觸陰影。室外有 shader 地面時畫在單獨一層（_shadow_layer）：
+## 那一層不吃光（燈籠、太陽都不會把影子照亮），而且一定在地面之上、所有東西之下。
+func _draw_ground_shadows(canvas: CanvasItem, items: Array) -> void:
+	_draw_long_shadows(canvas, items)
+	for item: Dictionary in items:
+		if item.has("actor"):
+			_draw_shadow(canvas, item["actor"]["pos"])
+		elif item.has("horse"):
+			_draw_shadow(canvas, item["pos"])
+		elif item.has("prop") and RenderSettings.on("contact_shadows") and item["prop"]["kind"] == "object":
+			Painter.draw_object_contact(canvas, item["prop"], CELL_SIZE)
+
+
+## 水面倒影：岸邊（腳往下四格內有海）的房子、物件、船，以腳底那條線為軸上下翻過來畫；
+## 只有落在海上的部分會顯示（reflection.gdshader 看海岸距離場）。
+func _on_reflect_layer_draw() -> void:
+	for item: Dictionary in _scene_items():
+		if not item.has("prop"):
+			continue
+		var prop: Dictionary = item["prop"]
+		if prop.get("sort_y", 0.0) < -1000.0 or not _near_water(prop["rect"]):
+			continue
+		var tex: Texture2D = null
+		var place := Rect2()
+		var region := Rect2()
+		if prop["kind"] == "building":
+			var layers := Art.building_layers(prop["id"])
+			if not layers.is_empty() and layers.get("merged") != null:
+				tex = layers["merged"]
+				place = Painter.layered_place(layers["layout"], prop["rect"], Vector2(tex.get_size()), CELL_SIZE)
+			else:
+				tex = Art.building_image(prop["id"])
+				place = Painter.building_sprite_rect(prop) if tex != null else Rect2()
+		elif prop["kind"] == "object":
+			var image_name := _prop_art(prop)
+			if image_name == "":
+				image_name = String(prop.get("art", prop["id"]))
+			tex = Art.prop_image(image_name)
+			if tex != null:
+				var anim := Art.prop_anim(image_name)
+				var size := (Vector2(tex.get_size()) if anim.is_empty() else Vector2(anim["frame"])) * float(prop.get("art_scale", 1.0))
+				var rect: Rect2 = prop["rect"]
+				place = Rect2(rect.get_center().x - size.x / 2.0, rect.end.y - size.y - float(prop.get("lift", 0.0)), size.x, size.y)
+				if not anim.is_empty():
+					var frame: Vector2i = anim["frame"]
+					region = Rect2(Vector2.ZERO, Vector2(frame))   # 倒影用第一格就好
+		if tex == null:
+			continue
+		if tex is CanvasTexture:
+			tex = (tex as CanvasTexture).diffuse_texture
+		var axis := place.end.y
+		if prop.get("bob", false) or float(prop.get("lift", 0.0)) > 0.0:
+			axis -= 7.0   # 船身吃水：倒影從船身靠下的地方往下翻
+		# 上下翻：畫一個四邊形，上緣（貼著水線）放圖的底邊，下緣放圖的頂邊。不用負的尺寸，負尺寸在 Godot 4 會被剔掉不畫。
+		var tsize := Vector2(tex.get_size())
+		var src := region if region.size != Vector2.ZERO else Rect2(Vector2.ZERO, tsize)
+		var u0 := src.position.x / tsize.x
+		var u1 := src.end.x / tsize.x
+		var v0 := src.position.y / tsize.y
+		var v1 := src.end.y / tsize.y
+		var x0 := place.position.x
+		var x1 := place.end.x
+		var y1 := axis + place.size.y
+		_reflect_layer.draw_polygon(
+				PackedVector2Array([Vector2(x0, axis), Vector2(x1, axis), Vector2(x1, y1), Vector2(x0, y1)]),
+				PackedColorArray([Color.WHITE]),
+				PackedVector2Array([Vector2(u0, v1), Vector2(u1, v1), Vector2(u1, v0), Vector2(u0, v0)]), tex)
+
+
+func _near_water(rect: Rect2) -> bool:
+	var row := int(rect.end.y / CELL_SIZE) - 1
+	for col in range(int(rect.position.x / CELL_SIZE), int(ceil(rect.end.x / CELL_SIZE))):
+		for down in range(0, 5):
+			if Area.char_at(_area, Vector2i(col, row + down)) == "~":
+				return true
+	return false
+
+
+func _on_shadow_layer_draw() -> void:
+	_draw_ground_shadows(_shadow_layer, _scene_items())
+
+
+func _scene_items() -> Array:
+	var items: Array = []
+	for prop: Dictionary in _props:
+		# 整張地圖有正式背景圖時，房子樹木都畫在圖上了，只補會隨劇情出現、換樣子的物件
+		if _ground_is_art and not (prop.has("when") or prop.has("art_variants")):
+			continue
+		if prop.has("when") and not Story.conditions_hold(prop["when"]):
+			continue
+		items.append({"prop": prop, "y": prop["sort_y"]})
+	var npcs: Dictionary = _map.npc_cells()
+	for cell: Vector2i in npcs:
+		var npc_id: String = npcs[cell]
+		var pos := _npc_pos(npc_id, cell)
+		var frame := 1 if _slides.has(npc_id) else 0
+		items.append({"actor": {"id": npc_id, "pos": pos, "facing": _npc_facing.get(npc_id, Vector2i.DOWN), "frame": frame}, "y": pos.y + CELL_SIZE})
+	for horse: Dictionary in _horses:
+		var hpos := _cell_pos(horse["cell"])
+		items.append({"horse": horse, "pos": hpos, "y": hpos.y + CELL_SIZE - 1})
+	var walking_frame := 1 + _step_count % 2 if _is_moving() else 0
+	if _possession.active:
+		if _hero_here():
+			items.append({"actor": {"id": HERO_ID, "pos": _player_pos, "facing": Vector2i.DOWN, "frame": 0, "dim": true, "side": _hero_side}, "y": _player_pos.y + CELL_SIZE})
+		items.append({"actor": {"id": CAT_ID, "pos": _cat_pos, "facing": _facing, "frame": walking_frame, "spirit": true, "side": _cat_side}, "y": _cat_pos.y + CELL_SIZE})
+	elif _hero_here():
+		items.append({"actor": {"id": HERO_ID, "pos": _player_pos, "facing": _facing, "frame": walking_frame, "side": _hero_side}, "y": _player_pos.y + CELL_SIZE})
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
+	return items
+
 
 
 ## 城鎮人物縮放（Art.town_actor_scale）：以腳底（格子底邊中間）為中心縮。回傳給 Drawer 的 canvas_offset。
@@ -1033,7 +1161,6 @@ func _draw_horse(horse: Dictionary, pos: Vector2) -> void:
 	var horse_id: String = horse["id"]
 	if not Art.has_anim(horse_id):
 		return
-	_draw_shadow(pos)
 	var rect := _sheet_rect(horse_id)
 	rect.position = (pos + rect.position).round()
 	var offset := _begin_scale(pos)

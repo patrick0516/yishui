@@ -19,6 +19,11 @@ uniform float vignette = 0.6;   // 樣板的四角暗化乘這個（前景樹枝
 uniform float tilt = 1.0;
 uniform float anim_time = 0.0;
 uniform vec2 world_offset = vec2(0.0);   // 鏡頭左上角的世界座標（薄霧跟著地面走）
+// 0.33.0：空氣透視、3D LUT 調色
+uniform vec3 aerial_color = vec3(0.78, 0.84, 0.88);
+uniform float aerial_k = 0.0;   // 畫面上方（遠處）往淡藍灰靠，彩度也降一點
+uniform sampler2D lut : filter_linear, repeat_disable;   // 32×32×32 的 LUT 攤成 1024×32 的橫條（tools/art/make_lut.py 產生）
+uniform float use_lut = 0.0;   // 1 用 LUT；0 用下面的 grade() 算（LUT 就是照 grade() 烤出來再加時段的色調）
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -48,18 +53,37 @@ vec3 grade(vec3 c) {
 	return lo * 0.35 + x * (hi - lo * 0.35);
 }
 
+vec3 lut3(vec3 c) {
+	float s = 32.0;
+	c = clamp(c / 1.25, 0.0, 1.0);   // LUT 的輸入範圍是 0..1.25（make_lut.py 的 IN_RANGE）
+	float b = c.b * (s - 1.0);
+	float b0 = floor(b);
+	float b1 = min(b0 + 1.0, s - 1.0);
+	vec2 rg = vec2(c.r * (s - 1.0) + 0.5, c.g * (s - 1.0) + 0.5);
+	vec3 a = texture(lut, vec2((b0 * s + rg.x) / (s * s), rg.y / s)).rgb;
+	vec3 d = texture(lut, vec2((b1 * s + rg.x) / (s * s), rg.y / s)).rgb;
+	return mix(a, d, b - b0);
+}
+
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec2 px = uv * screen_px;
 	vec3 c = textureLod(screen_texture, uv, 0.0).rgb;
-	// 上下景深：只有最上 112、最下 48 像素變軟，中間保持清楚
-	float k = (clamp((112.0 - px.y) / 70.0, 0.0, 1.0) + clamp((px.y - 492.0) / 60.0, 0.0, 1.0) * 0.8) * tilt;
+	// 上下景深（0.33.0 調輕）：只有最上 90、最下 40 像素變軟，中間保持清楚
+	float k = (clamp((90.0 - px.y) / 60.0, 0.0, 1.0) * 0.85 + clamp((px.y - 500.0) / 50.0, 0.0, 1.0) * 0.6) * tilt;
 	if (k > 0.0) {
-		vec3 bl = textureLod(screen_texture, uv, 1.4).rgb;
+		vec3 bl = textureLod(screen_texture, uv, 1.2).rgb;
 		c = mix(c, bl, k);
 	}
 	c = pow(max(c, vec3(0.0)), vec3(crush));
 	c *= sun;
+	// 空氣透視：越上面（越遠）越淡、越偏藍灰
+	if (aerial_k > 0.0) {
+		float a = aerial_k * pow(clamp(1.0 - px.y / 380.0, 0.0, 1.0), 1.4);
+		float l = dot(c, vec3(0.299, 0.587, 0.114));
+		c = mix(c, vec3(l), a * 0.5);
+		c = mix(c, aerial_color * (0.75 + 0.35 * l), a);
+	}
 	// 霧：畫面上方（遠處）濃，另有一層貼地橫飄的薄霧
 	float f = pow(clamp(1.0 - (px.y - 40.0) / 300.0, 0.0, 1.0), 1.7) * fog_k;
 	vec2 w = (px + world_offset) / vec2(240.0, 36.0) + vec2(anim_time * 0.016, 0.0);
@@ -77,13 +101,17 @@ void fragment() {
 		ray *= 0.8 + 0.2 * sin(anim_time * 6.2831 / 8.0);
 		c = 1.0 - (1.0 - clamp(c, 0.0, 1.0)) * (1.0 - ray * rays * fog_color);
 	}
-	// 泛光：拿畫面縮小的兩層（越小越糊）裡亮過 0.65 的部分疊上去
+	// 泛光（0.33.0 改細）：縮小的三層（一層貼近亮點、兩層往外暈），門檻用軟膝，亮點周圍細細一圈，不再整片發白
 	if (bloom > 0.0) {
-		vec3 b1 = max(textureLod(screen_texture, uv, 3.0).rgb * sun - 0.65, vec3(0.0));
-		vec3 b2 = max(textureLod(screen_texture, uv, 5.0).rgb * sun - 0.65, vec3(0.0));
-		vec3 b = clamp(b1 * 1.2 + b2 * 1.1, 0.0, 1.0) * bloom;
+		vec3 b0 = textureLod(screen_texture, uv, 1.6).rgb * sun;
+		vec3 b1 = textureLod(screen_texture, uv, 3.0).rgb * sun;
+		vec3 b2 = textureLod(screen_texture, uv, 4.5).rgb * sun;
+		b0 = max(b0 - 0.6, vec3(0.0)); b0 = b0 * b0 / (b0 + 0.08);
+		b1 = max(b1 - 0.62, vec3(0.0)); b1 = b1 * b1 / (b1 + 0.1);
+		b2 = max(b2 - 0.65, vec3(0.0));
+		vec3 b = clamp(b0 * 1.1 + b1 * 0.9 + b2 * 0.6, 0.0, 1.0) * bloom;
 		c = 1.0 - (1.0 - clamp(c, 0.0, 1.0)) * (1.0 - b);
 	}
-	c = grade(c);
+	c = use_lut > 0.5 ? lut3(c) : grade(c);
 	COLOR = vec4(c, 1.0);
 }

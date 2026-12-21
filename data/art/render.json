@@ -1,5 +1,6 @@
 {
 	"_說明": "畫面效果開關（CHANGELOG 0.33.0）。每項都可以關掉省效能；cost 是在雲端用軟體算圖量的相對開銷（每格多花的毫秒，只能比大小，不代表顯示卡上的數字），量法見 tools/bench/render_bench.gd。",
+	"_成本": "2026-12-21 在雲端（沒有顯示卡，llvmpipe 軟體算圖，960×540）量碼頭黃昏：全開每格約 83 到 94 毫秒、全關約 54 毫秒，所以這些效果加起來約 30 到 40 毫秒；同一個設定量兩次會差 5 到 10 毫秒，單項只能分大中小。大：fog（近景霧，約 20 毫秒）。中（約 5 到 12 毫秒）：reflections、bloom、depth_of_field、foreground、lut、sun_glint、particles。小（量不出來，5 毫秒以下）：normal_maps、sun_light、point_light_shading、contact_shadows、wall_ao、long_shadows、aerial_perspective、light_rays、leaf_sway。軟體算圖最怕全螢幕取樣，顯示卡上通常都只是零點幾毫秒；桌機實測還沒做。",
 	"normal_maps": true,
 	"sun_light": true,
 	"point_light_shading": true,

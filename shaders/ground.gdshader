@@ -9,6 +9,10 @@ uniform sampler2D field_lin : filter_linear, repeat_disable;
 uniform vec2 map_px = vec2(2048.0, 1088.0);
 uniform float cell = 32.0;
 uniform float anim_time = 0.0;   // 由程式給（截圖、暫停時可以固定）
+// 水面反光帶（0.33.0）：太陽在左上很遠，海面上一道跟著鏡頭走的碎金光。強度、顏色照時段（lighting.json 的 sun.glint）。
+uniform float glint_k = 0.0;
+uniform vec3 glint_color = vec3(1.0, 0.86, 0.6);
+uniform float glint_x = 0.0;   // 反光帶中心的世界 x
 
 const int MAT_GRASS = 0;
 const int MAT_PATH = 1;
@@ -182,6 +186,22 @@ vec3 water_color(vec2 p, float coast, float t) {
 	return c;
 }
 
+vec3 add_glint(vec3 c, vec2 p, float coast, float t) {
+	if (glint_k <= 0.0) return c;
+	float depth = clamp((coast - 0.5) * 12.0, 0.0, 6.0);
+	float col = exp(-pow((p.x - glint_x) / 95.0, 2.0));
+	float k = glint_k * smoothstep(0.4, 1.4, depth);
+	// 一整片暖色的薄光，中間濃、兩邊淡
+	c = mix(c, c + glint_color * 0.3, col * 0.35 * k);
+	// 碎光：橫的短道，跟著波紋閃
+	vec2 g = floor(vec2(p.x / 6.0, p.y / 2.0));
+	float n = vnoise(vec2(p.x / 8.0 + t * 0.5, p.y / 2.2 + sin(p.x * 0.02 + t) * 0.6));
+	float flick = hash(g + floor(t * 1.8 + hash(g) * 7.0));
+	float sparkle = step(0.84 - col * 0.12, n) * step(0.62, flick) * step(mod(p.y, 3.0), 0.5);
+	c = mix(c, glint_color, sparkle * col * k * 0.9);
+	return c;
+}
+
 vec3 plaza_color(vec2 p, float depth, vec3 under) {
 	vec4 v = voronoi(p, 15.0);
 	float gap = v.y - v.x;
@@ -295,7 +315,7 @@ void fragment() {
 	} else if (m == MAT_SAND) {
 		c = sand_color(p, coast);
 	} else if (m == MAT_WATER) {
-		c = water_color(p, coast, t);
+		c = add_glint(water_color(p, coast, t), p, coast, t);
 	} else if (m == MAT_DOCK) {
 		c = dock_color(p);
 	} else if (m == MAT_ROCK) {
