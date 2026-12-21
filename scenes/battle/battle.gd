@@ -1,332 +1,634 @@
 extends Node2D
-## 戰鬥場景。要打哪一場由 GameState 記的待打戰鬥決定，資料在 data/battles（ADR 0007）。
-## 輪到我方：方向鍵移動游標、Enter 走到藍色格；走完後方向鍵選相鄰敵人、Enter 攻擊，Esc 不攻擊直接結束。
-## 敵方自動行動。敵方全倒算勝利，我方全倒算失敗，結束後回漁港。
-## 規則見 ADR 0003（行動順序）與 ADR 0005（命中與傷害）；畫面見 ADR 0008。
-## 邏輯以格子為準，走路、出招、受傷的動畫只是表演，播的時候不收按鍵（Phase.BUSY）。
+## 戰鬥場景（ADR 0017）。規則在 src/combat/，這裡只管輸入和演出：
+## 每次規則引擎寫進 events 的事情，照順序做成動畫、飄字和戰鬥紀錄。
+## 要打哪一場由 GameState 記的待打戰鬥決定，資料在 data/battles。
 
-const Grid := preload("res://src/battle/battle_grid.gd")
-const Unit := preload("res://src/battle/battle_unit.gd")
-const Order := preload("res://src/battle/turn_order.gd")
-const Rules := preload("res://src/battle/combat_rules.gd")
-const AI := preload("res://src/battle/battle_ai.gd")
-const Setup := preload("res://src/battle/battle_setup.gd")
+signal player_done(recovery: float)
+
 const Pal := preload("res://src/art/palette.gd")
 const Art := preload("res://src/art/art_library.gd")
 const Screen := preload("res://src/core/screen.gd")
 const Drawer := preload("res://src/art/actor_drawer.gd")
-const BattlePainter := preload("res://src/art/battle_painter.gd")
+const BoardPainter := preload("res://src/art/battle_board_painter.gd")
 const DEFAULT_BATTLE := "harbor_raid"
 const TOWN_SCENE := "res://scenes/town/town.tscn"
-const CELL_SIZE := Screen.CELL
-## 棋盤依大小在畫面上置中（_ready 算），但上緣至少留 GRID_TOP 給標題。
-const GRID_TOP := 56
-const ENEMY_DELAY := 0.35  # 敵方每個動作之間停多久（秒），讓玩家看得到
-const STEP_TIME := 0.09  # 走一格的動畫時間
-const BANNER_TIME := 1.4
-const DIRECTIONS := {
-	"ui_left": Vector2i.LEFT,
-	"ui_right": Vector2i.RIGHT,
-	"ui_up": Vector2i.UP,
-	"ui_down": Vector2i.DOWN,
-}
+const CELL := 48                    # 戰鬥棋盤一格 48 像素（docs/design/09 第 6 節）
+const STEP_TIME := 0.09
+const ENEMY_DELAY := 0.3
+const DIRECTIONS := {"ui_right": Vector2i.RIGHT, "ui_left": Vector2i.LEFT, "ui_down": Vector2i.DOWN, "ui_up": Vector2i.UP}
 
-enum Phase { MOVE, ACT, ENEMY, OVER, BUSY }
+enum Phase { BUSY, MOVE, MENU, TARGET, BLINK, FACING, OVER }
 
-var rng := RandomNumberGenerator.new()
-var _grid: Grid
-var _units: Array = []
-var _order: Array = []
-var _turn_index := -1
-var _phase := Phase.BUSY
-var _cursor := Vector2i.ZERO
-var _reachable: Array[Vector2i] = []
-var _on_victory: Dictionary = {}
-var _on_defeat: Dictionary = {}
-var _background: Texture2D
-var _grid_origin := Vector2(0, GRID_TOP)
-var _shake_offset := Vector2.ZERO  # 這一幀畫面震動的位移，畫角色翻轉時要保留
-
-## 只給畫面用的狀態
-var _pos: Dictionary = {}  # Unit -> 畫素位置（格子左上角）
-var _offset: Dictionary = {}  # Unit -> 出招前衝、閃避的位移
-var _facing: Dictionary = {}  # Unit -> 面向
-var _flash: Dictionary = {}  # Unit -> 受傷閃紅剩幾秒
-var _alpha: Dictionary = {}  # Unit -> 透明度（倒下時淡出）
-var _popups: Array = []  # 飄出來的傷害數字
+var combat := Combat.new()
+var ai: CombatAI
+var phase := Phase.BUSY
+var battle_id := ""
+var texts: Dictionary = {}
+var origin := Vector2.ZERO
+var active: Fighter = null
+var cursor := Vector2i.ZERO
+var reach: Dictionary = {}
+var start_cell := Vector2i.ZERO
+var menu_actions: Array = []        # 與 hud.menu 同順序：{kind, id}
+var strikes: Array = []
+var strike_index := 0
+var chosen_skill := ""
+var blink_cells: Array = []
+var pending_recovery := 0.0
+var party_record: Dictionary = {}
+var seed_value := 0
+var retry_count := 0
+var _event_index := 0
+var _pos: Dictionary = {}           # 角色 id → 畫素位置（格子左上角）
+var _offset: Dictionary = {}
+var _alpha: Dictionary = {}
+var _flash: Dictionary = {}
+var _shown_hp: Dictionary = {}
+var _popups: Array = []
 var _shake := 0.0
-var _battle_id := ""
 var _time := 0.0
+var _background: Texture2D
+var _hostage_cell := Vector2i(-1, -1)
+var _tutorial_step := 0
 
-@onready var _hud = $Hud
+@onready var hud = $Hud
 
 
 func _ready() -> void:
-	rng.randomize()
 	Game.set_mood("battle")
-	var battle_id := GameState.pending_battle_or(DEFAULT_BATTLE)
-	_battle_id = battle_id
-	var setup := Setup.load_battle(battle_id, GameState.data)
-	if not setup["errors"].is_empty():
-		for error: String in setup["errors"]:
-			push_error(error)
+	battle_id = GameState.pending_battle_or(DEFAULT_BATTLE)
+	var data := DataLibrary.battle(battle_id)
+	if data.is_empty():
+		push_error("找不到戰鬥 %s" % battle_id)
 		Game.go_to(TOWN_SCENE)
 		return
-	_grid = setup["grid"]
-	_units = setup["units"]
-	_on_victory = setup["on_victory"]
-	_on_defeat = setup["on_defeat"]
-	_order = Order.sort_units(_units)
-	var blocked: Array = []
-	for y in _grid.size.y:
-		for x in _grid.size.x:
-			if not _grid.is_walkable(Vector2i(x, y)):
-				blocked.append(Vector2i(x, y))
-	_grid_origin = Vector2(roundf((Screen.SIZE.x - _grid.size.x * CELL_SIZE) / 2.0),
-			maxf(GRID_TOP, roundf((Screen.SIZE.y - _grid.size.y * CELL_SIZE) / 2.0) - 16))
-	_background = BattlePainter.paint(Vector2i(Screen.SIZE), _grid.size, blocked, Vector2i(_grid_origin), CELL_SIZE)
-	for unit: Unit in _units:
-		_pos[unit] = _cell_pos(unit.cell)
-		_offset[unit] = Vector2.ZERO
-		_facing[unit] = Vector2i.RIGHT if unit.team == Unit.Team.PLAYER else Vector2i.LEFT
-		_alpha[unit] = 1.0
-	_hud.set_title(setup["title"])
-	_hud.show_units(_order, null, _name)
-	_hud.show_banner(setup["title"] if not setup["title"].is_empty() else "交手", "敵方全倒即勝")
-	await get_tree().create_timer(BANNER_TIME).timeout
-	_hud.hide_banner()
-	_next_turn()
+	texts = data.get("texts", {})
+	party_record = GameState.get_flag("combat_party", {})
+	var extra: Array = []
+	var tone: String = String(GameState.get_flag("inner_tone", ""))
+	var bandage: Dictionary = DataLibrary.progression().get("bandage_traits", {})
+	if bandage.has(tone):
+		extra.append(bandage[tone])
+	# 同一場的種子存起來：讀檔或重打時亂數一樣（docs/design/09 第 3.4 節）
+	var seed_flag := "battle_seed_" + battle_id
+	seed_value = int(GameState.get_flag(seed_flag, 0))
+	if seed_value == 0:
+		seed_value = randi() % 1000000 + 1
+		GameState.set_flag(seed_flag, seed_value)
+	retry_count = int(GameState.get_flag("battle_retry_" + battle_id, 0))
+	combat.setup(data, CombatProgress.overrides(party_record, extra), GameState.data.flags, seed_value,
+		String(GameState.get_flag("difficulty", "normal")))
+	ai = CombatAI.new(combat)
+	origin = Vector2(roundf((Screen.SIZE.x - combat.board.size.x * CELL) / 2.0), 76)
+	var art := Art.background("battle_" + battle_id)
+	_background = art if art else BoardPainter.paint(combat.board, Vector2i(Screen.SIZE), Vector2i(origin), CELL)
+	for f: Fighter in combat.fighters:
+		_track(f)
+	_event_index = combat.events.size()
+	hud.show_banner(data.get("title", "交手"), texts.get("intro", ""))
+	await get_tree().create_timer(1.4).timeout
+	hud.hide_banner()
+	_loop()
 
 
-func _active() -> Unit:
-	return _order[_turn_index]
+func _track(f: Fighter) -> void:
+	_pos[f.id] = _cell_pos(f.cell)
+	_offset[f.id] = Vector2.ZERO
+	_alpha[f.id] = 1.0
+	_shown_hp[f.id] = f.hp
 
 
-func _next_turn() -> void:
-	var result := Rules.outcome(_units)
-	if not result.is_empty():
-		_finish(result)
-		return
-	_turn_index = (_turn_index + 1) % _order.size()
-	if not _active().is_alive():
-		_next_turn()
-		return
-	if _active().team == Unit.Team.PLAYER:
-		_phase = Phase.MOVE
-		_reachable = _grid.reachable_cells(_active().cell, _active().move_range, AI.occupied_cells(_units, _active()))
-		_cursor = _active().cell
-		_refresh()
+func _name(f: Fighter) -> String:
+	# 戰鬥時主角還叫「海生」（設計書：本名到之後才點破）
+	return String(f.actor.get("display_name", f.name))
+
+
+# ---------------------------------------------------------------- 主迴圈
+
+func _loop() -> void:
+	while combat.result == "":
+		var f := combat.next_actor()
+		if f == null:
+			break
+		active = f
+		_update_hud()
+		var can_act := combat.begin_turn(f)
+		await _play_events()
+		if not can_act:
+			if combat.result == "" and f.alive():
+				combat.end_turn(f, 0.0)
+				await _play_events()
+			continue
+		var recovery: float
+		if f.team == "player":
+			_show_tutorial()
+			recovery = await _player_turn(f)
+		else:
+			await get_tree().create_timer(ENEMY_DELAY).timeout
+			recovery = ai.play_enemy(f)
+			await _play_events()
+		combat.end_turn(f, recovery)
+		await _play_events()
+	_finish()
+
+
+func _update_hud() -> void:
+	hud.timeline = combat.preview_order(8).map(func(f): return {"name": _name(f), "team": f.team})
+	hud.active = active
+	hud.active_name = _name(active) if active else ""
+	hud.refresh()
+
+
+func _show_tutorial() -> void:
+	var lines: Array = texts.get("tutorial", [])
+	if _tutorial_step < lines.size() and active.actor_id == "hero":
+		hud.show_story([lines[_tutorial_step]])
+		_tutorial_step += 1
 	else:
-		_phase = Phase.ENEMY
-		_refresh()
-		_run_enemy_turn()
+		hud.hide_story()
 
 
-func _run_enemy_turn() -> void:
-	var unit := _active()
-	var plan := AI.plan(unit, _units, _grid)
-	await get_tree().create_timer(ENEMY_DELAY).timeout
-	await _walk(unit, plan["move_to"])
-	if plan["target"] != null:
-		await get_tree().create_timer(ENEMY_DELAY * 0.5).timeout
-		await _attack(unit, plan["target"])
-	_next_turn()
+# ---------------------------------------------------------------- 我方回合
+
+func _player_turn(f: Fighter) -> float:
+	start_cell = f.cell
+	_enter_move()
+	var recovery: float = await player_done
+	hud.hide_story()
+	return recovery
+
+
+func _enter_move() -> void:
+	phase = Phase.MOVE
+	reach = combat.board.reachable(active, combat.fighters)
+	reach[active.cell] = 0
+	cursor = active.cell
+	hud.menu = []
+	hud.preview_lines = []
+	hud.hint = "方向鍵選格子\nEnter 走過去\n（原地也可以）"
+	_update_hud()
+
+
+func _enter_menu() -> void:
+	phase = Phase.MENU
+	hud.menu = []
+	menu_actions = []
+	var context := {"adjacent_enemy": combat.board.adjacent_enemy(active, active.cell, combat.fighters)}
+	var skill_list: Array = ["unarmed"] if active.weapon_broken() and active.forced_skill == "" else active.skills
+	for s: String in skill_list:
+		var sk: Dictionary = Fighter.skill_data(s)
+		var ok := active.can_use(s, context)
+		var reason := ""
+		if ok and sk.get("shape", "") != "self" and _strikes_for(s).is_empty():
+			ok = false
+			reason = "打不到"
+		var sub := reason
+		if sub == "":
+			if int(active.cooldowns.get(s, 0)) > 0:
+				sub = "冷卻 %d" % active.cooldowns[s]
+			elif int(sk.get("qi", 0)) > 0:
+				sub = "氣 %d" % sk["qi"]
+			elif int(sk.get("mp", 0)) > 0:
+				sub = "內力 %d" % sk["mp"]
+		hud.menu.append({"label": sk.get("name", s), "sub": sub, "enabled": ok})
+		menu_actions.append({"kind": "skill", "id": s})
+	var forced := active.forced_skill != ""
+	var potions := int(active.items.get("jinchuang_yao", 0))
+	var commands := [
+		{"label": "金創藥", "sub": "×%d" % potions, "enabled": potions > 0, "kind": "item", "id": "jinchuang_yao"},
+		{"label": "守勢", "sub": "", "enabled": not combat.board.shallow(active.cell), "kind": "guard"},
+		{"label": "運功", "sub": "", "enabled": true, "kind": "meditate"},
+		{"label": "待機", "sub": "", "enabled": true, "kind": "wait"},
+	]
+	# 挾持時只亮剪燭；走不到挾持的人身邊時仍可待機，下次再出手
+	if forced:
+		commands = commands.slice(3)
+	if true:
+		for c: Dictionary in commands:
+			hud.menu.append({"label": c["label"], "sub": c["sub"], "enabled": c["enabled"]})
+			menu_actions.append(c)
+	hud.menu_index = 0
+	for i in hud.menu.size():
+		if hud.menu[i]["enabled"]:
+			hud.menu_index = i
+			break
+	hud.menu_title = "剪燭！" if forced else "要做什麼"
+	hud.preview_lines = []
+	hud.hint = "上下選擇，Enter 確定\nEsc 回去重走"
+	_update_hud()
+
+
+func _strikes_for(s: String) -> Array:
+	var list := combat.board.strikes(active, active.cell, s, combat.fighters)
+	if active.forced_skill != "" and combat.hostage.has("taker"):
+		list = list.filter(func(st): return st["targets"][0].id == combat.hostage["taker"])
+	return list
+
+
+func _enter_target(s: String) -> void:
+	chosen_skill = s
+	strikes = _strikes_for(s)
+	strike_index = 0
+	phase = Phase.TARGET
+	hud.hint = "方向鍵換目標\nEnter 出招，Esc 返回"
+	_show_preview()
+
+
+func _show_preview() -> void:
+	var st: Dictionary = strikes[strike_index]
+	var lines: Array = []
+	var from_cell: Vector2i = st["land"]
+	var side_names := {"front": "正面", "side": "側面", "back": "背面"}
+	for t: Fighter in st["targets"]:
+		var p := CombatFormulas.preview(active, t, chosen_skill, from_cell, combat.ctx())
+		var d := float(p["damage"])
+		lines.append("%s（%s）" % [_name(t), side_names[p["side"]]])
+		lines.append("傷害 %d–%d　命中 %d%%" % [roundi(d * 0.95), roundi(d * 1.05), roundi(p["hit"])])
+		lines.append("暴擊 %d%%　被擋 %d%%" % [roundi(p["crit"]), roundi(p["block"])])
+	hud.menu_title = Fighter.skill_data(chosen_skill).get("name", chosen_skill)
+	hud.menu = []
+	hud.preview_lines = lines
+	_update_hud()
+
+
+func _enter_facing(recovery: float) -> void:
+	pending_recovery = recovery
+	if not active.alive() or combat.result != "":
+		player_done.emit(recovery)
+		return
+	phase = Phase.FACING
+	hud.menu = []
+	hud.preview_lines = []
+	hud.hint = "方向鍵決定面向\n（背對敵人會被背擊）\nEnter 結束"
+	_update_hud()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _phase == Phase.MOVE:
-		for action: String in DIRECTIONS:
-			if event.is_action_pressed(action, true):
-				var next: Vector2i = _cursor + DIRECTIONS[action]
-				if _grid.in_bounds(next):
-					_cursor = next
-				_refresh()
-				return
-		if event.is_action_pressed("ui_accept") and _reachable.has(_cursor):
-			_confirm_move(_cursor)
-	elif _phase == Phase.ACT:
-		for action: String in DIRECTIONS:
-			if event.is_action_pressed(action):
-				var target := _enemy_at(_active().cell + DIRECTIONS[action])
-				if target != null:
-					_cursor = target.cell
-				_refresh()
-				return
+	if phase == Phase.OVER:
 		if event.is_action_pressed("ui_accept"):
-			var target := _enemy_at(_cursor)
-			if target != null and Grid.distance(_active().cell, target.cell) == 1:
-				_confirm_attack(target)
-		elif event.is_action_pressed("ui_cancel"):
-			_add_log("%s 按兵不動" % _name(_active()))
-			_next_turn()
+			_leave()
+		return
+	if phase == Phase.BUSY or not event.is_pressed():
+		return
+	var dir := Vector2i.ZERO
+	for action: String in DIRECTIONS:
+		if event.is_action_pressed(action, true):
+			dir = DIRECTIONS[action]
+	var accept := event.is_action_pressed("ui_accept")
+	var cancel := event.is_action_pressed("ui_cancel")
+	match phase:
+		Phase.MOVE:
+			if dir != Vector2i.ZERO and combat.board.in_bounds(cursor + dir):
+				cursor += dir
+			elif accept and reach.has(cursor):
+				_confirm_move()
+		Phase.MENU:
+			if dir.y != 0 and not hud.menu.is_empty():
+				hud.menu_index = posmod(hud.menu_index + dir.y, hud.menu.size())
+				hud.refresh()
+			elif accept and hud.menu[hud.menu_index]["enabled"]:
+				_choose(menu_actions[hud.menu_index])
+			elif cancel and active.cell != start_cell:
+				_undo_move()
+		Phase.TARGET:
+			if dir != Vector2i.ZERO:
+				strike_index = posmod(strike_index + (1 if dir.x + dir.y > 0 else -1), strikes.size())
+				_show_preview()
+			elif accept:
+				_do_attack()
+			elif cancel:
+				_enter_menu()
+		Phase.BLINK:
+			if dir != Vector2i.ZERO:
+				var i := blink_cells.find(cursor)
+				cursor = blink_cells[posmod(i + (1 if dir.x + dir.y > 0 else -1), blink_cells.size())]
+			elif accept:
+				_do_blink()
+			elif cancel:
+				_enter_menu()
+		Phase.FACING:
+			if dir != Vector2i.ZERO:
+				active.facing = dir
+			elif accept:
+				phase = Phase.BUSY
+				player_done.emit(pending_recovery)
+	get_viewport().set_input_as_handled()
 
 
-func _confirm_move(destination: Vector2i) -> void:
-	_phase = Phase.BUSY
-	_refresh()
-	await _walk(_active(), destination)
-	_phase = Phase.ACT
-	var targets := _adjacent_enemies()
-	_cursor = targets[0].cell if not targets.is_empty() else _active().cell
-	_refresh()
+func _confirm_move() -> void:
+	phase = Phase.BUSY
+	combat.move_to(active, cursor)
+	await _play_events()
+	_enter_menu()
 
 
-func _confirm_attack(target: Unit) -> void:
-	_phase = Phase.BUSY
-	_refresh()
-	await _attack(_active(), target)
-	_next_turn()
+func _undo_move() -> void:
+	active.cell = start_cell
+	_pos[active.id] = _cell_pos(start_cell)
+	_enter_move()
 
 
-## 沿著最短路一格一格走過去（只是動畫，終點在呼叫前已經確定合法）。
-func _walk(unit: Unit, destination: Vector2i) -> void:
-	var path := _path(unit.cell, destination, AI.occupied_cells(_units, unit))
+func _choose(action: Dictionary) -> void:
+	match action["kind"]:
+		"skill":
+			var s: String = action["id"]
+			if Fighter.skill_data(s).get("shape", "") == "self":
+				_enter_blink(s)
+			else:
+				_enter_target(s)
+		"item":
+			phase = Phase.BUSY
+			var r := combat.use_item(active, action["id"])
+			await _play_events()
+			_enter_facing(r)
+		"guard":
+			phase = Phase.BUSY
+			var r := combat.guard(active)
+			await _play_events()
+			_enter_facing(r)
+		"meditate":
+			phase = Phase.BUSY
+			var r := combat.meditate(active)
+			await _play_events()
+			_enter_facing(r)
+		"wait":
+			phase = Phase.BUSY
+			var r := combat.wait(active)
+			await _play_events()
+			_enter_facing(r)
+
+
+func _do_attack() -> void:
+	phase = Phase.BUSY
+	hud.preview_lines = []
+	var r := combat.attack(active, chosen_skill, strikes[strike_index])
+	await _play_events()
+	_enter_facing(r)
+
+
+func _enter_blink(s: String) -> void:
+	chosen_skill = s
+	var n := int(Fighter.skill_data(s).get("blink", 0))
+	blink_cells = [active.cell]
+	for y in range(-n, n + 1):
+		for x in range(-n, n + 1):
+			var c := active.cell + Vector2i(x, y)
+			if absi(x) + absi(y) <= n and c != active.cell and combat.board.free_cell(c, combat.fighters):
+				blink_cells.append(c)
+	cursor = active.cell
+	phase = Phase.BLINK
+	hud.menu = []
+	hud.preview_lines = ["閃避 +30，不會被背擊", "可以瞬移到 %d 格內" % n]
+	hud.hint = "方向鍵選位置\nEnter 確定，Esc 返回"
+	_update_hud()
+
+
+func _do_blink() -> void:
+	phase = Phase.BUSY
+	var r := combat.self_skill(active, chosen_skill, cursor)
+	await _play_events()
+	_enter_facing(r)
+
+
+# ---------------------------------------------------------------- 演出
+
+func _play_events() -> void:
+	while _event_index < combat.events.size():
+		var e: Dictionary = combat.events[_event_index]
+		_event_index += 1
+		await _play(e)
+	_update_hud()
+
+
+func _actor(id: String) -> Fighter:
+	return combat.find(id)
+
+
+func _popup(id: String, text: String, color: Color, rise: float = 0.0) -> void:
+	var f := _actor(id)
+	if f == null:
+		return
+	_popups.append({"text": text, "pos": _pos[id] + Vector2(CELL / 2.0, -64 - rise), "t": 0.0, "color": color})
+
+
+func _play(e: Dictionary) -> void:
+	match e["type"]:
+		"move":
+			await _walk(e["actor"], e["from"], e["to"])
+		"skill":
+			var f := _actor(e["actor"])
+			var sk := Fighter.skill_data(e["skill"])
+			_popup(e["actor"], sk.get("name", e["skill"]), Pal.GOLD, 16)
+			hud.add_log("%s 使出「%s」" % [_name(f), sk.get("name", e["skill"])])
+			if e.get("ultimate", false):
+				hud.show_banner(sk.get("name", ""), _name(f))
+				await get_tree().create_timer(0.9).timeout
+				hud.hide_banner()
+			if not e["targets"].is_empty():
+				var t := _actor(e["targets"][0])
+				await _lunge(e["actor"], Vector2(t.cell - f.cell).normalized())
+		"damage":
+			var t := _actor(e["target"])
+			_shown_hp[t.id] = maxi(0, int(_shown_hp[t.id]) - int(e["amount"]))
+			_flash[t.id] = 0.3
+			_shake = 0.18 if e["result"] != "crit" else 0.3
+			var label := "-%d" % e["amount"]
+			if e["result"] == "crit":
+				label = "暴擊 -%d" % e["amount"]
+			elif e["result"] == "block":
+				label = "格擋 -%d" % e["amount"]
+			_popup(t.id, label, Color8(240, 90, 70) if e["result"] != "block" else Pal.PAPER_DARK)
+			if e["side"] == "back":
+				_popup(t.id, "背擊", Pal.GOLD, 20)
+			hud.add_log("%s 受傷 %d%s" % [_name(t), e["amount"], "（背擊）" if e["side"] == "back" else ""])
+			await get_tree().create_timer(0.22).timeout
+		"miss":
+			_popup(e["target"], "閃開", Pal.PAPER)
+			hud.add_log("%s 閃開了" % _name(_actor(e["target"])))
+			await get_tree().create_timer(0.2).timeout
+		"status":
+			_popup(e["actor"], DataLibrary.status(e["status"]).get("name", e["status"]), Color8(200, 160, 230), 30)
+		"dot":
+			_shown_hp[e["actor"]] = maxi(0, int(_shown_hp[e["actor"]]) - int(e["damage"]))
+			_flash[e["actor"]] = 0.25
+			_popup(e["actor"], "%s -%d" % [DataLibrary.status(e["status"]).get("name", ""), e["damage"]], Color8(220, 110, 90))
+			await get_tree().create_timer(0.35).timeout
+		"collide":
+			_shown_hp[e["actor"]] = maxi(0, int(_shown_hp[e["actor"]]) - int(e["amount"]))
+			_popup(e["actor"], "撞擊 -%d" % e["amount"], Color8(240, 90, 70), 20)
+		"heal", "item":
+			var f := _actor(e["actor"])
+			_shown_hp[f.id] = f.hp
+			_popup(f.id, "+%d" % int(e.get("amount", e.get("heal", 0))), Color8(120, 200, 120))
+			if e["type"] == "item":
+				hud.add_log("%s 用了金創藥" % _name(f))
+			await get_tree().create_timer(0.3).timeout
+		"down":
+			var f := _actor(e["actor"])
+			hud.add_log("%s 倒下了" % _name(f))
+			await _fade(f.id, 1.0, 0.0)
+		"retreat":
+			var f := _actor(e["actor"])
+			var lines: Array = texts.get(String(e.get("event", "")), ["%s 退走了。" % _name(f)])
+			hud.show_story(lines)
+			await _fade(f.id, 1.0, 0.0)
+			await get_tree().create_timer(1.2).timeout
+			hud.hide_story()
+		"stunned":
+			_popup(e["actor"], "眩暈", Pal.PAPER_DARK)
+			await get_tree().create_timer(0.4).timeout
+		"hold_hostage":
+			_popup(e["actor"], "挾持中", Pal.PAPER_DARK)
+			await get_tree().create_timer(0.3).timeout
+		"hostage":
+			_hostage_cell = e["cell"]
+			hud.show_story(texts.get("alan_hostage", ["阿蘭嫂被抓住了！"]))
+			await get_tree().create_timer(2.2).timeout
+		"hostage_freed":
+			_hostage_cell = Vector2i(-1, -1)
+			hud.hide_story()
+			hud.add_log("阿蘭嫂掙脫，往村裡跑了")
+		"wave":
+			for id: String in e["units"]:
+				_track(_actor(id))
+				_alpha[id] = 0.0
+			hud.show_story(texts.get(String(e["wave"]), ["敵人的援兵到了。"]))
+			for id: String in e["units"]:
+				_fade(id, 0.0, 1.0)
+			await get_tree().create_timer(1.6).timeout
+			hud.hide_story()
+		"phase2":
+			var f := _actor(e["actor"])
+			hud.show_story(["%s：「%s」" % [_name(f), e["line"]]])
+			hud.add_log("%s 看穿了你的刀路" % _name(f))
+			await get_tree().create_timer(1.8).timeout
+			hud.hide_story()
+		"meditate":
+			_popup(e["actor"], "運功", Color8(120, 170, 230))
+			await get_tree().create_timer(0.3).timeout
+		"fire":
+			hud.add_log("火箭落地，地上燒起來了")
+		_:
+			pass
+
+
+func _walk(id: String, from: Vector2i, to: Vector2i) -> void:
+	var path := _path(from, to)
+	var f := _actor(id)
 	for cell: Vector2i in path:
-		_facing[unit] = cell - unit.cell if cell != unit.cell else _facing[unit]
-		var from: Vector2 = _pos[unit]
-		var to := _cell_pos(cell)
+		var a: Vector2 = _pos[id]
+		var b := _cell_pos(cell)
 		var tween := create_tween()
-		tween.tween_method(func(t: float) -> void: _pos[unit] = from.lerp(to, t), 0.0, 1.0, STEP_TIME)
+		tween.tween_method(func(t: float) -> void: _pos[id] = a.lerp(b, t), 0.0, 1.0, STEP_TIME)
 		await tween.finished
-		unit.cell = cell
-	unit.cell = destination
-	_pos[unit] = _cell_pos(destination)
-	_refresh()
+	_pos[id] = _cell_pos(to)
+	if f and f.team == "enemy":
+		await get_tree().create_timer(0.08).timeout
 
 
-func _path(from: Vector2i, to: Vector2i, occupied: Dictionary) -> Array[Vector2i]:
-	var came: Dictionary = {from: from}
-	var queue: Array[Vector2i] = [from]
-	while not queue.is_empty():
-		var cell: Vector2i = queue.pop_front()
-		if cell == to:
+## 只看地形的最短路（演出用）；走不到時直接滑過去。
+func _path(from: Vector2i, to: Vector2i) -> Array:
+	var came := {from: from}
+	var q: Array = [from]
+	var i := 0
+	while i < q.size():
+		var c: Vector2i = q[i]
+		i += 1
+		if c == to:
 			break
-		for d: Vector2i in DIRECTIONS.values():
-			var next := cell + d
-			if not came.has(next) and _grid.is_walkable(next) and not occupied.has(next):
-				came[next] = cell
-				queue.append(next)
-	var path: Array[Vector2i] = []
+		for d in CombatBoard.DIRS:
+			var n: Vector2i = c + d
+			if not came.has(n) and not combat.board.blocked(n):
+				came[n] = c
+				q.append(n)
 	if not came.has(to):
-		return path
-	var cell := to
-	while cell != from:
-		path.push_front(cell)
-		cell = came[cell]
+		return [to]
+	var path: Array = []
+	var c := to
+	while c != from:
+		path.push_front(c)
+		c = came[c]
 	return path
 
 
-func _attack(attacker: Unit, defender: Unit) -> void:
-	var direction := Vector2(defender.cell - attacker.cell)
-	_facing[attacker] = defender.cell - attacker.cell
-	_facing[defender] = attacker.cell - defender.cell
-	var chance := Rules.hit_chance(attacker, defender)
-	# 往前一衝
-	var lunge := create_tween()
-	lunge.tween_method(func(t: float) -> void: _offset[attacker] = direction * 10.0 * t, 0.0, 1.0, 0.08)
-	await lunge.finished
-	var result := Rules.resolve_attack(attacker, defender, rng)
-	var popup_at: Vector2 = _pos[defender] + Vector2(CELL_SIZE / 2.0, -14)
-	if result["hit"]:
-		_flash[defender] = 0.3
-		_shake = 0.2
-		_popups.append({"text": "-%d" % result["damage"], "pos": popup_at, "t": 0.0, "color": Color8(240, 90, 70)})
-		var line := "%s 打中 %s，傷 %d（命中 %d%%）" % [_name(attacker), _name(defender), result["damage"], chance]
-		if not defender.is_alive():
-			line += "，%s 倒下" % _name(defender)
-		_add_log(line)
+func _lunge(id: String, dir: Vector2) -> void:
+	var t1 := create_tween()
+	t1.tween_method(func(t: float) -> void: _offset[id] = dir * 12.0 * t, 0.0, 1.0, 0.08)
+	await t1.finished
+	var t2 := create_tween()
+	t2.tween_method(func(t: float) -> void: _offset[id] = dir * 12.0 * (1.0 - t), 0.0, 1.0, 0.12)
+	await t2.finished
+
+
+func _fade(id: String, from: float, to: float) -> void:
+	var tw := create_tween()
+	tw.tween_method(func(t: float) -> void: _alpha[id] = lerpf(from, to, t), 0.0, 1.0, 0.45)
+	await tw.finished
+
+
+# ---------------------------------------------------------------- 結束
+
+func _finish() -> void:
+	phase = Phase.OVER
+	active = null
+	hud.active = null
+	hud.menu = []
+	hud.preview_lines = []
+	hud.hint = ""
+	hud.timeline = []
+	hud.hide_story()
+	if combat.result == "victory":
+		var res := CombatProgress.apply(combat, party_record)
+		GameState.set_flag("combat_party", res["party"])
+		GameState.set_flags(combat.outcome_flags())
+		GameState.note_battle_won(battle_id)
+		GameState.set_flag("battle_retry_" + battle_id, 0)
+		var hero := combat.find("hero")
+		if hero:
+			GameState.set_hero_hp(maxi(1, roundi(GameState.data.hero_max_hp * hero.hp_ratio())))
+		GameState.clear_pending_battle()
+		var lines: Array = res["lines"]
+		hud.show_banner("勝　利", "　".join(lines.slice(0, 3)) + "　按 Enter 繼續")
+		for line: String in lines:
+			hud.add_log(line)
 	else:
-		_popups.append({"text": "閃開", "pos": popup_at, "t": 0.0, "color": Pal.PAPER})
-		var dodge := create_tween()
-		dodge.tween_method(func(t: float) -> void: _offset[defender] = Vector2(-direction.y, direction.x) * 6.0 * sin(t * PI), 0.0, 1.0, 0.25)
-		_add_log("%s 沒打中 %s（命中 %d%%）" % [_name(attacker), _name(defender), chance])
-	var back := create_tween()
-	back.tween_method(func(t: float) -> void: _offset[attacker] = direction * 10.0 * (1.0 - t), 0.0, 1.0, 0.12)
-	await back.finished
-	if not defender.is_alive():
-		var fade := create_tween()
-		fade.tween_method(func(t: float) -> void: _alpha[defender] = 1.0 - t, 0.0, 1.0, 0.45)
-		await fade.finished
-	else:
-		await get_tree().create_timer(0.25).timeout
-	_refresh()
+		retry_count += 1
+		GameState.set_flag("battle_retry_" + battle_id, retry_count)
+		var sub := "按 Enter 再戰一次"
+		if retry_count >= 2:
+			sub = "可以在選單把難度調低。" + sub
+		hud.show_banner("敗　北", sub)
+	hud.refresh()
 
 
-func _finish(result: String) -> void:
-	_phase = Phase.OVER
-	var hero: Unit = _find_unit(Setup.HERO_ID)
-	if result == "victory":
-		_apply_flags(_on_victory)
-		GameState.note_battle_won(_battle_id)
-		if hero != null:
-			GameState.set_hero_hp(maxi(1, hero.hp))  # 主角倒下但隊伍打贏，留 1 點
-		_hud.show_banner("勝　利", "按 Enter 回漁港")
-	else:
-		_apply_flags(_on_defeat)
-		GameState.heal_hero()  # 暫定：被漁家救回、休養好了
-		_hud.show_banner("敗　北", "按 Enter 回漁港")
-	GameState.clear_pending_battle()
-	_refresh()
-
-
-func _apply_flags(flags: Dictionary) -> void:
-	GameState.set_flags(flags)
-
-
-func _find_unit(unit_id: String) -> Unit:
-	for unit: Unit in _units:
-		if unit.id == unit_id:
-			return unit
-	return null
-
-
-func _input(event: InputEvent) -> void:
-	if _phase == Phase.OVER and event.is_action_pressed("ui_accept"):
+func _leave() -> void:
+	if combat.result == "victory":
 		Game.go_to(TOWN_SCENE)
+	else:
+		Game.go_to("res://scenes/battle/battle.tscn")
 
 
-func _adjacent_enemies() -> Array:
-	return _units.filter(func(u: Unit) -> bool:
-		return u.is_alive() and u.team != _active().team and Grid.distance(u.cell, _active().cell) == 1)
-
-
-func _enemy_at(cell: Vector2i) -> Unit:
-	for unit: Unit in _units:
-		if unit.is_alive() and unit.team != _active().team and unit.cell == cell:
-			return unit
-	return null
-
-
-func _add_log(line: String) -> void:
-	_hud.add_log(line)
-
-
-func _refresh() -> void:
-	var active: Unit = _active() if _turn_index >= 0 and _phase != Phase.OVER else null
-	_hud.show_units(_order, active, _name)
-	if active != null:
-		var hint := ""
-		match _phase:
-			Phase.MOVE:
-				hint = "方向鍵選格\nEnter 移動"
-			Phase.ACT:
-				hint = "方向鍵選目標\nEnter 攻擊\nEsc 不攻擊" if not _adjacent_enemies().is_empty() else "旁邊沒有敵人\nEsc 結束"
-			Phase.ENEMY:
-				hint = "敵方行動"
-		_hud.show_active(active, _name(active), hint)
-
+# ---------------------------------------------------------------- 繪圖
 
 func _process(delta: float) -> void:
 	_time += delta
 	_shake = maxf(0.0, _shake - delta)
-	for unit: Unit in _flash.keys():
-		_flash[unit] -= delta
-		if _flash[unit] <= 0.0:
-			_flash.erase(unit)
-	for popup: Dictionary in _popups:
-		popup["t"] += delta
-	_popups = _popups.filter(func(p: Dictionary) -> bool: return p["t"] < 0.9)
+	for id: String in _flash.keys():
+		_flash[id] -= delta
+		if _flash[id] <= 0.0:
+			_flash.erase(id)
+	for p: Dictionary in _popups:
+		p["t"] += delta
+	_popups = _popups.filter(func(p): return p["t"] < 1.0)
 	queue_redraw()
+
+
+func _cell_pos(c: Vector2i) -> Vector2:
+	return origin + Vector2(c) * CELL
+
+
+func _cell_rect(c: Vector2i) -> Rect2:
+	return Rect2(_cell_pos(c), Vector2(CELL, CELL))
 
 
 func _draw() -> void:
@@ -334,65 +636,90 @@ func _draw() -> void:
 		return
 	var shake := Vector2.ZERO
 	if _shake > 0.0:
-		shake = Vector2(rng.randf_range(-2, 2), rng.randf_range(-2, 2)).round()
+		shake = Vector2(randf_range(-2, 2), randf_range(-2, 2)).round()
 	draw_set_transform(shake)
-	_shake_offset = shake
 	draw_texture(_background, Vector2.ZERO)
+	_draw_dark()
+	for c: Vector2i in combat.board.fires:
+		draw_rect(_cell_rect(c).grow(-4), Color(0.95, 0.45, 0.1, 0.45 + 0.15 * sin(_time * 9.0)))
 	var pulse := 0.5 + 0.5 * sin(_time * 4.0)
-	if _phase == Phase.MOVE:
-		for cell: Vector2i in _reachable:
-			var r := _cell_rect(cell).grow(-1)
-			draw_rect(r, Color(0.28, 0.52, 0.78, 0.30 + 0.10 * pulse))
-			draw_rect(r, Color(0.6, 0.8, 1.0, 0.5), false, 1.0)
-	elif _phase == Phase.ACT:
-		for enemy: Unit in _adjacent_enemies():
-			draw_rect(_cell_rect(enemy.cell).grow(-1), Color(0.85, 0.2, 0.15, 0.30 + 0.15 * pulse))
-
-	var drawn := _units.filter(func(u: Unit) -> bool: return _alpha[u] > 0.0)
-	drawn.sort_custom(func(a: Unit, b: Unit) -> bool: return _pos[a].y < _pos[b].y)
-	for unit: Unit in drawn:
-		_draw_unit(unit)
-	if _phase == Phase.MOVE or _phase == Phase.ACT:
-		_draw_cursor(_cell_rect(_cursor), 1.0 + pulse * 1.5)
-	for popup: Dictionary in _popups:
-		_draw_popup(popup)
+	match phase:
+		Phase.MOVE:
+			for c: Vector2i in reach:
+				draw_rect(_cell_rect(c).grow(-2), Color(0.28, 0.52, 0.78, 0.28 + 0.1 * pulse))
+		Phase.TARGET:
+			var st: Dictionary = strikes[strike_index]
+			for t: Fighter in st["targets"]:
+				draw_rect(_cell_rect(t.cell).grow(-2), Color(0.85, 0.2, 0.15, 0.35 + 0.15 * pulse))
+			if st["land"] != active.cell:
+				draw_rect(_cell_rect(st["land"]).grow(-6), Color(Pal.GOLD, 0.35))
+		Phase.BLINK:
+			for c: Vector2i in blink_cells:
+				draw_rect(_cell_rect(c).grow(-2), Color(0.5, 0.4, 0.8, 0.3))
+	var drawn: Array = combat.fighters.filter(func(f): return _alpha.get(f.id, 0.0) > 0.0)
+	drawn.sort_custom(func(a, b): return _pos[a.id].y < _pos[b.id].y)
+	for f: Fighter in drawn:
+		_draw_fighter(f, shake)
+	if _hostage_cell.x >= 0:
+		var p := _cell_pos(_hostage_cell) + Vector2(CELL * 0.7, -36)
+		draw_string(Game.ui_font(), p, "阿蘭嫂", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.PAPER)
+	if phase in [Phase.MOVE, Phase.BLINK]:
+		_draw_cursor(_cell_rect(cursor), 1.0 + pulse * 1.5)
+	for p: Dictionary in _popups:
+		_draw_popup(p)
 	draw_set_transform(Vector2.ZERO)
 
 
-func _draw_unit(unit: Unit) -> void:
-	var base: Vector2 = _pos[unit] + _offset[unit]
-	var alpha: float = _alpha[unit]
-	var foot := base + Vector2(CELL_SIZE / 2.0, CELL_SIZE - 5)
-	var ring := Pal.GOLD if unit.team == Unit.Team.PLAYER else Pal.CINNABAR
-	draw_set_transform(foot, 0.0, Vector2(1.0, 0.4))
-	draw_circle(Vector2.ZERO, CELL_SIZE * 0.38, Color(0.1, 0.08, 0.06, 0.3 * alpha))
-	draw_arc(Vector2.ZERO, CELL_SIZE * 0.38, 0.0, TAU, 24, Color(ring, 0.9 * alpha), 2.0)
-	draw_set_transform(Vector2.ZERO)
-	var facing: Vector2i = _facing[unit]
-	if facing.x == 0:
-		facing = Vector2i.RIGHT if unit.team == Unit.Team.PLAYER else Vector2i.LEFT
-	var walking := 0
-	if _turn_index >= 0 and unit == _active() and _phase == Phase.BUSY and _offset[unit] == Vector2.ZERO:
-		walking = 1 + int(_time * 10.0) % 2
+## 夜襲有亮暗規則：亮處以外蓋一層暗色。
+func _draw_dark() -> void:
+	match String(combat.battle.get("lighting", "")):
+		"night":
+			draw_rect(Rect2(Vector2.ZERO, Vector2(Screen.SIZE)), Color(0.05, 0.07, 0.16, 0.3))
+		"dawn2", "dawn":
+			draw_rect(Rect2(Vector2.ZERO, Vector2(Screen.SIZE)), Color(0.75, 0.6, 0.55, 0.12))
+	if not combat.board.dark_rule:
+		return
+	for y in combat.board.size.y:
+		for x in combat.board.size.x:
+			var c := Vector2i(x, y)
+			if not combat.board.lit(c):
+				draw_rect(_cell_rect(c), Color(0.04, 0.05, 0.12, 0.5))
+	for l: Dictionary in combat.board.lights:
+		draw_circle(_cell_pos(l["cell"]) + Vector2(CELL, CELL) / 2.0, 10.0 + 2.0 * sin(_time * 3.0), Color(1.0, 0.8, 0.4, 0.25))
+
+
+func _draw_fighter(f: Fighter, shake: Vector2) -> void:
+	var base: Vector2 = _pos[f.id] + _offset[f.id]
+	var alpha: float = _alpha[f.id]
+	var ring: Color = Pal.GOLD if f.team == "player" else Pal.CINNABAR
+	var foot := base + Vector2(CELL / 2.0, CELL - 8)
+	draw_set_transform(shake + foot, 0.0, Vector2(1.0, 0.4))
+	draw_circle(Vector2.ZERO, CELL * 0.4, Color(0.1, 0.08, 0.06, 0.3 * alpha))
+	draw_arc(Vector2.ZERO, CELL * 0.4, 0.0, TAU, 24, Color(ring, 0.9 * alpha), 2.0)
+	draw_set_transform(shake)
+	# 面向小箭頭
+	var tip := foot + Vector2(f.facing) * CELL * 0.46
+	draw_colored_polygon(PackedVector2Array([tip, tip - Vector2(f.facing) * 6 + Vector2(f.facing.y, f.facing.x) * 4,
+		tip - Vector2(f.facing) * 6 - Vector2(f.facing.y, f.facing.x) * 4]), Color(ring, alpha))
+	var side := 1 if f.facing.x > 0 else (-1 if f.facing.x < 0 else (1 if f.team == "player" else -1))
 	var tint := Color(1, 1, 1, alpha)
-	if _flash.has(unit) and int(_flash[unit] * 20.0) % 2 == 0:
+	if _flash.has(f.id) and int(_flash[f.id] * 20.0) % 2 == 0:
 		tint = Color(1.0, 0.35, 0.3, alpha)
-	var rect := Art.actor_rect(unit.id, CELL_SIZE)
-	rect.position = (base + rect.position + Vector2(0, -2)).round()
-	Drawer.draw(self, unit.id, rect, facing, facing.x, walking, walking > 0, _time, tint, _shake_offset)
-	# 腳下的小氣血條
-	var bar := Rect2(base + Vector2(4, CELL_SIZE - 3), Vector2(CELL_SIZE - 8, 3))
+	var rect := Art.actor_rect(f.actor_id, CELL)
+	rect.position = (base + rect.position + Vector2(0, -6)).round()
+	var face := f.facing if f.facing.x != 0 else Vector2i(side, 0)
+	Drawer.draw(self, f.actor_id, rect, face, side, 0, false, _time, tint, shake)
+	var bar := Rect2(base + Vector2(6, CELL - 4), Vector2(CELL - 12, 4))
 	draw_rect(bar, Color(0.27, 0.12, 0.11, alpha))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * unit.hp / unit.max_hp, 3)), Color(ring, alpha))
-	# 輪到誰，頭上就有個上下跳的小箭頭
-	if _phase != Phase.OVER and _turn_index >= 0 and unit == _active():
-		var tip := base + Vector2(CELL_SIZE / 2.0, Art.actor_rect(unit.id, CELL_SIZE).position.y - 4 + sin(_time * 6.0) * 2.0)
-		draw_colored_polygon(PackedVector2Array([tip + Vector2(-4, -5), tip + Vector2(4, -5), tip]), Pal.GOLD)
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(_shown_hp.get(f.id, f.hp)) / f.max_hp(), 4)), Color(ring, alpha))
+	if f == active and phase != Phase.OVER:
+		var arrow := base + Vector2(CELL / 2.0, rect.position.y - base.y - 4 + sin(_time * 6.0) * 2.0)
+		draw_colored_polygon(PackedVector2Array([arrow + Vector2(-5, -6), arrow + Vector2(5, -6), arrow]), Pal.GOLD)
 
 
 func _draw_cursor(rect: Rect2, inset: float) -> void:
 	var r := rect.grow(-inset + 1.0)
-	var arm := 7.0
+	var arm := 9.0
 	var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
 	var dirs := [Vector2(1, 1), Vector2(-1, 1), Vector2(-1, -1), Vector2(1, -1)]
 	for i in 4:
@@ -402,27 +729,14 @@ func _draw_cursor(rect: Rect2, inset: float) -> void:
 		draw_line(c, c + Vector2(0, d.y * arm), Pal.PAPER, 2.0)
 
 
-func _draw_popup(popup: Dictionary) -> void:
+func _draw_popup(p: Dictionary) -> void:
 	var font := Game.ui_font()
-	var t: float = popup["t"]
-	var pos: Vector2 = popup["pos"] + Vector2(0, -t * 22.0)
-	var color: Color = popup["color"]
+	var t: float = p["t"]
+	var pos: Vector2 = p["pos"] + Vector2(0, -t * 22.0)
+	var color: Color = p["color"]
 	color.a = clampf(1.6 - t * 1.8, 0.0, 1.0)
-	var text: String = popup["text"]
-	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	var text: String = p["text"]
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 	var at := (pos - Vector2(width / 2.0, 0)).round()
-	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 4, Color(Pal.INK, color.a))
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, color)
-
-
-func _name(unit: Unit) -> String:
-	var unit_name: String = Story.speaker_name(unit.id)
-	return unit_name if not unit_name.is_empty() else unit.id
-
-
-func _cell_pos(cell: Vector2i) -> Vector2:
-	return _grid_origin + Vector2(cell) * CELL_SIZE
-
-
-func _cell_rect(cell: Vector2i) -> Rect2:
-	return Rect2(_cell_pos(cell), Vector2(CELL_SIZE, CELL_SIZE))
+	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 4, Color(Pal.INK, color.a))
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, color)

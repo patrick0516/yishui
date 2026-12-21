@@ -10,7 +10,7 @@
 
 ## 決定
 
-- **資料**：`data/balance.json`（公式常數、收招值、氣、難度、AI 共用分數）、`progression.json`（經驗曲線、成長表、升成門檻）、`martial_arts/<武學>.json`（招式在武學檔裡）、`actors/<角色>.json`、`statuses.json`、`traits.json`、`items.json`、`loot_tables.json`、`ai_profiles.json`、`terrain.json`、`battles_v2/<戰鬥>.json`。舊的 `data/battles/` 留到第 6 步之二換掉戰鬥場景時再刪，所以新戰鬥暫放 `battles_v2/`。
+- **資料**：`data/balance.json`（公式常數、收招值、氣、難度、AI 共用分數）、`progression.json`（經驗曲線、成長表、升成門檻）、`martial_arts/<武學>.json`（招式在武學檔裡）、`actors/<角色>.json`、`statuses.json`、`traits.json`、`items.json`、`loot_tables.json`、`ai_profiles.json`、`terrain.json`、`battles/<戰鬥>.json`（第 6 步之二把舊格式換掉，舊的 `src/battle/` 和它的測試一起刪除）。
 - **規則引擎** `src/combat/`，不碰畫面：
   - `DataLibrary` 讀 JSON（靜態快取，測試和工具不需要自動載入）。
   - `Fighter` 一個人的屬性、算出來的數值和戰鬥中的狀態；武學成數加屬性、內功被動、特質都在這裡算。

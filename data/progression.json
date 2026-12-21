@@ -45,5 +45,10 @@
 				"fuyuan": 1
 			}
 		]
+	},
+	"bandage_traits": {
+		"calm": "cold_hand",
+		"used": "old_blade",
+		"silent": "silent"
 	}
 }
