@@ -1,7 +1,7 @@
 {
 	"id": "wei_crossbow",
 	"name": "護院弩手",
-	"class": "minion",
+	"class": "normal",
 	"level": 5,
 	"attrs": {
 		"bili": 10,
@@ -22,5 +22,5 @@
 		"nushe"
 	],
 	"ai": "skirmisher",
-	"hp_mult": 0.45
+	"hp_mult": 0.4
 }

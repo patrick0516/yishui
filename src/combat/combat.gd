@@ -67,6 +67,8 @@ func _add_unit(u: Dictionary, party: Dictionary, start_mult: int) -> Fighter:
 	f.facing = _facing_from(u.get("facing", "left" if f.team == "enemy" else "right"))
 	if f.team == "enemy":
 		_enemies_seen += 1
+	if u.get("hold", false):
+		f.actor["hold"] = true   # 守在原地（屋簷上的弩手）
 	if items_over != null:
 		f.items = (items_over as Dictionary).duplicate()
 	if over.has("hp"):

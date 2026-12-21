@@ -121,8 +121,11 @@ func play_enemy(f: Fighter) -> float:
 	var focus := _focus_target(f, prof)
 	var best: Dictionary = {}
 	var best_key: Array = []
+	var hold := bool(f.actor.get("hold", false))   # 守在原地不動的（屋簷上的弩手）：只從原地出手
 	for o: Dictionary in options(f):
 		if leash.is_valid() and int(leash.call(o["cell"])) > 0:
+			continue
+		if hold and o["cell"] != f.cell:
 			continue
 		var from_cell: Vector2i = o["strike"]["land"] if Fighter.skill_data(o["skill"]).get("shape", "") == "dash" else o["cell"]
 		var score := 0.0
@@ -157,7 +160,7 @@ func play_enemy(f: Fighter) -> float:
 			best = o
 	if not best.is_empty():
 		return _execute(f, best)
-	if focus == null:
+	if focus == null or hold:
 		return combat.wait(f)
 	return _approach(f, focus, leash)
 
