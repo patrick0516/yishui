@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""People, batches 3 and 4: writes the sheets. out/actors/<id>.png + .json = 48x80 cells (idle, walk; Pei Zhao also carry and kneel, his batch-2 frames 0-23 are kept as they are);
+"""People, batches 3 to 5: writes the sheets. out/actors/<id>.png + .json = 48x80 cells (idle, walk; Pei Zhao also carry and kneel, his batch-2 frames 0-23 are kept as they are);
 out/actors/<id>_wide.png = 96x80 cells, pivot (48, 79), for poses that reach outside 48 columns (attack, hit, down, battle_idle). out/people/<id>*.png = single figures for previews."""
 import json, os
 import numpy as np
@@ -7,6 +7,7 @@ from PIL import Image
 import people_anim as A2
 import people_fight as PF
 import people_folk as FK
+import people_fx as FX
 W, H, OUT = 48, 80, "out/actors"; DIRS = ("side", "down", "up"); img = Image.fromarray
 
 
@@ -14,11 +15,11 @@ def atlas(L, w): im = Image.new("RGBA", (w * 8, H * -(-len(L) // 8))); [im.paste
 
 
 def write(n, base, wide):
-    """base / wide: [(animation name, fps, loop, [frames])]"""
+    """base / wide: [(animation name, fps, loop, [frames], the order they are played in, if some are held)]"""
     an = {}; L = []; M = []
     for nm, fps, loop, fr in base: an[nm] = dict(frames=list(range(len(L), len(L) + len(fr))), fps=fps, loop=loop); L += fr
-    for nm, fps, loop, fr in wide:
-        an[nm] = dict(image=f"{n}_wide.png", frame_width=96, frame_height=H, hframes=8, pivot=dict(x=48, y=79), frames=list(range(len(M), len(M) + len(fr))), fps=fps, loop=loop); M += fr
+    for nm, fps, loop, fr, *q in wide:
+        an[nm] = dict(image=f"{n}_wide.png", frame_width=96, frame_height=H, hframes=8, pivot=dict(x=48, y=79), frames=[len(M) + i for i in (q[0] if q else range(len(fr)))], fps=fps, loop=loop); M += fr
     for k in [k for k in an if k.endswith("_side")]: an[k[:-5]] = an[k]                               # side = the name without a direction, as the game uses now
     if "down" in an: an["fall"] = an["down"]
     atlas(L, W).save(f"{OUT}/{n}.png")
@@ -33,6 +34,7 @@ def fighter(n, acts=True):
     if hero: base += [(f"carry_idle_{d}", 3, True, [D(n, d, "carry_idle", f, False) for f in (0, 1)]) for d in DIRS] + [(f"carry_walk_{d}", 6, True, [D(n, d, "carry_walk", f, False) for f in range(4)]) for d in DIRS] + [(f"kneel_{d}", 2, True, [D(n, d, "kneel", f, False) for f in (0, 1)]) for d in ("side", "down")]
     wide = [(f"{a}_{d}", fps, False, [D(n, d, a, f) for f in range(k)]) for a, k, fps in PF.ACTS for d in DIRS]
     if n in ("hero", "xiaoqi", "ma_ping"): wide += [(f"battle_idle_{d}", 3, True, [D(n, d, "ready", f) for f in (0, 1)]) for d in DIRS]
+    if hero: wide += [(f"skill_{k}_{d}", FX.FPS, False, [D(n, d, "skill_" + k, f) for f in range(max(q) + 1)], q) for k, (q, _) in FX.PLAY.items() for d in DIRS]
     return write(n, base, wide)
 
 

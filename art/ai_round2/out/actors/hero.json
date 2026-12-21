@@ -341,6 +341,159 @@
    "fps": 3,
    "loop": true
   },
+  "skill_jianzhu_side": {
+   "image": "hero_wide.png",
+   "frame_width": 96,
+   "frame_height": 80,
+   "hframes": 8,
+   "pivot": {
+    "x": 48,
+    "y": 79
+   },
+   "frames": [
+    33,
+    34,
+    34,
+    34,
+    35,
+    36,
+    36,
+    37,
+    38,
+    38
+   ],
+   "fps": 12,
+   "loop": false
+  },
+  "skill_jianzhu_down": {
+   "image": "hero_wide.png",
+   "frame_width": 96,
+   "frame_height": 80,
+   "hframes": 8,
+   "pivot": {
+    "x": 48,
+    "y": 79
+   },
+   "frames": [
+    39,
+    40,
+    40,
+    40,
+    41,
+    42,
+    42,
+    43,
+    44,
+    44
+   ],
+   "fps": 12,
+   "loop": false
+  },
+  "skill_jianzhu_up": {
+   "image": "hero_wide.png",
+   "frame_width": 96,
+   "frame_height": 80,
+   "hframes": 8,
+   "pivot": {
+    "x": 48,
+    "y": 79
+   },
+   "frames": [
+    45,
+    46,
+    46,
+    46,
+    47,
+    48,
+    48,
+    49,
+    50,
+    50
+   ],
+   "fps": 12,
+   "loop": false
+  },
+  "skill_hengdao_side": {
+   "image": "hero_wide.png",
+   "frame_width": 96,
+   "frame_height": 80,
+   "hframes": 8,
+   "pivot": {
+    "x": 48,
+    "y": 79
+   },
+   "frames": [
+    51,
+    52,
+    52,
+    53,
+    53,
+    53,
+    54,
+    55,
+    55,
+    56,
+    57,
+    57,
+    58
+   ],
+   "fps": 12,
+   "loop": false
+  },
+  "skill_hengdao_down": {
+   "image": "hero_wide.png",
+   "frame_width": 96,
+   "frame_height": 80,
+   "hframes": 8,
+   "pivot": {
+    "x": 48,
+    "y": 79
+   },
+   "frames": [
+    59,
+    60,
+    60,
+    61,
+    61,
+    61,
+    62,
+    63,
+    63,
+    64,
+    65,
+    65,
+    66
+   ],
+   "fps": 12,
+   "loop": false
+  },
+  "skill_hengdao_up": {
+   "image": "hero_wide.png",
+   "frame_width": 96,
+   "frame_height": 80,
+   "hframes": 8,
+   "pivot": {
+    "x": 48,
+    "y": 79
+   },
+   "frames": [
+    67,
+    68,
+    68,
+    69,
+    69,
+    69,
+    70,
+    71,
+    71,
+    72,
+    73,
+    73,
+    74
+   ],
+   "fps": 12,
+   "loop": false
+  },
   "idle": {
    "frames": [
     0,
@@ -453,6 +606,57 @@
    ],
    "fps": 3,
    "loop": true
+  },
+  "skill_jianzhu": {
+   "image": "hero_wide.png",
+   "frame_width": 96,
+   "frame_height": 80,
+   "hframes": 8,
+   "pivot": {
+    "x": 48,
+    "y": 79
+   },
+   "frames": [
+    33,
+    34,
+    34,
+    34,
+    35,
+    36,
+    36,
+    37,
+    38,
+    38
+   ],
+   "fps": 12,
+   "loop": false
+  },
+  "skill_hengdao": {
+   "image": "hero_wide.png",
+   "frame_width": 96,
+   "frame_height": 80,
+   "hframes": 8,
+   "pivot": {
+    "x": 48,
+    "y": 79
+   },
+   "frames": [
+    51,
+    52,
+    52,
+    53,
+    53,
+    53,
+    54,
+    55,
+    55,
+    56,
+    57,
+    57,
+    58
+   ],
+   "fps": 12,
+   "loop": false
   },
   "fall": {
    "image": "hero_wide.png",

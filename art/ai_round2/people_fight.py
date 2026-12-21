@@ -31,12 +31,13 @@ def bar(c, pts, half, ramp):
 def at(x, y, a, r): return x + np.cos(np.radians(a)) * r, y - np.sin(np.radians(a)) * r
 
 
-def weapon(c, kind, x, y, a, s=1.):
-    """s < 1: seen end on"""
+def weapon(c, kind, x, y, a, s=1., out=1.):
+    """s < 1: seen end on; out (straight sabre) = how much of the blade is out of the sheath"""
     if kind == "sabre":                                                                             # straight ring-pommel sabre
         bar(c, [at(x, y, a, -5 * s), at(x, y, a, 3 * s)], .5, WOOD); rx, ry = at(x, y, a, -7 * s); rx, ry = round(rx), round(ry)
         dot(c, INK, *[(rx + i, ry + j) for i in range(-2, 3) for j in range(-2, 3) if abs(i) + abs(j) < 4]); dot(c, "c77f2c", (rx - 1, ry), (rx + 1, ry), (rx, ry + 1)); dot(c, "e0a348", (rx, ry - 1))
-        bar(c, [at(x, y, a, 5 * s), at(x, y, a, 27 * s)], .5, STEEL); gx, gy = at(x, y, a, 4 * s); bar(c, [at(gx, gy, a + 90, 2), at(gx, gy, a - 90, 2)], .3, SASH)
+        if out: bar(c, [at(x, y, a, 5 * s), at(x, y, a, (5 + 22 * out) * s)], .5, STEEL)
+        gx, gy = at(x, y, a, 4 * s); bar(c, [at(gx, gy, a + 90, 2), at(gx, gy, a - 90, 2)], .3, SASH)
     elif kind == "dao":                                                                             # sea raider's curved broad blade
         bar(c, [at(x, y, a, -4 * s), at(x, y, a, 3 * s)], .5, REDC); p = [at(*at(x, y, a, r * s), a + 90, -5 * ((r - 4) / 21) ** 2) for r in range(4, 26, 3)]
         bar(c, p, lambda t: .5 + 1.0 * min(1, t / .45) - (0 if t < .72 else (t - .72) * 5.2), STEEL); gx, gy = at(x, y, a, 4 * s); bar(c, [at(gx, gy, a + 90, 2), at(gx, gy, a - 90, 2)], .3, SASH)
@@ -235,7 +236,7 @@ def front_pose(a, f, kind, up):
 
 def mirror(P):
     q = lambda p: (48 - p[0], p[1]); W = P["W"]
-    return {**P, "A": tuple((q(e), q(w)) for e, w in P["A"])[::-1], "fl": P["fr"], "fr": P["fl"], "tx": -P["tx"], "hd": (-P["hd"][0], P["hd"][1]), "W": W and (180 - W[0], W[1]), "gx": 48 - P["gx"] if "gx" in P else None}
+    return {**P, "A": tuple((q(e), q(w)) for e, w in P["A"])[::-1], "fl": P["fr"], "fr": P["fl"], "tx": -P["tx"], "hd": (-P["hd"][0], P["hd"][1]), "W": W and (180 - W[0], *W[1:]), "gx": 48 - P["gx"] if "gx" in P else None}
 
 
 def arms_front(c, n, P, up, sleeve, order):
@@ -297,7 +298,7 @@ def short_side(c, n, P):
     def arm(p, far):
         r = dark(sk) if far else sk; t = dark(T) if far else T
         if sp["sleeve"]: limb(c, p, (5, 6, 5), t); return
-        limb(c, p, (5, 5 + g, 4), r); limb(c, (p[0], (p[0][0] * .45 + p[1][0] * .55, p[0][1] * .45 + p[1][1] * .55)), (6, 7), t)
+        v = .12 if n == "wu_san" and not far else .55; limb(c, p, (5, 5 + g, 4), r); limb(c, (p[0], (p[0][0] * (1 - v) + p[1][0] * v, p[0][1] * (1 - v) + p[1][1] * v)), (6, 7), t)
         if n == "pirate_blade" and not far: seg(c, round(p[2][0]) - 1, round(p[2][1]), round(p[2][0]) + 2, round(p[2][1]), "a04534")
     if n in UNDER: UNDER[n](c, "side", P, X, b)
     e, wr = P["F"]; arm(((26 + X(38), 38 + b), (e[0], e[1] + b), (wr[0], wr[1] + b)), 1); fh = (round(wr[0] + np.sign(wr[0] - e[0])), round(wr[1] + b + (2 if wr[1] >= e[1] + 3 else 0))); hand(c, *fh, sk if hold else dark(sk))
@@ -327,7 +328,7 @@ def short_front(c, n, P, up):
     def sleeve(c, i, p):
         r = sk if i == 0 else shade(sk); t = T if i == 0 else shade(T)
         if sp["sleeve"]: limb(c, p, (5, 6, 5), t); return
-        limb(c, p, (4, 5 + g, 4), r); limb(c, (p[0], (p[0][0] * .45 + p[1][0] * .55, p[0][1] * .45 + p[1][1] * .55)), (5, 7), t)
+        v = .12 if n == "wu_san" and i == wi else .55; limb(c, p, (4, 5 + g, 4), r); limb(c, (p[0], (p[0][0] * (1 - v) + p[1][0] * v, p[0][1] * (1 - v) + p[1][1] * v)), (5, 7), t)
         if n == "wu_san" and i == wi: hawk(c, *[(B.sq(x), y) for x, y in p])
         if n == "pirate_blade" and i == wi: seg(c, round(B.sq(p[2][0])) - 2, round(p[2][1]), round(B.sq(p[2][0])) + 1, round(p[2][1]), "a04534")
     if n in UNDER and not up: UNDER[n](c, "down", P, X, b)
@@ -385,9 +386,15 @@ def badge(c, n, d, P, X, b, bt=70):
         if d == "up": art(c, 22 + q, 39 + b, "rRRRr\nrRlRr\nrRRRr\n.rRr.\n..r..", dict(r="5c211b", R="a04534", l="c77f2c"))
 
 
+HAWK = "#.....#\n##...##\n###.###\n.#####.\n..###..\n...#..."
+
+
 def hawk(c, s, e, w):
-    """tattoo on the upper arm: a hawk with open wings"""
-    x, y = round(s[0] * .3 + e[0] * .7), round(s[1] * .3 + e[1] * .7); dot(c, "2b3845", (x - 2, y), (x - 1, y + 1), (x, y + 1), (x + 1, y + 1), (x + 2, y), (x, y + 2), (x, y + 3), (x - 1, y + 3)); dot(c, "3e4f5d", (x - 2, y - 1), (x + 2, y - 1))
+    """tattoo on the bare upper arm: a plain silhouette, two raised wings and a body; only on bare skin, never over the edge line or the vest"""
+    x, y = round(s[0] * .22 + e[0] * .78) - 3 + B.OX, round(s[1] * .22 + e[1] * .78) - 2; sk = [B.H2(v) for v in SK["wu_san"]] + [B.H2(v) for v in shade(SK["wu_san"])]
+    for j, row in enumerate(HAWK.split("\n")):
+        for i, ch in enumerate(row):
+            if ch == "#" and 0 <= y + j < B.H and 0 <= x + i < B.W and any(tuple(c[y + j, x + i, :3]) == tuple(v) for v in sk): c[y + j, x + i, :3] = B.H2("23313c")
 
 
 def token(c, x, y): art(c, x, y, ".kk.\nkYyk\nkyck\nkyok\nkcok\n.kk.", dict(k=INK, Y="f2ead2", y="e0a348", c="c77f2c", o="744d32"))      # the bronze token of the Candle Office he was paid with
