@@ -15,6 +15,10 @@ const EXPRESSIONS_PATH := "res://data/art/expressions.json"
 const ICON_DIR := "res://assets/icons/items"
 const UI_DIR := "res://assets/ui"
 const PROP_DIR := "res://assets/sprites/props"
+const BUILDING_DIR := "res://assets/sprites/buildings"
+const VFX_DIR := "res://assets/vfx"
+const STATUS_ICON_DIR := "res://assets/icons/status"
+const VFX_PATH := "res://data/art/vfx.json"
 ## 選單框九宮格四邊留的像素（assets/ui/panel_menu.png 照這個畫）。
 const PANEL_MARGIN := 24
 const ANIMALS := ["cat"]
@@ -146,17 +150,31 @@ static func anim_info(actor_id: String) -> Dictionary:
 
 
 ## 動畫的某一格：moving 為真用 walk，否則用 idle；time 是秒數，依 fps 換算是第幾格。
-static func anim_frame(actor_id: String, moving: bool, time: float) -> AtlasTexture:
+## pose：想播的特殊動作（例如 carry 扛筐、attack 出招、hit 受擊）。json 裡有 pose 這個名字就播它；
+## 有 pose_walk／pose_idle 就照走路或站著挑；都沒有就照舊播 walk／idle。
+static func anim_frame(actor_id: String, moving: bool, time: float, pose := "") -> AtlasTexture:
 	var info := anim_info(actor_id)
 	var atlas := AtlasTexture.new()
 	atlas.atlas = _sheet(actor_id)
-	atlas.region = Rect2(anim_frame_rect(info, moving, time))
+	atlas.region = Rect2(anim_frame_rect(info, moving, time, pose))
 	return atlas
 
 
-static func anim_frame_rect(info: Dictionary, moving: bool, time: float) -> Rect2i:
+## 這個角色的動畫圖有沒有某個特殊動作。
+static func has_pose(actor_id: String, pose: String) -> bool:
+	var animations: Dictionary = anim_info(actor_id).get("animations", {})
+	return animations.has(pose) or animations.has(pose + "_walk") or animations.has(pose + "_idle")
+
+
+static func anim_frame_rect(info: Dictionary, moving: bool, time: float, pose := "") -> Rect2i:
 	var animations: Dictionary = info["animations"]
-	var anim: Dictionary = animations.get("walk" if moving else "idle", animations.values()[0])
+	var anim_name := "walk" if moving else "idle"
+	if pose != "":
+		if animations.has(pose):
+			anim_name = pose
+		elif animations.has(pose + ("_walk" if moving else "_idle")):
+			anim_name = pose + ("_walk" if moving else "_idle")
+	var anim: Dictionary = animations.get(anim_name, animations.values()[0])
 	var frames: Array = anim["frames"]
 	var index: int = int(frames[int(floorf(maxf(time, 0.0) * float(anim.get("fps", 8)))) % frames.size()])
 	var columns := int(info.get("hframes", 1))
@@ -224,3 +242,29 @@ static func _extra(path: String) -> Texture2D:
 	if not _extras.has(path):
 		_extras[path] = _load_if_exists(path)
 	return _extras[path]
+
+
+## 建築單張圖（assets/sprites/buildings/<建築id>.png）：寬度對齊建築佔的格子，底邊對齊，屋頂可以高出去。
+static func building_image(building_id: String) -> Texture2D:
+	return _extra(BUILDING_DIR.path_join(building_id + ".png"))
+
+
+## 戰鬥特效精靈表（assets/vfx/<id>.png）。
+static func vfx_image(vfx_id: String) -> Texture2D:
+	return _extra(VFX_DIR.path_join(vfx_id + ".png"))
+
+
+## 狀態圖示（assets/icons/status/<狀態id>.png，16×16）。
+static func status_icon(status_id: String) -> Texture2D:
+	return _extra(STATUS_ICON_DIR.path_join(status_id + ".png"))
+
+
+static var _vfx_cache: Dictionary = {}
+
+
+## data/art/vfx.json：特效尺寸幀數、招式和事件對應哪個特效。
+static func vfx_table() -> Dictionary:
+	if _vfx_cache.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(VFX_PATH))
+		_vfx_cache = parsed if parsed is Dictionary else {"effects": {}, "skills": {}, "events": {}}
+	return _vfx_cache

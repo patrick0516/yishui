@@ -730,9 +730,13 @@ func _draw() -> void:
 		_draw_waves()
 	# 房子、樹、物件和人一起照腳的位置由上往下畫，站在下面的擋住上面的
 	var items: Array = []
-	if not _ground_is_art:
-		for prop: Dictionary in _props:
-			items.append({"prop": prop, "y": prop["sort_y"]})
+	for prop: Dictionary in _props:
+		# 整張地圖有正式背景圖時，房子樹木都畫在圖上了，只補會隨劇情出現、換樣子的物件
+		if _ground_is_art and not (prop.has("when") or prop.has("art_variants")):
+			continue
+		if prop.has("when") and not Story.conditions_hold(prop["when"]):
+			continue
+		items.append({"prop": prop, "y": prop["sort_y"]})
 	var npcs: Dictionary = _map.npc_cells()
 	for cell: Vector2i in npcs:
 		var npc_id: String = npcs[cell]
@@ -751,7 +755,7 @@ func _draw() -> void:
 			_draw_shadow(item["actor"]["pos"])
 	for item: Dictionary in items:
 		if item.has("prop"):
-			Painter.draw_prop(self, item["prop"], CELL_SIZE, _time)
+			Painter.draw_prop(self, item["prop"], CELL_SIZE, _time, _prop_art(item["prop"]))
 		else:
 			_draw_actor(item["actor"])
 	_draw_lanterns()
@@ -808,7 +812,32 @@ func _draw_actor(actor: Dictionary) -> void:
 		draw_circle(rect.get_center() + Vector2(0, 4), CELL_SIZE * 0.7, Color(0.7, 0.6, 1.0, pulse))
 	var facing: Vector2i = actor["facing"]
 	var side: int = actor.get("side", facing.x if facing.x != 0 else 1)
-	Drawer.draw(self, actor_id, rect, facing, side, actor["frame"], actor["frame"] > 0, _time, modulate)
+	var carrying: bool = actor_id == HERO_ID and not actor.get("dim", false) and GameState.get_flag("carrying_clams", false)
+	Drawer.draw(self, actor_id, rect, facing, side, actor["frame"], actor["frame"] > 0, _time, modulate, Vector2.ZERO,
+			"carry" if carrying else "")
+	if carrying and not Art.has_pose(HERO_ID, "carry"):
+		_draw_clam_basket(rect, actor["frame"])
+
+
+## 物件換樣子：地圖資料的 art_variants 裡第一個條件成立的圖名（例如修好的舢板），都不成立就用物件 id。
+func _prop_art(prop: Dictionary) -> String:
+	for v: Dictionary in prop.get("art_variants", []):
+		if Story.conditions_hold(v.get("when", [])):
+			return v["art"]
+	return ""
+
+
+## 扛蛤蜊筐的替代畫法（主角動畫圖還沒有 carry 動作時）：肩上一個竹筐，走路時跟著晃。
+func _draw_clam_basket(rect: Rect2, frame: int) -> void:
+	var bob := 1.0 if frame % 2 == 1 else 0.0
+	var top := Vector2(rect.get_center().x + 6, rect.position.y + rect.size.y * 0.22 + bob)
+	var basket := Rect2(top + Vector2(-10, -12), Vector2(20, 12))
+	draw_rect(basket, Pal.WOOD)
+	for k in 4:
+		draw_line(basket.position + Vector2(2 + k * 5, 0), basket.position + Vector2(2 + k * 5, 12), Pal.WOOD_DARK, 1.0)
+	draw_rect(basket, Pal.INK, false, 1.0)
+	for k in 3:
+		draw_circle(basket.position + Vector2(5 + k * 5, -1), 2.5, Color8(214, 200, 176))
 
 
 ## 動作的小符號（……、♪、鏘）和丟出去的東西。

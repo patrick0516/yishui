@@ -49,6 +49,8 @@ var _alpha: Dictionary = {}
 var _flash: Dictionary = {}
 var _shown_hp: Dictionary = {}
 var _popups: Array = []
+var _effects: Array = []  # 播放中的戰鬥特效：{id, pos（畫面上的中心）, t, flip}
+var _pose: Dictionary = {}  # 角色 id -> 正在播的特殊動作（attack、hit），有動作圖才看得到
 var _shake := 0.0
 var _time := 0.0
 var _background: Texture2D
@@ -528,6 +530,27 @@ func _actor(id: String) -> Fighter:
 	return combat.find(id)
 
 
+## 在某個角色身上（或兩人之間）播一個特效；assets/vfx 沒有那張圖就什麼都不做。
+func _vfx(vfx_id: String, at_id: String, toward := Vector2.ZERO) -> void:
+	if vfx_id.is_empty() or Art.vfx_image(vfx_id) == null or not _pos.has(at_id):
+		return
+	var center: Vector2 = _pos[at_id] + Vector2(CELL / 2.0, CELL / 2.0 - 16)
+	_effects.append({"id": vfx_id, "pos": center + toward * CELL * 0.5, "t": 0.0, "flip": toward.x < 0})
+
+
+func _vfx_for_skill(skill_id: String) -> String:
+	return String(Art.vfx_table().get("skills", {}).get(skill_id, ""))
+
+
+func _vfx_for_event(kind: String) -> String:
+	return String(Art.vfx_table().get("events", {}).get(kind, ""))
+
+
+## 角色擺一個特殊動作一小段時間（動作圖裡有才看得到）。
+func _set_pose(id: String, pose: String, seconds: float) -> void:
+	_pose[id] = {"name": pose, "left": seconds}
+
+
 func _popup(id: String, text: String, color: Color, rise: float = 0.0) -> void:
 	var f := _actor(id)
 	if f == null:
@@ -548,13 +571,20 @@ func _play(e: Dictionary) -> void:
 				hud.show_banner(sk.get("name", ""), _name(f))
 				await get_tree().create_timer(0.9).timeout
 				hud.hide_banner()
+			_set_pose(f.id, "attack", 0.45)
 			if not e["targets"].is_empty():
 				var t := _actor(e["targets"][0])
-				await _lunge(e["actor"], Vector2(t.cell - f.cell).normalized())
+				var dir := Vector2(t.cell - f.cell).normalized()
+				_vfx(_vfx_for_skill(e["skill"]), f.id, dir)
+				await _lunge(e["actor"], dir)
+			else:
+				_vfx(_vfx_for_skill(e["skill"]), f.id)
 		"damage":
 			var t := _actor(e["target"])
 			_shown_hp[t.id] = maxi(0, int(_shown_hp[t.id]) - int(e["amount"]))
 			_flash[t.id] = 0.3
+			_set_pose(t.id, "hit", 0.3)
+			_vfx(_vfx_for_event("crit" if e["result"] == "crit" else ("block" if e["result"] == "block" else "hit")), t.id)
 			_shake = 0.18 if e["result"] != "crit" else 0.3
 			var label := "-%d" % e["amount"]
 			if e["result"] == "crit":
@@ -572,27 +602,33 @@ func _play(e: Dictionary) -> void:
 			await get_tree().create_timer(0.2).timeout
 		"status":
 			_popup(e["actor"], DataLibrary.status(e["status"]).get("name", e["status"]), Color8(200, 160, 230), 30)
+			if e["status"] == "broken_weapon":
+				_vfx(_vfx_for_event("weapon_break"), e["actor"])
 		"dot":
 			_shown_hp[e["actor"]] = maxi(0, int(_shown_hp[e["actor"]]) - int(e["damage"]))
 			_flash[e["actor"]] = 0.25
 			_popup(e["actor"], "%s -%d" % [DataLibrary.status(e["status"]).get("name", ""), e["damage"]], Color8(220, 110, 90))
 			await get_tree().create_timer(0.35).timeout
 		"collide":
+			_vfx(_vfx_for_event("collide"), e["actor"])
 			_shown_hp[e["actor"]] = maxi(0, int(_shown_hp[e["actor"]]) - int(e["amount"]))
 			_popup(e["actor"], "撞擊 -%d" % e["amount"], Color8(240, 90, 70), 20)
 		"heal", "item":
 			var f := _actor(e["actor"])
 			_shown_hp[f.id] = f.hp
+			_vfx(_vfx_for_event("heal"), f.id)
 			_popup(f.id, "+%d" % int(e.get("amount", e.get("heal", 0))), Color8(120, 200, 120))
 			if e["type"] == "item":
 				hud.add_log("%s 用了金創藥" % _name(f))
 			await get_tree().create_timer(0.3).timeout
 		"down":
 			var f := _actor(e["actor"])
+			_set_pose(f.id, "down", 99.0)
 			hud.add_log("%s 倒下了" % _name(f))
 			await _fade(f.id, 1.0, 0.0)
 		"retreat":
 			var f := _actor(e["actor"])
+			_vfx(_vfx_for_event("retreat"), f.id)
 			var lines: Array = texts.get(String(e.get("event", "")), ["%s 退走了。" % _name(f)])
 			hud.show_story(lines)
 			await _fade(f.id, 1.0, 0.0)
@@ -774,6 +810,14 @@ func _process(delta: float) -> void:
 			_flash.erase(id)
 	for p: Dictionary in _popups:
 		p["t"] += delta
+	var fx_fps := float(Art.vfx_table().get("fps", 12))
+	for fx: Dictionary in _effects:
+		fx["t"] += delta
+	_effects = _effects.filter(func(fx): return fx["t"] * fx_fps < _vfx_frames(fx["id"]))
+	for id: String in _pose.keys():
+		_pose[id]["left"] -= delta
+		if _pose[id]["left"] <= 0.0:
+			_pose.erase(id)
 	_popups = _popups.filter(func(p): return p["t"] < 1.0)
 	queue_redraw()
 
@@ -835,9 +879,30 @@ func _draw() -> void:
 		for t: Fighter in strikes[strike_index]["targets"]:
 			var body := Rect2(_pos[t.id] + Vector2((CELL - ACTOR_SIZE.x) / 2.0 + 6, CELL - ACTOR_SIZE.y - FOOT_LIFT), ACTOR_SIZE - Vector2(12, -FOOT_LIFT))
 			draw_rect(body, Color(0.95, 0.3, 0.2, 0.55 + 0.3 * pulse), false, 2.0)
+	for fx: Dictionary in _effects:
+		_draw_vfx(fx)
 	for p: Dictionary in _popups:
 		_draw_popup(p)
 	draw_set_transform(Vector2.ZERO)
+
+
+func _vfx_frames(vfx_id: String) -> int:
+	return int(Art.vfx_table().get("effects", {}).get(vfx_id, {}).get("frames", 1))
+
+
+## 特效：橫排精靈表照時間取一格，中心對在位置上，朝左的招式左右翻。
+func _draw_vfx(fx: Dictionary) -> void:
+	var info: Dictionary = Art.vfx_table().get("effects", {}).get(fx["id"], {})
+	var tex := Art.vfx_image(fx["id"])
+	if tex == null or info.is_empty():
+		return
+	var size := Vector2(info["size"][0], info["size"][1])
+	var frame := mini(int(fx["t"] * float(Art.vfx_table().get("fps", 12))), int(info["frames"]) - 1)
+	var src := Rect2(Vector2(frame * size.x, 0), size)
+	var dst := Rect2(fx["pos"] - size / 2.0, size)
+	if fx["flip"]:
+		dst = Rect2(dst.position.x + size.x, dst.position.y, -size.x, size.y)
+	draw_texture_rect_region(tex, dst, src)
 
 
 ## 棋盤格線：半透明細線，範圍色塊只在走位、選目標時出現。
@@ -888,13 +953,36 @@ func _draw_fighter(f: Fighter, shake: Vector2) -> void:
 	var rect := Rect2(base + Vector2((CELL - ACTOR_SIZE.x) / 2.0, CELL - ACTOR_SIZE.y - FOOT_LIFT), ACTOR_SIZE)
 	rect.position = rect.position.round()
 	var face := f.facing if f.facing.x != 0 else Vector2i(side, 0)
-	Drawer.draw(self, f.actor_id, rect, face, side, 0, false, _time, tint, shake)
+	var pose: String = _pose[f.id]["name"] if _pose.has(f.id) else "battle_idle"
+	Drawer.draw(self, f.actor_id, rect, face, side, 0, false, _time, tint, shake, pose)
 	var bar := Rect2(base + Vector2(6, CELL - 4), Vector2(CELL - 12, 4))
 	draw_rect(bar, Color(0.27, 0.12, 0.11, alpha))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(_shown_hp.get(f.id, f.hp)) / f.max_hp(), 4)), Color(ring, alpha))
+	_draw_status_icons(f, bar, alpha)
 	if f == active and phase != Phase.OVER:
 		var arrow := base + Vector2(CELL / 2.0, rect.position.y - base.y - 4 + sin(_time * 6.0) * 2.0)
 		draw_colored_polygon(PackedVector2Array([arrow + Vector2(-5, -6), arrow + Vector2(5, -6), arrow]), Pal.GOLD)
+
+
+## 狀態圖示（docs/design/09 第 6.4 節）：血條右邊並排最多 4 個，16×16。
+## 有 assets/icons/status/<狀態id>.png 就用圖，沒有就畫一個小方塊寫狀態名的第一個字。
+func _draw_status_icons(f: Fighter, bar: Rect2, alpha: float) -> void:
+	if not f.alive():
+		return
+	var shown := 0
+	for st: String in f.statuses.keys():
+		if shown >= 4:
+			break
+		var at := Vector2(bar.position.x + shown * 17, bar.position.y + 6)
+		var icon := Art.status_icon(st)
+		if icon != null:
+			draw_texture_rect(icon, Rect2(at, Vector2(16, 16)), false, Color(1, 1, 1, alpha))
+		else:
+			var label := String(DataLibrary.status(st).get("name", st)).left(1)
+			draw_rect(Rect2(at, Vector2(16, 16)), Color(Pal.INK, 0.85 * alpha))
+			draw_rect(Rect2(at, Vector2(16, 16)), Color(Pal.GOLD, 0.8 * alpha), false, 1.0)
+			draw_string(Game.ui_font(), at + Vector2(2, 13), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(Pal.PAPER, alpha))
+		shown += 1
 
 
 func _draw_cursor(rect: Rect2, inset: float) -> void:

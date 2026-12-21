@@ -7,6 +7,7 @@ extends RefCounted
 
 const Pal := preload("res://src/art/palette.gd")
 const Area := preload("res://src/town/area_data.gd")
+const Art := preload("res://src/art/art_library.gd")
 
 const WATER := "~"
 const LAND := ".,\"="
@@ -216,7 +217,8 @@ static func props(data: Dictionary, cell: int) -> Array:
 				var rect := Rect2(x * cell, y * cell, cell, cell)
 				list.append({"kind": "tree", "id": "tree", "rect": rect, "sort_y": rect.end.y, "seed": x * 31 + y})
 	for object: Dictionary in data.get("objects", []):
-		if object.get("hidden", false):
+		# 隱藏要素不畫；但有 when（劇情到了才出現，例如屋簷上的毽子）的照條件畫
+		if object.get("hidden", false) and not object.has("when"):
 			continue
 		var cells: Array = object["cells"]
 		var top_left := Vector2(cells[0][0], cells[0][1])
@@ -225,7 +227,13 @@ static func props(data: Dictionary, cell: int) -> Array:
 			top_left = top_left.min(Vector2(c[0], c[1]))
 			bottom_right = bottom_right.max(Vector2(c[0], c[1]))
 		var rect := Rect2(top_left * cell, (bottom_right - top_left + Vector2.ONE) * cell)
-		list.append({"kind": "object", "id": object["id"], "rect": rect, "sort_y": rect.end.y - 1})
+		# on_roof：在屋頂上的東西（毽子）要畫在房子後面，排序往下推三格
+		var sort_y := rect.end.y - 1 + (cell * 3 if object.get("on_roof", false) else 0)
+		var prop := {"kind": "object", "id": object["id"], "rect": rect, "sort_y": sort_y}
+		for key: String in ["when", "art_variants"]:
+			if object.has(key):
+				prop[key] = object[key]
+		list.append(prop)
 	return list
 
 
@@ -253,7 +261,23 @@ static func window_centers(prop: Dictionary, cell: int) -> Array:
 	return centers
 
 
-static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: float) -> void:
+## art_name：物件要用的圖名（換樣子時才給），沒給就用物件 id。
+## 有正式圖就用圖：建築 assets/sprites/buildings/<id>.png（寬度對齊、底邊對齊），
+## 樹和物件 assets/sprites/props/<名字>.png（原尺寸、底邊置中）；沒有圖才用程式畫。
+static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: float, art_name := "") -> void:
+	var rect: Rect2 = prop["rect"]
+	if prop["kind"] == "building":
+		var tex := Art.building_image(prop["id"])
+		if tex != null:
+			var h := rect.size.x * tex.get_height() / float(tex.get_width())
+			canvas.draw_texture_rect(tex, Rect2(rect.position.x, rect.end.y - h, rect.size.x, h), false)
+			return
+	else:
+		var tex := Art.prop_image(art_name if art_name != "" else String(prop["id"]))
+		if tex != null:
+			var size := Vector2(tex.get_size())
+			canvas.draw_texture_rect(tex, Rect2(rect.get_center().x - size.x / 2.0, rect.end.y - size.y, size.x, size.y), false)
+			return
 	match prop["kind"]:
 		"building":
 			_draw_building(canvas, prop, cell)
@@ -340,6 +364,22 @@ static func _draw_object(canvas: CanvasItem, object_id: String, rect: Rect2, cel
 	var bottom := rect.end.y
 	if object_id.begins_with("door_") or object_id in ["village_gate", "back_path", "chen_door", "yard_back_door", "netshed_roof"]:
 		return  # 門和出口畫在房子或地面上
+	if object_id == "shuttlecock":
+		# 屋簷上的雞毛毽子（支線 S3）
+		var p := c + Vector2(0, -cell * 0.55)
+		canvas.draw_circle(p + Vector2(0, 4), 3.0, Pal.CINNABAR)
+		for k in 3:
+			canvas.draw_line(p + Vector2(0, 2), p + Vector2(-4 + k * 4, -7), Pal.PAPER, 2.0)
+		return
+	if object_id == "kitten_nest":
+		# 草叢裡的三隻小貓（支線 S4）：三團毛球，耳朵兩個小三角
+		for k in 3:
+			var b := Vector2(rect.position.x + 6 + k * 9, bottom - 6 - (k % 2) * 2)
+			var fur: Color = [Pal.SAND_DARK, Pal.WOOD, Pal.STONE_DARK][k]
+			canvas.draw_circle(b, 5.0, fur)
+			canvas.draw_colored_polygon(PackedVector2Array([b + Vector2(-4, -2), b + Vector2(-2, -7), b + Vector2(0, -3)]), fur)
+			canvas.draw_colored_polygon(PackedVector2Array([b + Vector2(0, -3), b + Vector2(2, -7), b + Vector2(4, -2)]), fur)
+		return
 	if object_id == "well":
 		canvas.draw_circle(c + Vector2(0, 4), cell * 0.45, Pal.STONE_DARK)
 		canvas.draw_circle(c + Vector2(0, 2), cell * 0.3, Pal.SEA.darkened(0.3))

@@ -272,6 +272,17 @@
 					46,
 					25
 				]
+			],
+			"art_variants": [
+				{
+					"when": [
+						{
+							"flag": "sampan_fixed",
+							"equals": true
+						}
+					],
+					"art": "leaky_sampan_fixed"
+				}
 			]
 		},
 		{
@@ -463,7 +474,13 @@
 					19
 				]
 			],
-			"hidden": true
+			"hidden": true,
+			"when": [
+				{
+					"flag": "found_kittens",
+					"equals": true
+				}
+			]
 		},
 		{
 			"id": "knot_post",
@@ -484,7 +501,18 @@
 				]
 			],
 			"hidden": true,
-			"_說明": "支線 S3：毽子卡在周嫂家屋頂，花奴從晾衣竿旁 (32,24) 爬上去"
+			"_說明": "支線 S3：毽子卡在周嫂家屋頂，花奴從晾衣竿旁 (32,24) 爬上去",
+			"when": [
+				{
+					"flag": "s3_started",
+					"equals": true
+				},
+				{
+					"flag": "s3_got",
+					"equals": false
+				}
+			],
+			"on_roof": true
 		},
 		{
 			"id": "shrine_lamp",
