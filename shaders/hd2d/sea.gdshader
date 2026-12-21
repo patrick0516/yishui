@@ -7,14 +7,14 @@ render_mode specular_schlick_ggx;
 uniform sampler2D field_lin : filter_linear, repeat_disable;
 uniform vec2 map_px = vec2(2048.0, 1088.0);
 uniform float anim_time = 0.0;
-uniform vec3 shallow : source_color = vec3(0.34, 0.54, 0.58);
-uniform vec3 deep : source_color = vec3(0.10, 0.25, 0.35);
+uniform vec3 shallow : source_color = vec3(0.16, 0.50, 0.48);
+uniform vec3 deep : source_color = vec3(0.04, 0.19, 0.30);
 uniform vec3 foam : source_color = vec3(0.78, 0.82, 0.80);
 uniform vec3 sun_dir = vec3(0.5, 0.4, -0.7);   // 指向太陽（世界座標），程式依時段給
 uniform float glint = 0.6;                       // 碎金反光強度
 uniform vec3 glint_color : source_color = vec3(1.0, 0.72, 0.45);
 uniform vec2 band_origin = vec2(40.0, 40.0);   // 鏡頭的地面位置（程式每格給）
-uniform float band_width = 1.6;
+uniform float band_width = 2.6;
 
 varying vec3 wpos;
 
@@ -49,14 +49,14 @@ void fragment() {
 	// 岸邊碎浪：靠岸一圈白，隨時間一進一退
 	// 岸邊：先是一條淺色的水（看得到底下的濕沙），再是一進一退的碎浪白邊（沙灘斜進水裡，交界就是浪打的地方）
 	float shore = 1.0 - clamp((coast - 0.5) * 14.0, 0.0, 1.0);
-	c = mix(c, shallow * 1.35 + vec3(0.03, 0.03, 0.02), shore * 0.55);
+	c = mix(c, shallow * 1.25, shore * 0.5);
 	float pulse = 0.5 + 0.5 * sin(t * 1.1 + coast * 60.0);
 	float froth = vnoise(p / 4.0 + vec2(t * 0.8, t * 0.3));
 	if (shore > 0.55 + 0.3 * pulse && froth > 0.35) c = mix(c, foam, 0.85);
 	if (shore > 0.92 && froth > 0.25) c = mix(c, foam, 0.9);
 	ALBEDO = c;
-	ROUGHNESS = 0.12 + n * 0.12;
-	SPECULAR = 0.55;
+	ROUGHNESS = 0.08 + n * 0.1;
+	SPECULAR = 0.7;
 	METALLIC = 0.0;
 	// 微微起伏的法線，太陽在水面打出閃光
 	float nx = vnoise(p / 9.0 + vec2(t * 0.7, 0.0)) - 0.5;
@@ -74,8 +74,8 @@ void fragment() {
 	float w = band_width * (1.0 + along * 0.015);
 	float inband = along > 0.0 ? exp(-(across * across) / (w * w)) : 0.0;
 	float twinkle = step(0.88, hash(floor(p / 2.0) + floor(t * 5.0)));
-	EMISSION = glint_color * (inband * glint * 0.12 + inband * inband * twinkle * glint * 2.2);
+	EMISSION = glint_color * (inband * glint * 0.16 + inband * inband * twinkle * glint * 3.0);
 	// 天光：海面多少反一點天色，不要像墨水
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	EMISSION += vec3(0.06, 0.12, 0.17) * (0.6 + fres);
+	EMISSION += vec3(0.02, 0.06, 0.09) * (0.5 + fres);
 }

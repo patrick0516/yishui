@@ -21,7 +21,7 @@ uniform bool cut_sea = false;
 uniform bool use_tex = true;
 uniform sampler2DArray ground_tex : filter_nearest, repeat_enable;
 uniform vec2 rut_road = vec2(10.0, 21.5);   // 官道：x 小於這個值、中線 z
-uniform float wet_cells = 1.6;              // 離水線幾格內是濕沙
+uniform float wet_cells = 2.8;              // 離水線幾格內是濕沙
 
 const int MAT_GRASS = 0;
 const int MAT_PATH = 1;
@@ -348,7 +348,12 @@ void fragment() {
 		ivec2 tx = ivec2(mod(floor(uvw * 32.0), 128.0));
 		c = texelFetch(ground_tex, ivec3(tx, layer), 0).rgb;
 		// 沙地在黃昏斜陽下容易整片發白，壓暗一點；濕沙再暗一點
-		ALBEDO = c * (layer >= 12 ? 0.66 : (layer >= 9 ? 0.62 : 0.88));
+		// 沙地改偏暖的灰褐、離水越近越深；石板帶一點暖；整體不要發白
+		if (layer >= 12) c *= vec3(0.66, 0.6, 0.52) * (0.75 + 0.25 * clamp(d_cells / wet_cells, 0.0, 1.0));
+		else if (layer >= 9) c *= vec3(0.66, 0.6, 0.52);
+		else if (layer >= 6) c *= vec3(1.02, 0.96, 0.86);
+		else c *= 0.9;
+		ALBEDO = c;
 		ROUGHNESS = layer >= 12 ? 0.6 : 0.95;
 		SPECULAR = layer >= 12 ? 0.3 : 0.15;
 	} else {

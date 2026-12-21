@@ -25,7 +25,7 @@ const ACTORS := "res://assets/hd2d/actors/"
 ## 鏡頭：俯角 46 度、垂直視角 20 度（窄角，透視感弱，像移軸模型）。
 ## 距離算成「焦點那一層 1 單位 = 畫面 60 像素（1080p）」：人物站高約畫面 9–10%（參考影片的比例）。
 ## 像素放大不是整數倍，紙片用 shaders/hd2d/pixel_card.gdshader 的銳利雙線性取樣，邊緣不閃。
-const PITCH := 42.0
+const PITCH := 33.0
 ## 鏡頭固定轉 25 度斜看（協調者轉定案；桌機模型照這個角度做）：看得到房子正面和東側（右）牆；紙片人物、擺件跟著轉，永遠正對鏡頭。
 const YAW := 25.0
 ## 桌機 3D 素材（docs/art/3D場景素材紀錄.md）：1 公尺 = 37.65 像素，我們 1 單位 = 32 像素。
@@ -34,6 +34,29 @@ const M_TO_UNIT := 37.65 / 32.0
 ## 位置照桌機 art/ai_round2/compose_village.py 的 village()（照地圖格子擺的全村圖），y = -0.75 是海面（漁船吃水線），
 ## 陳老漢家坐在 0.51 高的土坡上。網寮照協調者決定往東移 1 格。
 const PLACE := [
+	# 協調者第二輪：小物加密（參考的密度）、碼頭補漁具填滿空處
+	["creel_a", Vector2(21.2, 15.4), 0.0, "", 20.0],
+	["crate_a", Vector2(20.6, 15.2), 0.0, "", -8.0],
+	["rope_coil", Vector2(33.4, 16.0), 0.0, "", 0.0],
+	["creel_b", Vector2(33.8, 19.6), 0.0, "", 40.0],
+	["stone_lamp", Vector2(25.2, 15.6), 0.0, "", 0.0],
+	["bush_a", Vector2(22.2, 14.9), 0.0, "", 30.0],
+	["bush_b", Vector2(34.2, 20.8), 0.0, "", 80.0],
+	["grass_b", Vector2(25.8, 21.0), 0.0, "", 10.0],
+	["grass_c", Vector2(31.0, 21.2), 0.0, "", 200.0],
+	["crate_b", Vector2(30.6, 15.3), 0.0, "", 15.0],
+	["net_rack_c", Vector2(51.0, 20.6), 0.0, "", 30.0],
+	["fish_rack", Vector2(49.4, 21.2), 0.0, "dusk", 10.0],
+	["fish_rack", Vector2(47.6, 21.4), 0.0, "dusk", -6.0],
+	["net_rack_a", Vector2(48.8, 16.6), 0.0, "", 6.0],
+	["creel_c", Vector2(52.6, 20.6), 0.0, "", 60.0],
+	["crate_a", Vector2(51.9, 17.3), 0.0, "", 30.0],
+	["grass_b", Vector2(49.0, 23.4), 0.0, "", 0.0],
+	["grass_b", Vector2(50.5, 24.6), 0.0, "", 90.0],
+	["grass_b", Vector2(46.0, 23.0), 0.0, "", 40.0],
+	["reef_d", Vector2(52.6, 23.0), -0.1, "", 40.0],
+	["reef_b", Vector2(50.6, 26.2), -0.12, "", -20.0],
+	["bamboo_c", Vector2(44.6, 21.8), 0.0, "", 10.0],
 	["tide_rock", Vector2(56.0, 5.0), 0.0, "", 0.0],
 	["village_gate", Vector2(3.5, 21.5), 0.0, "", 90.0],
 	["reef_b", Vector2(47.5, 32.4), -0.10, "", 8.0],
@@ -129,8 +152,8 @@ const PLACE := [
 const COVERED := ["laundry_zhou", "fence_41", "clam_basket", "banyan", "banyan_roots", "well", "shop_stall", "net_rack_1", "net_rack_2", "net_rack_3", "lamp_post", "fishing_boat_a", "fishing_boat_b", "fish_rack_zheng", "shrine_lamp", "buoys", "fence_41", "peddler_load", "mending_rack", "mooring_stone", "oar_zheng"]
 ## 有正式模型以後，2D 版疊在它旁邊的紙片擺件不再放（模型裡已經有）。
 const COVERED_BY_MODEL := COVERED + ["shop_jars_big", "shop_jars_small", "shop_plant", "shop_plant_front", "shop_scale", "banyan_roots_layer", "root_stones"]
-const FOV := 18.0
-const UNIT_PX := 60.0
+const FOV := 20.0
+const UNIT_PX := 72.0
 const SPEED := 5.2  # 格／秒（2D 版約 6，3D 看起來比較快，略慢一點）
 const RADIUS := 0.28
 
@@ -152,10 +175,10 @@ const SHOTS := [
 	{"name": "02_雜貨鋪", "focus": Vector2(18.5, 15.6), "hero": Vector2(18.6, 17.8), "face": Vector2(-1, 0)},
 	{"name": "03_陳家", "focus": Vector2(36.0, 16.0), "hero": Vector2(37.2, 16.4), "face": Vector2(0, -1)},
 	{"name": "04_榕樹下近景", "focus": Vector2(28.5, 16.4), "hero": Vector2(27.4, 17.0), "face": Vector2(1, 0), "dist": 0.8},
-	{"name": "06_碼頭", "focus": Vector2(55.0, 19.0), "hero": Vector2(54.0, 18.9), "face": Vector2(1, 0)},
+	{"name": "06_碼頭", "focus": Vector2(53.6, 18.0), "hero": Vector2(53.4, 18.9), "face": Vector2(1, 0)},
 	{"name": "07_村中心到碼頭", "focus": Vector2(41.0, 18.0), "hero": Vector2(36.5, 18.4), "face": Vector2(1, 0), "dist": 1.7},
 	{"name": "08_祠堂與鄭家", "focus": Vector2(17.5, 25.5), "hero": Vector2(17.5, 27.6), "face": Vector2(0, -1)},
-	{"name": "09_對照_格子28_17", "focus": Vector2(28.5, 16.1), "hero": Vector2(28.5, 17.5), "face": Vector2(0, 1)},
+	{"name": "09_對照_格子28_17", "focus": Vector2(28.0, 15.5), "hero": Vector2(28.5, 17.5), "face": Vector2(0, 1)},
 	{"name": "10_人物一覽", "focus": Vector2(27.0, 16.6), "hero": Vector2(21.0, 17.6), "face": Vector2(1, 0), "dist": 0.75},
 	{"name": "05_對話", "focus": Vector2(26.0, 16.6), "hero": Vector2(26.0, 17.7), "face": Vector2(-1, 0), "talk": true},
 ]
@@ -880,7 +903,7 @@ func _cam_offset(d: float) -> Vector3:
 
 
 func _update_camera(snap: bool, delta := 0.0) -> void:
-	var target := _hero_pos + Vector2(0, -1.4)
+	var target := _hero_pos + Vector2(0, -1.2)
 	target.x = clampf(target.x, 14.0, 58.0)
 	target.y = clampf(target.y, 12.0, 27.0)
 	if snap:
@@ -903,7 +926,7 @@ func _apply_dof(d: float) -> void:
 	attrs.dof_blur_amount = float(dof.get("amount", 0.11))
 	attrs.dof_blur_far_distance = d + float(dof.get("far", 6.0)) * k
 	attrs.dof_blur_far_transition = float(dof.get("far_t", 9.0)) * k
-	attrs.dof_blur_near_distance = d - float(dof.get("near", 5.0)) * k
+	attrs.dof_blur_near_distance = d - float(dof.get("near", 5.0)) * k * 1.5
 	attrs.dof_blur_near_transition = float(dof.get("near_t", 3.0)) * k
 	# 遠景潮霧：照離鏡頭的深度，焦點那一層以外才開始變淡（窄角鏡頭的距離差小，用一般的指數霧看不出遠近）
 	if _env != null and _preset.has("depth_fog"):
