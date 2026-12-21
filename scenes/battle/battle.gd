@@ -621,7 +621,10 @@ func _finish() -> void:
 		GameState.set_flag("battle_retry_" + battle_id, 0)
 		var hero := combat.find("hero")
 		if hero:
-			GameState.set_hero_hp(maxi(1, roundi(GameState.data.hero_max_hp * hero.hp_ratio())))
+			# 城鎮顯示的氣血跟戰鬥同一套：上限照升級後的值，剩多少照戰鬥結束時
+			var after := Fighter.from_actor("hero", CombatProgress.overrides(res["party"]).get("hero", {}))
+			GameState.data.hero_max_hp = after.max_hp()
+			GameState.set_hero_hp(maxi(1, hero.hp))
 		GameState.clear_pending_battle()
 		var lines: Array = res["lines"]
 		hud.show_banner("勝　利", "　".join(lines.slice(0, 3)) + "　按 Enter 繼續")

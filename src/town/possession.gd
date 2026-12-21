@@ -6,7 +6,7 @@ extends RefCounted
 const State := preload("res://src/core/game_state.gd")
 
 const MAX_STEPS := 20  ## 一次附身最多走幾步
-const OVERRUN_HP_COST := 6  ## 步數用完被彈回時扣的氣血
+const OVERRUN_HP_COST := 28  ## 步數用完被彈回時扣的氣血（約氣血上限的兩成）
 const MIN_HP_AFTER_COST := 1  ## 奪舍的反噬不會讓主角死掉
 
 var active := false

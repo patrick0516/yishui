@@ -7,7 +7,7 @@ extends RefCounted
 signal flag_changed(flag_name: String, value: Variant)
 signal hero_hp_changed(hp: int, max_hp: int)
 
-const HERO_MAX_HP := 30
+const HERO_MAX_HP := 138  ## 裴燼 Lv1 的氣血上限（docs/design/09 第 1 節）；升級後由戰鬥寫回
 const NO_CELL := Vector2i(-1, -1)
 const SAVE_VERSION := 1
 
