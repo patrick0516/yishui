@@ -1,14 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Style sample figures (standing poses only; not a replacement for the animated sheets)."""
+"""Style sample: Pei Zhao (裴照, the hero) in the village-square proportions: about 4 heads tall, 56 px on a 960x540 screen (10%).
+One standing pose for judging the scale; the animated sheets are not touched."""
 import gen
 from style_gen import ISO
-P = "full body from head to feet, small-scale game character sprite art, slender elegant natural proportions, relaxed graceful standing pose, clear readable silhouette, soft folds in the cloth, "
 ISOP = ISO.replace("no people, ", "")
-J = {
-    "p_hero": (832, 1216, [8101, 8102], ISOP + P + "a young Tang dynasty wandering swordsman seen from three-quarter front, long dark teal round-collar robe with a braided rope belt, sleeves and hem moving lightly in the sea wind, dark grey cloth head wrap, a slim long blade wrapped in cloth slung on the back"),
-    "p_old": (832, 1216, [8101], ISOP + P + "an old Tang dynasty fisherman with a grey beard, wide woven bamboo hat, faded brown short hemp jacket, rolled trousers, straw sandals, holding a coil of rope, seen from three-quarter front"),
-    "p_cat": (1024, 832, [8101], ISO + "one small calico cat, white with orange and black patches, sitting calmly, tail curled around the feet, seen from the side"),
-}
-JOBS = {f"st_{k}": dict(w=w, h=h, seeds=s, prompt=p) for k, (w, h, s, p) in J.items()}
+HERO = (ISOP + "full body from head to feet, small game character sprite design, stylised proportions about four heads tall with a slightly large head, simple clear readable shapes, big clean areas of color, calm upright standing pose, "
+        "a lean quiet young Tang dynasty man, dark grey cloth futou head wrap tied at the back, black hair at the temples, dark teal knee-length round-collar robe slit at the side, braided straw rope belt, off-white trousers, cloth shoes, "
+        "a long straight saber in a plain wooden scabbard hanging at his left hip, one hand resting on it, seen from three-quarter front")
+JOBS = {"st_v2_hero": dict(w=832, h=1216, seeds=[8301, 8302, 8303, 8304], prompt=HERO)}
 if __name__ == "__main__":
     for n in JOBS: gen.run(n, JOBS[n])

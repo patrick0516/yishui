@@ -2,7 +2,7 @@
 """Style sample: composes the 960x540 view of the banyan square (Baishaao) from the separate assets in out/style and
 simulates every light/atmosphere effect that the game code has to do in Godot. Each effect is one function = one Godot node.
 python style_scene.py [dusk|dawn]  ->  out/style/scene_<tod>.png"""
-import sys, json, os
+import sys, os
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -10,7 +10,6 @@ from scipy import ndimage as nd
 W, H = 960, 540; CX, CY = 208, 128                         # view origin in world px (cell 6.5,4)
 A = "out/style/"; T = 32
 rng = np.random.default_rng(11)
-MAP = json.load(open(os.environ.get("MAP", "../../data/maps/harbor.json"), encoding="utf-8"))["rows"]
 Y, X = np.mgrid[0:H, 0:W].astype(float)
 
 TOD = {
@@ -33,40 +32,33 @@ def tile(n):
     return t[(Y.astype(int) + CY) % s, (X.astype(int) + CX) % s]
 
 
-def cells(ch):
-    """map cells of the given kinds -> soft 0..1 mask in view px"""
-    m = np.zeros((H + 128, W + 128))
-    for r, row in enumerate(MAP):
-        for c, k in enumerate(row):
-            if k in ch:
-                x, y = c * T - CX + 64, r * T - CY + 64
-                if -T < x < W + 128 and -T < y < H + 128: m[max(0, y):max(0, y + T), max(0, x):max(0, x + T)] = 1
-    return nd.gaussian_filter(m, 9)[64:64 + H, 64:64 + W]
-
-
 def ground():
-    g, e, s = tile("tx_grass"), tile("tx_earth"), tile("tx_slab")
-    path = cells(".!") + .11 * noise(7, 1) + .05 * noise(2, 2)
-    p = path > .47
-    # stone slabs: whole along the main road and the plaza below the tree, broken up towards the edges
-    d = path + .16 * noise(16, 3)
-    slab = ((d > .80) & (Y > 330)) | ((path + .20 * noise(11, 6) > 1.02) & (Y <= 340))
-    gold = np.clip(.35 + .5 * noise(34, 4) + .25 * noise(6, 5), 0, 1)[..., None]; g = g * (1 - gold) + g * np.array([1.42, 1.16, .92]) * gold
-    e = e * np.array([.93, .97, 1.02])
-    out = np.where(p[..., None], e, g)
-    out = np.where(slab[..., None], s, out)
-    # edges: worn darker lip where grass overhangs the path, thin light rim on the slabs
-    lip = p & ~nd.binary_erosion(p, iterations=2); out[lip] *= .72
-    sl = slab & ~nd.binary_erosion(slab, iterations=1); out[sl & nd.binary_dilation(~slab & (np.roll(slab, -1, 0)), iterations=1)] *= 1.1
-    under = nd.binary_dilation(slab, iterations=1) & ~slab; out[under] *= .7
-    return np.clip(out, 0, 255), p, slab
+    g = np.asarray(Image.open(A + "ground_banyan.png")).astype(float); d = np.load(A + "ground_banyan_d.npy"); return g, d < 0, d
+
+
+GR = [np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) for h in "1d3023 2b4530 3d5c3a 547546 85873c a8a552 cbc573".split()]
+
+
+def tuft(r, tall, flower=None):
+    """one unique clump of grass, drawn blade by blade; flower = colour of the tiny blossoms"""
+    w, h = int(tall * 1.5) + 7, tall + 4; a = np.zeros((h, w, 4)); cx = w // 2
+    for _ in range(int(r.integers(6, 11) + tall * .5)):
+        L = tall * r.uniform(.45, 1); bend = r.normal(0, .42) * L; x0 = cx + r.normal(0, 1.2 + tall * .09); hue = r.integers(0, 3)
+        for t in np.linspace(0, 1, int(L) + 2):
+            x, y = int(round(x0 + bend * t * t)), int(round(h - 1 - L * t))
+            if 0 <= x < w and 0 <= y < h: a[y, x] = (*GR[int(min(6, (t * 3.2 + hue * .8)))], 255)
+        if flower is not None and r.random() < .5:
+            x, y = int(np.clip(round(x0 + bend), 1, w - 2)), int(np.clip(round(h - 1 - L), 1, h - 2)); c = np.array(flower)
+            a[y, x] = (*c, 255); a[y, x + 1] = (*(c * .82), 255)
+            if tall > 9: a[y - 1, x] = (*np.minimum(c * 1.08, 255), 255); a[y, x - 1] = (*(c * .92), 255)
+    return a
 
 
 class S:
     """a sprite: name, centre x, base y, options"""
     def __init__(s, n, x, y, sh=1.0, flip=False, lift=0, ky=None, person=False, glow=None, base=None):
         s.n, s.x, s.y, s.sh, s.lift, s.ky, s.person, s.glow = n, x, y, sh, lift, ky, person, glow
-        s.im = load(n);
+        s.im = load(n) if isinstance(n, str) else n; s.n = n if isinstance(n, str) else "tuft";
         if flip: s.im = s.im[:, ::-1]
         s.h, s.w = s.im.shape[:2]; s.base = base if base is not None else y      # base = sort line
 
@@ -95,8 +87,6 @@ def paste(can, im, x0, y0, al=1.0):
 def layout():
     L = []
     add = lambda *a, **k: L.append(S(*a, **k)) if os.path.exists(A + a[0] + ".png") else print("missing", a[0])
-    add("shop", 150, 384); add("chen", 912, 292)
-    add("banyan", 464, 392, base=384)
     exec(open("style_layout.py", encoding="utf-8").read(), dict(add=add, rng=np.random.default_rng(5), np=np))
     return sorted(L, key=lambda s: s.base)
 
@@ -104,18 +94,18 @@ def layout():
 def compose(tod):
     t = TOD[tod]; sun, amb = np.array(t["sun"]), np.array(t["amb"])
     g, path, slab = ground(); L = layout()
-    # ---- small growth scattered on the ground (tufts, flowers), denser along path edges and walls
-    edge = nd.gaussian_filter((path ^ nd.binary_erosion(path, iterations=5)).astype(float), 6)
-    dens = np.clip(-.02 + 1.7 * edge + .16 * noise(28, 8), 0, .8); dens[path] *= .05; dens[:118] = 0
-    pts = []; r2 = np.random.default_rng(21)
-    names = [n[:-4] for n in sorted(os.listdir(A)) if n.startswith(("tufts_", "flowers_"))]
-    for _ in range(5200):
-        x, y = r2.integers(0, W), r2.integers(118, H)
-        if r2.random() < dens[y, x] and all((x - a) ** 2 + (y - b) ** 2 * 2.6 > 110 for a, b, _ in pts[-400:]):
-            fl = noise_f[y, x] > .75
-            c = [n for n in names if n.startswith("flowers_" if fl and r2.random() < .7 else "tufts_")]
-            if c: pts.append((x, y, c[r2.integers(len(c))]))
-    small = [S(n, x, y + 2, sh=.6, flip=bool(r2.random() < .5)) for x, y, n in pts]
+    # ---- growth: every clump is drawn on its own; it gathers where nobody steps (walls, roots, props, walk edges)
+    r2 = np.random.default_rng(21); near = np.zeros((H, W))
+    for s in L:
+        if s.lift or s.person: continue
+        near = np.maximum(near, np.exp(-((X - s.x) / (s.w * .5 + 5)) ** 4 - ((Y - s.y) / 7) ** 2))
+    edge = np.exp(-((slab - 7) / 9) ** 2); dens = np.clip(.05 + .55 * edge + .6 * near + .10 * noise(26, 8), 0, .85); dens[slab < -1] *= .10; dens[:136] = 0; dens[136:160] = .5
+    small, pts = [], []; FL = [(222, 211, 183), (224, 163, 72), (242, 201, 116), (163, 200, 189)]
+    for _ in range(4200):
+        x, y = int(r2.integers(2, W - 2)), int(r2.integers(130, H)); 
+        if r2.random() > dens[y, x] or any((x - a) ** 2 + (y - b) ** 2 * 3 < 60 for a, b in pts[-500:]): continue
+        pts.append((x, y)); tall = int(np.clip(r2.gamma(4, 1.7) + 5 * near[y, x], 4, 19)); f = noise_f[y, x] > .9 and r2.random() < .6
+        small.append(S(tuft(r2, tall, FL[int(abs(noise_g[y, x]) * 2.2) % 4] if f else None), x, y + 2, sh=.6))
     # ---- shadow map on the ground
     sh = np.zeros((H, W))
     for s in L: sh = np.maximum(sh, cast(s))
@@ -125,13 +115,13 @@ def compose(tod):
     n1 = noise(3.2, 31) + .7 * noise(8, 32); holes = np.clip((n1 - 1.05) * 2.2, 0, 1)
     sh = nd.gaussian_filter(sh, 1.0) * (1 - .8 * holes)
     cloud = np.clip(.5 + .55 * noise(70, 33), 0, 1)
-    lf = nd.gaussian_filter(np.random.default_rng(34).normal(0, 1, (H, W)), (3.5, 8)); shade = np.clip(lf / lf.std() * .8 + 1.3 * noise(40, 35) - .5, 0, 1) * .42
+    lf = nd.gaussian_filter(np.random.default_rng(34).normal(0, 1, (H, W)), (3.5, 8)); shade = np.clip(lf / lf.std() * .8 + 1.3 * noise(40, 35) - .5, 0, 1) * .26
     sh = np.clip(np.maximum(sh, shade), 0, 1)
     for px, py, rx, ry, k in POOLS: sh *= 1 - k * np.exp(-(((X - px) / rx) ** 2 + ((Y - py) / ry) ** 2) ** 1.5)[...]
     contact = np.zeros((H, W))
     for s in L + small:
-        if s.lift: continue
-        hw = s.w * (.44 if s.w < 150 or s.n in ("shop", "chen") else .16); ry = max(2.5, min(9, hw * .16))
+        if s.lift or s.n in ("wood", "banyan_roots"): continue
+        hw = s.w * (.44 if s.w < 150 or s.n in ("shop", "chen", "wood") else .16); ry = max(2.5, min(9, hw * .16))
         contact = np.maximum(contact, np.clip(1.25 - ((X - s.x) / max(hw, 3)) ** 2 - ((Y - s.y + 1) / ry) ** 2, 0, 1) * .7)
     contact = nd.gaussian_filter(contact, 1.6)
     light = sun * (1 - sh[..., None]) + amb * sh[..., None]
@@ -147,7 +137,7 @@ def compose(tod):
         im = s.im.copy(); al = im[..., 3] > 0; hy = np.arange(s.h)[:, None] / s.h
         px, py = int(np.clip(s.x, 4, W - 5)), int(np.clip(s.y, 4, H - 5))
         k = float(nd.uniform_filter(sh, 5)[py, px]) if s.w >= 30 else float(sh[py, px])
-        if s.n in ("shop", "chen", "banyan"): k = 0
+        if s.n in ("shop", "chen", "banyan", "wood"): k = 0
         # objects are painted with their own light; only the scene light colour, shade and ground bounce are added
         lt = sun * (1 - .8 * k) + amb * .8 * k
         im[..., :3] *= lt
@@ -165,7 +155,7 @@ def compose(tod):
     return can, emis, depth, sh
 
 
-noise_f = noise(24, 9)
+noise_f, noise_g = noise(24, 9), noise(60, 10)
 
 
 def grade(c, t):

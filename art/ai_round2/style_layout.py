@@ -1,19 +1,31 @@
-# props of the banyan square: add(name, centre x, base y, options). Positions follow data/maps/harbor.json cells.
-add("well", 640, 452)
-add("stall", 226, 476)
-add("netrack_a", 822, 476); add("netrack_a", 924, 480, flip=True)
-add("altar", 392, 408)
-add("hero", 548, 446, person=True); add("cat", 510, 442, person=True, flip=True)
-add("old", 716, 470, person=True, flip=True)
-# growth against walls and roots, so nothing meets the ground in a straight line
-for x, y, i in ((318, 392, 0), (344, 380, 3), (796, 300, 1), (1032, 300, 2), (24, 398, 4), (742, 330, 5), (700, 210, 2), (610, 196, 0), (380, 200, 3), (346, 220, 1)): add(f"bushes_{i}", x, y, flip=i % 2 == 0)
-for x, y, i in ((334, 404, 2), (586, 396, 0), (604, 402, 1), (770, 318, 4), (880, 372, 5), (676, 464, 2), (72, 500, 3), (420, 500, 5)): add(f"rocks_{i}", x, y)
-for x, y, i in ((302, 480, 0), (318, 484, 1), (196, 402, 2), (870, 486, 1), (604, 458, 2), (884, 302, 4)): add(f"jars_{i}", x, y)
-add("jars_3", 470, 474)
-# the wood behind the village: two staggered rows, the farther one smaller through the fog
-for n, x, y in (("tree_c", 30, 138), ("pine", 108, 152), ("tree_b", 204, 140), ("pine", 286, 146), ("tree_c", 372, 134), ("pine", 548, 138), ("tree_b", 616, 150), ("pine", 752, 156), ("tree_c", 822, 136), ("tree_b", 906, 142)): add(n, x, y, flip=x % 4 == 0)
-for x, y, i in ((50, 152, 0), (138, 156, 1), (222, 154, 2), (300, 160, 3), (374, 158, 4), (585, 160, 5), (776, 158, 0), (836, 160, 1), (910, 156, 2)): add(f"bushes_{i}", x, y)
-# lanterns hang from the boughs (lift = height above the ground point)
-for x, y, l in ((392, 402, 118), (522, 404, 104), (572, 398, 128)): add("lantern", x, y, lift=l, sh=.0, glow=(11, 15, 42, .5))
-add("lantern", 262, 477, lift=46, sh=0, glow=(9, 12, 44, .55))
-for x, y, l in ((340, 398, 122), (366, 400, 104), (426, 402, 112), (446, 402, 128), (546, 402, 106), (600, 398, 112)): add("ribbon", x, y, lift=l, sh=0)
+# Zone B (village centre) with the edges of C (store) and D (Chen), docs/design/11. Every object belongs to somebody and appears once.
+# add(name, centre x, base y, options); y also sorts.
+add("wood", 480, 150, sh=.3)
+# --- the general store (He Siniang)
+add("shop", 138, 376)
+add("scale", 170, 402)                     # clams being weighed by the door
+add("dog", 86, 398)                        # sleeps on the warm step
+add("jars_0", 26, 392); add("jars_2", 48, 395)   # salt jars of different sizes
+add("plant_2", 300, 368)
+add("stall", 236, 464); add("stool", 312, 470)   # her stall under the faded blue awning, tea for whoever sits down
+# --- under the banyan: where the village sits in the evening
+add("banyan", 470, 384, base=378)
+add("banyan_roots", 470, 390, base=386, sh=.8)
+add("altar", 396, 404); add("cat", 440, 412, person=True)
+add("go", 604, 412)                        # the old men's stone board
+add("bench_3", 548, 410)                    # bench with the children's scratches
+# --- the well: washing day
+add("well", 676, 464); add("wash", 736, 468); add("jars_1", 640, 470)
+# --- the Chen house
+add("chen", 852, 306)
+add("mend", 764, 330)                      # the untidiest heap of torn net in the village
+add("hen", 812, 402)
+add("jars_5", 930, 318)
+add("plant_1", 962, 344); add("plant_5", 716, 262); add("plant_0", 30, 478); add("plant_3", 886, 500)
+add("rocks_0", 344, 392); add("rocks_4", 566, 492); add("rocks_2", 712, 206); add("rocks_1", 338, 514); add("rocks_3", 812, 496)
+# --- two small lanterns on the tree, only here
+add("lantern", 398, 406, lift=118, sh=0, glow=(10, 13, 48, .6))
+add("lantern", 566, 404, lift=104, sh=0, glow=(10, 13, 48, .6))
+for x, y, l in ((352, 398, 122), (366, 400, 104), (430, 404, 112), (540, 402, 118), (590, 400, 126)): add("ribbon", x, y, lift=l, sh=0)
+# --- Pei Zhao, 64 px
+add("hero", 500, 452, person=True)
