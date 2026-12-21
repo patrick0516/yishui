@@ -7,7 +7,7 @@
 	"dark_rule": true,
 	"map": {
 		"area": "harbor",
-		"origin": [51, 18],
+		"origin": [51, 21],
 		"_說明": "棋盤 (0,0) 對到白沙澳地圖的哪一格；戰鬥畫面直接畫在這一塊地圖上（設計書 4.3、4.4：碼頭）。"
 	},
 	"terrain": [
@@ -155,9 +155,7 @@
 	"on_victory": {
 		"harbor_raid_won": true
 	},
-	"on_defeat": {
-		"raid_started": false
-	},
+	"on_defeat": {},
 	"texts": {
 		"_說明": "戰鬥中的提示字（佔位，劇情組可改）。intro 是開場橫幅副標，tutorial 第一波開打時依序出現。",
 		"intro": "擋住海寇，打到吳三退走",

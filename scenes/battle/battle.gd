@@ -12,6 +12,7 @@ const Drawer := preload("res://src/art/actor_drawer.gd")
 const BoardPainter := preload("res://src/art/battle_board_painter.gd")
 const AreaPainter := preload("res://src/art/area_painter.gd")
 const Area := preload("res://src/town/area_data.gd")
+const Outcome := preload("res://src/combat/battle_outcome.gd")
 const ACTOR_SIZE := Vector2(64, 96)      # 戰鬥中所有人一律 64×96，腳底踩在格子底邊（美術換圖時不用再改）
 const FOOT_LIFT := 6.0
 const DEFAULT_BATTLE := "harbor_raid"
@@ -859,20 +860,13 @@ func _finish() -> void:
 		for line: String in lines:
 			hud.add_log(line)
 	else:
-		retry_count += 1
-		GameState.set_flag("battle_retry_" + battle_id, retry_count)
-		var sub := "按 Enter 再戰一次　Esc 選單"
-		if retry_count >= 2:
-			sub = "可以按 Esc 在選單把難度調低。按 Enter 再戰一次"
-		hud.show_banner("敗　北", sub, "battle_defeat")
+		retry_count = Outcome.record_defeat(GameState.data, battle_id)
+		hud.show_banner("敗　北", Outcome.defeat_hint(retry_count), "battle_defeat")
 	hud.refresh()
 
 
 func _leave() -> void:
-	if combat.result == "victory":
-		Game.go_to(TOWN_SCENE)
-	else:
-		Game.go_to("res://scenes/battle/battle.tscn")
+	Game.go_to(Outcome.next_scene(combat.result))
 
 
 # ---------------------------------------------------------------- 繪圖

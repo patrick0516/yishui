@@ -37,6 +37,7 @@ static func ground_image(data: Dictionary, cell: int) -> Image:
 
 
 static func _make_ground(data: Dictionary, cell: int) -> Image:
+	data = _ground_rows(data)
 	var size := Area.size_of(data)
 	var image := Image.create(size.x * cell, size.y * cell, false, Image.FORMAT_RGBA8)
 	var indoor: bool = data.get("indoor", false)
@@ -66,6 +67,27 @@ static func _make_ground(data: Dictionary, cell: int) -> Image:
 	if not indoor:
 		_blend(image, data, covered, cell)
 	return image
+
+
+## 物件寫 covers_ground（籬笆、望潮石）：那幾格雖然擋路（# 或 %），畫地面時當成別的地面（true 是草，也可以寫地面字元，例如 "," 沙），
+## 不畫土牆或礁石，正式圖透明的地方才不會露出一塊方的；交界、濕沙也照換過的地面算。只影響畫地面，擋不擋路照原本的地圖。
+static func _ground_rows(data: Dictionary) -> Dictionary:
+	var swaps := {}
+	for object: Dictionary in data.get("objects", []):
+		var ground: Variant = object.get("covers_ground", false)
+		if ground is String or ground == true:
+			for c: Variant in object["cells"]:
+				swaps[Vector2i(int(c[0]), int(c[1]))] = ground if ground is String else "\""
+	if swaps.is_empty():
+		return data
+	var copy := data.duplicate()
+	var rows: Array = (data["rows"] as Array).duplicate()
+	for at: Vector2i in swaps:
+		var row: String = rows[at.y]
+		if row[at.x] in "#%":
+			rows[at.y] = row.substr(0, at.x) + String(swaps[at]) + row.substr(at.x + 1)
+	copy["rows"] = rows
+	return copy
 
 
 ## 地面字元對應的圖塊名（data/art/tiles.json）。

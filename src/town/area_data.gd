@@ -7,7 +7,7 @@ extends RefCounted
 ##   ! 隱藏要素（可以走，除非物件寫 solid）　C 只有附身的貓走得過　@ 人物站位（地上照可以走）
 ## 物件（objects）可以寫：solid 擋路、hidden 隱藏要素、when 劇情條件成立才出現、art_variants 照條件換圖、
 ## art 用哪張圖（assets/sprites/props/<art>.png，不寫就用 id）、bob 浮在水上跟著浪起伏、behind 畫在所有人後面（外島、遠處的船）、
-## scenery 只是畫面（不擋路、不能調查、不登記成物件）。
+## scenery 只是畫面（不擋路、不能調查、不登記成物件）、covers_ground 那格地面照草畫（籬笆底下不畫土牆）。
 
 const TownMap := preload("res://src/town/town_map.gd")
 const DIR := "res://data/maps"
