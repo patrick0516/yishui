@@ -303,6 +303,28 @@ static func tile_variants(tile_name: String, cell: int) -> Array:
 	return _tiles[key]
 
 
+## 地面交界組（assets/tiles/<名字>_edges.png）：4×4 共 16 格，每格和地面圖塊一樣大。
+## 第 i 格畫「這種地面蓋到四個角」的樣子，i 的位元：左上 1、右上 2、左下 4、右下 8（位元是 1 的角是這種地面），
+## 交界的毛邊可以伸進別的角，其他地方透明（露出下一層地面）。格子對齊在四格地面交會的那個點上（往左上偏半格）。沒有圖回傳空陣列，改用程式算交界。
+static func tile_edges(tile_name: String, cell: int) -> Array:
+	var key := "%s_edges@%d" % [tile_name, cell]
+	if not _tiles.has(key):
+		var out: Array = []
+		var tex := _extra("res://assets/tiles".path_join(tile_name + "_edges.png"))
+		if tex != null:
+			var sheet := tex.get_image()
+			sheet.decompress()
+			sheet.convert(Image.FORMAT_RGBA8)
+			var size := sheet.get_width() / 4
+			for i in 16:
+				var one := sheet.get_region(Rect2i((i % 4) * size, (i / 4) * size, size, size))
+				if size != cell:
+					one.resize(cell, cell, Image.INTERPOLATE_NEAREST)
+				out.append(one)
+		_tiles[key] = out
+	return _tiles[key]
+
+
 ## 戰鬥時間軸的小頭像（assets/ui/faces/<人物id>.png，32×32）。
 static func face(actor_id: String) -> Texture2D:
 	return _extra("res://assets/ui/faces".path_join(actor_id + ".png"))
