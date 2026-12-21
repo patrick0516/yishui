@@ -2,16 +2,18 @@
 
 試玩版的所有聲音（`music/`、`ambience/`、`sfx/`）都是 `tools/audio/synth_audio.py` 用程式合成的：撥弦用 Karplus–Strong，鼓、海浪、風、蟲鳴用濾過的雜訊，笛子用正弦波加氣聲。沒有取用任何外部錄音或取樣。本專案把這些檔案以 **CC0 1.0**（公眾領域）釋出。
 
-重新產生：`python3 tools/audio/synth_audio.py assets/audio`（需要 numpy、ffmpeg；同一個種子每次結果一樣）。
+重新產生：`python3 tools/audio/synth_audio.py assets/audio` 產生環境音和音效，再跑 `python3 tools/audio/synth_music.py assets/audio` 產生六首配樂（需要 numpy、ffmpeg；同一個種子每次結果一樣；第二支會蓋掉第一支做的配樂）。
+
+配樂第二版（0.27.0）：古琴用加法合成（泛音各自衰減、吟猱顫音、滑音、泛音點），簫用正弦加氣聲、慢起音和延遲顫音，琵琶用撥弦加輪指，另有低音弦墊、框鼓、鑼、木魚。旋律是寫好的四句一段，立體聲，殘響尾巴繞回開頭，循環播放接得起來。
 
 | 檔案 | 用在哪 | 怎麼做的 |
 | --- | --- | --- |
-| music/title.ogg | 標題畫面、序章的夢 | D 宮五聲音階撥弦分解和弦，加笛子旋律 |
-| music/village_day.ogg | 白沙澳清晨、白天 | 撥弦旋律（D 宮）加低音 |
-| music/village_dusk.ogg | 白沙澳黃昏 | 撥弦旋律（B 羽調），比較稀疏 |
-| music/dawn_tension.ogg | 第二天清晨燭司查人 | 低持續音、零星的低音撥弦和悶鼓 |
-| music/night_raid.ogg | 戰鬥一：海寇夜襲 | 低鼓、反拍木魚聲、低音弦反覆音型 |
-| music/battle.ogg | 戰鬥二：燭司 | 較快的鼓、低音弦和撥弦高音旋律 |
+| music/title.ogg | 標題畫面、序章的夢 | A 羽，52 拍，約 74 秒：古琴分解和弦打底，簫唱四句，第三句古琴泛音 |
+| music/village_day.ogg | 白沙澳清晨、白天 | D 宮，72 拍，約 53 秒：琵琶唱旋律、古琴撥低音和五度，第三句換簫 |
+| music/village_dusk.ogg | 白沙澳黃昏 | B 羽，58 拍，約 66 秒：簫主旋律、古琴長音與泛音，最後一句琵琶輪指 |
+| music/dawn_tension.ogg | 第二天清晨燭司查人 | 50 拍，約 58 秒：低音弦墊磨著兩個相鄰的音、低音古琴、心跳般的框鼓、簫的長音、開頭一聲鑼 |
+| music/night_raid.ogg | 戰鬥一：海寇夜襲 | 96 拍，40 秒：框鼓、木魚、古琴低音反覆，每八小節一聲鑼，兩聲簫 |
+| music/battle.ogg | 戰鬥二：燭司 | 116 拍，約 50 秒：鼓組加琵琶主題，長音用輪指 |
 | ambience/harbor_day.ogg | 白沙澳白天、黃昏 | 海浪（濾過的雜訊，一波波起伏）加遠處海鷗 |
 | ambience/harbor_night.ogg | 夜裡 | 較輕的海浪、夜風、蟲鳴 |
 | ambience/indoor.ogg | 屋內 | 低的屋內底噪、隔著牆的浪聲 |
