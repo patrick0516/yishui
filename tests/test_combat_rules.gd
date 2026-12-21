@@ -214,3 +214,39 @@ func test_fengdeng_caps_art_at_three() -> String:
 	if float(hero["art_exp"]["zhumen_dao"]) <= 0.0:
 		return "超過上限的經驗應該存著"
 	return ""
+
+
+## 敵人威脅範圍：招式能打的格子不看有沒有人；範圍 = 走得到 + 走過去打得到。
+func test_threat_zone() -> String:
+	var board := CombatBoard.new()
+	var rows: Array = []
+	for y in 10:
+		rows.append("..........")
+	board.load_from({"terrain": rows, "legend": {}})
+	if board.skill_area(Vector2i(4, 4), "fanlang").size() != 4:
+		return "單格招式應該打前後左右 4 格"
+	if board.skill_area(Vector2i(4, 4), "luandao").size() != 8:
+		return "橫掃三格（各方向合起來）應該是周圍 8 格"
+	var ranged := board.skill_area(Vector2i(0, 0), "fangjian")
+	for c: Vector2i in ranged:
+		var dd := absi(c.x) + absi(c.y)
+		if dd < 2 or dd > 5 or not board.in_bounds(c):
+			return "遠程只到 2 到 5 格、不出界：%s" % str(c)
+	var blade := Fighter.from_actor("pirate_blade")
+	blade.team = "enemy"
+	blade.cell = Vector2i(2, 5)
+	var hero := Fighter.from_actor("hero")
+	hero.team = "player"
+	hero.cell = Vector2i(0, 0)
+	var t := board.threat(blade, [blade, hero])
+	if not t["move"].has(blade.cell):
+		return "原地也算走得到"
+	for c: Vector2i in t["attack"]:
+		if t["move"].has(c):
+			return "打得到的格子不該和走得到的重複"
+	var far := Vector2i(2, 5) + Vector2i(blade.move_points() + 1, 0)
+	if not board.in_bounds(far):
+		return "測試地圖太小，刀手移動力 %d" % blade.move_points()
+	if not t["attack"].has(far):
+		return "走到最遠再出手，應該打得到再過去一格"
+	return ""

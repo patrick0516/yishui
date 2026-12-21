@@ -223,6 +223,61 @@ func strikes(f: Fighter, cell: Vector2i, skill_id: String, fighters: Array) -> A
 	return out
 
 
+## 站在 cell 用 skill 可能打到的格子（不看那裡有沒有人；突進要中間沒擋、遠程 2 到 5 格）。給敵人威脅範圍用。
+func skill_area(cell: Vector2i, skill_id: String) -> Array:
+	var shape: String = Fighter.skill_data(skill_id).get("shape", "single")
+	var out: Array = []
+	match shape:
+		"single":
+			for d in DIRS:
+				out.append(cell + d)
+		"line2":
+			for d in DIRS:
+				for k in [1, 2]:
+					var c: Vector2i = cell + d * k
+					if blocked(c):
+						break
+					out.append(c)
+		"row3", "around8":
+			for dx in [-1, 0, 1]:
+				for dy in [-1, 0, 1]:
+					if dx != 0 or dy != 0:
+						out.append(cell + Vector2i(dx, dy))
+		"ranged":
+			for dx in range(-5, 6):
+				for dy in range(-5, 6):
+					var dd := absi(dx) + absi(dy)
+					if dd >= 2 and dd <= 5:
+						out.append(cell + Vector2i(dx, dy))
+		"dash":
+			for d in DIRS:
+				for k in [2, 3, 4]:
+					var clear := true
+					for j in range(1, k):
+						if blocked(cell + d * j):
+							clear = false
+							break
+					if not clear:
+						break
+					out.append(cell + d * k)
+	return out.filter(func(c: Vector2i) -> bool: return in_bounds(c) and not blocked(c))
+
+
+## 一個人的威脅範圍：move 走得到的格子（含原地），attack 走到那些格子後招式打得到、但走不到的格子。
+func threat(f: Fighter, fighters: Array) -> Dictionary:
+	var move: Dictionary = reachable(f, fighters)
+	move[f.cell] = 0
+	var attack := {}
+	for c: Vector2i in move:
+		for s: String in f.skills:
+			if String(Fighter.skill_data(s).get("shape", "single")) == "self":
+				continue
+			for a: Vector2i in skill_area(c, s):
+				if not move.has(a):
+					attack[a] = true
+	return {"move": move.keys(), "attack": attack.keys()}
+
+
 func adjacent_enemy(f: Fighter, cell: Vector2i, fighters: Array) -> bool:
 	for o: Fighter in fighters:
 		if o.alive() and o.team != f.team and manhattan(o.cell, cell) == 1:

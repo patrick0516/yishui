@@ -18,6 +18,8 @@ var menu: Array = []              # [{label, sub, enabled}]
 var menu_index := 0
 var menu_title := ""
 var preview_lines: Array = []
+var threat_on := false            # 敵人範圍小按鈕開著
+var show_threat_button := true
 var preview_cards: Array = []     # 選目標時的招式預覽卡（battle.gd 的 _show_preview）
 var hint := ""
 var _log: Array = []
@@ -111,6 +113,7 @@ func _draw_all() -> void:
 	_draw_active()
 	_draw_menu()
 	_draw_cards()
+	_draw_threat_button()
 	_draw_log()
 	if not _story_lines.is_empty():
 		_draw_story()
@@ -214,6 +217,28 @@ func _qi_bar(pos: Vector2, value: int) -> void:
 			_canvas.draw_colored_polygon(PackedVector2Array([tip + Vector2(-4, 0), tip + Vector2(sway, -h), tip + Vector2(4, 0)]), Color(0.95, 0.55, 0.15))
 			_canvas.draw_colored_polygon(PackedVector2Array([tip + Vector2(-2, 0), tip + Vector2(sway * 0.6, -h * 0.6), tip + Vector2(2, 0)]), Color(1.0, 0.9, 0.55))
 	_text(pos + Vector2(34, 30), "%d / 100" % value, 11, Pal.PAPER_DARK)
+
+
+## 左下角的「敵人範圍」小按鈕：滑鼠點一下開、再點一下關（鍵盤是按住 Tab）。
+## 有 assets/ui/battle/threat_button.png（開）和 threat_button_off.png（關）就用圖，96×28。
+const THREAT_BUTTON := Rect2(8, 484, 96, 28)
+
+
+func threat_button_at(pos: Vector2) -> bool:
+	return show_threat_button and THREAT_BUTTON.has_point(pos)
+
+
+func _draw_threat_button() -> void:
+	if not show_threat_button:
+		return
+	var art := Art.ui_image("battle/threat_button" if threat_on else "battle/threat_button_off")
+	if art != null:
+		_canvas.draw_texture_rect(art, THREAT_BUTTON, false)
+		return
+	_canvas.draw_rect(THREAT_BUTTON, Color(Pal.CINNABAR, 0.85) if threat_on else Color(Pal.INK, 0.8))
+	_canvas.draw_rect(THREAT_BUTTON, Color(Pal.GOLD, 0.8), false, 1.0)
+	_text(THREAT_BUTTON.position + Vector2(8, 19), "敵人範圍", 13, Pal.PAPER)
+	_text(THREAT_BUTTON.position + Vector2(66, 19), "Tab", 11, Pal.PAPER_DARK)
 
 
 ## 滑鼠在選單的第幾列；不在選單上回傳 -1（和 _draw_menu 用同一套位置）。

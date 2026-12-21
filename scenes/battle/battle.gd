@@ -31,6 +31,13 @@ var texts: Dictionary = {}
 var origin := Vector2.ZERO
 var active: Fighter = null
 var cursor := Vector2i.ZERO
+# 敵人威脅範圍（協調者 12/21 定的玩法）：指著或點敵人看那個人的範圍，按住 Tab 或按左下的小按鈕看全部敵人
+var _threat_hover := ""      # 滑鼠指著（或走位游標停在）的敵人
+var _threat_pinned := ""     # 點過的敵人，再點一次取消
+var _threat_key := false     # 按住 Tab
+var _threat_toggle := false  # 滑鼠按了小按鈕
+var _threat_cache := {}
+var _threat_cache_key := 0
 var reach: Dictionary = {}
 var start_cell := Vector2i.ZERO
 var menu_actions: Array = []        # 與 hud.menu 同順序：{kind, id}
@@ -335,6 +342,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			add_child(menu)
 			menu.open(GameMenu.BATTLE_TABS, "difficulty")
 		return
+	if event is InputEventKey and event.keycode == KEY_TAB and not event.echo:
+		_threat_key = event.pressed
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT \
+			and hud.threat_button_at(event.position):
+		_threat_toggle = not _threat_toggle
+		hud.threat_on = _threat_toggle
+		hud.refresh()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseMotion:
+		var over := _fighter_at(Vector2i(((event.position - origin) / CELL).floor()))
+		_threat_hover = over.id if over != null and over.team == "enemy" else ""
 	if phase == Phase.BUSY:
 		return
 	if event is InputEventMouse:
@@ -352,6 +373,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Phase.MOVE:
 			if dir != Vector2i.ZERO and combat.board.in_bounds(cursor + dir):
 				cursor += dir
+				var over := _fighter_at(cursor)
+				_threat_hover = over.id if over != null and over.team == "enemy" else ""
 			elif accept and reach.has(cursor):
 				_confirm_move()
 		Phase.MENU:
@@ -422,6 +445,10 @@ func _mouse(event: InputEventMouse) -> void:
 				_enter_menu()
 		return
 	if event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var clicked := _fighter_at(cell)
+	if phase in [Phase.MOVE, Phase.MENU] and clicked != null and clicked.team == "enemy" and row < 0:
+		_threat_pinned = "" if _threat_pinned == clicked.id else clicked.id
 		return
 	match phase:
 		Phase.MOVE:
@@ -775,6 +802,7 @@ func _return_bag_items() -> void:
 
 func _finish() -> void:
 	phase = Phase.OVER
+	hud.show_threat_button = false
 	active = null
 	hud.active = null
 	hud.menu = []
@@ -891,6 +919,7 @@ func _draw() -> void:
 		Phase.BLINK:
 			for c: Vector2i in blink_cells:
 				_draw_overlay(c, "move", Color(0.5, 0.4, 0.8, 0.3), pulse)
+	_draw_threat()
 	_draw_move_path(shake)
 	var drawn: Array = combat.fighters.filter(func(f): return _alpha.get(f.id, 0.0) > 0.0)
 	drawn.sort_custom(func(a, b): return _pos[a.id].y < _pos[b.id].y)
@@ -1118,6 +1147,84 @@ func _draw_facing_choices(pulse: float, shake: Vector2) -> void:
 		draw_colored_polygon(tri, color)
 		tri.append(tri[0])
 		draw_polyline(tri, Color(Pal.INK, 0.8), 1.0)
+
+
+func _fighter_at(c: Vector2i) -> Fighter:
+	if combat == null:
+		return null
+	for f: Fighter in combat.fighters:
+		if f.alive() and f.cell == c:
+			return f
+	return null
+
+
+## 某個敵人的威脅範圍（快取：所有人的位置、生死沒變就不重算）。
+func _threat_for(f: Fighter) -> Dictionary:
+	var parts: Array = []
+	for o: Fighter in combat.fighters:
+		parts.append([o.id, o.cell, o.alive()])
+	var key := hash(parts)
+	if key != _threat_cache_key:
+		_threat_cache = {}
+		_threat_cache_key = key
+	if not _threat_cache.has(f.id):
+		_threat_cache[f.id] = combat.board.threat(f, combat.fighters)
+	return _threat_cache[f.id]
+
+
+## 全部活著的敵人威脅範圍合起來（走得到加打得到）。
+func _threat_all() -> Array:
+	var cells := {}
+	for f: Fighter in combat.fighters:
+		if f.alive() and f.team == "enemy":
+			var t := _threat_for(f)
+			for c: Vector2i in t["move"]:
+				cells[c] = true
+			for c: Vector2i in t["attack"]:
+				cells[c] = true
+	return cells.keys()
+
+
+## 威脅範圍：按住 Tab 或開了小按鈕時，全部敵人的範圍淡淡一層紅；
+## 指著或點著某個敵人時，那個人走得到的格子淡紅、走過去打得到的格子畫朱色斜紋。
+## 圖：assets/ui/battle/overlay_threat.png（斜紋，打得到的格子和全部敵人用）、overlay_threat_move.png（敵人走得到的格子），48×48。
+func _draw_threat() -> void:
+	if phase == Phase.OVER or combat == null:
+		return
+	var hatch := Art.ui_image("battle/overlay_threat")
+	var move_art := Art.ui_image("battle/overlay_threat_move")
+	if _threat_key or _threat_toggle:
+		for c: Vector2i in _threat_all():
+			if hatch != null:
+				draw_texture_rect(hatch, _cell_rect(c), false, Color(1, 1, 1, 0.55))
+			else:
+				draw_rect(_cell_rect(c), Color(0.85, 0.18, 0.12, 0.16))
+	var who := _threat_pinned if _threat_pinned != "" else _threat_hover
+	var f := _actor(who) if who != "" else null
+	if f == null or not f.alive():
+		return
+	var t := _threat_for(f)
+	for c: Vector2i in t["move"]:
+		if move_art != null:
+			draw_texture_rect(move_art, _cell_rect(c), false)
+		else:
+			draw_rect(_cell_rect(c).grow(-2), Color(0.85, 0.18, 0.12, 0.14))
+	for c: Vector2i in t["attack"]:
+		if hatch != null:
+			draw_texture_rect(hatch, _cell_rect(c), false)
+		else:
+			_draw_hatch(_cell_rect(c).grow(-2), Color(0.85, 0.18, 0.12, 0.45))
+
+
+## 程式畫的斜紋：每 8 像素一條左下到右上的線。
+func _draw_hatch(r: Rect2, color: Color) -> void:
+	var step := 8.0
+	var k := 0.0
+	while k < r.size.x + r.size.y:
+		var a := Vector2(r.position.x + maxf(0.0, k - r.size.y), r.position.y + minf(k, r.size.y))
+		var b := Vector2(r.position.x + minf(k, r.size.x), r.position.y + maxf(0.0, k - r.size.x))
+		draw_line(a, b, color, 1.5)
+		k += step
 
 
 ## 走位時從自己到游標（選目標時到出手的位置）的路線。
