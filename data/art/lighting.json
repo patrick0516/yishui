@@ -9,7 +9,7 @@
 		"window_energy": 0.35,
 		"window_radius": 40,
 		"fog_alpha": 0.16,
-		"post": {"sun": [1.1, 1.03, 0.92], "fog": [214, 218, 208], "fog_k": 0.55, "lo": [18, 28, 34], "hi": [247, 244, 228], "exp": 1.08, "sat": 0.85, "rays": 0.3, "crush": 1.25},
+		"post": {"sun": [1.1, 1.03, 0.92], "fog": [214, 218, 208], "fog_k": 0.55, "lo": [18, 28, 34], "hi": [247, 244, 228], "exp": 1.08, "sat": 0.85, "rays": 0.3, "crush": 1.25, "bloom": 0.6},
 		"shadow": {"len": 0.85, "alpha": 0.44, "color": [0.46, 0.56, 0.66]}
 	},
 	"day": {
@@ -21,7 +21,7 @@
 		"window_energy": 0.0,
 		"window_radius": 40,
 		"fog_alpha": 0.05,
-		"post": {"sun": [1.1, 1.06, 0.98], "fog": [222, 220, 200], "fog_k": 0.2, "lo": [20, 30, 30], "hi": [250, 246, 226], "exp": 1.04, "sat": 1.0, "rays": 0.18, "crush": 1.25},
+		"post": {"sun": [1.1, 1.06, 0.98], "fog": [222, 220, 200], "fog_k": 0.2, "lo": [20, 30, 30], "hi": [250, 246, 226], "exp": 1.04, "sat": 1.0, "rays": 0.18, "crush": 1.25, "bloom": 0.6},
 		"shadow": {"len": 0.4, "alpha": 0.4, "color": [0.4, 0.46, 0.5]}
 	},
 	"dusk": {
@@ -33,7 +33,7 @@
 		"window_energy": 0.75,
 		"window_radius": 44,
 		"fog_alpha": 0.1,
-		"post": {"sun": [1.16, 1.06, 0.9], "fog": [226, 214, 172], "fog_k": 0.38, "lo": [18, 28, 30], "hi": [250, 242, 214], "exp": 1.1, "sat": 0.95, "rays": 0.42, "crush": 1.25},
+		"post": {"sun": [1.16, 1.06, 0.9], "fog": [226, 214, 172], "fog_k": 0.38, "lo": [18, 28, 30], "hi": [250, 242, 214], "exp": 1.1, "sat": 0.95, "rays": 0.42, "crush": 1.25, "bloom": 0.6},
 		"shadow": {"len": 1.0, "alpha": 0.55, "color": [0.32, 0.4, 0.46]}
 	},
 	"night": {
@@ -45,7 +45,7 @@
 		"window_energy": 1.1,
 		"window_radius": 52,
 		"fog_alpha": 0.14,
-		"post": {"sun": [1.0, 1.0, 1.06], "fog": [58, 66, 92], "fog_k": 0.3, "lo": [8, 12, 22], "hi": [214, 222, 240], "exp": 1.0, "sat": 0.8, "rays": 0.0, "crush": 1.1},
+		"post": {"sun": [1.0, 1.0, 1.06], "fog": [58, 66, 92], "fog_k": 0.3, "lo": [8, 12, 22], "hi": [214, 222, 240], "exp": 1.0, "sat": 0.8, "rays": 0.0, "crush": 1.1, "bloom": 0.9},
 		"shadow": {"len": 0.25, "alpha": 0.16, "color": [0.2, 0.24, 0.36]}
 	},
 	"dawn2": {
@@ -57,8 +57,8 @@
 		"window_energy": 0.2,
 		"window_radius": 40,
 		"fog_alpha": 0.22,
-		"post": {"sun": [1.1, 1.03, 0.92], "fog": [214, 218, 208], "fog_k": 0.6, "lo": [18, 28, 34], "hi": [247, 244, 228], "exp": 1.08, "sat": 0.82, "rays": 0.3, "crush": 1.25},
+		"post": {"sun": [1.1, 1.03, 0.92], "fog": [214, 218, 208], "fog_k": 0.6, "lo": [18, 28, 34], "hi": [247, 244, 228], "exp": 1.08, "sat": 0.82, "rays": 0.3, "crush": 1.25, "bloom": 0.6},
 		"shadow": {"len": 0.85, "alpha": 0.44, "color": [0.46, 0.56, 0.66]}
 	},
-	"_post": "post：室外整體氛圍（shaders/scene_post.gdshader），參數照村中心樣板的合成（art/ai_round2/style_scene.py 的 TOD）：sun 日光倍數、fog 霧色（0–255）、fog_k 畫面上方的霧濃淡、lo／hi 調色的暗部與亮部顏色（0–255）、exp 曝光、sat 彩度、rays 左上光束強度、crush 暗部壓多深（樣板的暗處比遊戲畫面暗）。shadow：長影子，len 1 是樣板黃昏的長度（高 h 的點落在右下 0.78h、0.22h）、alpha 濃淡、color 影子顏色倍數。"
+	"_post": "post：室外整體氛圍（shaders/scene_post.gdshader），參數照村中心樣板的合成（art/ai_round2/style_scene.py 的 TOD）：sun 日光倍數、fog 霧色（0–255）、fog_k 畫面上方的霧濃淡、lo／hi 調色的暗部與亮部顏色（0–255）、exp 曝光、sat 彩度、rays 左上光束強度、crush 暗部壓多深（樣板的暗處比遊戲畫面暗）、bloom 泛光強度（燈籠、亮處往外暈）。shadow：長影子，len 1 是樣板黃昏的長度（高 h 的點落在右下 0.78h、0.22h）、alpha 濃淡、color 影子顏色倍數。"
 }

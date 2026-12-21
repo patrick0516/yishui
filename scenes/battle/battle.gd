@@ -13,6 +13,8 @@ const BoardPainter := preload("res://src/art/battle_board_painter.gd")
 const AreaPainter := preload("res://src/art/area_painter.gd")
 const Area := preload("res://src/town/area_data.gd")
 const Outcome := preload("res://src/combat/battle_outcome.gd")
+const GroundField := preload("res://src/art/ground_field.gd")
+const GROUND_SHADER := preload("res://shaders/ground.gdshader")
 const ACTOR_SIZE := Vector2(64, 96)      # 戰鬥中所有人一律 64×96，腳底踩在格子底邊（美術換圖時不用再改）
 const FOOT_LIFT := 6.0
 const DEFAULT_BATTLE := "harbor_raid"
@@ -66,6 +68,7 @@ var _background: Texture2D
 var _map_ground: Texture2D
 var _map_scale := 1.0
 var _map_offset := Vector2.ZERO
+var _ground_layer: ColorRect = null   # 白沙澳的地面用跟城鎮一樣的 shader 畫（CHANGELOG 0.31.0）
 var _map_props: Array = []
 var _overlay: Texture2D
 var _hostage_cell := Vector2i(-1, -1)
@@ -131,6 +134,9 @@ func _setup_backdrop(data: Dictionary) -> void:
 	_map_ground = Art.background(m["area"])
 	if _map_ground:
 		_map_scale = float(CELL) / float(Screen.CELL)
+	elif _use_shader_ground(area):
+		_map_ground = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
+		_add_ground_layer(area)
 	else:
 		_map_ground = ImageTexture.create_from_image(AreaPainter.ground_image(area, CELL))
 	var board_rect := Rect2(map_origin * CELL, Vector2(combat.board.size) * CELL)
@@ -147,6 +153,35 @@ func _setup_backdrop(data: Dictionary) -> void:
 	_map_props.sort_custom(func(a, b): return a["sort_y"] < b["sort_y"])
 	_overlay = BoardPainter.paint_overlay(combat.board, CELL)
 	_background = _overlay
+
+
+func _use_shader_ground(area: Dictionary) -> bool:
+	return bool(AreaPainter._tile_table().get("shader_ground", false)) and not area.get("indoor", false)
+
+
+## 戰鬥地圖的地面跟城鎮一樣用 shaders/ground.gdshader 畫（每格 48，所以整塊放大 1.5 倍），畫在戰鬥畫面底下。
+func _add_ground_layer(area: Dictionary) -> void:
+	var map_px := Vector2(Area.size_of(area) * Screen.CELL)
+	var ink := ColorRect.new()
+	ink.color = Color(0.06, 0.06, 0.07)
+	ink.size = Vector2(Screen.SIZE)
+	ink.show_behind_parent = true
+	ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ink)
+	_ground_layer = ColorRect.new()
+	_ground_layer.position = _map_offset
+	_ground_layer.size = map_px * float(CELL) / float(Screen.CELL)
+	_ground_layer.show_behind_parent = true
+	_ground_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var field := ImageTexture.create_from_image(GroundField.build(area))
+	var mat := ShaderMaterial.new()
+	mat.shader = GROUND_SHADER
+	mat.set_shader_parameter("field_near", field)
+	mat.set_shader_parameter("field_lin", field)
+	mat.set_shader_parameter("map_px", map_px)
+	mat.set_shader_parameter("cell", float(Screen.CELL))
+	_ground_layer.material = mat
+	add_child(_ground_layer)
 
 
 func _track(f: Fighter) -> void:
@@ -873,6 +908,8 @@ func _leave() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _ground_layer != null:
+		(_ground_layer.material as ShaderMaterial).set_shader_parameter("anim_time", _time)
 	_update_unit_rects()
 	_shake = maxf(0.0, _shake - delta)
 	for id: String in _flash.keys():
@@ -909,8 +946,9 @@ func _draw() -> void:
 		shake = Vector2(randf_range(-2, 2), randf_range(-2, 2)).round()
 	draw_set_transform(shake)
 	if _map_ground:
-		draw_rect(Rect2(Vector2.ZERO, Vector2(Screen.SIZE)), Color(0.06, 0.06, 0.07))
-		draw_texture_rect(_map_ground, Rect2(_map_offset, _map_ground.get_size() * _map_scale), false)
+		if _ground_layer == null:
+			draw_rect(Rect2(Vector2.ZERO, Vector2(Screen.SIZE)), Color(0.06, 0.06, 0.07))
+			draw_texture_rect(_map_ground, Rect2(_map_offset, _map_ground.get_size() * _map_scale), false)
 		draw_set_transform(shake + _map_offset)
 		for prop: Dictionary in _map_props:
 			AreaPainter.draw_prop(self, prop, CELL, _time)

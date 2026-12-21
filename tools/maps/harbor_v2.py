@@ -145,7 +145,7 @@ OBJECTS = [
      "_說明": "村口牌坊，只是畫面（牌樓兩柱在 (3,19)(3,23)，中間 3 格人馬都過得去）；出村的觸發格是 village_gate"},
     {"id": "clam_basket", "cells": [[7, 20]], "mark": "o"},
     # B 村中心
-    {"id": "banyan", "cells": [[28, 14]], "art": "banyan", "solid": True,
+    {"id": "banyan", "cells": [[28, 14]], "art": "banyan", "solid": True, "sway": {"amp": 2, "period": 3.5, "pivot": 0.55, "mode": "crown"},
      "_說明": "村中心的大榕樹（設計稿第 4 節 B），樹幹佔 (28,14)，氣根後 (27,15) 是支線 S1 的香囊"},
     {"id": "banyan_roots", "cells": [[27, 15]], "hidden": True, "mark": "!"},
     {"id": "well", "cells": [[31, 18]], "mark": "o"},
@@ -215,6 +215,41 @@ OBJECTS = [
      "when": [{"flag": "dream_two_seen", "equals": True}],
      "_說明": "第二天清晨泊在小棧橋外的走私船（船尾一盞綠燈），「動手」結尾小六帶主角搭它去翁山"},
 ]
+# 村中心樣板（art/round2 23754db，docs/art/風格樣板.md）的擺件：位置照樣板 layout.json 量到的「相對位置」，
+# 對到這張地圖上的大榕樹、雜貨鋪、陳家、井（offset 是像素；只是畫面，不擋路、不能調查）。
+BANYAN, SHOP, CHEN, WELL, STALL = [28, 14], [16, 14], [37, 14], [31, 18], [18, 16]
+DRESSING = [
+    ("banyan_roots_layer", BANYAN, "banyan_roots", 0, 6, {"sway": {"amp": 2, "period": 3.0, "pivot": 0.3, "mode": "hang"}}),
+    ("tree_ribbon_1", BANYAN, "v_ribbon", -118, 14, {"lift": 122}),
+    ("tree_ribbon_2", BANYAN, "v_ribbon", -104, 16, {"lift": 104}),
+    ("tree_ribbon_3", BANYAN, "v_ribbon", -40, 20, {"lift": 112}),
+    ("tree_ribbon_4", BANYAN, "v_ribbon", 70, 18, {"lift": 118}),
+    ("tree_ribbon_5", BANYAN, "v_ribbon", 120, 16, {"lift": 126}),
+    ("tree_lantern_w", BANYAN, "v_lantern", -72, 22, {"lift": 118}),
+    ("tree_lantern_e", BANYAN, "v_lantern", 96, 20, {"lift": 104}),
+    ("earth_shrine", BANYAN, "v_altar", -74, 20, {}),
+    ("banyan_bench", BANYAN, "v_bench_3", 78, 26, {}),
+    ("go_table", BANYAN, "v_go", 134, 28, {}),
+    ("root_stones", BANYAN, "v_rocks_0", -126, 8, {}),
+    ("shop_jars_big", SHOP, "v_jars_0", -112, 16, {}),
+    ("shop_jars_small", SHOP, "v_jars_2", -90, 19, {}),
+    ("shop_scale", SHOP, "v_scale", 32, 26, {}),
+    ("shop_plant", SHOP, "v_plant_2", 162, -8, {}),
+    ("shop_plant_front", SHOP, "v_plant_0", -108, 102, {}),
+    ("stall_stool", STALL, "v_stool", 76, 6, {}),
+    ("chen_net_pile", CHEN, "v_mend", -88, 24, {}),
+    ("chen_jars", CHEN, "v_jars_5", 78, 12, {}),
+    ("chen_plant", CHEN, "v_plant_1", 110, 38, {}),
+    ("chen_plant_back", CHEN, "v_plant_5", -136, -44, {}),
+    ("chen_hen", CHEN, "v_hen", -40, 96, {}),
+    ("well_wash_stone", WELL, "v_wash", 60, 4, {}),
+    ("well_jar", WELL, "v_jars_1", -36, 6, {}),
+    ("well_stones", WELL, "v_rocks_4", -110, 28, {}),
+    ("well_stones_2", WELL, "v_rocks_3", 136, 32, {}),
+]
+for oid, cell_at, art, dx, dy, extra in DRESSING:
+    OBJECTS.append(dict({"id": oid, "cells": [cell_at], "art": art, "scenery": True, "offset": [dx, dy]}, **extra))
+
 # 網寮後院的籬笆：y=9、x 41–48，縫在 (49,9)
 for x in range(41, 49):
     OBJECTS.append({"id": "fence_%d" % x, "cells": [[x, 9]], "art": "fence_2", "scenery": True, "covers_ground": True})
@@ -244,8 +279,8 @@ NPCS = [  # id, 格子, 時段, 其他
 ]
 
 LANTERNS = [[59, 18], [60, 18], [61, 17], [56, 27], [24, 25], [13, 25],
-            {"cell": [26, 13], "when": [{"flag": "time_of_day", "equals": "dusk"}], "_說明": "黃昏大榕樹上的兩盞小燈籠（設計稿第 4 節 B）"},
-            {"cell": [31, 13], "when": [{"flag": "time_of_day", "equals": "dusk"}]},
+            {"cell": [26, 11], "when": [{"flag": "time_of_day", "equals": "dusk"}], "_說明": "黃昏大榕樹上的兩盞小燈籠（設計稿第 4 節 B；燈籠圖是 tree_lantern_w／e）"},
+            {"cell": [31, 11], "when": [{"flag": "time_of_day", "equals": "dusk"}]},
             {"cell": [62, 17], "glow_only": True, "when": [{"flag": "harbor_raid_won", "equals": True}, {"flag": "time_of_day", "equals": "night"}]}]
 
 # 錨點：設計稿第 9 節第三版的 16 個；網寮前院原本寫 (45,15) 是中間那個曬網架，挪到架子前面 (46,16)

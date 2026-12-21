@@ -756,6 +756,9 @@ static func props(data: Dictionary, cell: int) -> Array:
 			top_left = top_left.min(Vector2(c[0], c[1]))
 			bottom_right = bottom_right.max(Vector2(c[0], c[1]))
 		var rect := Rect2(top_left * cell, (bottom_right - top_left + Vector2.ONE) * cell)
+		# offset：照樣板擺件表微調的像素位移（格子太粗，擺件要放在房子門邊、樹下的哪一點）
+		if object.has("offset"):
+			rect.position += Vector2(float(object["offset"][0]), float(object["offset"][1])) * (float(cell) / 32.0)
 		# on_roof：在屋頂上的東西（毽子）要畫在房子後面，排序往下推三格
 		var sort_y := rect.end.y - 1 + (cell * 3 if object.get("on_roof", false) else 0)
 		# behind：畫在所有人和房子後面（海上的外島、遠處的船），不跟人一起排前後
@@ -763,7 +766,7 @@ static func props(data: Dictionary, cell: int) -> Array:
 			sort_y = -100000.0 + rect.end.y
 		var prop := {"kind": "object", "id": object["id"], "rect": rect, "sort_y": sort_y}
 		# art：這個物件用哪張圖（好幾個物件共用一張、或圖名跟物件 id 不同時）；bob：浮在水上跟著浪上下
-		for key: String in ["when", "art_variants", "art", "bob", "art_scale"]:
+		for key: String in ["when", "art_variants", "art", "bob", "art_scale", "lift", "sway"]:
 			if object.has(key):
 				prop[key] = object[key]
 		list.append(prop)
@@ -825,8 +828,10 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: flo
 				lift = roundf(sin(time * 1.4 + rect.position.x * 0.05) * 1.5)
 			else:
 				_contact_shadow(canvas, rect.get_center().x - size.x * 0.42, rect.get_center().x + size.x * 0.42, rect.end.y, 2.0)
-			var place := Rect2(rect.get_center().x - size.x / 2.0, rect.end.y - size.y + lift, size.x, size.y)
-			if anim.is_empty():
+			var place := Rect2(rect.get_center().x - size.x / 2.0, rect.end.y - size.y + lift - float(prop.get("lift", 0.0)), size.x, size.y)
+			if anim.is_empty() and prop.has("sway"):
+				_draw_swaying(canvas, tex, place, prop["sway"], time, rect.position.x)
+			elif anim.is_empty():
 				canvas.draw_texture_rect(tex, place, false)
 			else:
 				var frames: Array = anim["frames"]
@@ -844,10 +849,36 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: flo
 			_draw_object(canvas, prop["id"], prop["rect"], cell, time)
 
 
+## 樹葉擺動、氣根晃動（風格樣板第四節第 5 項）：圖切成兩像素高的橫條，各條往左右移整數像素。
+## sway：{amp 最大位移像素, period 秒, pivot 不動的分界（0–1，從上算）, mode "crown" 樹冠（分界以上動、越高越多）或 "hang" 垂下的氣根（分界以下動、越低越多）}。
+static func _draw_swaying(canvas: CanvasItem, tex: Texture2D, place: Rect2, sway: Dictionary, time: float, phase: float) -> void:
+	var amp := float(sway.get("amp", 2.0))
+	var period := maxf(0.5, float(sway.get("period", 3.5)))
+	var pivot := clampf(float(sway.get("pivot", 0.6)), 0.0, 1.0)
+	var hang: bool = String(sway.get("mode", "crown")) == "hang"
+	var h := tex.get_height()
+	var scale := place.size.y / float(h)
+	var wave := sin(time * TAU / period + phase * 0.01)
+	var gust := 0.6 + 0.4 * sin(time * TAU / (period * 2.7) + 1.3)
+	var row := 0
+	while row < h:
+		var t := float(row) / float(h)
+		var weight := 0.0
+		if hang and t > pivot:
+			weight = sin(PI * (t - pivot) / maxf(0.01, 1.0 - pivot))   # 中段晃最多，落地的根腳不動
+		elif not hang and t < pivot:
+			weight = pow(1.0 - t / maxf(0.01, pivot), 1.5)
+		var dx := roundf(amp * weight * wave * gust)
+		var band := mini(2, h - row)
+		canvas.draw_texture_rect_region(tex, Rect2(place.position.x + dx * scale, place.position.y + row * scale, place.size.x, band * scale),
+				Rect2(0, row, tex.get_width(), band))
+		row += band
+
+
 ## 長影子（風格樣板第四節第 1 項）：把物件的圖壓扁、往右下斜切，畫成地上的影子。光從左上來；
 ## 高 h 的點落在 (+0.78h, +0.22h)×length。只畫有正式圖的房子和物件；浮在水上的、遠景的不畫。
 static func draw_prop_shadow(canvas: CanvasItem, prop: Dictionary, cell: int, art_name: String, length: float, color: Color) -> void:
-	if length <= 0.0 or color.a <= 0.0 or prop.get("bob", false) or prop.get("sort_y", 0.0) < -1000.0:
+	if length <= 0.0 or color.a <= 0.0 or prop.get("bob", false) or prop.get("lift", 0.0) > 0.0 or prop.get("sort_y", 0.0) < -1000.0:
 		return
 	var rect: Rect2 = prop["rect"]
 	var tex: Texture2D = null
@@ -859,6 +890,8 @@ static func draw_prop_shadow(canvas: CanvasItem, prop: Dictionary, cell: int, ar
 		place = building_sprite_rect(prop)
 	elif prop["kind"] == "object":
 		var image_name := art_name if art_name != "" else String(prop.get("art", prop["id"]))
+		if image_name == "banyan_roots":
+			return   # 氣根層的影子已經畫在大榕樹的影子裡
 		tex = Art.prop_image(image_name)
 		if tex == null or not Art.prop_anim(image_name).is_empty():
 			return
@@ -903,7 +936,12 @@ static func building_sprite_rect(prop: Dictionary) -> Rect2:
 	if tex == null:
 		return Rect2()
 	var rect: Rect2 = prop["rect"]
-	# 寬度對齊占地、照圖的長寬比算高度（第二版白沙澳的占地和舊圖寬度不同，先等比縮放頂著，不壓扁也不拉長）
+	var scale := float(prop.get("cell", 32)) / 32.0
+	# 照新占地畫的圖（寬度跟占地差不到一成五）：原尺寸置中，一個像素都不縮，保持清楚
+	if absf(tex.get_width() * scale - rect.size.x) <= rect.size.x * 0.15:
+		var size := Vector2(tex.get_size()) * scale
+		return Rect2(rect.get_center().x - size.x / 2.0, rect.end.y - size.y, size.x, size.y)
+	# 舊圖（寬度跟新占地差很多）：寬度對齊占地、照圖的長寬比算高度，先等比縮放頂著，不壓扁也不拉長
 	var h := tex.get_height() * rect.size.x / float(tex.get_width())
 	return Rect2(rect.position.x, rect.end.y - h, rect.size.x, h)
 

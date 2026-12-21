@@ -882,6 +882,32 @@ func _draw() -> void:
 	_draw_name_tag()
 
 
+## 人物左上的受光邊：室外、有太陽的時段才有（夜裡、室內沒有）。
+func _rim_color() -> Color:
+	if _ground_layer == null or time_of_day() == "night":
+		return Color(0, 0, 0, 0)
+	return Color(1.0, 0.86, 0.58, 0.45)
+
+
+## 樹影裡的光斑（樣板第四節第 4 項）：樹冠影子中間幾塊會慢慢晃的亮斑，像陽光從葉縫漏下來。
+func _draw_leaf_light(prop: Dictionary, length: float) -> void:
+	if not prop.has("sway") or String(prop["sway"].get("mode", "crown")) != "crown":
+		return
+	var rect: Rect2 = prop["rect"]
+	var foot := Vector2(rect.get_center().x, rect.end.y)
+	var shear := Vector2(0.78, 0.22) * length
+	for i in 9:
+		var height := 120.0 + fposmod(i * 37.0, 150.0)
+		var spread := (fposmod(i * 0.618, 1.0) - 0.5) * 220.0
+		var wobble := Vector2(sin(_time * TAU / 4.0 + i) * 3.0, cos(_time * TAU / 4.0 + i * 1.7) * 2.0).round()
+		var at := foot + shear * height + Vector2(spread, fposmod(i * 13.0, 30.0) - 15.0) + wobble
+		var r := 5.0 + fposmod(i * 3.3, 6.0)
+		draw_set_transform(at, 0.0, Vector2(1.0, 0.55))
+		draw_circle(Vector2.ZERO, r, Color(1.0, 0.92, 0.66, 0.1))
+		draw_circle(Vector2.ZERO, r * 0.55, Color(1.0, 0.94, 0.7, 0.12))
+	draw_set_transform(Vector2.ZERO)
+
+
 ## 長影子：照時段的長度和濃淡（data/art/lighting.json 的 shadow），先全部畫在地上，再畫房子、物件、人。
 func _draw_long_shadows(items: Array) -> void:
 	if _lighting == null or _area.get("indoor", false) or _ground_layer == null:
@@ -895,6 +921,7 @@ func _draw_long_shadows(items: Array) -> void:
 	for item: Dictionary in items:
 		if item.has("prop"):
 			Painter.draw_prop_shadow(self, item["prop"], CELL_SIZE, _prop_art(item["prop"]), length, color)
+			_draw_leaf_light(item["prop"], length)
 		elif item.has("actor"):
 			var foot: Vector2 = item["actor"]["pos"] + Vector2(CELL_SIZE / 2.0, CELL_SIZE - 2)
 			Painter.draw_figure_shadow(self, foot, _shown_rect(item["actor"]["id"]).size.y * 0.85, length, color)
@@ -1067,7 +1094,7 @@ func _draw_actor(actor: Dictionary) -> void:
 		pose = "carry"
 	var offset := _begin_scale(pos)
 	Drawer.draw(self, actor_id, rect, facing, side, actor["frame"], actor["frame"] > 0, _time, modulate, offset,
-			pose, pose_time, _actor_scale)
+			pose, pose_time, _actor_scale, _rim_color())
 	if carrying and not Art.has_pose(HERO_ID, "carry"):
 		_draw_clam_basket(rect, actor["frame"])
 	draw_set_transform(Vector2.ZERO)

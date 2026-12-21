@@ -13,7 +13,8 @@ uniform vec3 hi = vec3(0.98, 0.95, 0.84);
 uniform float expo = 1.0;
 uniform float sat = 1.0;
 uniform float rays = 0.0;
-uniform float crush = 1.0;   // 暗部壓多深（pow），樣板的暗處比我們畫面上的暗；>1 越大越暗
+uniform float crush = 1.0;
+uniform float bloom = 0.0;   // 泛光（樣板第四節第 9 項）：亮過門檻的地方往外暈開   // 暗部壓多深（pow），樣板的暗處比我們畫面上的暗；>1 越大越暗
 uniform float vignette = 0.6;   // 樣板的四角暗化乘這個（前景樹枝、芒草已經壓暗了角落，全開會比樣板暗太多）
 uniform float tilt = 1.0;
 uniform float anim_time = 0.0;
@@ -75,6 +76,13 @@ void fragment() {
 		float ray = clamp(q - 0.35, 0.0, 1.4) * clamp(1.0 - length(px + 40.0) / 760.0, 0.0, 1.0);
 		ray *= 0.8 + 0.2 * sin(anim_time * 6.2831 / 8.0);
 		c = 1.0 - (1.0 - clamp(c, 0.0, 1.0)) * (1.0 - ray * rays * fog_color);
+	}
+	// 泛光：拿畫面縮小的兩層（越小越糊）裡亮過 0.65 的部分疊上去
+	if (bloom > 0.0) {
+		vec3 b1 = max(textureLod(screen_texture, uv, 3.0).rgb * sun - 0.65, vec3(0.0));
+		vec3 b2 = max(textureLod(screen_texture, uv, 5.0).rgb * sun - 0.65, vec3(0.0));
+		vec3 b = clamp(b1 * 1.2 + b2 * 1.1, 0.0, 1.0) * bloom;
+		c = 1.0 - (1.0 - clamp(c, 0.0, 1.0)) * (1.0 - b);
 	}
 	c = grade(c);
 	COLOR = vec4(c, 1.0);

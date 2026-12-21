@@ -91,33 +91,34 @@ vec3 rgb(float r, float g, float b) {
 }
 
 vec3 grass_color(vec2 p, float wear, float shade) {
-	float macro = fbm(p / 120.0);
-	float mid = fbm(p / 28.0 + 4.0);
-	vec3 dark = rgb(46.0, 66.0, 32.0);
-	vec3 base = rgb(94.0, 120.0, 50.0);
-	vec3 light = rgb(136.0, 152.0, 64.0);
-	vec3 warm = rgb(164.0, 156.0, 78.0);
-	vec3 c = mix(dark, base, smoothstep(0.28, 0.5, mid));
-	c = mix(c, light, smoothstep(0.5, 0.72, mid) * 0.7);
-	c = mix(c, warm, smoothstep(0.6, 0.85, macro) * 0.35);
-	c *= 0.96 + 0.06 * hash(floor(p));
-	// 草叢：一叢一叢（雜訊決定哪裡長得密），叢裡的草葉高 3–6 像素，葉尖亮、根部暗；離路越近越少越矮
-	float clump = vnoise(p / 9.0 + 3.0);
-	float density = mix(0.75, 0.15, wear) * smoothstep(0.35, 0.7, clump);
+	// 照村中心樣板的地面草色（ground_banyan.png 量到的三階）：大面積、低頻的柔和明暗，不要碎斑點
+	vec3 dark = rgb(43.0, 69.0, 48.0);
+	vec3 base = rgb(61.0, 92.0, 58.0);
+	vec3 light = rgb(84.0, 117.0, 70.0);
+	float broad = fbm(p / 190.0);
+	float soft = fbm(p / 70.0 + 9.0);
+	float tone = broad * 0.7 + soft * 0.3;
+	vec3 c = mix(dark, base, smoothstep(0.32, 0.5, tone));
+	c = mix(c, light, smoothstep(0.52, 0.7, tone));
+	c *= 0.985 + 0.03 * hash(floor(p / 2.0));
+	// 草叢：只在少數地方成叢（離路遠的地方多一點），叢裡的草葉一根根往上，葉尖亮
+	float clump = vnoise(p / 36.0 + 3.0);
+	float density = smoothstep(0.66, 0.8, clump) * mix(0.75, 0.1, wear);
 	vec2 blk = floor(p / vec2(2.0, 1.0));
-	float h = hash(vec2(blk.x, floor((p.y + hash(vec2(blk.x, 0.0)) * 7.0) / 7.0)));
+	float col_seed = hash(vec2(blk.x, 0.0));
+	float h = hash(vec2(blk.x, floor((p.y + col_seed * 7.0) / 7.0)));
 	if (h < density) {
 		float top = floor(hash(blk + 9.0) * 3.0);
-		float ly = mod(p.y + hash(vec2(blk.x, 0.0)) * 7.0, 7.0);
+		float ly = mod(p.y + col_seed * 7.0, 7.0);
 		if (mod(p.x, 2.0) < 1.0 && ly >= top) {
-			c = (ly < top + 1.0) ? mix(light, rgb(196.0, 196.0, 104.0), 0.35) : ((ly > 5.0) ? dark * 0.85 : mix(base, light, 0.4));
+			c = (ly < top + 1.0) ? rgb(118.0, 146.0, 76.0) : ((ly > 5.0) ? dark * 0.9 : light);
 		}
 	}
-	// 小花、小白點：稀稀落落，路邊不開
+	// 小花：很稀，離路遠的草叢邊才有
 	float flower = hash(floor(p / 2.0) + 91.0);
-	if (flower > 0.996 && wear < 0.5) {
+	if (flower > 0.9988 && wear < 0.5 && clump > 0.55) {
 		float pick = hash(floor(p / 2.0) + 7.0);
-		c = pick < 0.5 ? rgb(236.0, 204.0, 96.0) : (pick < 0.88 ? rgb(232.0, 226.0, 208.0) : rgb(196.0, 82.0, 62.0));
+		c = pick < 0.55 ? rgb(226.0, 196.0, 96.0) : (pick < 0.9 ? rgb(226.0, 222.0, 204.0) : rgb(190.0, 84.0, 62.0));
 	}
 	return c * shade;
 }
@@ -158,11 +159,12 @@ vec3 water_color(vec2 p, float coast, float t) {
 	vec2 drift = vec2(t * 3.0, t * 1.2);
 	float n = fbm((p + drift) / 60.0);
 	depth += (n - 0.5) * 1.2;
-	vec3 shallow = rgb(84.0, 128.0, 112.0);
-	vec3 mid = rgb(44.0, 84.0, 84.0);
-	vec3 deep = rgb(26.0, 52.0, 56.0);
+	// 石青色階（風格樣板色盤）：近岸淺青藍，往外越深越藍
+	vec3 shallow = rgb(92.0, 150.0, 152.0);
+	vec3 mid = rgb(50.0, 104.0, 118.0);
+	vec3 deep = rgb(20.0, 56.0, 86.0);
 	vec3 c = mix(shallow, mid, smoothstep(0.0, 2.0, depth));
-	c = mix(c, deep, smoothstep(1.8, 5.0, depth));
+	c = mix(c, deep, smoothstep(1.6, 4.5, depth));
 	// 一道道慢慢移動的波紋（橫向、斷續）
 	float band = sin(p.y * 0.36 + fbm((p + drift * 2.0) / 26.0) * 9.0 + t * 0.9);
 	float broken = step(0.58, vnoise((p + vec2(t * 8.0, 0.0)) / vec2(18.0, 4.0)));
@@ -175,8 +177,8 @@ vec3 water_color(vec2 p, float coast, float t) {
 	if (spark > 0.9992 && depth > 0.8 && mod(p.x, 4.0) < 3.0) c = rgb(226.0, 230.0, 214.0);
 	// 岸邊浪花線：沿海岸線，會一進一退
 	float surf = coast - 0.5 - 0.015 * sin(t * 1.1 + p.x * 0.05 + p.y * 0.07);
-	float foam = smoothstep(0.035, 0.0, surf) * step(0.4, vnoise((p + vec2(t * 4.0, -t * 2.0)) / 5.0));
-	c = mix(c, rgb(228.0, 232.0, 218.0), foam * 0.85);
+	float foam = step(surf, 0.016) * step(0.0, surf) * step(0.45, vnoise((p + vec2(t * 4.0, -t * 2.0)) / 5.0));
+	c = mix(c, rgb(226.0, 234.0, 226.0), foam * 0.8);
 	return c;
 }
 

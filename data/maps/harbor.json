@@ -138,7 +138,13 @@
 			"cells": [[28, 14]],
 			"art": "banyan",
 			"solid": true,
-			"_說明": "村中心的大榕樹（設計稿第 4 節 B），樹幹佔 (28,14)，氣根後 (27,15) 是支線 S1 的香囊"
+			"_說明": "村中心的大榕樹（設計稿第 4 節 B），樹幹佔 (28,14)，氣根後 (27,15) 是支線 S1 的香囊",
+			"sway": {
+				"amp": 2,
+				"period": 3.5,
+				"pivot": 0.55,
+				"mode": "crown"
+			}
 		},
 		{
 			"id": "banyan_roots",
@@ -478,6 +484,208 @@
 			"scenery": true
 		},
 		{
+			"id": "banyan_roots_layer",
+			"cells": [[28, 14]],
+			"art": "banyan_roots",
+			"scenery": true,
+			"offset": [0, 6],
+			"sway": {
+				"amp": 2,
+				"period": 3.0,
+				"pivot": 0.3,
+				"mode": "hang"
+			}
+		},
+		{
+			"id": "tree_ribbon_1",
+			"cells": [[28, 14]],
+			"art": "v_ribbon",
+			"scenery": true,
+			"offset": [-118, 14],
+			"lift": 122
+		},
+		{
+			"id": "tree_ribbon_2",
+			"cells": [[28, 14]],
+			"art": "v_ribbon",
+			"scenery": true,
+			"offset": [-104, 16],
+			"lift": 104
+		},
+		{
+			"id": "tree_ribbon_3",
+			"cells": [[28, 14]],
+			"art": "v_ribbon",
+			"scenery": true,
+			"offset": [-40, 20],
+			"lift": 112
+		},
+		{
+			"id": "tree_ribbon_4",
+			"cells": [[28, 14]],
+			"art": "v_ribbon",
+			"scenery": true,
+			"offset": [70, 18],
+			"lift": 118
+		},
+		{
+			"id": "tree_ribbon_5",
+			"cells": [[28, 14]],
+			"art": "v_ribbon",
+			"scenery": true,
+			"offset": [120, 16],
+			"lift": 126
+		},
+		{
+			"id": "tree_lantern_w",
+			"cells": [[28, 14]],
+			"art": "v_lantern",
+			"scenery": true,
+			"offset": [-72, 22],
+			"lift": 118
+		},
+		{
+			"id": "tree_lantern_e",
+			"cells": [[28, 14]],
+			"art": "v_lantern",
+			"scenery": true,
+			"offset": [96, 20],
+			"lift": 104
+		},
+		{
+			"id": "earth_shrine",
+			"cells": [[28, 14]],
+			"art": "v_altar",
+			"scenery": true,
+			"offset": [-74, 20]
+		},
+		{
+			"id": "banyan_bench",
+			"cells": [[28, 14]],
+			"art": "v_bench_3",
+			"scenery": true,
+			"offset": [78, 26]
+		},
+		{
+			"id": "go_table",
+			"cells": [[28, 14]],
+			"art": "v_go",
+			"scenery": true,
+			"offset": [134, 28]
+		},
+		{
+			"id": "root_stones",
+			"cells": [[28, 14]],
+			"art": "v_rocks_0",
+			"scenery": true,
+			"offset": [-126, 8]
+		},
+		{
+			"id": "shop_jars_big",
+			"cells": [[16, 14]],
+			"art": "v_jars_0",
+			"scenery": true,
+			"offset": [-112, 16]
+		},
+		{
+			"id": "shop_jars_small",
+			"cells": [[16, 14]],
+			"art": "v_jars_2",
+			"scenery": true,
+			"offset": [-90, 19]
+		},
+		{
+			"id": "shop_scale",
+			"cells": [[16, 14]],
+			"art": "v_scale",
+			"scenery": true,
+			"offset": [32, 26]
+		},
+		{
+			"id": "shop_plant",
+			"cells": [[16, 14]],
+			"art": "v_plant_2",
+			"scenery": true,
+			"offset": [162, -8]
+		},
+		{
+			"id": "shop_plant_front",
+			"cells": [[16, 14]],
+			"art": "v_plant_0",
+			"scenery": true,
+			"offset": [-108, 102]
+		},
+		{
+			"id": "stall_stool",
+			"cells": [[18, 16]],
+			"art": "v_stool",
+			"scenery": true,
+			"offset": [76, 6]
+		},
+		{
+			"id": "chen_net_pile",
+			"cells": [[37, 14]],
+			"art": "v_mend",
+			"scenery": true,
+			"offset": [-88, 24]
+		},
+		{
+			"id": "chen_jars",
+			"cells": [[37, 14]],
+			"art": "v_jars_5",
+			"scenery": true,
+			"offset": [78, 12]
+		},
+		{
+			"id": "chen_plant",
+			"cells": [[37, 14]],
+			"art": "v_plant_1",
+			"scenery": true,
+			"offset": [110, 38]
+		},
+		{
+			"id": "chen_plant_back",
+			"cells": [[37, 14]],
+			"art": "v_plant_5",
+			"scenery": true,
+			"offset": [-136, -44]
+		},
+		{
+			"id": "chen_hen",
+			"cells": [[37, 14]],
+			"art": "v_hen",
+			"scenery": true,
+			"offset": [-40, 96]
+		},
+		{
+			"id": "well_wash_stone",
+			"cells": [[31, 18]],
+			"art": "v_wash",
+			"scenery": true,
+			"offset": [60, 4]
+		},
+		{
+			"id": "well_jar",
+			"cells": [[31, 18]],
+			"art": "v_jars_1",
+			"scenery": true,
+			"offset": [-36, 6]
+		},
+		{
+			"id": "well_stones",
+			"cells": [[31, 18]],
+			"art": "v_rocks_4",
+			"scenery": true,
+			"offset": [-110, 28]
+		},
+		{
+			"id": "well_stones_2",
+			"cells": [[31, 18]],
+			"art": "v_rocks_3",
+			"scenery": true,
+			"offset": [136, 32]
+		},
+		{
 			"id": "fence_41",
 			"cells": [[41, 9]],
 			"art": "fence_2",
@@ -549,17 +757,17 @@
 		[24, 25],
 		[13, 25],
 		{
-			"cell": [26, 13],
+			"cell": [26, 11],
 			"when": [
 				{
 					"flag": "time_of_day",
 					"equals": "dusk"
 				}
 			],
-			"_說明": "黃昏大榕樹上的兩盞小燈籠（設計稿第 4 節 B）"
+			"_說明": "黃昏大榕樹上的兩盞小燈籠（設計稿第 4 節 B；燈籠圖是 tree_lantern_w／e）"
 		},
 		{
-			"cell": [31, 13],
+			"cell": [31, 11],
 			"when": [
 				{
 					"flag": "time_of_day",

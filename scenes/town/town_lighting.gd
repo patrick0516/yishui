@@ -96,6 +96,7 @@ func apply(preset_id: String) -> void:
 	mat.set_shader_parameter("sat", float(post.get("sat", 1.0)))
 	mat.set_shader_parameter("rays", float(post.get("rays", 0.0)))
 	mat.set_shader_parameter("crush", float(post.get("crush", 1.0)))
+	mat.set_shader_parameter("bloom", float(post.get("bloom", 0.0)))
 	_night = preset_id == "night"
 
 
