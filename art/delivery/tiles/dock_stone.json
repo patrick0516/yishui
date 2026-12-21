@@ -1,0 +1,5 @@
+{
+ "tile": 32,
+ "variants": 4,
+ "_source": "FLUX.1 dev texture raw/t_dock_stone_s7501.png -> tiles.py (crop, wrap-blend seams, 9 tones snapped to the shared palette)"
+}

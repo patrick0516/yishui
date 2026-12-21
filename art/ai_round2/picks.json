@@ -39,5 +39,16 @@
  "u_old_fisher": 7401,
  "b_wang": 7102,
  "u_lookout": 7402,
- "u_stranger": 7402
+ "u_stranger": 7402,
+ "l_sky_dawn": 7601,
+ "l_sky_day": 7601,
+ "l_sky_dusk": 7601,
+ "l_sky_night": 7601,
+ "l_sky_dawn2": 7601,
+ "l_far": 7601,
+ "l_mist": 7601,
+ "l_mist_thick": 7601,
+ "l_near": 7601,
+ "u_wu_san": 7402,
+ "u_xiaoqi": 7402
 }

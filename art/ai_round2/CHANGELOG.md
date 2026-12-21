@@ -1,6 +1,26 @@
 # art/ai_round2 CHANGELOG（美術決策與待辦，給程式組看）
 
 
+
+## 2026-12-21 第三輪・第 2 批：地面圖塊 9 種＋5 張交界組＋沈鐸、吳三立繪
+
+**交付**
+- `tiles/<名>.png`（一排 4 格 32×32，四邊無縫）：grass、path、sand、dock_stone、water_shallow、water_deep、rock、hill、earth_wall。每張旁邊有 `<名>.json` 記來源。
+- `tiles/<名>_edges.png`（128×128，4×4 位元組：左上 1、右上 2、左下 4、右下 8）：grass、path、sand、water_shallow、hill。凸角是圓的、帶不規則毛邊；淺水用浪花白邊，其他用 1px 暗邊。
+- `tiles/water_shallow_frames.png`、`water_deep_frames.png`：4 幀水波（列 = 幀、欄 = 變化格）。遊戲目前用圖高當格子大小，所以動畫放另一張，**還沒接**。
+- `busts/` + `portraits/`：xiaoqi（沈鐸，黑袍、胸前燭紋、短鬚）、wu_san（吳三，紅頭巾、貝殼耳環、鷹紋刺青）。
+- floor_wood、wall_inner 的材質還在生，下一批補。
+
+**做法（程式輔助，照老大說的「要有紋理變化，不能平塗」）**
+- 底色和質感來自 FLUX 生的材質圖（`raw/t_<名>_s7501.png`）。FLUX 有幾張把材質畫成「一格有框的圖塊」（邊緣深、角落有草叢），所以只取中間（`tiles.py` 的 `CROP`）。
+- 縮到 32px 會把細節平均掉，所以：先放大局部對比（`stretch`），再疊兩層平滑雜訊做深淺斑塊（`mottle`），色階改用「中位色往冷暗、往暖亮各 2–3 階」的 6 階加上材質本身的 2–3 個重點色（`ramp_palette`）。
+- 最後逐格點上手繪小細節（`add_detail`，會跨邊繞回去所以不破接縫）：草叢、小花、枯草（grass）；小石、裂縫、車轍（path）；小石、貝殼、沙紋（sand）；水光、波紋（水）。
+- 碼頭石板與夯土牆用程式排出石塊錯縫／夯土分層，表面再填 FLUX 材質＋雜訊。
+- 沙與淺水的 FLUX 材質幾乎是白的，先把中位色移到遊戲裡看得清楚的顏色（`TARGET`）。
+- 另外試了一版要求「滿版近拍」的 FLUX 材質（`t2_`），出來太像照片、顆粒太大，沒採用。
+
+**Godot 實測**：港口截圖 `art/ai_round2/preview/tiles_ingame_1.png`、`_2.png`。
+
 ## 2026-12-21 第三輪・第 1 批：建築 7 棟＋道具（部分）＋角色修正＋4 張立繪
 
 **交付（`art/delivery/` 底下，路徑同 `assets/`）**

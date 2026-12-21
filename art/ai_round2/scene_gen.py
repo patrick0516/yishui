@@ -148,6 +148,19 @@ LAYERS = {
 for k, d in LAYERS.items():
     JOBS["l_" + k] = dict(w=1344, h=768, seeds=[7601, 7602], prompt=BG + d)
 
+# second try for textures FLUX framed like a single tile (border / vignette): ask for an edge-to-edge close-up instead
+TILE2 = ("top-down close-up ground texture filling the entire frame edge to edge, no border, no frame, no vignette, no centre focus, "
+         "even overhead daylight, evenly distributed detail everywhere, hand painted game texture, muted natural colors, ")
+TILES2 = {
+    "grass": "short coastal grass blades with clumps of darker grass, tiny white and yellow wild flowers and small dry brown patches scattered evenly",
+    "path": "packed brown earth with small pebbles, footprints and faint cracks scattered evenly",
+    "sand": "pale beach sand with small ripples, tiny shells, pebbles and bits of dry seaweed scattered evenly",
+    "water_shallow": "clear shallow sea water over sand, caustic light ripples and small wavelets everywhere, grey-blue green",
+}
+for k, d in TILES2.items():
+    JOBS["t2_" + k] = dict(w=1024, h=1024, seeds=[7511], prompt=TILE2 + d)
+
+
 if __name__ == "__main__":
     names = [n for n in JOBS if any(n.startswith(a) for a in sys.argv[1:])] if sys.argv[1:] else list(JOBS)
     for n in names:
