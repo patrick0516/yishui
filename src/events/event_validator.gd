@@ -11,6 +11,7 @@ const DIRECTION_FIELDS := {
 	"cg": ["id"], "cg_off": [], "card": ["text"], "toast": ["text"], "time": ["value"], "sound": ["id"],
 	"appear": ["actor", "cell"], "leave": ["actor"], "walk": ["actor", "cell"], "face": ["actor", "facing"],
 	"area": ["area"], "heal": [], "note": ["text"],
+	"camera": ["mode", "seconds"], "slowmo": ["seconds", "scale"], "act": ["actor", "action"], "vista": ["id", "seconds"],
 }
 
 

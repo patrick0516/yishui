@@ -16,8 +16,9 @@
 	],
 	"steps": [
 		{
-			"direct": "note",
-			"text": "花奴站在網寮屋簷上，鏡頭往外海拉 4 秒"
+			"direct": "camera",
+			"mode": "pull",
+			"seconds": 4.0
 		},
 		{
 			"direct": "cg",

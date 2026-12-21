@@ -17,16 +17,23 @@
 	],
 	"steps": [
 		{
-			"direct": "note",
-			"text": "碼頭盡頭，陳老漢扶著倒下的燈柱在綁繩子"
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "busy"
 		},
 		{
 			"say": "hero",
 			"text": "這是從海寇身上撿的。"
 		},
 		{
-			"direct": "note",
-			"text": "陳老漢接過令牌，手停住"
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "catch"
+		},
+		{
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "freeze"
 		},
 		{
 			"expression": "old_fisher",

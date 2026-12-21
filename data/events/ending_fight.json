@@ -6,8 +6,21 @@
 	},
 	"steps": [
 		{
-			"direct": "note",
-			"text": "沈鐸被打暈倒地，褚六扶著他，馬平擋在前面不動"
+			"direct": "act",
+			"actor": "xiaoqi",
+			"action": "fall"
+		},
+		{
+			"direct": "act",
+			"actor": "zhu_liu",
+			"action": "support",
+			"target": "xiaoqi"
+		},
+		{
+			"direct": "act",
+			"actor": "ma_ping",
+			"action": "block",
+			"target": "hero"
 		},
 		{
 			"expression": "old_fisher",
@@ -65,12 +78,16 @@
 			"seconds": 1.0
 		},
 		{
-			"direct": "note",
-			"text": "黎明前，鄭家；小六偷偷收拾包袱"
+			"direct": "vista",
+			"id": "end_fight_pack",
+			"seconds": 2.0,
+			"caption": "黎明前，小六偷偷收拾包袱"
 		},
 		{
-			"direct": "note",
-			"text": "阿蘭嫂其實醒著。她沒有攔，從牆上取下鄭海的魚刀塞給小六"
+			"direct": "vista",
+			"id": "end_fight_knife",
+			"seconds": 3.0,
+			"caption": "阿蘭嫂其實醒著。她沒有攔，從牆上取下鄭海的魚刀塞給小六"
 		},
 		{
 			"expression": "fisher_wife",
@@ -81,16 +98,28 @@
 			"text": "把他帶回來。"
 		},
 		{
-			"direct": "note",
-			"text": "阿蘭嫂走到碼頭盡頭，在撞倒後又扶起的燈柱上點起一盞引潮燈；走私船的綠燈離岸"
+			"direct": "vista",
+			"id": "end_fight_lamp",
+			"seconds": 3.0,
+			"caption": "阿蘭嫂在扶起的燈柱上點起引潮燈；走私船的綠燈離岸"
 		},
 		{
 			"direct": "cg",
 			"id": "end_fight_caves"
 		},
 		{
-			"direct": "note",
-			"text": "船經過翁山外島，一排海邊石窟；主角頭痛，閃回石窟裡一盞燈與女子聲音"
+			"direct": "camera",
+			"mode": "push",
+			"seconds": 2.0,
+			"on": "cg"
+		},
+		{
+			"direct": "flash",
+			"seconds": 0.3
+		},
+		{
+			"direct": "shake",
+			"seconds": 0.3
 		},
 		{
 			"say": "unknown",

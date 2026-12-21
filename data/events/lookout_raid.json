@@ -56,16 +56,34 @@
 			"label": "blade"
 		},
 		{
-			"direct": "note",
-			"text": "陳老漢一拐一拐跑來，把油布包往主角懷裡丟"
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "limp"
+		},
+		{
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "throw",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "hero",
+			"action": "catch"
 		},
 		{
 			"say": "old_fisher",
 			"text": "接著。別問。"
 		},
 		{
-			"direct": "note",
-			"text": "主角拆開油布，是一把環首橫刀；握刀那一刻站姿整個改變（換成持刀待機圖，配一聲刀出鞘）"
+			"direct": "act",
+			"actor": "hero",
+			"action": "draw_blade"
+		},
+		{
+			"direct": "sound",
+			"id": "blade_draw",
+			"caption": "刀出鞘"
 		},
 		{
 			"say": "narrator",

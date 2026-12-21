@@ -12,8 +12,15 @@
 	],
 	"steps": [
 		{
-			"direct": "note",
-			"text": "陳老漢背對主角補網，不回頭"
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "turn_away",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "busy"
 		},
 		{
 			"say": "old_fisher",
@@ -32,8 +39,20 @@
 			"text": "繩頭打著一種你叫不出名字、手卻記得的結。"
 		},
 		{
-			"direct": "note",
-			"text": "陳老漢忽然把網梭往主角臉上丟，主角頭也沒轉就接住（慢動作 0.4 秒）"
+			"direct": "slowmo",
+			"seconds": 0.6,
+			"scale": 0.4
+		},
+		{
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "throw",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "hero",
+			"action": "catch"
 		},
 		{
 			"direct": "shake",

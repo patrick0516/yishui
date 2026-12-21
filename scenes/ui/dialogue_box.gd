@@ -119,6 +119,7 @@ func _build_stage() -> void:
 	_cg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_cg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cg.pivot_offset = Vector2(Screen.SIZE) / 2.0
 	_cg.hide()
 	_root.add_child(_cg)
 	_root.move_child(_cg, 0)
@@ -243,6 +244,11 @@ func _finish() -> void:
 		await tween.finished
 		_cg.hide()
 		_performing = false
+	Engine.time_scale = 1.0
+	_cg.scale = Vector2.ONE
+	_cg.position = Vector2.ZERO
+	if director != null and director.has_method("end_directions"):
+		director.end_directions()
 	_root.hide()
 	finished.emit(_runner.battle_requested)
 
@@ -301,12 +307,84 @@ func _perform(step: Dictionary) -> void:
 			tween.tween_property(_toast, "modulate:a", 0.0, 0.4)
 		"wait":
 			await _wait(seconds)
+		"sound":
+			# 音效素材還沒進來：有字幕就先用字幕代替（ADR 0018）
+			if step.has("caption"):
+				_show_toast("（%s）" % step["caption"])
+		"slowmo":
+			# 慢動作不擋住後面的步驟：時間變慢，真實時間過了 seconds 秒再恢復
+			Engine.time_scale = float(step.get("scale", 0.3))
+			get_tree().create_timer(seconds, true, false, true).timeout.connect(func() -> void: Engine.time_scale = 1.0)
+		"camera" when _cg.visible or step.get("on", "") == "cg":
+			await _camera_on_cg(step)
+		"vista":
+			await _vista(step)
 		_:
 			if director != null and director.has_method("perform_direction"):
 				await director.perform_direction(step)
 	_performing = false
 	_runner.advance()
 	_refresh()
+
+
+func _show_toast(text: String) -> void:
+	_toast.text = text
+	var tween := create_tween()
+	tween.tween_property(_toast, "modulate:a", 1.0, 0.2)
+	tween.tween_interval(1.6)
+	tween.tween_property(_toast, "modulate:a", 0.0, 0.4)
+
+
+## 插圖上的鏡頭：推近、拉遠、平移都是縮放和移動插圖本身。
+func _camera_on_cg(step: Dictionary) -> void:
+	var seconds: float = step.get("seconds", 1.0)
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	match step["mode"]:
+		"push":
+			tween.tween_property(_cg, "scale", _cg.scale * 1.15, seconds)
+		"pull":
+			if _cg.scale.x <= 1.0:
+				_cg.scale = Vector2(1.18, 1.18)
+			tween.tween_property(_cg, "scale", Vector2.ONE, seconds)
+		"pan":
+			var cells: Array = step.get("cell", [1, 0])
+			var dir := Vector2(signf(cells[0]), signf(cells[1]))
+			if _cg.scale.x < 1.12:
+				_cg.scale = Vector2(1.12, 1.12)
+			var reach := Vector2(Screen.SIZE) * (_cg.scale.x - 1.0) / 2.0
+			_cg.position = reach * dir
+			tween.tween_property(_cg, "position", -reach * dir, seconds)
+		_:
+			tween.tween_property(_cg, "scale", Vector2.ONE, seconds)
+			tween.tween_property(_cg, "position", Vector2.ZERO, seconds)
+	await tween.finished
+
+
+## 遠景：一張插圖慢慢推近幾秒再淡出。沒有圖時用黑底字卡代替，字寫劇本給的說明（替代畫面，ADR 0018）。
+func _vista(step: Dictionary) -> void:
+	var seconds: float = step.get("seconds", 2.0)
+	var texture: Texture2D = Art.cg(step["id"])
+	if texture == null:
+		await create_tween().tween_property(_veil, "color", Color(0, 0, 0, 1), 0.4).finished
+		_card.text = step.get("caption", "")
+		_card.modulate.a = 0.0
+		_card.show()
+		await create_tween().tween_property(_card, "modulate:a", 1.0, 0.4).finished
+		await _wait(seconds)
+		await create_tween().tween_property(_card, "modulate:a", 0.0, 0.4).finished
+		_card.hide()
+		await create_tween().tween_property(_veil, "color:a", 0.0, 0.4).finished
+		return
+	_cg.texture = texture
+	_cg.scale = Vector2.ONE
+	_cg.position = Vector2.ZERO
+	_cg.modulate.a = 0.0
+	_cg.show()
+	await create_tween().tween_property(_cg, "modulate:a", 1.0, 0.4).finished
+	await create_tween().tween_property(_cg, "scale", Vector2(1.06, 1.06), seconds).finished
+	await create_tween().tween_property(_cg, "modulate:a", 0.0, 0.4).finished
+	_cg.hide()
+	_cg.scale = Vector2.ONE
 
 
 func _wait(seconds: float) -> void:
@@ -325,6 +403,8 @@ func _show_cg(cg_id: String) -> void:
 		_toast.modulate.a = 1.0
 		create_tween().tween_interval(1.2).finished.connect(func() -> void: _toast.modulate.a = 0.0)
 	_cg.texture = texture
+	_cg.scale = Vector2.ONE
+	_cg.position = Vector2.ZERO
 	_cg.modulate.a = 0.0
 	_cg.show()
 	await create_tween().tween_property(_cg, "modulate:a", 1.0, 0.4).finished

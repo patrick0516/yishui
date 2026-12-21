@@ -16,8 +16,15 @@
 			"text": "去去去，哪來的野貓。"
 		},
 		{
-			"direct": "note",
-			"text": "他揮手，花奴往後跳一格"
+			"direct": "act",
+			"actor": "stranger",
+			"action": "wave"
+		},
+		{
+			"direct": "act",
+			"actor": "cat",
+			"action": "hop_away",
+			"target": "stranger"
 		},
 		{
 			"say": "narrator",

@@ -29,8 +29,25 @@
 			"text": "聽說擋下海寇的是個外鄉人，就是你？"
 		},
 		{
-			"direct": "note",
-			"text": "沈鐸的視線落到主角腰上的刀"
+			"direct": "act",
+			"actor": "xiaoqi",
+			"action": "look",
+			"target": "hero"
+		},
+		{
+			"direct": "camera",
+			"mode": "push",
+			"seconds": 0.8,
+			"actor": "hero"
+		},
+		{
+			"direct": "wait",
+			"seconds": 0.5
+		},
+		{
+			"direct": "camera",
+			"mode": "reset",
+			"seconds": 0.5
 		},
 		{
 			"expression": "xiaoqi",
@@ -41,8 +58,9 @@
 			"text": "燭司制式的橫刀。一個漁夫，哪來的？"
 		},
 		{
-			"direct": "note",
-			"text": "陳老漢一拐一拐上前"
+			"direct": "act",
+			"actor": "old_fisher",
+			"action": "limp"
 		},
 		{
 			"say": "old_fisher",

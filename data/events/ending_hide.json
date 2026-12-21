@@ -49,20 +49,25 @@
 			"id": "end_hide_boat"
 		},
 		{
-			"direct": "note",
-			"text": "深夜，兩人划小船離岸；阿蘭嫂站在碼頭盡頭提燈，燈越來越小"
+			"direct": "camera",
+			"mode": "pull",
+			"seconds": 4.0,
+			"on": "cg"
 		},
 		{
-			"direct": "note",
-			"text": "小船上，陳老漢解下斷繩看了很久"
+			"direct": "vista",
+			"id": "end_hide_rope",
+			"seconds": 2.0,
+			"caption": "小船上，陳老漢解下斷繩，看了很久"
 		},
 		{
 			"say": "old_fisher",
 			"text": "這結叫回燈結。燭司綁密函用的。"
 		},
 		{
-			"direct": "note",
-			"text": "陳老漢從懷裡拿出布包，打開是玉珮"
+			"direct": "sound",
+			"id": "cloth_unwrap",
+			"caption": "布包打開的聲音"
 		},
 		{
 			"direct": "cg",

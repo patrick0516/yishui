@@ -12,8 +12,26 @@
 	],
 	"steps": [
 		{
-			"direct": "note",
-			"text": "鹽販坐在擔子旁抽菸，斗笠很低；主角走近時他抬頭看了一眼主角的臉，又低下頭"
+			"direct": "act",
+			"actor": "peddler",
+			"action": "sit"
+		},
+		{
+			"direct": "act",
+			"actor": "peddler",
+			"action": "look_up",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "peddler",
+			"action": "look",
+			"target": "hero"
+		},
+		{
+			"direct": "act",
+			"actor": "peddler",
+			"action": "look_down"
 		},
 		{
 			"say": "peddler",

@@ -28,14 +28,25 @@ const TRIGGERS := {"進入": "enter_area", "對話": "talk", "調查": "inspect"
 ## 演出指令：劇本裡的第一個詞 -> JSON 的 direct 種類。參數寫在後面，用空白隔開。
 ##   黑畫面 [秒]、淡黑 [秒]、白閃、晃動 [秒]、等待 秒、插圖 <插圖id> [秒]、收插圖、字卡 <文字>、
 ##   提示 <文字>、時段 <清晨|白天|黃昏|夜|第二天清晨>、音效 <音效id>、
-##   出現 <人物> x,y、離開 <人物>、走到 <人物> x,y、面向 <人物> <上|下|左|右>、換場 <地圖id> [x,y]、回復
+##   出現 <人物> x,y、離開 <人物>、走到 <人物> x,y、面向 <人物> <上|下|左|右>、換場 <地圖id> [x,y]、回復、
+##   鏡頭 <推近|拉遠|平移|回來> [人物|x,y|插圖|dx,dy] [秒]、慢動作 秒 [倍率]、動作 <人物> <動作> [對象人物]、
+##   遠景 <插圖id> [秒] [沒有圖時顯示的字]、音效 <音效id> [字幕]（音效素材進來前，字幕當替代）
 const DIRECTIONS := {
 	"黑畫面": "black", "淡黑": "fade", "白閃": "flash", "晃動": "shake", "等待": "wait",
 	"插圖": "cg", "收插圖": "cg_off", "字卡": "card", "提示": "toast", "時段": "time", "音效": "sound",
 	"出現": "appear", "離開": "leave", "走到": "walk", "面向": "face", "換場": "area", "回復": "heal",
+	"鏡頭": "camera", "慢動作": "slowmo", "動作": "act", "遠景": "vista",
+}
+## 鏡頭的動作。
+const CAMERA_MODES := {"推近": "push", "拉遠": "pull", "平移": "pan", "回來": "reset"}
+## 人物動作：劇本的詞 -> 程式的動作 id（ADR 0018）。沒有正式動作圖時用位移、翻轉、小符號代替。
+const ACTIONS := {
+	"丟": "throw", "遞": "hand", "接": "catch", "跳開": "hop_away", "蹭": "nuzzle", "揮手": "wave", "吹": "blow",
+	"轉身": "turn", "背對": "turn_away", "看": "look", "抬頭": "look_up", "低頭": "look_down", "停住": "freeze",
+	"一拐一拐": "limp", "倒地": "fall", "扶": "support", "擋": "block", "坐": "sit", "忙": "busy", "持刀": "draw_blade",
 }
 ## 各指令沒寫秒數時用多久。
-const DEFAULT_SECONDS := {"black": 1.0, "fade": 0.5, "flash": 0.25, "shake": 0.4, "wait": 1.0}
+const DEFAULT_SECONDS := {"black": 1.0, "fade": 0.5, "flash": 0.25, "shake": 0.4, "wait": 1.0, "camera": 1.0, "slowmo": 0.5, "vista": 2.0}
 ## 時段的中文名 -> 光影預設 id（data/art/lighting.json）。
 const TIMES := {"清晨": "dawn", "白天": "day", "黃昏": "dusk", "夜": "night", "深夜": "night", "第二天清晨": "dawn2"}
 const FACINGS := {"上": "up", "下": "down", "左": "left", "右": "right"}
@@ -184,6 +195,61 @@ static func _direction(text: String, names: Dictionary, where: String, errors: A
 				errors.append(where + "音效要寫音效 id")
 				return {}
 			step["id"] = args[0]
+			if args.size() > 1:
+				step["caption"] = " ".join(args.slice(1))
+		"camera":
+			var mode: String = CAMERA_MODES.get(args[0] if not args.is_empty() else "", "")
+			if mode.is_empty():
+				errors.append(where + "鏡頭後面要寫 %s" % "、".join(CAMERA_MODES.keys()))
+				return {}
+			step["mode"] = mode
+			var rest := args.slice(1)
+			if not rest.is_empty() and _seconds(rest[-1], -1.0) >= 0.0 and not "," in rest[-1]:
+				step["seconds"] = _seconds(rest[-1], 1.0)
+				rest = rest.slice(0, rest.size() - 1)
+			else:
+				step["seconds"] = DEFAULT_SECONDS["camera"]
+			if not rest.is_empty():
+				var what: String = rest[0]
+				if what == "插圖":
+					step["on"] = "cg"
+				elif names.has(what):
+					step["actor"] = names[what]
+				else:
+					var c := _cell(what)
+					if c.is_empty():
+						errors.append(where + "鏡頭的對象要是人物、插圖或 x,y")
+						return {}
+					step["cell"] = c
+		"slowmo":
+			step["seconds"] = maxf(0.05, _seconds(args[0] if not args.is_empty() else "", DEFAULT_SECONDS["slowmo"]))
+			step["scale"] = clampf(_seconds(args[1] if args.size() > 1 else "", 0.3), 0.05, 1.0)
+		"act":
+			if args.size() < 2 or not names.has(args[0]):
+				errors.append(where + "動作要寫成「動作 人物 動作 [對象]」")
+				return {}
+			if not ACTIONS.has(args[1]):
+				errors.append(where + "動作只能是 %s" % "、".join(ACTIONS.keys()))
+				return {}
+			step["actor"] = names[args[0]]
+			step["action"] = ACTIONS[args[1]]
+			if args.size() > 2:
+				if not names.has(args[2]):
+					errors.append(where + "動作的對象「%s」不是認得的人物" % args[2])
+					return {}
+				step["target"] = names[args[2]]
+		"vista":
+			if args.is_empty():
+				errors.append(where + "遠景要寫插圖 id")
+				return {}
+			step["id"] = args[0]
+			var rest := args.slice(1)
+			step["seconds"] = DEFAULT_SECONDS["vista"]
+			if not rest.is_empty() and _seconds(rest[0], -1.0) >= 0.0:
+				step["seconds"] = _seconds(rest[0], 2.0)
+				rest = rest.slice(1)
+			if not rest.is_empty():
+				step["caption"] = " ".join(rest)
 		"area":
 			if args.is_empty():
 				errors.append(where + "換場要寫地圖 id（data/maps 裡的檔名）")
@@ -324,7 +390,23 @@ static func _direction_text(step: Dictionary, speakers: Dictionary) -> String:
 			var name: Variant = TIMES.find_key(step["value"])
 			return "%s %s" % [word, name if name != null else step["value"]]
 		"sound":
-			return "%s %s" % [word, step["id"]]
+			return "%s %s" % [word, step["id"]] + (" %s" % step["caption"] if step.has("caption") else "")
+		"camera":
+			var target := ""
+			if step.get("on", "") == "cg":
+				target = " 插圖"
+			elif step.has("actor"):
+				target = " " + _speaker_label(step["actor"], speakers)
+			elif step.has("cell"):
+				target = " %d,%d" % [step["cell"][0], step["cell"][1]]
+			return "%s %s%s %s" % [word, CAMERA_MODES.find_key(step["mode"]), target, _value_text(step["seconds"])]
+		"slowmo":
+			return "%s %s %s" % [word, _value_text(step["seconds"]), _value_text(step["scale"])]
+		"act":
+			return "%s %s %s" % [word, _speaker_label(step["actor"], speakers), ACTIONS.find_key(step["action"])] \
+				+ (" " + _speaker_label(step["target"], speakers) if step.has("target") else "")
+		"vista":
+			return "%s %s %s" % [word, step["id"], _value_text(step["seconds"])] + (" %s" % step["caption"] if step.has("caption") else "")
 		"appear", "walk":
 			return "%s %s %d,%d" % [word, _speaker_label(step["actor"], speakers), step["cell"][0], step["cell"][1]]
 		"leave":

@@ -21,8 +21,15 @@
 			"seconds": 2.0
 		},
 		{
-			"direct": "note",
-			"text": "第二天清晨，濃霧；馬蹄聲由遠而近；沈鐸、褚六、馬平從霧裡騎馬出來（4 秒鏡頭），村人遠遠躲著"
+			"direct": "sound",
+			"id": "hooves",
+			"caption": "馬蹄聲由遠而近"
+		},
+		{
+			"direct": "camera",
+			"mode": "push",
+			"seconds": 4.0,
+			"on": "cg"
 		},
 		{
 			"direct": "cg_off"

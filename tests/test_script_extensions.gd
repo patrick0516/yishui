@@ -226,3 +226,55 @@ func test_battle_won_is_saved() -> String:
 	if back.last_battle_won != "harbor_raid":
 		return "剛打贏哪一場要存進存檔"
 	return ""
+
+
+## ADR 0018：鏡頭、慢動作、動作、遠景、音效字幕。
+func test_staging_directions() -> String:
+	var ev: Variant = _parse_one("""# 事件 t
+觸發：進入 harbor
+演出：鏡頭 推近 小六 1.5
+演出：鏡頭 平移 插圖 1,0 6
+演出：鏡頭 平移 -2,0 2
+演出：鏡頭 回來
+演出：慢動作 0.6 0.4
+演出：動作 阿蘭嫂 丟 你
+演出：動作 你 接
+演出：遠景 act4_birds 2 海鳥散開
+演出：音效 horn 海面傳來號角
+""")
+	if ev is String:
+		return ev
+	var s: Array = ev["steps"]
+	if s[0]["mode"] != "push" or s[0]["actor"] != "lookout" or not is_equal_approx(s[0]["seconds"], 1.5):
+		return "推近小六 1.5 秒：%s" % s[0]
+	if s[1]["on"] != "cg" or not is_equal_approx(s[1]["seconds"], 6.0):
+		return "插圖平移 6 秒：%s" % s[1]
+	if s[2]["cell"] != [-2, 0]:
+		return "平移 -2,0：%s" % s[2]
+	if s[4]["direct"] != "slowmo" or not is_equal_approx(s[4]["scale"], 0.4):
+		return "慢動作倍率 0.4：%s" % s[4]
+	if s[5]["action"] != "throw" or s[5]["target"] != "hero":
+		return "阿蘭嫂丟給你：%s" % s[5]
+	if s[7]["id"] != "act4_birds" or s[7]["caption"] != "海鳥散開":
+		return "遠景的替代字：%s" % s[7]
+	if s[8]["caption"] != "海面傳來號角":
+		return "音效字幕：%s" % s[8]
+	var again := Parser.parse(Parser.format(ev, SPEAKERS), SPEAKERS)
+	if JSON.stringify(again["events"][0]) != JSON.stringify(ev):
+		return "轉回劇本再轉不一樣：%s" % [again["events"][0]]
+	for line in ["演出：動作 小六 翻筋斗", "演出：動作 路人 丟", "演出：鏡頭 旋轉", "演出：動作 小六 丟 路人"]:
+		if Parser.parse("# 事件 t\n觸發：進入 harbor\n%s\n" % line, SPEAKERS)["errors"].is_empty():
+			return "「%s」應該報錯" % line
+	return ""
+
+
+## 劇本裡已經沒有遊戲做不出來的演出備註（38 行都換成指令或替代畫面）。
+func test_no_direction_notes_left() -> String:
+	var speakers: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/speakers.json"))
+	for file_name: String in DirAccess.get_files_at("res://story"):
+		if not file_name.ends_with(".txt"):
+			continue
+		var result := Parser.parse(FileAccess.get_file_as_string("res://story/" + file_name), speakers, file_name)
+		if not result["notes"].is_empty():
+			return "%s 還有備註：%s" % [file_name, result["notes"]]
+	return ""

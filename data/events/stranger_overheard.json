@@ -49,8 +49,14 @@
 			"direct": "cg_off"
 		},
 		{
-			"direct": "note",
-			"text": "斗笠人起身，挑起擔子從後門離開；後門開關聲"
+			"direct": "act",
+			"actor": "stranger",
+			"action": "turn"
+		},
+		{
+			"direct": "sound",
+			"id": "door_back",
+			"caption": "後門一開一關"
 		},
 		{
 			"direct": "leave",
