@@ -138,9 +138,30 @@ FLUX.1 dev 不吃負面提示詞，所以全部用正面寫法。每張圖都是
 - **何四娘、王婆、周嫂、阿柚**（P2 角色）：現在第一天走過她們身邊會冒泡、何四娘的店可以買賣、阿柚有支線，玩家會一直看到她們。四人目前都是同一個白衣村民的替代圖，建議提前到 P1，先做行走圖和頭像。
 - **海寇刀手、叉手、弓手，吳三，燭司的褚六、馬平**：戰鬥裡也還是同一個白衣替代圖，看不出誰是誰。行走圖已在 P1 清單，建議跟在 P0 後面先做。
 
-### 還要程式先接的（現在放圖進去不會出現）
+### 第二批接好的（PR #23）：地圖物件、戰鬥特效、狀態圖示、特殊動作
 
-下面這些清單上已經有或這批新出現，但程式還沒有讀圖的地方，等圖來之前程式線會先接好：地圖上的小物件（屋簷上的毽子、祠堂石燈、草叢裡的三隻小貓、蛤蜊筐、修好的舢板）、主角扛蛤蜊筐走路的動作、戰鬥特效與狀態圖示（系統設計書第 6 節）。
+| 用在哪 | 路徑 | 尺寸 |
+| --- | --- | --- |
+| 建築（7 棟：zheng、shop、shrine、chen、net_shed、zhou、wang） | `sprites/buildings/<建築id>.png` | 寬度＝建築佔的格數×32，高度隨意（底邊對齊、屋頂可以高出去） |
+| 樹 | `sprites/props/tree.png` | 原尺寸，底邊置中在那一格 |
+| 地圖物件 | `sprites/props/<物件id>.png` | 原尺寸，底邊置中；物件 id 照地圖資料（例如 well、clam_basket、leaky_sampan、fish_rack_zheng、net_rack_1、shrine_lamp） |
+| 修好的舢板 | `sprites/props/leaky_sampan_fixed.png` | 原尺寸 |
+| 屋簷上的毽子 | `sprites/props/shuttlecock.png` | 約 16×16 |
+| 草叢裡的三隻小貓 | `sprites/props/kitten_nest.png` | 約 32×24 |
+| 主角扛蛤蜊筐 | 主角動畫圖 `sprites/actors/hero.png` 裡加 `carry_walk`、`carry_idle` 兩段動畫 | 64×96 |
+| 戰鬥動作 | 每個角色動畫圖裡加 `battle_idle`、`attack`、`hit`、`down` | 64×96 |
+| 戰鬥特效 28 組 | `vfx/<id>.png`，橫排精靈表、從左到右播、每秒 12 格 | 見下 |
+| 狀態圖示 8 個 | `icons/status/<狀態id>.png` | 16×16 |
+
+特效（id 尺寸×幀數）：`vfx_tiaodeng` 96×96×5格、`vfx_jianzhu_cut` 96×96×5格、`vfx_weapon_break` 48×48×6格、`vfx_yandeng` 64×96×5格、`vfx_jinyu_aura` 64×96×6格、`vfx_jinyu_hit` 96×96×6格、`vfx_zhumie_flame` 64×96×8格、`vfx_zhumie_slash` 144×96×8格、`vfx_fanlang` 72×72×4格、`vfx_luandao` 144×48×6格、`vfx_chayu` 96×48×4格、`vfx_tuocha` 96×48×4格、`vfx_arrow` 32×8×1格、`vfx_fire_arrow` 32×12×4格、`vfx_fire_tile` 48×48×6格、`vfx_fanjiang_dash` 64×32×5格、`vfx_fanjiang_hit` 96×64×6格、`vfx_xunye` 96×96×5格、`vfx_jiebu` 48×48×5格、`vfx_zhaodan` 144×48×5格、`vfx_dianzhang` 96×48×4格、`vfx_hengsao` 144×144×6格、`vfx_hit` 32×32×4格、`vfx_crit` 64×64×5格、`vfx_block` 48×48×4格、`vfx_knockback` 48×48×4格、`vfx_heal` 64×96×6格、`vfx_retreat` 64×64×6格。
+
+狀態圖示 8 個：bleed 流血（血滴）、burn 燒傷（火苗）、exposed 破綻（裂開的盾）、slow 減速（腳鐐）、broken_weapon 斷兵（斷刀）、stun 眩暈（金星）、guard 守勢（盾）、yandeng 掩燈（半熄的燈）。
+
+注意：如果做了整張地圖背景 `backgrounds/harbor.png`，背景裡不要畫毽子、小貓和舢板，這三樣會照劇情另外畫上去。
+
+### 還沒有接口的
+
+戰鬥介面的唐風底圖（09 第 6.5 節的時間軸、角色面板、招式圖示、傷害數字字型、開戰標題、勝敗字）、天空與遠景分層、地面圖塊拼接。放圖進去還不會出現。
 
 ## P0：先做（做完能截一張完整的白沙澳黃昏畫面）
 
