@@ -369,6 +369,45 @@ static func building_image(building_id: String) -> Texture2D:
 	return _extra(BUILDING_DIR.path_join(building_id + ".png"))
 
 
+## 斜俯視分層的房子（CHANGELOG 0.32.0，美術規格見 docs/art/房子分層規格.md）：
+## assets/sprites/buildings/<id>/ 底下 roof.png（屋頂、屋簷）、front.png（正面牆）、side.png（側牆）、shadow.png（地基陰影），
+## 四張同樣大小；layout.json 寫 base（占地左下角、也就是正面牆左下貼地那一點，在圖裡的像素座標）和 footprint（占地幾格寬、幾格深）。
+## 沒有這個資料夾回傳空字典，照舊用單張圖。回傳 {layout, roof, front, side, shadow, merged, roof_used}；缺的層是 null。
+const BUILDING_LAYERS := ["shadow", "side", "front", "roof"]
+static var _layered: Dictionary = {}
+
+
+static func building_layers(building_id: String) -> Dictionary:
+	if _layered.has(building_id):
+		return _layered[building_id]
+	var folder := BUILDING_DIR.path_join(building_id)
+	var layout_path := folder.path_join("layout.json")
+	var result := {}
+	if FileAccess.file_exists(layout_path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(layout_path))
+		if parsed is Dictionary:
+			result["layout"] = parsed
+			var merged: Image = null
+			for layer: String in BUILDING_LAYERS:
+				var tex := _load_if_exists(folder.path_join(layer + ".png"))
+				result[layer] = tex
+				if tex == null or layer == "shadow":
+					continue
+				var img := tex.get_image()
+				if img.is_compressed():
+					img.decompress()
+				img.convert(Image.FORMAT_RGBA8)
+				if merged == null:
+					merged = img.duplicate()
+				else:
+					merged.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i.ZERO)
+				if layer == "roof":
+					result["roof_used"] = Rect2(img.get_used_rect())
+			result["merged"] = ImageTexture.create_from_image(merged) if merged != null else null
+	_layered[building_id] = result
+	return result
+
+
 ## 戰鬥特效精靈表（assets/vfx/<id>.png）。
 static func vfx_image(vfx_id: String) -> Texture2D:
 	return _extra(VFX_DIR.path_join(vfx_id + ".png"))

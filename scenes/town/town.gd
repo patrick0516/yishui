@@ -910,6 +910,10 @@ func _draw_leaf_light(prop: Dictionary, length: float) -> void:
 
 ## 長影子：照時段的長度和濃淡（data/art/lighting.json 的 shadow），先全部畫在地上，再畫房子、物件、人。
 func _draw_long_shadows(items: Array) -> void:
+	# 分層房子自己的地基陰影：每個時段、室內外都畫
+	for item: Dictionary in items:
+		if item.has("prop") and item["prop"]["kind"] == "building":
+			Painter.draw_building_base_shadow(self, item["prop"])
 	if _lighting == null or _area.get("indoor", false) or _ground_layer == null:
 		return
 	var params: Dictionary = _lighting.shadow_params()
@@ -1104,11 +1108,13 @@ func _draw_actor(actor: Dictionary) -> void:
 func _roof_alpha(prop: Dictionary, focus: Vector2) -> float:
 	if prop["kind"] != "building":
 		return 1.0
-	var place := Painter.building_sprite_rect(prop)
+	# 人站在地基線後面（比房子靠北）、身體落在屋頂畫面範圍裡，屋頂就半透明（分層房子只有屋頂那張變透明）
+	var place := Painter.roof_screen_rect(prop)
 	if not place.has_area():
 		return 1.0
 	var body := focus + Vector2(CELL_SIZE / 2.0, CELL_SIZE * 0.5)
-	return 0.35 if place.has_point(body) and focus.y + CELL_SIZE < float(prop["sort_y"]) else 1.0
+	var fade := float(Art.building_layers(prop["id"]).get("layout", {}).get("roof_fade_alpha", 0.35))
+	return fade if place.has_point(body) and focus.y + CELL_SIZE < float(prop["sort_y"]) else 1.0
 
 
 ## 物件換樣子：地圖資料的 art_variants 裡第一個條件成立的圖名（例如修好的舢板），都不成立就用物件 id。

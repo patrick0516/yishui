@@ -230,3 +230,36 @@ func test_building_art_and_roof_layers() -> String:
 	if not is_equal_approx(Painter.building_sprite_rect(prop).size.y, tex.get_height() * 528.0 / tex.get_width()):
 		return "戰鬥地圖每格 48 時房子高度要跟著寬度放大"
 	return ""
+
+
+## 斜俯視分層房子（CHANGELOG 0.32.0）：圖裡的 base 點對到占地左下角；每格 48 時整張放大 1.5 倍。
+func test_layered_building_placement() -> String:
+	var layout := {"base": [40, 200], "footprint": [7, 4]}
+	var rect := Rect2(640, 736, 224, 128)   # 占地 (20,23) 起 7×4 格
+	var place := Painter.layered_place(layout, rect, Vector2(300, 240), 32)
+	if place.position != Vector2(600, 664) or place.size != Vector2(300, 240):
+		return "分層房子的位置不對：%s" % str(place)
+	var big := Painter.layered_place(layout, Rect2(960, 1104, 336, 192), Vector2(300, 240), 48)
+	if big.position != Vector2(900, 996) or big.size != Vector2(450, 360):
+		return "每格 48 時分層房子要整張放大 1.5 倍：%s" % str(big)
+	return ""
+
+
+## 有分層圖的房子：layout.json 的占地格數要跟地圖上的占地一樣（側牆、碰撞範圍才對得上），base 點要在圖裡面。
+func test_layered_buildings_match_footprint() -> String:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/harbor.json"))
+	for b: Dictionary in data["buildings"]:
+		var layers := Art.building_layers(b["id"])
+		if layers.is_empty():
+			continue
+		var layout: Dictionary = layers["layout"]
+		var fp: Array = layout.get("footprint", [])
+		if fp.size() != 2 or int(fp[0]) != int(b["rect"][2]) or int(fp[1]) != int(b["rect"][3]):
+			return "房子 %s 的分層圖占地 %s 跟地圖 %s 對不上" % [b["id"], str(fp), str(b["rect"])]
+		if layers.get("front") == null or layers.get("roof") == null:
+			return "房子 %s 的分層圖少了正面牆或屋頂" % b["id"]
+		var size: Vector2 = layers["merged"].get_size()
+		var base: Array = layout.get("base", [-1, -1])
+		if float(base[0]) < 0 or float(base[1]) <= 0 or float(base[0]) > size.x or float(base[1]) > size.y:
+			return "房子 %s 的 base 點 %s 不在圖裡" % [b["id"], str(base)]
+	return ""

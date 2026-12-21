@@ -803,6 +803,8 @@ static func window_centers(prop: Dictionary, cell: int) -> Array:
 ## roof_alpha：主角走到房子後面被擋住時，屋頂畫成半透明（要有 <id>_roof.png 和 <id>_wall.png 兩張分層圖）。
 static func draw_prop(canvas: CanvasItem, prop: Dictionary, cell: int, time: float, art_name := "", roof_alpha := 1.0) -> void:
 	var rect: Rect2 = prop["rect"]
+	if prop["kind"] == "building" and _draw_layered_building(canvas, prop, roof_alpha):
+		return
 	if prop["kind"] == "building":
 		var tex := Art.building_image(prop["id"])
 		if tex != null:
@@ -884,10 +886,15 @@ static func draw_prop_shadow(canvas: CanvasItem, prop: Dictionary, cell: int, ar
 	var tex: Texture2D = null
 	var place := Rect2()
 	if prop["kind"] == "building":
-		tex = Art.building_image(prop["id"])
-		if tex == null:
-			return
-		place = building_sprite_rect(prop)
+		var layers := Art.building_layers(prop["id"])
+		if not layers.is_empty() and layers.get("merged") != null:
+			tex = layers["merged"]
+			place = layered_place(layers["layout"], rect, Vector2(tex.get_size()), int(prop.get("cell", 32)))
+		else:
+			tex = Art.building_image(prop["id"])
+			if tex == null:
+				return
+			place = building_sprite_rect(prop)
 	elif prop["kind"] == "object":
 		var image_name := art_name if art_name != "" else String(prop.get("art", prop["id"]))
 		if image_name == "banyan_roots":
@@ -931,6 +938,55 @@ static func _contact_shadow(canvas: CanvasItem, x0: float, x1: float, base_y: fl
 ## 戰鬥地圖每格 48 時跟著放大），不照寬度等比例縮放。美術是照「人 96 像素高、門約 1.3 倍」畫門和牆的高度，
 ## 所以高度要保持；占地比圖寬的時候只把房子橫向拉寬（白沙澳占地表放大 1.4 倍，圖還是舊寬度時就是這樣）。
 ## 沒有圖回傳空的 Rect2。
+## 分層房子的圖放在哪裡：圖裡的 base 點（占地左下角）對到占地的左下角（世界座標）。
+## 戰鬥每格 48 時整張跟著放大。圖比占地寬（側牆、屋簷伸出去）、比占地高（屋頂）都沒關係。
+static func layered_place(layout: Dictionary, rect: Rect2, image_size: Vector2, cell: int) -> Rect2:
+	var scale := float(cell) / 32.0
+	var base: Array = layout.get("base", [0, image_size.y])
+	var corner := Vector2(rect.position.x, rect.end.y)
+	return Rect2(corner - Vector2(float(base[0]), float(base[1])) * scale, image_size * scale)
+
+
+## 分層房子：側牆、正面牆、屋頂照順序疊；人走到屋後被擋住時屋頂半透明（牆照舊不透明，因為人在屋後時牆在他前面）。
+## 地基陰影不在這裡畫，在畫所有東西之前跟長影子一起畫（draw_building_base_shadow）。回傳 false 表示這棟沒有分層圖。
+static func _draw_layered_building(canvas: CanvasItem, prop: Dictionary, roof_alpha: float) -> bool:
+	var layers := Art.building_layers(prop["id"])
+	if layers.is_empty():
+		return false
+	var any: Texture2D = layers.get("merged")
+	if any == null:
+		return false
+	var place := layered_place(layers["layout"], prop["rect"], Vector2(any.get_size()), int(prop.get("cell", 32)))
+	for layer: String in ["side", "front"]:
+		if layers.get(layer) != null:
+			canvas.draw_texture_rect(layers[layer], place, false)
+	if layers.get("roof") != null:
+		canvas.draw_texture_rect(layers["roof"], place, false, Color(1, 1, 1, roof_alpha))
+	return true
+
+
+## 分層房子的地基陰影（美術畫好的那張），畫在地面上、所有人和物件底下。
+static func draw_building_base_shadow(canvas: CanvasItem, prop: Dictionary) -> void:
+	var layers := Art.building_layers(prop["id"])
+	if layers.is_empty() or layers.get("shadow") == null or layers.get("merged") == null:
+		return
+	var place := layered_place(layers["layout"], prop["rect"], Vector2(layers["merged"].get_size()), int(prop.get("cell", 32)))
+	canvas.draw_texture_rect(layers["shadow"], place, false)
+
+
+## 屋頂在畫面上佔的範圍（分層房子用屋頂那張實際有畫的範圍；單張圖用整張），判斷人是不是走到屋頂底下被擋住。
+static func roof_screen_rect(prop: Dictionary) -> Rect2:
+	var layers := Art.building_layers(prop["id"])
+	if not layers.is_empty() and layers.get("merged") != null:
+		var place := layered_place(layers["layout"], prop["rect"], Vector2(layers["merged"].get_size()), int(prop.get("cell", 32)))
+		if layers.has("roof_used"):
+			var used: Rect2 = layers["roof_used"]
+			var scale := place.size.x / float(layers["merged"].get_width())
+			return Rect2(place.position + used.position * scale, used.size * scale)
+		return place
+	return building_sprite_rect(prop)
+
+
 static func building_sprite_rect(prop: Dictionary) -> Rect2:
 	var tex := Art.building_image(prop["id"])
 	if tex == null:

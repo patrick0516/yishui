@@ -951,6 +951,9 @@ func _draw() -> void:
 			draw_texture_rect(_map_ground, Rect2(_map_offset, _map_ground.get_size() * _map_scale), false)
 		draw_set_transform(shake + _map_offset)
 		for prop: Dictionary in _map_props:
+			if prop["kind"] == "building":
+				AreaPainter.draw_building_base_shadow(self, prop)
+		for prop: Dictionary in _map_props:
 			AreaPainter.draw_prop(self, prop, CELL, _time)
 		draw_set_transform(shake)
 		draw_texture(_overlay, origin)
